@@ -1118,6 +1118,81 @@
       }`
     );
 
+    // --- PASS 2a-3D SHADER: DEPTH ANYTHING V2 RECONSTRUCTED 3-LAYER 3D PHOTOGRAPHED SCENE ---
+    const backdrop3dProg = createProgram(
+      `#version 300 es
+      layout(location = 0) in vec3 aPos;
+      layout(location = 1) in vec2 aUv;
+      layout(location = 2) in float aDisp;
+      uniform mat4 uViewProj;
+      uniform float uTime;
+      uniform int uLayer;
+      out vec2 vUv;
+      out float vDisp;
+      void main() {
+        vec3 wp = aPos;
+        // Subtle living Caribbean breeze on upper midground palm fronds & leaves (anchored at ground!)
+        if (uLayer == 1) {
+          float canopy = smoothstep(0.62, 0.08, aUv.y);
+          float sway = sin(uTime * 0.85 + wp.x * 0.42 + wp.y * 0.55) * 0.042
+                     + sin(uTime * 1.45 + wp.x * 0.95) * 0.016;
+          wp.x += sway * canopy;
+          wp.y += cos(uTime * 0.72 + wp.x * 0.50) * 0.014 * canopy;
+        }
+        vUv = aUv;
+        vDisp = aDisp;
+        gl_Position = uViewProj * vec4(wp, 1.0);
+      }`,
+      `#version 300 es
+      precision highp float;
+      precision highp int;
+      in vec2 vUv;
+      in float vDisp;
+      uniform sampler2D uPhotoTex;
+      uniform sampler2D uMaskTex;
+      uniform int uLayer;
+      uniform float uTime;
+      out vec4 fragColor;
+
+      void main() {
+        vec3 masks = texture(uMaskTex, vUv).rgb;
+        float alpha = 1.0;
+        vec2 bo = vec2(0.0005, 0.0009);
+        if (uLayer == 0) {
+          // Far coastal horizon, turquoise sea & golden clouds (creamy 50mm f/2.0 optical bokeh)
+          alpha = 1.0;
+          bo = vec2(0.0017, 0.0030);
+        } else if (uLayer == 1) {
+          // Midground coconut palms, banana trees & tropical garden (crisp photographic focus)
+          alpha = smoothstep(0.04, 0.92, masks.r);
+          if (alpha < 0.02) discard;
+          bo = vec2(0.0008, 0.0014);
+        } else {
+          // Foreground thatched farmstand roofs, wooden posts & bamboo walls (ultra-crisp near focus)
+          alpha = smoothstep(0.04, 0.90, masks.g);
+          if (alpha < 0.02) discard;
+          bo = vec2(0.00035, 0.00062);
+        }
+
+        // Depth-matched photographic sampling (superimposes the real image directly onto 3D geometry!)
+        vec3 srgb = texture(uPhotoTex, vUv).rgb * 0.44
+                  + texture(uPhotoTex, clamp(vUv + vec2( bo.x,  bo.y), 0.002, 0.998)).rgb * 0.14
+                  + texture(uPhotoTex, clamp(vUv + vec2(-bo.x,  bo.y), 0.002, 0.998)).rgb * 0.14
+                  + texture(uPhotoTex, clamp(vUv + vec2( bo.x, -bo.y), 0.002, 0.998)).rgb * 0.14
+                  + texture(uPhotoTex, clamp(vUv + vec2(-bo.x, -bo.y), 0.002, 0.998)).rgb * 0.14;
+
+        // Convert sRGB photo -> linear HDR matching our unified AgX Punchy filmic pipeline
+        vec3 lin = pow(max(srgb, vec3(0.0)), vec3(2.2)) * 1.12;
+        // Subtle warm coastal atmospheric perspective on far layer only (enhances true 3D depth separation!)
+        if (uLayer == 0) {
+          float haze = smoothstep(0.28, 0.0, vDisp) * 0.08;
+          lin = mix(lin, vec3(1.18, 0.98, 0.78), haze);
+        }
+        float sunShimmer = 1.0 + 0.008 * sin(vUv.x * 6.0 + vUv.y * 4.0 + uTime * 0.55);
+        fragColor = vec4(sqrt(clamp(lin * sunShimmer * 0.5, 0.0, 1.0)), alpha);
+      }`
+    );
+
     // --- PASS 2b & 3 SHADER: AAA COOK-TORRANCE PBR + 8-TAP VOGEL PCF + PHOTO IBL + DAMP WOOD + CUT-GLASS ---
     const pbrProg = createProgram(
       `#version 300 es
@@ -1794,6 +1869,13 @@
       usePhotoBackdrop: gl.getUniformLocation(skyProg, 'uUsePhotoBackdrop'),
       skyEnv: gl.getUniformLocation(skyProg, 'uSkyEnv'),
       backdropTex: gl.getUniformLocation(skyProg, 'uBackdropTex'),
+    };
+    const b3dU = {
+      viewProj: gl.getUniformLocation(backdrop3dProg, 'uViewProj'),
+      time: gl.getUniformLocation(backdrop3dProg, 'uTime'),
+      layer: gl.getUniformLocation(backdrop3dProg, 'uLayer'),
+      photoTex: gl.getUniformLocation(backdrop3dProg, 'uPhotoTex'),
+      maskTex: gl.getUniformLocation(backdrop3dProg, 'uMaskTex'),
     };
     const pbrU = {
       model: gl.getUniformLocation(pbrProg, 'uModel'),
@@ -4011,8 +4093,42 @@
     // 8B. REAL POLY HAVEN CC0 PHOTOGRAMMETRY TEXTURES, 3D PROPS & CINEMA BACKDROP LOADER
     // =========================================================================
     let texBackdrop = dummyTex;
+    let texBackdropBg = dummyTex;
+    let texBackdropMasks = dummyTex;
     let hasPhotoBackdrop = false;
+    let hasBackdrop3D = false;
+    const backdrop3D = {};
     const cc0Props = {};
+
+    function createBackdropMesh(pos, uv, disp, idx) {
+      const vao = gl.createVertexArray();
+      gl.bindVertexArray(vao);
+
+      const posBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, pos, gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0);
+      gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+
+      const uvBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, uvBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, uv, gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(1);
+      gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 0, 0);
+
+      const dispBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, dispBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, disp, gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(2);
+      gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 0, 0);
+
+      const idxBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+
+      gl.bindVertexArray(null);
+      return { vao, count: idx.length, indexType: (idx instanceof Uint32Array) ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT };
+    }
 
     function uploadImgTex(img, clampEdge = false) {
       const t = gl.createTexture();
@@ -4044,6 +4160,35 @@
         texBackdrop = uploadImgTex(img, true);
         hasPhotoBackdrop = true;
       }).catch(() => {}));
+
+      // 1B. Depth Anything V2 Reconstructed 3-Layer 3D Backdrop Scene + Inpainted Layer 0 + Alpha/Depth Masks!
+      tasks.push((async () => {
+        try {
+          const [mRes, bRes, bgImg, maskImg] = await Promise.all([
+            fetch('assets/backdrop_3d.json'),
+            fetch('assets/backdrop_3d.bin'),
+            loadImage('assets/backdrop_bg_inpainted.jpg'),
+            loadImage('assets/backdrop_depth_masks.png'),
+          ]);
+          if (!mRes.ok || !bRes.ok) return;
+          const manifest = await mRes.json();
+          const buf = await bRes.arrayBuffer();
+          texBackdropBg = uploadImgTex(bgImg, true);
+          texBackdropMasks = uploadImgTex(maskImg, true);
+          for (const [key, info] of Object.entries(manifest)) {
+            const pos = new Float32Array(buf, info.posOff, info.posCount);
+            const uv = new Float32Array(buf, info.uvOff, info.uvCount);
+            const disp = new Float32Array(buf, info.dispOff, info.dispCount);
+            const idx = info.u32
+              ? new Uint32Array(buf, info.idxOff, info.idxCount)
+              : new Uint16Array(buf, info.idxOff, info.idxCount);
+            backdrop3D[key] = createBackdropMesh(pos, uv, disp, idx);
+          }
+          if (backdrop3D.layer0_far && backdrop3D.layer1_mid && backdrop3D.layer2_near) {
+            hasBackdrop3D = true;
+          }
+        } catch (_) {}
+      })());
 
       // 2. Poly Haven CC0 Scanned weathered_brown_planks PBR (Diffuse + Normal/Rough/AO)
       tasks.push(Promise.all([loadImage('assets/wood_diff.jpg'), loadImage('assets/wood_nra.png')]).then(([d, n]) => {
@@ -4523,7 +4668,7 @@
           else goalCam = blendCam(camCup, camJar, easeInOutCubic(remap(p, 0.770, 0.825)));
         }
 
-        const goalPos = [goalCam.pos[0] + pointer.sx * 0.08, goalCam.pos[1] - pointer.sy * 0.05, goalCam.pos[2]];
+        const goalPos = [goalCam.pos[0] + pointer.sx * 0.22, goalCam.pos[1] - pointer.sy * 0.11, goalCam.pos[2]];
         const goalTgt = goalCam.tgt;
         const damp = snapCameraNext ? 1.0 : (1.0 - Math.exp(-dt * 7.2));
         snapCameraNext = false;
@@ -4625,7 +4770,7 @@
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-      // 2a. 3D-Parallax Photorealistic Tropical Coconut Grove & Thatched Farmstand Backdrop
+      // 2a. Fallback Horizon Sky + True Depth Anything V2 Reconstructed 3-Layer 3D Photographed Farmstand Scene!
       gl.disable(gl.DEPTH_TEST);
       gl.disable(gl.BLEND);
       gl.useProgram(skyProg);
@@ -4636,7 +4781,7 @@
       gl.activeTexture(gl.TEXTURE5);
       gl.bindTexture(gl.TEXTURE_2D, texBackdrop);
       gl.uniform1i(skyU.backdropTex, 5);
-      gl.uniform1i(skyU.usePhotoBackdrop, hasPhotoBackdrop ? 1 : 0);
+      gl.uniform1i(skyU.usePhotoBackdrop, (hasPhotoBackdrop && !hasBackdrop3D) ? 1 : 0);
       gl.uniform3fv(skyU.camRight, camRight);
       gl.uniform3fv(skyU.camUp, camUp);
       gl.uniform3fv(skyU.camFwd, camFwd);
@@ -4645,6 +4790,49 @@
       gl.uniform1f(skyU.aspect, aspect);
       gl.uniform1f(skyU.time, time);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+      // 2a-3D. Render True 3D Depth-Reconstructed Layers (Far Ocean/Sky -> Midground Palms -> Near Thatched Huts)
+      if (hasBackdrop3D && hasPhotoBackdrop) {
+        gl.enable(gl.DEPTH_TEST);
+        gl.disable(gl.CULL_FACE);
+        gl.useProgram(backdrop3dProg);
+        gl.uniformMatrix4fv(b3dU.viewProj, false, viewProj);
+        gl.uniform1f(b3dU.time, time);
+
+        gl.activeTexture(gl.TEXTURE6);
+        gl.bindTexture(gl.TEXTURE_2D, texBackdropMasks);
+        gl.uniform1i(b3dU.maskTex, 6);
+
+        // Layer 0: Far Coastal Horizon, Turquoise Caribbean Sea & Sunset Sky (Disocclusion-Inpainted 3D Shell)
+        gl.disable(gl.BLEND);
+        gl.depthMask(true);
+        gl.activeTexture(gl.TEXTURE5);
+        gl.bindTexture(gl.TEXTURE_2D, texBackdropBg);
+        gl.uniform1i(b3dU.photoTex, 5);
+        gl.uniform1i(b3dU.layer, 0);
+        gl.bindVertexArray(backdrop3D.layer0_far.vao);
+        gl.drawElements(gl.TRIANGLES, backdrop3D.layer0_far.count, backdrop3D.layer0_far.indexType, 0);
+
+        // Layers 1 & 2: Crisp Superimposed Real Photography on True 3D Depth-Reconstructed Geometry
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+        gl.depthMask(false);
+        gl.bindTexture(gl.TEXTURE_2D, texBackdrop);
+        gl.uniform1i(b3dU.photoTex, 5);
+
+        // Layer 1: Midground Coconut Palms, Banana Grove, Monstera & Garden (with living breeze sway!)
+        gl.uniform1i(b3dU.layer, 1);
+        gl.bindVertexArray(backdrop3D.layer1_mid.vao);
+        gl.drawElements(gl.TRIANGLES, backdrop3D.layer1_mid.count, backdrop3D.layer1_mid.indexType, 0);
+
+        // Layer 2: Foreground Thatched Farmstand Roofs, Wooden Posts & Bamboo Walls right behind the table!
+        gl.uniform1i(b3dU.layer, 2);
+        gl.bindVertexArray(backdrop3D.layer2_near.vao);
+        gl.drawElements(gl.TRIANGLES, backdrop3D.layer2_near.count, backdrop3D.layer2_near.indexType, 0);
+
+        gl.disable(gl.BLEND);
+        gl.depthMask(true);
+      }
 
       // 2b. Opaque Hero PBR & Real Poly Haven CC0 Photogrammetry 3D Set-Dressing
       gl.enable(gl.DEPTH_TEST);

@@ -1,0 +1,35 @@
+{
+  "layer0_far": {
+    "posOff": 0,
+    "posCount": 24480,
+    "uvOff": 97920,
+    "uvCount": 16320,
+    "dispOff": 163200,
+    "dispCount": 8160,
+    "idxOff": 195840,
+    "idxCount": 47838,
+    "u32": false
+  },
+  "layer1_mid": {
+    "posOff": 291516,
+    "posCount": 48483,
+    "uvOff": 485448,
+    "uvCount": 32322,
+    "dispOff": 614736,
+    "dispCount": 16161,
+    "idxOff": 679380,
+    "idxCount": 93396,
+    "u32": false
+  },
+  "layer2_near": {
+    "posOff": 866172,
+    "posCount": 18567,
+    "uvOff": 940440,
+    "uvCount": 12378,
+    "dispOff": 989952,
+    "dispCount": 6189,
+    "idxOff": 1014708,
+    "idxCount": 34974,
+    "u32": false
+  }
+}
