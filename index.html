@@ -1072,7 +1072,7 @@
       }`
     );
 
-    // --- PASS 2a RUNTIME SHADER: 3D PARALLAX 360° GOLDEN COASTAL SKY + LIVING CANOPY BREEZE ---
+    // --- PASS 2a RUNTIME SHADER: 3D PARALLAX PHOTOREALISTIC TROPICAL FARM BACKDROP + 85MM OPTICAL BOKEH ---
     const skyProg = createProgram(
       `#version 300 es
       const vec2 POS[3] = vec2[](vec2(-1.0,-1.0), vec2(3.0,-1.0), vec2(-1.0,3.0));
@@ -1083,11 +1083,31 @@
       in vec2 vNdc;
       uniform vec3 uCamRight, uCamUp, uCamFwd, uCamPos;
       uniform float uTanHalfFov, uAspect, uTime;
+      uniform int uUsePhotoBackdrop;
       uniform sampler2D uSkyEnv;
+      uniform sampler2D uBackdropTex;
       out vec4 fragColor;
 
       void main() {
         vec3 dir = normalize(uCamFwd + uCamRight * (vNdc.x * uAspect * uTanHalfFov) + uCamUp * (vNdc.y * uTanHalfFov));
+        if (uUsePhotoBackdrop == 1) {
+          // True 3D ray-projected camera parallax across the photorealistic tropical coconut grove & thatched farmstand!
+          float bx = clamp(0.50 + (dir.x - uCamPos.x * 0.014) * 0.72, 0.012, 0.988);
+          float by = clamp(0.48 - (dir.y + 0.035 - (uCamPos.y - 1.15) * 0.018) * 0.92, 0.012, 0.988);
+          vec2 uv = vec2(bx, by);
+          // Subtle 5-tap 85mm f/2.0 optical shallow-DoF softness so foreground 3D workbench & vessels pop crisply!
+          vec2 bo = vec2(0.0018, 0.0032);
+          vec3 srgb = texture(uBackdropTex, uv).rgb * 0.36
+                    + texture(uBackdropTex, uv + vec2( bo.x,  bo.y)).rgb * 0.16
+                    + texture(uBackdropTex, uv + vec2(-bo.x,  bo.y)).rgb * 0.16
+                    + texture(uBackdropTex, uv + vec2( bo.x, -bo.y)).rgb * 0.16
+                    + texture(uBackdropTex, uv + vec2(-bo.x, -bo.y)).rgb * 0.16;
+          // Convert sRGB cinema photo -> linear HDR matching our 3D AgX Punchy filmic pipeline!
+          vec3 lin = pow(max(srgb, vec3(0.0)), vec3(2.2)) * 1.12;
+          float breeze = 1.0 + 0.010 * sin(dir.x * 4.5 + dir.y * 3.0 + uTime * 0.55);
+          fragColor = vec4(sqrt(clamp(lin * breeze * 0.5, 0.0, 1.0)), 1.0);
+          return;
+        }
         float parU = -uCamPos.x * 0.008;
         float parV = -(uCamPos.y - 1.24) * 0.010;
         float u = fract(atan(dir.z, dir.x) * 0.159154943 + 0.5 + parU);
@@ -1098,7 +1118,7 @@
       }`
     );
 
-    // --- PASS 2b & 3 SHADER: AAA COOK-TORRANCE PBR + 8-TAP VOGEL PCF + AERIAL PERSPECTIVE + DAMP WOOD + CUT-GLASS ---
+    // --- PASS 2b & 3 SHADER: AAA COOK-TORRANCE PBR + 8-TAP VOGEL PCF + PHOTO IBL + DAMP WOOD + CUT-GLASS ---
     const pbrProg = createProgram(
       `#version 300 es
       layout(location = 0) in vec3 aPos;
@@ -1151,10 +1171,12 @@
       uniform int uReceiveShadows;
       uniform int uHighQ;
       uniform float uShadowRes;
+      uniform int uUsePhotoIBL;
       uniform sampler2D uTex;
       uniform sampler2D uNormTex;
       uniform sampler2D uShadowMap;
       uniform sampler2D uSceneTex;
+      uniform sampler2D uBackdropTex;
 
       out vec4 fragColor;
 
@@ -1242,12 +1264,18 @@
         }
       }
 
-      // High-Contrast Grazing Golden-Coastal Studio-Tropical IBL (matched to azure-to-apricot sky + sunlit canopy!)
+      // Real Photo-Sampled Tropical Farmstand IBL + High-Contrast Grazing Sun/Studio Reflections!
       vec3 sampleTropicalIBL(vec3 R, float rough) {
         float h = R.y;
         vec3 env = mix(vec3(0.08, 0.06, 0.036), vec3(0.085, 0.14, 0.055), smoothstep(-0.40, 0.0, h));
         env = mix(env, vec3(0.32, 0.44, 0.38), smoothstep(0.0, 0.26, h));
         env = mix(env, vec3(0.74, 0.88, 0.96), smoothstep(0.24, 0.78, h));
+
+        if (uUsePhotoIBL == 1) {
+          vec2 pUv = vec2(clamp(0.50 + R.x * 0.48, 0.02, 0.98), clamp(0.50 - R.y * 0.56, 0.02, 0.98));
+          vec3 pCol = pow(max(textureLod(uBackdropTex, pUv, 2.3 + rough * 5.2).rgb, vec3(0.0)), vec3(2.2)) * 1.18;
+          env = mix(env, pCol, 0.56);
+        }
 
         vec2 rxz = R.xz / max(length(R.xz), 0.15);
         float s1 = max(dot(rxz, vec2( 0.86, 0.51)), 0.0);
@@ -1261,15 +1289,15 @@
         float studioStrip2 = mix(s2Sharp, s2_4, rough);
         float darkCore     = mix(dc * dc * dc * dc, dc * dc, rough);
 
-        env *= mix(1.0, 0.36, darkCore * (1.0 - rough * 0.45));
-        env += vec3(1.12, 1.08, 0.96) * studioStrip1 * (1.0 - rough * 0.55);
-        env += vec3(0.84, 0.94, 1.02) * studioStrip2 * (1.0 - rough * 0.55) * 0.88;
+        env *= mix(1.0, 0.38, darkCore * (1.0 - rough * 0.45));
+        env += vec3(1.16, 1.06, 0.88) * studioStrip1 * (1.0 - rough * 0.55);
+        env += vec3(0.84, 0.94, 1.02) * studioStrip2 * (1.0 - rough * 0.55) * 0.85;
 
         float gloss = (1.0 - rough) * (1.0 - rough);
         float sunD = max(dot(R, SUN_DIR), 0.0);
         float sun4 = sunD * sunD; sun4 *= sun4;
         float sun16 = sun4 * sun4; sun16 *= sun16;
-        env += vec3(1.65, 1.50, 1.22) * (sun16 * sun16 * sun16) * gloss * 1.42;
+        env += vec3(1.75, 1.52, 1.15) * (sun16 * sun16 * sun16) * gloss * 1.45;
         return env;
       }
 
@@ -1763,7 +1791,9 @@
       tanHalfFov: gl.getUniformLocation(skyProg, 'uTanHalfFov'),
       aspect: gl.getUniformLocation(skyProg, 'uAspect'),
       time: gl.getUniformLocation(skyProg, 'uTime'),
+      usePhotoBackdrop: gl.getUniformLocation(skyProg, 'uUsePhotoBackdrop'),
       skyEnv: gl.getUniformLocation(skyProg, 'uSkyEnv'),
+      backdropTex: gl.getUniformLocation(skyProg, 'uBackdropTex'),
     };
     const pbrU = {
       model: gl.getUniformLocation(pbrProg, 'uModel'),
@@ -1792,10 +1822,12 @@
       recvShadows: gl.getUniformLocation(pbrProg, 'uReceiveShadows'),
       highQ: gl.getUniformLocation(pbrProg, 'uHighQ'),
       shadowRes: gl.getUniformLocation(pbrProg, 'uShadowRes'),
+      usePhotoIBL: gl.getUniformLocation(pbrProg, 'uUsePhotoIBL'),
       tex: gl.getUniformLocation(pbrProg, 'uTex'),
       normTex: gl.getUniformLocation(pbrProg, 'uNormTex'),
       shadowMap: gl.getUniformLocation(pbrProg, 'uShadowMap'),
       sceneTex: gl.getUniformLocation(pbrProg, 'uSceneTex'),
+      backdropTex: gl.getUniformLocation(pbrProg, 'uBackdropTex'),
     };
     const postU = {
       postTex: gl.getUniformLocation(postProg, 'uPostTex'),
@@ -2037,8 +2069,8 @@
       };
     })();
 
-    // 3b. Reclaimed Sun-Weathered Coastal Drift-Timber (512x512 True 180:1 Parallel Longitudinal Fibers — ZERO Contour Loops!)
-    const { texWood, texWoodNorm } = (() => {
+    // 3b. Reclaimed Sun-Weathered Coastal Drift-Timber (procedural fallback, upgraded live with Poly Haven CC0 weathered_brown_planks!)
+    let { texWood, texWoodNorm } = (() => {
       const sz = 512, c = document.createElement('canvas');
       c.width = sz; c.height = sz;
       const ctx = c.getContext('2d'), img = ctx.createImageData(sz, sz);
@@ -2219,8 +2251,8 @@
       };
     })();
 
-    // 3e. Ringed Coconut Palm Bark (256x512 Horizontal Leaf-Scar Rings, Fissures & Sun-Weathered Silver-Taupe Fibers)
-    const { texBark, texBarkNorm } = (() => {
+    // 3e. Ringed Coconut Palm Bark (procedural fallback, upgraded live with Poly Haven CC0 palm_tree_bark!)
+    let { texBark, texBarkNorm } = (() => {
       const w = 256, h = 512, c = document.createElement('canvas');
       c.width = w; c.height = h;
       const ctx = c.getContext('2d'), img = ctx.createImageData(w, h);
@@ -3975,11 +4007,93 @@
       return { heroCam, palmX, palmY };
     }
 
-    // Precompute static outer-workbench prop matrices
-    const tableLeafMatM = M4.fromTRS([-2.54, 0.042, -1.62], [0.0, 0.36, 0.0], [1.0, 1.0, 1.0]);
-    const extraCocoMats = extraTableCocos.map((ec) => M4.fromTRS(ec.pos, ec.rot, [ec.s, ec.s, ec.s]));
-    const limeMat = M4.fromTRS([2.40, 0.148, -0.58], [0.36, -0.52, -0.22]);
-    const groundMat = M4.ident();
+    // =========================================================================
+    // 8B. REAL POLY HAVEN CC0 PHOTOGRAMMETRY TEXTURES, 3D PROPS & CINEMA BACKDROP LOADER
+    // =========================================================================
+    let texBackdrop = dummyTex;
+    let hasPhotoBackdrop = false;
+    const cc0Props = {};
+
+    function uploadImgTex(img, clampEdge = false) {
+      const t = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, highQ ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR_MIPMAP_NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, clampEdge ? gl.CLAMP_TO_EDGE : gl.REPEAT);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, clampEdge ? gl.CLAMP_TO_EDGE : gl.REPEAT);
+      if (highQ && anisoExt) gl.texParameterf(gl.TEXTURE_2D, anisoExt.TEXTURE_MAX_ANISOTROPY_EXT, maxAniso);
+      return t;
+    }
+
+    function loadImage(url) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error('Failed to load ' + url));
+        img.src = url;
+      });
+    }
+
+    async function loadExternalCC0Assets() {
+      const tasks = [];
+      // 1. Cinema Tropical Coconut Grove & Thatched Farmstand Backdrop + Photo IBL
+      tasks.push(loadImage('assets/backdrop_grove.jpg').then((img) => {
+        texBackdrop = uploadImgTex(img, true);
+        hasPhotoBackdrop = true;
+      }).catch(() => {}));
+
+      // 2. Poly Haven CC0 Scanned weathered_brown_planks PBR (Diffuse + Normal/Rough/AO)
+      tasks.push(Promise.all([loadImage('assets/wood_diff.jpg'), loadImage('assets/wood_nra.png')]).then(([d, n]) => {
+        texWood = uploadImgTex(d, false);
+        texWoodNorm = uploadImgTex(n, false);
+      }).catch(() => {}));
+
+      // 3. Poly Haven CC0 Scanned palm_tree_bark PBR (Diffuse + Normal/Rough/AO)
+      tasks.push(Promise.all([loadImage('assets/bark_diff.jpg'), loadImage('assets/bark_nra.png')]).then(([d, n]) => {
+        texBark = uploadImgTex(d, false);
+        texBarkNorm = uploadImgTex(n, false);
+      }).catch(() => {}));
+
+      // 4. Poly Haven CC0 Scanned 3D Models (wicker_basket_02, wooden_lantern_01, wooden_bowl_01, fern_02)
+      tasks.push((async () => {
+        try {
+          const [mRes, bRes] = await Promise.all([fetch('assets/props.json'), fetch('assets/props.bin')]);
+          if (!mRes.ok || !bRes.ok) return;
+          const manifest = await mRes.json();
+          const buf = await bRes.arrayBuffer();
+          await Promise.all(Object.entries(manifest).map(async ([key, info]) => {
+            const pos = new Float32Array(buf, info.posOff, info.posCount);
+            const norm = new Float32Array(buf, info.normOff, info.normCount);
+            const uv = new Float32Array(buf, info.uvOff, info.uvCount);
+            const idx = info.u32
+              ? new Uint32Array(buf, info.idxOff, info.idxCount)
+              : new Uint16Array(buf, info.idxOff, info.idxCount);
+            const mesh = createMesh(pos, norm, uv, idx);
+            const [dImg, nImg] = await Promise.all([loadImage(info.diff), loadImage(info.nra)]);
+            cc0Props[key] = { mesh, tex: uploadImgTex(dImg, false), normTex: uploadImgTex(nImg, false) };
+          }));
+        } catch (_) {}
+      })());
+
+      await Promise.allSettled(tasks);
+      renderCount = 0; // Force fresh shadow map rebuild with newly loaded CC0 3D props!
+    }
+
+    // Curated User-View Farmstand Set-Dressing Matrices (Poly Haven CC0 3D Scanned Props + Basket Coconuts!)
+    const basketMat   = M4.fromTRS([-2.50, 0.0, -1.02], [0, 0.35, 0], [1.35, 1.18, 1.35]);
+    const bowlMat     = M4.fromTRS([-0.98, 0.0, -1.26], [0, 0.42, 0], [0.85, 0.90, 0.85]);
+    const lanternMat  = M4.fromTRS([ 2.68, 0.0, -0.94], [0, -0.42, 0], [1.18, 1.18, 1.18]);
+    const lanternGlowM = M4.fromTRS([2.68, 0.34, -0.94], [0, 0, 0], [8.5, 10.5, 8.5]);
+    const fernLeftMat = M4.fromTRS([-3.12, -0.22, -1.78], [0.06, 0.65, 0.04], [0.46, 0.56, 0.46]);
+    const fernRightMat = M4.fromTRS([3.14, -0.22, -1.75], [0.05, -0.85, -0.04], [0.45, 0.54, 0.45]);
+    // 2 fresh harvested green coconuts resting solidly on the farmstand planks behind the woven rattan basket!
+    const basketCocoMats = [
+      M4.fromTRS([-2.06, 0.33, -1.46], [0.24, 0.65, -0.24], [0.72, 0.72, 0.72]),
+      M4.fromTRS([-1.58, 0.31, -1.52], [-0.20, 1.95, 0.28], [0.68, 0.68, 0.68]),
+    ];
 
     // 2D Inertial Spring-Damper Liquid Slosh States & Contact Occluder Buffer
     const pitSlosh = { x: 0, z: 0, vx: 0, vz: 0, prevX: REST.pitPos[0], prevZ: REST.pitPos[2], prevTilt: 0 };
@@ -4486,7 +4600,10 @@
         drawShadow(heroStalkMesh, liveCrownMat);
         for (let i = 0; i < heroFrondMats.length; i++) drawShadow(heroFrondMesh, heroFrondMats[i]);
         for (let i = 0; i < hangingMats.length; i++) { if (hangingMats[i]) drawShadow(wholeCoconutMesh, hangingMats[i]); }
-        for (let i = 0; i < extraCocoMats.length; i++) drawShadow(wholeCoconutMesh, extraCocoMats[i]);
+        for (let i = 0; i < basketCocoMats.length; i++) drawShadow(wholeCoconutMesh, basketCocoMats[i]);
+        if (cc0Props.basket) drawShadow(cc0Props.basket.mesh, basketMat);
+        if (cc0Props.bowl) drawShadow(cc0Props.bowl.mesh, bowlMat);
+        if (cc0Props.lantern) drawShadow(cc0Props.lantern.mesh, lanternMat);
         if (cocoVis) {
           drawShadow(heroCocoWholeMesh, cocoM);
           drawShadow(cocoTopTwigMesh, twigM);
@@ -4508,7 +4625,7 @@
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-      // 2a. 3D-Parallax Golden-Hour Coastal Tropical Sky & Ocean Horizon Backdrop
+      // 2a. 3D-Parallax Photorealistic Tropical Coconut Grove & Thatched Farmstand Backdrop
       gl.disable(gl.DEPTH_TEST);
       gl.disable(gl.BLEND);
       gl.useProgram(skyProg);
@@ -4516,6 +4633,10 @@
       gl.activeTexture(gl.TEXTURE4);
       gl.bindTexture(gl.TEXTURE_2D, texSkyEnv);
       gl.uniform1i(skyU.skyEnv, 4);
+      gl.activeTexture(gl.TEXTURE5);
+      gl.bindTexture(gl.TEXTURE_2D, texBackdrop);
+      gl.uniform1i(skyU.backdropTex, 5);
+      gl.uniform1i(skyU.usePhotoBackdrop, hasPhotoBackdrop ? 1 : 0);
       gl.uniform3fv(skyU.camRight, camRight);
       gl.uniform3fv(skyU.camUp, camUp);
       gl.uniform3fv(skyU.camFwd, camFwd);
@@ -4525,7 +4646,7 @@
       gl.uniform1f(skyU.time, time);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
 
-      // 2b. Opaque Full 3D Tropical Grove & Hero PBR Geometry
+      // 2b. Opaque Hero PBR & Real Poly Haven CC0 Photogrammetry 3D Set-Dressing
       gl.enable(gl.DEPTH_TEST);
       gl.depthMask(true);
       gl.useProgram(pbrProg);
@@ -4540,6 +4661,11 @@
       gl.uniform4fv(pbrU.occluders, occluderData);
       gl.uniform1i(pbrU.highQ, highQ ? 1 : 0);
       gl.uniform1f(pbrU.shadowRes, SHADOW_RES);
+      gl.uniform1i(pbrU.usePhotoIBL, hasPhotoBackdrop ? 1 : 0);
+
+      gl.activeTexture(gl.TEXTURE5);
+      gl.bindTexture(gl.TEXTURE_2D, texBackdrop);
+      gl.uniform1i(pbrU.backdropTex, 5);
 
       gl.activeTexture(gl.TEXTURE3);
       gl.bindTexture(gl.TEXTURE_2D, dummyTex);
@@ -4549,49 +4675,12 @@
       gl.bindTexture(gl.TEXTURE_2D, shadowDepthTex);
       gl.uniform1i(pbrU.shadowMap, 2);
 
-      // Complete 3D Tropical Coastal Grove Environment (Terrain, Driftwood Fence, 7 Background Palms, Banana Understory!)
-      drawItem(groveGroundMesh, groundMat, {
-        color: [0.94, 0.94, 0.88], rough: 0.92, tex: texGround, normTex: texGroundNorm, normStr: 1.15
-      });
-      drawItem(groveFenceMesh, groundMat, {
-        color: [0.76, 0.70, 0.60], rough: 0.92, tex: texWood, normTex: texWoodNorm, normStr: 1.25
-      });
-      for (let i = 0; i < bgPalmTrees.length; i++) {
-        const tree = bgPalmTrees[i];
-        drawItem(tree.trunkMesh, groundMat, {
-          color: [0.92, 0.88, 0.82], rough: 0.88, tex: texBark, normTex: texBarkNorm, normStr: 1.35
-        });
-        const crownSw = M4.fromTRS(tree.top, [
-          Math.cos(time * 0.45 + tree.phase) * 0.015, 0, Math.sin(time * 0.60 + tree.phase) * 0.022
-        ]);
-        for (let k = 0; k < tree.fronds.length; k++) {
-          const fr = tree.fronds[k];
-          const fm = M4.mul(crownSw, M4.fromTRS([0, 0, 0], [
-            fr.rot[0] + Math.sin(time * 0.72 + k + tree.phase) * 0.018, fr.rot[1], fr.rot[2]
-          ], [fr.sc, fr.sc, fr.sc]));
-          drawItem(bgPalmFrondMesh, fm, {
-            color: [0.74, 0.86, 0.66], rough: 0.58, tex: texPalmLeaf, normTex: texPalmNorm, normStr: 0.9, sss: 0.72
-          });
-        }
-      }
-      for (let i = 0; i < understoryLeafSpecs.length; i++) {
-        const ul = understoryLeafSpecs[i];
-        const lm = M4.fromTRS(ul.pos, [
-          ul.rot[0] + Math.sin(time * 0.65 + i * 0.9) * 0.020,
-          ul.rot[1],
-          ul.rot[2] + Math.cos(time * 0.52 + i * 1.1) * 0.016,
-        ], [ul.s, ul.s, ul.s]);
-        drawItem(bananaLeafMesh, lm, {
-          color: [0.84, 0.94, 0.76], rough: 0.38, tex: texBananaLeaf, normTex: texBananaNorm, normStr: 1.05, sss: 0.68
-        });
-      }
-
-      // Grounded 3D Hero Coconut Palm Trunk + Fibrous Crownshaft + 12 Layered Fronds + 3 Hanging Coconuts!
+      // Grounded 3D Hero Coconut Palm Trunk (Poly Haven CC0 palm_tree_bark!) + Crownshaft + 12 Fronds + 3 Hanging Coconuts
       drawItem(heroPalmTrunkMesh, palmAnchorMat, {
-        color: [0.95, 0.90, 0.84], rough: 0.88, tex: texBark, normTex: texBarkNorm, normStr: 1.45, recvShadows: true
+        color: [1.02, 0.96, 0.88], rough: 0.88, tex: texBark, normTex: texBarkNorm, normStr: 1.55, recvShadows: true
       });
       drawItem(heroCrownSheathMesh, liveCrownMat, {
-        color: [0.56, 0.44, 0.30], rough: 0.92, tex: texBark, normTex: texBarkNorm, normStr: 1.25
+        color: [0.64, 0.50, 0.34], rough: 0.92, tex: texBark, normTex: texBarkNorm, normStr: 1.35
       });
       drawItem(heroStalkMesh, liveCrownMat, { color: [0.36, 0.27, 0.17], rough: 0.90, normTex: texWoodNorm, normStr: 0.9 });
       for (let i = 0; i < heroFrondMats.length; i++) {
@@ -4607,24 +4696,44 @@
         drawItem(calyxOnlyMesh, hangingMats[i], { color: [0.30, 0.22, 0.14], rough: 0.92, normTex: texWoodNorm, normStr: 0.7 });
       }
 
-      // Sculpted Reclaimed Barnwood Harvest Workbench (5 Distinct Weathered Hardwood Slabs + Seam AO + Contact AO!)
+      // Sculpted Harvest Workbench Textured with REAL Poly Haven CC0 Photogrammetry weathered_brown_planks!
       for (let i = 0; i < tablePlankMeshes.length; i++) {
         const pl = tablePlankMeshes[i];
         drawItem(pl.mesh, plankMats[i], {
-          color: pl.tint, rough: pl.rough, tex: texWood, normTex: texWoodNorm, normStr: 1.38, recvShadows: true
+          color: pl.tint, rough: pl.rough, tex: texWood, normTex: texWoodNorm, normStr: 1.48, recvShadows: true
         });
       }
       drawItem(tableSubstructureMesh, M4.ident(), { color: [0.08, 0.055, 0.035], rough: 0.98 });
 
-      // Outer-Workbench Artisanal Dressing (Back-Left Tropical Banana Leaf Mat + 2 Extra Resting Coconuts)
-      drawItem(tableLeafMatMesh, tableLeafMatM, {
-        color: [0.76, 0.88, 0.68], rough: 0.42, tex: texBananaLeaf, normTex: texBananaNorm, normStr: 1.0, sss: 0.32, recvShadows: true
-      });
-      for (let i = 0; i < extraCocoMats.length; i++) {
-        drawItem(wholeCoconutMesh, extraCocoMats[i], {
-          color: [0.93, 0.91, 0.87], rough: 0.78, tex: texCoconut, normTex: texCoconutNorm, normStr: 1.2, recvShadows: true
+      // Real Poly Haven CC0 3D Scanned Farmstand Set-Dressing Framing the User's View!
+      if (cc0Props.fern) {
+        drawItem(cc0Props.fern.mesh, fernLeftMat, {
+          color: [0.92, 1.0, 0.86], rough: 0.56, tex: cc0Props.fern.tex, normTex: cc0Props.fern.normTex, normStr: 1.15, sss: 0.55
         });
-        drawItem(calyxOnlyMesh, extraCocoMats[i], { color: [0.30, 0.22, 0.14], rough: 0.92, normTex: texWoodNorm, normStr: 0.7 });
+        drawItem(cc0Props.fern.mesh, fernRightMat, {
+          color: [0.92, 1.0, 0.86], rough: 0.56, tex: cc0Props.fern.tex, normTex: cc0Props.fern.normTex, normStr: 1.15, sss: 0.55
+        });
+      }
+      if (cc0Props.basket) {
+        drawItem(cc0Props.basket.mesh, basketMat, {
+          color: [1.05, 0.98, 0.88], rough: 0.84, tex: cc0Props.basket.tex, normTex: cc0Props.basket.normTex, normStr: 1.35, recvShadows: true
+        });
+      }
+      for (let i = 0; i < basketCocoMats.length; i++) {
+        drawItem(wholeCoconutMesh, basketCocoMats[i], {
+          color: [0.94, 0.92, 0.88], rough: 0.78, tex: texCoconut, normTex: texCoconutNorm, normStr: 1.25, recvShadows: true
+        });
+        drawItem(calyxOnlyMesh, basketCocoMats[i], { color: [0.30, 0.22, 0.14], rough: 0.92, normTex: texWoodNorm, normStr: 0.7 });
+      }
+      if (cc0Props.bowl) {
+        drawItem(cc0Props.bowl.mesh, bowlMat, {
+          color: [1.04, 0.96, 0.86], rough: 0.68, tex: cc0Props.bowl.tex, normTex: cc0Props.bowl.normTex, normStr: 1.25, recvShadows: true
+        });
+      }
+      if (cc0Props.lantern) {
+        drawItem(cc0Props.lantern.mesh, lanternMat, {
+          color: [1.06, 0.98, 0.88], rough: 0.78, tex: cc0Props.lantern.tex, normTex: cc0Props.lantern.normTex, normStr: 1.35, recvShadows: true
+        });
       }
 
       // True 3D Recessed-Cavity Hero Coconut
@@ -4823,7 +4932,13 @@
       gl.disable(gl.CULL_FACE);
       drawItem(masonThreadsMesh, jarM, { color: [0.99, 1.0, 0.995], rough: 0.04, opacity: 0.34, mode: 2 });
 
-      // 3h. Drifting Golden-Hour Sunlit Tropical Pollen Motes in 3D Volumetric Space
+      // 3h. Warm Flickering Morning Candle Glow Inside Poly Haven Wooden Farmstand Lantern + Drifting Golden Pollen Motes
+      if (cc0Props.lantern) {
+        const flick = 0.88 + 0.12 * Math.sin(time * 8.4 + Math.cos(time * 13.7));
+        drawItem(bubbleSphereMesh, lanternGlowM, {
+          color: [1.95 * flick, 1.32 * flick, 0.42 * flick], opacity: 0.72, mode: 4
+        });
+      }
       for (let i = 0; i < pollenMotes.length; i++) {
         const m = pollenMotes[i];
         const mx = m.x + Math.sin(time * m.sp + m.ph) * 0.24;
@@ -4907,15 +5022,19 @@
     syncOrderSummary();
     syncLayoutRects();
 
+    const cc0LoadPromise = loadExternalCC0Assets();
+
     if (isCaptureMode) {
       // Deterministic headless cinema API for rendering clean 15s MP4s with zero menus/UI
       window.__renderCaptureFrame = (p, timeSec) => {
         renderCount++;
-        renderScene(clamp(p, 0.0, 1.0), timeSec, 1.0 / 30.0, true);
+        renderScene(clamp(p, 0.0, 1.0), timeSec, 1.0 / 24.0, true);
         gl.finish();
       };
-      window.__renderCaptureFrame(0.0, 0.0);
-      window.__captureReady = true;
+      cc0LoadPromise.then(() => {
+        window.__renderCaptureFrame(0.0, 0.0);
+        window.__captureReady = true;
+      });
     } else {
       requestAnimationFrame(frame);
     }
