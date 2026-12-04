@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Source of Coco — 3D Interactive Landing Page</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23f3ecde' stroke='%23273f31' stroke-width='2'/><text x='16' y='21' font-family='Georgia,serif' font-size='14' font-weight='700' text-anchor='middle' fill='%23273f31'>SC</text></svg>" />
   <style>
     :root {
       --parchment: #f3ecde;
@@ -49,7 +50,12 @@
     /* HEADER & OVERHANGING CREST */
     :root {
       --header-h: clamp(68px, 9.8vh, 90px);
-      --dock-h: clamp(58px, 8.5vh, 72px);
+    }
+    body.capture-mode .site-header,
+    body.capture-mode .responsive-stage-shell,
+    body.capture-mode .menu-drawer,
+    body.capture-mode .drawer-backdrop {
+      display: none !important;
     }
     .site-header {
       position: fixed;
@@ -132,23 +138,20 @@
        ===================================================================== */
     .responsive-stage-shell {
       position: fixed;
-      top: calc(var(--header-h) + 10px);
-      bottom: var(--dock-h);
+      top: calc(var(--header-h) + 12px);
+      bottom: max(14px, env(safe-area-inset-bottom));
       left: 0;
       right: 0;
       z-index: 18;
       max-width: 1440px;
       margin: 0 auto;
-      padding: clamp(6px, 1.4vh, 16px) clamp(12px, 3vw, 40px);
+      padding: clamp(6px, 1.4vh, 18px) clamp(12px, 3vw, 40px);
       display: grid;
       grid-template-columns: minmax(0, 1fr) clamp(266px, 30vw, 336px);
       grid-template-rows: minmax(0, 1fr);
       gap: clamp(10px, 2vw, 26px);
       align-items: center;
       pointer-events: none;
-    }
-    body.orbit-mode .responsive-stage-shell {
-      grid-template-columns: minmax(0, 1fr);
     }
 
     .stage-open-cell {
@@ -513,160 +516,6 @@
       display: none;
       transition: opacity 0.32s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .stage-caption.visible {
-      display: block;
-      opacity: 1;
-      transform: translateY(0);
-    }
-    .stage-caption-kicker {
-      font-family: var(--font-ui);
-      font-size: 10.5px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--forest);
-      margin-bottom: 2px;
-    }
-    .stage-caption-text { margin: 0; font-family: var(--font-serif); font-size: 12.5px; line-height: 1.38; color: var(--espresso-dark); }
-
-    /* ORBIT BANNER & SCROLL CUE */
-    .orbit-banner {
-      position: fixed;
-      z-index: 24;
-      top: calc(var(--header-h) + 16px);
-      left: 50%;
-      transform: translateX(-50%) translateY(-12px);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 7px 14px;
-      border-radius: 999px;
-      background: rgba(39, 63, 49, 0.92);
-      backdrop-filter: blur(12px);
-      color: var(--parchment);
-      font-family: var(--font-ui);
-      font-size: 12px;
-      font-weight: 500;
-      box-shadow: 0 10px 26px rgba(10, 18, 12, 0.34);
-      opacity: 0;
-      pointer-events: none;
-      white-space: nowrap;
-      transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .orbit-banner.visible { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
-    .orbit-banner-btn {
-      appearance: none;
-      border: 1px solid rgba(243, 236, 222, 0.35);
-      background: rgba(243, 236, 222, 0.16);
-      color: #fff;
-      font-family: var(--font-ui);
-      font-size: 11px;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-    .orbit-banner-btn:hover { background: rgba(243, 236, 222, 0.28); }
-
-    .scroll-cue {
-      align-self: center;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 5px 13px;
-      border-radius: 999px;
-      background: rgba(34, 28, 20, 0.62);
-      backdrop-filter: blur(10px);
-      color: #f6efe2;
-      font-family: var(--font-ui);
-      font-size: 11.5px;
-      font-weight: 500;
-      pointer-events: none;
-      white-space: nowrap;
-      flex-shrink: 0;
-      transition: opacity 0.35s ease, transform 0.35s ease;
-    }
-    .scroll-cue.hidden { opacity: 0; transform: translateY(6px); display: none; }
-
-    /* BOTTOM DOCK */
-    .bottom-dock {
-      position: fixed;
-      z-index: 25;
-      bottom: max(10px, env(safe-area-inset-bottom));
-      left: 50%;
-      transform: translateX(-50%);
-      max-width: calc(100vw - 16px);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 8px;
-      border-radius: 999px;
-      background: rgba(243, 236, 222, 0.92);
-      backdrop-filter: blur(18px) saturate(140%);
-      -webkit-backdrop-filter: blur(18px) saturate(140%);
-      border: 1px solid rgba(58, 49, 41, 0.16);
-      box-shadow: 0 10px 30px rgba(18, 13, 8, 0.3);
-    }
-    .stage-pills {
-      display: flex;
-      align-items: center;
-      gap: 3px;
-      flex: 1;
-      min-width: 0;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-    .stage-pills::-webkit-scrollbar { display: none; }
-    .pill-short { display: none; }
-    .stage-pill {
-      appearance: none;
-      border: none;
-      background: transparent;
-      color: #554a3f;
-      font-family: var(--font-ui);
-      font-size: 11.5px;
-      font-weight: 600;
-      padding: 6px 10px;
-      border-radius: 999px;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background-color 0.2s ease;
-    }
-    .stage-pill span { color: inherit; }
-    .stage-pill:hover { background: rgba(58, 49, 41, 0.1); color: var(--espresso-dark); }
-    .stage-pill.active,
-    .stage-pill.active:hover,
-    .stage-pill.active:focus { background: var(--forest); color: #f6f0e4; }
-
-    .dock-actions {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      padding-left: 6px;
-      border-left: 1px solid rgba(58, 49, 41, 0.15);
-      flex-shrink: 0;
-    }
-    .dock-btn {
-      appearance: none;
-      border: 1px solid rgba(58, 49, 41, 0.16);
-      background: rgba(255, 252, 245, 0.78);
-      color: var(--espresso-dark);
-      font-family: var(--font-ui);
-      font-size: 11px;
-      font-weight: 600;
-      padding: 5px 9px;
-      border-radius: 999px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      white-space: nowrap;
-      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-    }
-    .dock-btn:hover { background: #fff; }
-    .dock-btn.active { background: var(--forest); color: #f6f0e4; border-color: var(--forest); }
-    .dock-icon { font-size: 11px; line-height: 1; }
-
     /* MENU DRAWER */
     .drawer-backdrop {
       position: fixed; inset: 0; z-index: 40;
@@ -711,12 +560,11 @@
     @media (max-width: 740px) and (orientation: portrait) {
       .responsive-stage-shell {
         top: calc(var(--header-h) + 12px);
-        padding: 6px 12px 6px;
+        padding: 6px 12px 10px;
         grid-template-columns: 1fr;
         grid-template-rows: auto minmax(0, 1fr);
         gap: 8px;
       }
-      /* Order Card sits in Row 1; Open Ghost Focus Square sits in Row 2 below it! */
       .hero-overlay {
         grid-row: 1;
         justify-self: end;
@@ -731,35 +579,24 @@
       body.in-workflow .tab-pill-bar { display: none; }
       body.in-workflow .parchment-card { padding: 10px 13px; }
       body.in-workflow .wf-sub { display: none; }
-      .stage-open-cell {
-        grid-row: 2;
-      }
-      .stage-caption.visible { display: none; } /* Workflow card already displays step title on mobile */
+      .stage-open-cell { grid-row: 2; }
       .tab-btn { padding: 5px; font-size: 10.5px; }
       .parchment-card { padding: 13px 12px; }
       .offer-title { font-size: 19px; }
       .offer-price .currency, .offer-price .dollars { font-size: 27px; }
       .buy-sticker { width: 68px; height: 36px; font-size: 14px; }
-      .bottom-dock { width: calc(100vw - 14px); justify-content: space-between; gap: 4px; padding: 5px 7px; }
-      .stage-pills { justify-content: space-between; gap: 2px; }
-      .pill-full { display: none; }
-      .pill-short { display: inline; }
-      .stage-pill { font-size: 11px; padding: 5px 8px; }
-      .dock-btn { font-size: 10.5px; padding: 5px 7px; gap: 3px; }
-      .dock-label-opt { display: none; }
     }
 
     @media (max-height: 620px) {
-      :root { --header-h: 60px; --dock-h: 52px; }
+      :root { --header-h: 60px; }
       .brand-crest { width: 76px; height: 76px; }
       .brand-word { font-size: 26px; }
       .responsive-stage-shell { grid-template-columns: minmax(0, 1fr) clamp(238px, 34vw, 286px); padding: 4px 14px; }
-      .parchment-card { padding: 10px 13px; }
+      .parchment-card { padding: 10px 13px; max-height: calc(100vh - var(--header-h) - 52px); }
       .offer-block + .offer-block { margin-top: 8px; }
       .offer-title { font-size: 18px; margin-bottom: 3px; }
       .buy-sticker { width: 66px; height: 33px; font-size: 13px; }
       .offer-price .currency, .offer-price .dollars { font-size: 25px; }
-      .scroll-cue { font-size: 10.5px; padding: 4px 10px; }
     }
   </style>
 </head>
@@ -806,27 +643,11 @@
     </div>
   </header>
 
-  <!-- Responsive Grid Stage Shell: Left/Open Cell holds the Physical Ghost Focus Square; Right/Top Cell holds Order Card -->
+  <!-- Responsive Grid Stage Shell: Unobstructed Physical Ghost Focus Square + Parchment Order Card -->
   <main class="responsive-stage-shell" id="responsive-stage-shell">
     <div class="stage-open-cell" id="stage-open-cell">
-      <!-- Live Stage Narrative Pill -->
-      <div class="stage-caption" id="stage-caption" aria-live="polite">
-        <div class="stage-caption-kicker" id="stage-title">01 &middot; Punctured &amp; Plug Ejected</div>
-        <p class="stage-caption-text" id="stage-desc">
-          The stainless opener plunges, twists 360&deg;, and flicks the core plug onto the planks.
-        </p>
-      </div>
-
-      <!-- Responsive Container-Query Ghost Stage Slot -->
       <div class="ghost-stage-slot" id="ghost-stage-slot">
-        <div class="ghost-focus-square" id="ghost-focus-square" aria-hidden="true">
-          <span class="ghost-focus-tag">3D Focus Zone</span>
-        </div>
-      </div>
-
-      <!-- Gentle Action Prompt -->
-      <div class="scroll-cue" id="scroll-cue">
-        <span>Click BUY to begin the interactive 3D order ritual</span>
+        <div class="ghost-focus-square" id="ghost-focus-square" aria-hidden="true"></div>
       </div>
     </div>
 
@@ -841,7 +662,7 @@
 
       <section class="parchment-card">
         <div class="tab-panel active" id="panel-order" role="tabpanel">
-          <!-- WORKFLOW STEP 0: CHOOSE PLAN (EXACT HERO MOCKUP) -->
+          <!-- WORKFLOW STEP 0: CHOOSE PLAN -->
           <div class="wf-step active" id="wf-step-0">
             <div class="offer-block">
               <h2 class="offer-title">One time order</h2>
@@ -862,11 +683,11 @@
           <!-- WORKFLOW STEP 1: HARVEST & POKE WITH OPENER TOOL -->
           <div class="wf-step" id="wf-step-1">
             <div class="wf-progress">
-              <span class="wf-badge">Step 1 of 4 &middot; Opener Tool</span>
+              <span class="wf-badge">Step 1 of 4 &middot; Fresh Harvest</span>
               <div class="wf-dots"><span class="wf-dot done"></span><span class="wf-dot"></span><span class="wf-dot"></span><span class="wf-dot"></span></div>
             </div>
             <h3 class="wf-heading" id="wf-plan-name">One time order</h3>
-            <p class="wf-sub">Coconut drops &amp; stainless opener twists open a fresh center hole, ejecting the core plug.</p>
+            <p class="wf-sub">A young green coconut drops from the palm &amp; our stainless opener pierces a clean center bore.</p>
             <div class="wf-row">
               <span><strong>Qty</strong> (6 &times; 32 oz)</span>
               <div class="wf-stepper">
@@ -878,18 +699,18 @@
             </div>
             <div class="wf-actions">
               <button class="wf-back-btn" data-go-step="0">&larr; Plans</button>
-              <button class="wf-next-btn" data-go-step="2">Drain into Jar &rarr;</button>
+              <button class="wf-next-btn" data-go-step="2">Delivery Details &rarr;</button>
             </div>
           </div>
 
           <!-- WORKFLOW STEP 2: DELIVERY DETAILS -> COCONUT DRAINS INTO PITCHER -->
           <div class="wf-step" id="wf-step-2">
             <div class="wf-progress">
-              <span class="wf-badge">Step 2 of 4 &middot; Fresh Drain</span>
+              <span class="wf-badge">Step 2 of 4 &middot; Pure Drain</span>
               <div class="wf-dots"><span class="wf-dot done"></span><span class="wf-dot done"></span><span class="wf-dot"></span><span class="wf-dot"></span></div>
             </div>
             <h3 class="wf-heading">Delivery Details</h3>
-            <p class="wf-sub">Pierced coconut drains pure chilled water straight into the brushed steel pitcher.</p>
+            <p class="wf-sub">Raw coconut water drains directly into chilled brushed 304 stainless steel.</p>
             <div class="wf-field">
               <label for="wf-name">Full Name</label>
               <input id="wf-name" type="text" placeholder="Alex Rivera" value="Alex Rivera" />
@@ -904,18 +725,18 @@
             </div>
             <div class="wf-actions">
               <button class="wf-back-btn" data-go-step="1">&larr; Back</button>
-              <button class="wf-next-btn" data-go-step="3">Taste &amp; Review &rarr;</button>
+              <button class="wf-next-btn" data-go-step="3">Review Order &rarr;</button>
             </div>
           </div>
 
           <!-- WORKFLOW STEP 3: REVIEW ORDER -> PITCHER FILLS LITTLE CUP -->
           <div class="wf-step" id="wf-step-3">
             <div class="wf-progress">
-              <span class="wf-badge">Step 3 of 4 &middot; Tasting Cup</span>
+              <span class="wf-badge">Step 3 of 4 &middot; Quality Taste</span>
               <div class="wf-dots"><span class="wf-dot done"></span><span class="wf-dot done"></span><span class="wf-dot done"></span><span class="wf-dot"></span></div>
             </div>
             <h3 class="wf-heading">Review Your Harvest</h3>
-            <p class="wf-sub">Brushed steel pitcher pours a crisp tasting check into the little cup.</p>
+            <p class="wf-sub">Every batch is tasted crisp and cold before sealing your Ball&reg; glass jars.</p>
             <div class="wf-summary-line"><span>Plan</span><strong id="wf-sum-plan">One time order</strong></div>
             <div class="wf-summary-line"><span>Quantity</span><strong id="wf-sum-qty">1 &times; 6 Jars</strong></div>
             <div class="wf-summary-line"><span>Chilled Drop</span><strong id="wf-sum-day">Tuesday AM</strong></div>
@@ -923,7 +744,7 @@
             <div class="wf-summary-line total"><span>Total</span><span id="wf-sum-total">$99.99</span></div>
             <div class="wf-actions">
               <button class="wf-back-btn" data-go-step="2">&larr; Back</button>
-              <button class="wf-next-btn" data-go-step="4">Confirm &amp; Fill Jar &rarr;</button>
+              <button class="wf-next-btn" data-go-step="4">Confirm Order &rarr;</button>
             </div>
           </div>
 
@@ -936,10 +757,10 @@
             <div class="wf-check-circle">&#10003;</div>
             <h3 class="wf-heading">Order Confirmed!</h3>
             <p class="wf-sub" id="wf-confirm-copy">
-              Pitcher turns around, fills your Wide Mouth Ball&reg; Mason Jar, and seals it fresh.
+              Your Wide Mouth Ball&reg; Mason Jar is filled fresh and sealed chilled for delivery.
             </p>
             <div class="wf-actions">
-              <button class="wf-back-btn" id="wf-replay-btn">&#8635; Replay</button>
+              <button class="wf-back-btn" data-go-step="3">&larr; Review</button>
               <button class="wf-next-btn" data-go-step="0">New Order</button>
             </div>
           </div>
@@ -948,7 +769,7 @@
         <div class="tab-panel" id="panel-product" role="tabpanel">
           <h2 class="info-heading">Raw Young Coconut Water</h2>
           <p class="info-copy">
-            Hand-harvested at peak green sweetness, punctured cleanly with our stainless steel T-opener, drained
+            Hand-harvested at peak green sweetness, opened cleanly with our stainless steel T-opener, drained
             into brushed 304 steel, tasted, and sealed chilled in reusable <strong>Ball&reg; Wide Mouth Mason Jars</strong>.
           </p>
           <ul class="info-list">
@@ -956,16 +777,16 @@
             <li>No added sugar, preservatives, or plastic contact</li>
             <li>6 &times; 32 oz chilled glass jars per curated drop</li>
           </ul>
-          <button class="inline-cta" id="cta-watch-process">Start Interactive 3D Order &rarr;</button>
+          <button class="inline-cta" id="cta-watch-process">Order Fresh Harvest &rarr;</button>
         </div>
 
         <div class="tab-panel" id="panel-about" role="tabpanel">
           <h2 class="info-heading">Grove to Glass Ritual</h2>
           <p class="info-copy">
             Born from coastal family groves, <strong>Source of Coco</strong> honors the untouched purity of young
-            green coconuts. Click <strong>BUY</strong> to watch each real-world harvest step unfold inside the responsive 3D stage.
+            green coconuts — harvested by hand and bottled cold straight from the grove.
           </p>
-          <button class="inline-cta" id="cta-inspect-3d">Inspect Scene in 360&deg; 3D &rarr;</button>
+          <button class="inline-cta" data-switch-tab="order">Explore Plans &rarr;</button>
         </div>
 
         <div class="tab-panel" id="panel-support" role="tabpanel">
@@ -981,23 +802,6 @@
     </aside>
   </main>
 
-  <!-- 360° Free Orbit Banner -->
-  <div class="orbit-banner" id="orbit-banner">
-    <span>360&deg; Inspect Active &middot; Drag to Rotate &middot; Scroll to Zoom</span>
-    <button id="orbit-reset-btn" class="orbit-banner-btn">Reset View</button>
-  </div>
-
-  <!-- Interactive Bottom Dock -->
-  <div class="bottom-dock" id="bottom-dock" role="region" aria-label="3D Harvest Controls">
-    <div class="stage-pills" id="stage-pills"></div>
-    <div class="dock-actions">
-      <button class="dock-btn" id="autoplay-btn" title="Auto-play full 3D ritual"><span class="dock-icon" id="autoplay-icon">&#9654;</span><span id="autoplay-label">Play</span></button>
-      <button class="dock-btn" id="orbit-btn" title="Toggle 360° camera inspect"><span class="dock-icon">&#10227;</span><span id="orbit-label">360&deg;</span></button>
-      <button class="dock-btn" id="focus-guide-btn" title="Preview responsive 3D Focus Square"><span class="dock-icon">&#9634;</span><span class="dock-label-opt">Focus</span></button>
-      <button class="dock-btn active" id="sound-btn" title="Toggle procedural spatial foley audio"><span class="dock-icon" id="sound-icon">&#128266;</span></button>
-    </div>
-  </div>
-
   <!-- Slide-Over Menu Drawer -->
   <div class="drawer-backdrop" id="drawer-backdrop"></div>
   <nav class="menu-drawer" id="menu-drawer" aria-label="Site menu">
@@ -1006,15 +810,14 @@
       <button class="drawer-close" id="drawer-close">&times;</button>
     </div>
     <div class="drawer-links">
-      <button class="drawer-link" data-drawer-step="0">Hero &amp; Choose Plan</button>
-      <button class="drawer-link" data-drawer-step="1">01 &middot; Drop &amp; Poke with Tool</button>
-      <button class="drawer-link" data-drawer-step="2">02 &middot; Drain into Aluminum Jar</button>
-      <button class="drawer-link" data-drawer-step="3">03 &middot; Pour into Little Cup</button>
-      <button class="drawer-link" data-drawer-step="4">04 &middot; Turn &amp; Fill Ball Mason Jar</button>
+      <button class="drawer-link" data-drawer-tab="order">Order &amp; Subscriptions</button>
+      <button class="drawer-link" data-drawer-tab="product">Our Raw Coconut Water</button>
+      <button class="drawer-link" data-drawer-tab="about">Grove to Glass Story</button>
+      <button class="drawer-link" data-drawer-tab="support">Delivery &amp; Support</button>
     </div>
     <div class="drawer-footer">
-      <button class="drawer-action-btn" id="drawer-orbit-toggle">Toggle 360&deg; Free Orbit</button>
-      <p class="drawer-note">Each 3D harvest step advances automatically as you complete your order.</p>
+      <button class="drawer-action-btn" id="drawer-sound-toggle">Ambient Audio: On</button>
+      <p class="drawer-note">Select a plan to experience each fresh harvest step live as you place your order.</p>
     </div>
   </nav>
 
@@ -1128,6 +931,10 @@
     // =========================================================================
     // 2. AAA 4-PASS WEBGL2 ENGINE (SHADOWS, HDR FBO, REFRACTION, AGX POST-FX)
     // =========================================================================
+    const urlParams = new URLSearchParams(window.location.search);
+    const isCaptureMode = urlParams.get('capture') === '1';
+    if (isCaptureMode) document.body.classList.add('capture-mode');
+
     const canvas = document.getElementById('scene-canvas');
     const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
     if (!gl) {
@@ -1166,7 +973,7 @@
       void main() {}`
     );
 
-    // --- STARTUP BAKE SHADER: ULTRA-DETAILED 360° SHALLOW-DOF TROPICAL PLANTATION PANORAMA (RUNS ONCE!) ---
+    // --- STARTUP BAKE SHADER: PHOTOREALISTIC GOLDEN-HOUR COASTAL TROPICAL SKY & DISTANT GROVE HORIZON (RUNS ONCE!) ---
     const skyBakeProg = createProgram(
       `#version 300 es
       const vec2 POS[3] = vec2[](vec2(-1.0,-1.0), vec2(3.0,-1.0), vec2(-1.0,3.0));
@@ -1196,101 +1003,76 @@
       }
       float fbm2(vec2 p) {
         float s = 0.0, a = 0.5;
-        for (int i = 0; i < 5; i++) { s += a * vnoise(p); p = p * 2.03 + vec2(7.1, 3.7); a *= 0.5; }
+        for (int i = 0; i < 5; i++) { s += a * vnoise(p); p = p * 2.04 + vec2(7.1, 3.7); a *= 0.5; }
         return s;
-      }
-      float angDiff(float a, float b) {
-        return atan(sin(a - b), cos(a - b));
       }
 
       void main() {
-        // Inverse of runtime envUV mapping: u in [0,1] -> az in [-PI, PI], v in [0,1] -> h = (v - 0.36) / 0.62
         float az = (vUv.x - 0.5) * TAU;
         float h = clamp((vUv.y - 0.36) / 0.62, -0.99, 0.99);
         float rHoriz = sqrt(max(0.0, 1.0 - h * h));
         vec3 dir = vec3(cos(az) * rHoriz, h, sin(az) * rHoriz);
-
-        // Seamless cylindrical coordinates so az = -PI/+PI has zero wrap seam in 360° Orbit mode!
-        vec2 cyl1 = vec2(cos(az) * 1.9 + sin(az) * 1.4 + 3.2, h * 4.0 + 1.1);
-        vec2 cyl2 = vec2(cos(az) * 4.2 - sin(az) * 3.1 + 7.4, h * 7.2 + 2.6);
-        float fol1 = fbm2(cyl1);
-        float fol2 = fbm2(cyl2);
-
-        // 1. Tropical plantation depth layers: bright overcast-golden sky openings + lush blurred jungle canopy
-        vec3 brightSky  = vec3(0.84, 0.87, 0.79);
-        vec3 canopyMid  = vec3(0.105, 0.168, 0.050);
-        vec3 sunlitLush = vec3(0.30, 0.37, 0.088);
-        vec3 deepJungle = vec3(0.026, 0.050, 0.015);
-        vec3 warmEarth  = vec3(0.062, 0.048, 0.028);
-
-        float skyGap = smoothstep(0.40, 0.77, fol1 * 0.76 + h * 0.56) * smoothstep(0.03, 0.42, h);
-        vec3 col = mix(deepJungle, canopyMid, smoothstep(-0.20, 0.24, h + (fol1 - 0.5) * 0.30));
-        col = mix(col, sunlitLush, smoothstep(0.45, 0.82, fol2) * smoothstep(-0.14, 0.36, h) * 0.78);
-        col = mix(col, brightSky, clamp(skyGap * 0.94, 0.0, 0.94));
-        col = mix(warmEarth, col, smoothstep(-0.36, -0.04, h));
-
-        // 2. 9 Photographic Shallow-DoF Curved Coconut Palm Trunks + Blurred Radiating Crowns (matching 536629923_1796314917227864.jpeg!)
-        const float TRUNK_AZ[9]   = float[](-2.15, -1.86, -1.72, -1.36, -1.04, -0.62, -0.15, 0.72, 1.92);
-        const float TRUNK_LEAN[9] = float[]( 0.20,  0.14, -0.13,  0.16, -0.18,  0.14, -0.16, 0.18, -0.20);
-        const float TRUNK_TOP[9]  = float[]( 0.48,  0.60,  0.52,  0.43,  0.54,  0.46,  0.50, 0.46,  0.51);
-        const float TRUNK_W[9]    = float[]( 0.038, 0.044, 0.028, 0.024, 0.032, 0.025, 0.030, 0.032, 0.036);
-
-        for (int i = 0; i < 9; i++) {
-          float topH = TRUNK_TOP[i];
-          float hc = clamp(h, -0.36, topH);
-          float curveAz = TRUNK_AZ[i] + TRUNK_LEAN[i] * hc + 0.13 * hc * hc * sign(TRUNK_LEAN[i]);
-          float dAz = angDiff(az, curveAz);
-          float w = TRUNK_W[i] * mix(1.26, 0.66, clamp((hc + 0.25) / (topH + 0.25), 0.0, 1.0));
-          float blur = w * 0.88 + 0.013;
-
-          vec2 cDelta = vec2(angDiff(az, TRUNK_AZ[i] + TRUNK_LEAN[i] * topH) * 1.15, (h - topH) * 1.62);
-          float cRad = length(cDelta);
-          float cAng = atan(cDelta.y, cDelta.x);
-          float frondLobed = 0.23 + 0.11 * sin(cAng * 7.0 + float(i) * 1.9) + 0.05 * cos(cAng * 13.0);
-          float crownMask = smoothstep(frondLobed + 0.12, frondLobed - 0.09, cRad) * smoothstep(-0.08, 0.12, h);
-          vec3 crownCol = mix(vec3(0.034, 0.064, 0.019), vec3(0.25, 0.32, 0.082), smoothstep(-0.10, 0.15, cDelta.x + cDelta.y));
-          col = mix(col, crownCol, crownMask * 0.84);
-
-          float inSpan = smoothstep(-0.38, -0.18, h) * (1.0 - smoothstep(topH - 0.05, topH + 0.06, h));
-          float tMask = smoothstep(w + blur, max(0.0, w - blur * 0.55), abs(dAz)) * inSpan;
-          float sideLit = smoothstep(-w, w * 0.85, dAz);
-          float barkRing = 0.91 + 0.09 * sin(h * 92.0 + float(i) * 3.1);
-          vec3 trunkCol = mix(vec3(0.095, 0.078, 0.055), vec3(0.40, 0.34, 0.24), sideLit) * barkRing;
-          col = mix(col, trunkCol, tMask * 0.80);
-        }
-
-        // 3. Creamy 85mm f/1.8 Optical Lens Aperture Bokeh Circles (integer-periodic in azimuth!)
-        for (int layer = 0; layer < 3; layer++) {
-          float scX = layer == 0 ? 20.0 : (layer == 1 ? 38.0 : 68.0);
-          float scY = layer == 0 ? 5.2  : (layer == 1 ? 9.8  : 17.5);
-          vec2 uv = vec2(vUv.x * scX, (h + 0.5) * scY);
-          vec2 cell = vec2(mod(floor(uv.x), scX), floor(uv.y));
-          vec2 f = fract(uv) - 0.5;
-          float r = hash21(cell + float(layer) * 31.7);
-          vec2 ctr = vec2(hash21(cell + 17.3) - 0.5, hash21(cell + 41.1) - 0.5) * 0.42;
-          float d = length((f - ctr) * vec2(1.0, 1.12));
-          float rad = layer == 0 ? 0.40 : (layer == 1 ? 0.34 : 0.26);
-          float disc = smoothstep(rad, rad * 0.38, d) * (0.74 + 0.26 * smoothstep(rad * 0.45, rad * 0.88, d));
-          disc *= smoothstep(0.54, 0.92, r);
-          float band = smoothstep(-0.08, 0.08, h) * (1.0 - smoothstep(0.48, 0.82, h));
-          vec3 bCol = layer == 0
-            ? vec3(0.62, 0.64, 0.46)
-            : (layer == 1 ? vec3(0.52, 0.56, 0.22) : vec3(0.76, 0.72, 0.42));
-          col += bCol * disc * band * (layer == 0 ? 0.34 : (layer == 1 ? 0.25 : 0.17));
-        }
-
-        // 4. Golden-Hour Atmospheric Sun Glow (upper-right)
-        vec3 sunDir = normalize(vec3(0.48, 0.44, -0.76));
+        vec3 sunDir = normalize(vec3(0.46, 0.38, -0.80));
         float sunAmt = max(dot(dir, sunDir), 0.0);
+
+        // 1. Vivid Golden-Hour Tropical Coastal Sky (rich Caribbean azure -> warm sunlight horizon!)
+        vec3 zenithCol   = vec3(0.11, 0.42, 0.84);
+        vec3 midSkyCol   = vec3(0.32, 0.68, 0.92);
+        vec3 horizonMist = vec3(0.96, 0.88, 0.72);
+        vec3 warmGold    = vec3(1.24, 0.96, 0.56);
+
+        vec3 sky = mix(horizonMist, midSkyCol, smoothstep(-0.01, 0.24, max(h, 0.0)));
+        sky = mix(sky, zenithCol, smoothstep(0.18, 0.78, max(h, 0.0)));
+        float horizSun = pow(sunAmt, 2.4) * exp(-abs(h - 0.05) * 4.8);
+        sky = mix(sky, warmGold, clamp(horizSun * 0.65, 0.0, 0.75));
+
+        // 2. Sculpted Sunlit Tropical Trade-Wind Cumulus Clouds
+        vec2 cProj = vec2(cos(az) * 2.2 + sin(az) * 1.4, sin(az) * 2.2 - cos(az) * 1.4) / (max(h, 0.05) + 0.34);
+        float cBase = fbm2(cProj * 1.45 + vec2(2.4, 5.1));
+        float cDetail = fbm2(cProj * 3.40 - vec2(4.2, 1.8));
+        float cShape = smoothstep(0.49, 0.76, cBase * 0.70 + cDetail * 0.30);
+        float cBand = smoothstep(0.03, 0.14, h) * (1.0 - smoothstep(0.55, 0.88, h));
+        float cMask = cShape * cBand * 0.86;
+        vec3 cloudShadow = vec3(0.42, 0.56, 0.72);
+        vec3 cloudLit    = vec3(1.24, 1.14, 0.96);
+        float cLight = clamp(0.28 + sunAmt * 0.68 + (cDetail - 0.44) * 0.72, 0.0, 1.0);
+        vec3 cloudCol = mix(cloudShadow, cloudLit, cLight);
+        sky = mix(sky, cloudCol, cMask);
+
+        // 3. Radiant Golden-Hour Sun Disc & Mie Halo
         float s4 = sunAmt * sunAmt; s4 *= s4;
-        col += vec3(0.60, 0.56, 0.38) * s4 * 0.32;
-        col += vec3(0.94, 0.90, 0.74) * (s4 * s4 * s4 * s4) * 0.24;
+        float s16 = s4 * s4 * s4 * s4;
+        sky += vec3(0.88, 0.70, 0.38) * s4 * 0.34;
+        sky += vec3(1.75, 1.48, 1.00) * s16 * 0.55;
+        sky += vec3(2.0, 1.85, 1.40) * smoothstep(0.9965, 0.9996, sunAmt) * 0.90;
+
+        // 4. Sparkling Turquoise Caribbean Coastal Sea right along horizon (h <= 0.015)
+        float seaMask = 1.0 - smoothstep(0.002, 0.018, h);
+        vec3 seaDeep = vec3(0.03, 0.24, 0.38);
+        vec3 seaTurq = vec3(0.08, 0.52, 0.58);
+        float seaWave = fbm2(vec2(cos(az) * 24.0 + sin(az) * 16.0, h * 120.0));
+        vec3 seaCol = mix(seaTurq, seaDeep, smoothstep(0.008, -0.10, h));
+        seaCol += vec3(1.10, 0.94, 0.58) * pow(sunAmt, 8.0) * (0.35 + 0.65 * seaWave) * 0.95;
+        seaCol = mix(seaCol, horizonMist * 0.94, smoothstep(-0.025, 0.014, h) * 0.42);
+        vec3 col = mix(sky, seaCol, seaMask);
+
+        // 5. Lush Sun-Dappled Tropical Coastal Treeline Silhouette on Distant Flanks (keeps turquoise sea open!)
+        float bayOpen = smoothstep(0.15, 0.95, abs(sin(az + 1.55)));
+        float ridge = -0.025 + (0.045 + 0.065 * bayOpen) * fbm2(vec2(cos(az) * 4.5 + 3.1, sin(az) * 4.5 + 1.9));
+        float hillMask = 1.0 - smoothstep(ridge - 0.014, ridge + 0.012, h);
+        vec3 hillCol = mix(vec3(0.06, 0.16, 0.06), vec3(0.18, 0.30, 0.10), fbm2(vec2(cos(az) * 12.0, h * 22.0)));
+        hillCol = mix(hillCol, vec3(0.32, 0.46, 0.38), 0.28);
+        col = mix(col, hillCol, hillMask * 0.92 * smoothstep(-0.18, -0.02, h + 0.14));
+
+        // 6. Rich Sun-Dappled Coastal Grove Ground Below Horizon
+        vec3 groveFloor = mix(vec3(0.07, 0.14, 0.04), vec3(0.22, 0.20, 0.11), fbm2(vec2(cos(az) * 6.0, h * 10.0)));
+        col = mix(groveFloor, col, smoothstep(-0.22, -0.04, h));
 
         fragColor = vec4(sqrt(clamp(col * 0.5, 0.0, 1.0)), 1.0);
       }`
     );
 
-    // --- PASS 2a RUNTIME SHADER: 3D PARALLAX 360° PLANTATION PANORAMA + LIVING CANOPY BREEZE ---
+    // --- PASS 2a RUNTIME SHADER: 3D PARALLAX 360° GOLDEN COASTAL SKY + LIVING CANOPY BREEZE ---
     const skyProg = createProgram(
       `#version 300 es
       const vec2 POS[3] = vec2[](vec2(-1.0,-1.0), vec2(3.0,-1.0), vec2(-1.0,3.0));
@@ -1306,19 +1088,17 @@
 
       void main() {
         vec3 dir = normalize(uCamFwd + uCamRight * (vNdc.x * uAspect * uTanHalfFov) + uCamUp * (vNdc.y * uTanHalfFov));
-        // Subtle 3D multi-depth camera translation parallax so the coconut grove shifts naturally as focus moves!
-        float parU = -uCamPos.x * 0.011;
-        float parV = -(uCamPos.y - 1.24) * 0.015;
+        float parU = -uCamPos.x * 0.008;
+        float parV = -(uCamPos.y - 1.24) * 0.010;
         float u = fract(atan(dir.z, dir.x) * 0.159154943 + 0.5 + parU);
         float v = clamp(dir.y * 0.62 + 0.36 + parV, 0.002, 0.998);
         vec3 packed = texture(uSkyEnv, vec2(u, v)).rgb;
-        float breeze = 1.0 + 0.016 * sin(dir.x * 5.2 + dir.y * 3.4 + uTime * 0.92)
-                           + 0.010 * cos(dir.x * 9.5 - dir.y * 6.0 - uTime * 0.64);
+        float breeze = 1.0 + 0.009 * sin(dir.x * 4.2 + dir.y * 2.8 + uTime * 0.55);
         fragColor = vec4(clamp(packed * breeze, 0.0, 1.0), 1.0);
       }`
     );
 
-    // --- PASS 2b & 3 SHADER: AAA COOK-TORRANCE PBR + ZERO-BIAS CONTACT AO + CANOPY GOBO + DEW + CUT-GLASS OPTICS ---
+    // --- PASS 2b & 3 SHADER: AAA COOK-TORRANCE PBR + 8-TAP VOGEL PCF + AERIAL PERSPECTIVE + DAMP WOOD + CUT-GLASS ---
     const pbrProg = createProgram(
       `#version 300 es
       layout(location = 0) in vec3 aPos;
@@ -1369,6 +1149,8 @@
       uniform int uUseTex;
       uniform int uUseNormTex;
       uniform int uReceiveShadows;
+      uniform int uHighQ;
+      uniform float uShadowRes;
       uniform sampler2D uTex;
       uniform sampler2D uNormTex;
       uniform sampler2D uShadowMap;
@@ -1397,10 +1179,10 @@
       // Animated Tropical Palm Canopy Gobo Light-Dappling (swaying sun patches & frond ribbons across scene)
       float sampleCanopyGobo(vec3 wp, float t) {
         vec2 p = wp.xz * 0.54 - SUN_DIR.xz * (wp.y * 0.48);
-        float w1 = sin(p.x * 2.15 + p.y * 1.45 + t * 0.58 + sin(p.y * 1.85 - t * 0.38) * 0.68);
-        float w2 = cos(p.x * 1.32 - p.y * 2.28 - t * 0.44 + cos(p.x * 1.65 + t * 0.32) * 0.58);
+        float w1 = sin(p.x * 2.15 + p.y * 1.45 + t * 0.48 + sin(p.y * 1.85 - t * 0.30) * 0.68);
+        float w2 = cos(p.x * 1.32 - p.y * 2.28 - t * 0.36 + cos(p.x * 1.65 + t * 0.26) * 0.58);
         float dapple = smoothstep(-0.46, 0.64, w1 * 0.56 + w2 * 0.44);
-        return mix(0.76, 1.12, dapple);
+        return mix(0.78, 1.13, dapple);
       }
 
       // Procedural Chilled Micro-Condensation Dew Beads (returns xy = droplet normal slope, z = droplet mask)
@@ -1418,7 +1200,7 @@
         return vec3(slope, mask);
       }
 
-      // 4-Tap Interleaved-Gradient-Noise Rotated Vogel-Disk PCF Soft Shadow
+      // Interleaved-Gradient-Noise Rotated Vogel-Disk PCF Soft Shadow (8-tap in AAA High-Q / Capture, 4-tap fast)
       float sampleShadowPCF(vec3 N) {
         vec3 proj = vLightPos.xyz / vLightPos.w * 0.5 + 0.5;
         if (proj.x < 0.003 || proj.x > 0.997 || proj.y < 0.003 || proj.y > 0.997 || proj.z > 0.999) return 1.0;
@@ -1426,27 +1208,46 @@
         float ign = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
         float rot = ign * 6.2831853;
         float cr = cos(rot), sr = sin(rot);
-        mat2 R2 = mat2(cr, sr, -sr, cr) * (2.2 / 768.0);
-        const vec2 VOGEL[4] = vec2[](
-          vec2( 0.3535,  0.0000),
-          vec2(-0.4519,  0.4090),
-          vec2( 0.0725, -0.7875),
-          vec2( 0.6420,  0.6920)
-        );
-        float bias = max(0.0062 * (1.0 - dot(N, SUN_DIR)), 0.0026);
+        float filterRad = (uHighQ == 1 ? 2.8 : 2.2) / max(uShadowRes, 512.0);
+        mat2 R2 = mat2(cr, sr, -sr, cr) * filterRad;
+        float bias = max(0.0052 * (1.0 - dot(N, SUN_DIR)), 0.0022);
         float lit = 0.0;
-        for (int i = 0; i < 4; i++) {
-          lit += (proj.z - bias <= texture(uShadowMap, proj.xy + R2 * VOGEL[i]).r) ? 1.0 : 0.0;
+
+        if (uHighQ == 1) {
+          const vec2 VOGEL8[8] = vec2[](
+            vec2( 0.2500,  0.0000),
+            vec2(-0.3195,  0.2892),
+            vec2( 0.0513, -0.5568),
+            vec2( 0.4539,  0.4893),
+            vec2(-0.7460, -0.0982),
+            vec2( 0.5944, -0.5795),
+            vec2(-0.0884,  0.8966),
+            vec2(-0.5625, -0.7852)
+          );
+          for (int i = 0; i < 8; i++) {
+            lit += (proj.z - bias <= texture(uShadowMap, proj.xy + R2 * VOGEL8[i]).r) ? 1.0 : 0.0;
+          }
+          return lit * 0.125;
+        } else {
+          const vec2 VOGEL4[4] = vec2[](
+            vec2( 0.3535,  0.0000),
+            vec2(-0.4519,  0.4090),
+            vec2( 0.0725, -0.7875),
+            vec2( 0.6420,  0.6920)
+          );
+          for (int i = 0; i < 4; i++) {
+            lit += (proj.z - bias <= texture(uShadowMap, proj.xy + R2 * VOGEL4[i]).r) ? 1.0 : 0.0;
+          }
+          return lit * 0.25;
         }
-        return lit * 0.25;
       }
 
-      // High-Contrast Grazing Studio-Tropical IBL (crisp side highlight columns on steel & glass — ZERO milky front wash!)
+      // High-Contrast Grazing Golden-Coastal Studio-Tropical IBL (matched to azure-to-apricot sky + sunlit canopy!)
       vec3 sampleTropicalIBL(vec3 R, float rough) {
         float h = R.y;
-        vec3 env = mix(vec3(0.06, 0.044, 0.026), vec3(0.055, 0.085, 0.036), smoothstep(-0.40, 0.0, h));
-        env = mix(env, vec3(0.18, 0.23, 0.13), smoothstep(0.0, 0.32, h));
-        env = mix(env, vec3(0.82, 0.86, 0.80), smoothstep(0.28, 0.78, h));
+        vec3 env = mix(vec3(0.08, 0.06, 0.036), vec3(0.085, 0.14, 0.055), smoothstep(-0.40, 0.0, h));
+        env = mix(env, vec3(0.32, 0.44, 0.38), smoothstep(0.0, 0.26, h));
+        env = mix(env, vec3(0.74, 0.88, 0.96), smoothstep(0.24, 0.78, h));
 
         vec2 rxz = R.xz / max(length(R.xz), 0.15);
         float s1 = max(dot(rxz, vec2( 0.86, 0.51)), 0.0);
@@ -1460,15 +1261,15 @@
         float studioStrip2 = mix(s2Sharp, s2_4, rough);
         float darkCore     = mix(dc * dc * dc * dc, dc * dc, rough);
 
-        env *= mix(1.0, 0.34, darkCore * (1.0 - rough * 0.45));
-        env += vec3(1.05, 1.06, 1.00) * studioStrip1 * (1.0 - rough * 0.55);
-        env += vec3(0.86, 0.92, 0.94) * studioStrip2 * (1.0 - rough * 0.55) * 0.85;
+        env *= mix(1.0, 0.36, darkCore * (1.0 - rough * 0.45));
+        env += vec3(1.12, 1.08, 0.96) * studioStrip1 * (1.0 - rough * 0.55);
+        env += vec3(0.84, 0.94, 1.02) * studioStrip2 * (1.0 - rough * 0.55) * 0.88;
 
         float gloss = (1.0 - rough) * (1.0 - rough);
         float sunD = max(dot(R, SUN_DIR), 0.0);
         float sun4 = sunD * sunD; sun4 *= sun4;
         float sun16 = sun4 * sun4; sun16 *= sun16;
-        env += vec3(1.55, 1.46, 1.24) * (sun16 * sun16 * sun16) * gloss * 1.35;
+        env += vec3(1.65, 1.50, 1.22) * (sun16 * sun16 * sun16) * gloss * 1.42;
         return env;
       }
 
@@ -1701,7 +1502,7 @@
 
         float shadowVis = (uReceiveShadows == 1) ? sampleShadowPCF(geomN) : 1.0;
 
-        // ANALYTICAL MULTI-OCCLUDER ZERO-BIAS CONTACT AO + SOFT SUN PENUMBRA + PLANK-SEAM CREVICE AO!
+        // ANALYTICAL MULTI-OCCLUDER ZERO-BIAS CONTACT AO + SOFT SUN PENUMBRA + PLANK-SEAM CREVICE AO + DAMP WOOD RING!
         if (uReceiveShadows == 1 && uMatMode == 0 && geomN.y > 0.45 && vWorldPos.y > -0.06 && vWorldPos.y < 0.04) {
           float upMask = smoothstep(0.45, 0.85, geomN.y);
           float maxContactAO = 0.0;
@@ -1731,6 +1532,14 @@
           ao *= (1.0 - maxContactAO * upMask);
           shadowVis *= (1.0 - maxContactSun * upMask);
 
+          // Organic damp condensation ring on timber beneath the chilled Ball Mason jar
+          if (uJarFill > 0.08) {
+            float jr = length(vWorldPos.xz - uJarPos.xz);
+            float dampRing = smoothstep(0.32, 0.44, jr) * (1.0 - smoothstep(0.46, 0.60, jr)) * smoothstep(0.08, 0.55, uJarFill);
+            albedo *= mix(1.0, 0.78, dampRing * upMask);
+            rough = mix(rough, 0.28, dampRing * upMask * 0.85);
+          }
+
           // Deep hand-beveled longitudinal plank-seam crevice AO across the 4 slab joints
           const float SEAMS[4] = float[](-2.003, -0.701, 0.701, 1.983);
           float minSeam = 10.0;
@@ -1748,9 +1557,9 @@
         float k = (rough + 1.0) * (rough + 1.0) * 0.125;
 
         vec3 L1 = SUN_DIR;
-        vec3 C1 = vec3(1.94, 1.79, 1.52) * canopyGobo;
+        vec3 C1 = vec3(1.98, 1.82, 1.54) * canopyGobo;
         vec3 L2 = normalize(vec3(-0.68, 0.38, 0.42));
-        vec3 C2 = vec3(0.42, 0.46, 0.40);
+        vec3 C2 = vec3(0.44, 0.50, 0.46);
 
         vec3 Lo = vec3(0.0);
         for (int i = 0; i < 2; i++) {
@@ -1775,11 +1584,11 @@
           float bl = clamp(dot(V, normalize(-L1 + N * 0.35)), 0.0, 1.0);
           float backLight = bl * bl * bl;
           float wrap = max(0.0, (dot(N, L1) + 0.48) / 1.48);
-          Lo += albedo * vec3(0.62, 0.78, 0.15) * (backLight * 0.72 + wrap * 0.22) * uSSS * mix(0.45, 1.0, shadowVis) * canopyGobo;
+          Lo += albedo * vec3(0.66, 0.82, 0.16) * (backLight * 0.78 + wrap * 0.24) * uSSS * mix(0.45, 1.0, shadowVis) * canopyGobo;
         }
 
         vec3 envSpec = sampleTropicalIBL(R, rough);
-        vec3 envDiff = mix(vec3(0.11, 0.085, 0.060), vec3(0.38, 0.42, 0.32), N.y * 0.5 + 0.5);
+        vec3 envDiff = mix(vec3(0.11, 0.09, 0.062), vec3(0.42, 0.48, 0.42), N.y * 0.5 + 0.5);
         vec3 Fenv = F_SchlickRoughness(NdotV, F0, rough);
         float envSpecWeight = mix((1.0 - rough) * (1.0 - rough) * 0.58, 1.08, metal);
         vec3 ambient = ((1.0 - Fenv) * (1.0 - metal) * albedo * envDiff * 0.88 + envSpec * Fenv * envSpecWeight) * ao;
@@ -1795,6 +1604,15 @@
           float cf = 0.5 + 0.5 * sin(cd.x * 28.0 + uTime * 2.2 + sin(cd.y * 20.0)) * cos(cd.y * 26.0 - uTime * 1.8);
           float caustFil = cf * cf * sqrt(cf);
           color += vec3(0.76, 0.78, 0.60) * ringFocus * (0.25 + caustFil * 0.75) * smoothstep(0.04, 0.65, uJarFill) * max(shadowVis, 0.35);
+        }
+
+        // Physically-Based Golden-Hour Coastal Aerial Perspective Haze (subtle distance depth starting beyond 13.5m!)
+        float distCam = length(vWorldPos - uCamPos);
+        if (distCam > 13.5) {
+          float fogAmt = clamp(1.0 - exp(-(distCam - 13.5) * 0.028), 0.0, 0.34);
+          float sunScat = max(dot(-V, SUN_DIR), 0.0);
+          vec3 hazeCol = mix(vec3(0.36, 0.56, 0.66), vec3(0.98, 0.86, 0.64), 0.32 + 0.68 * sunScat * sunScat);
+          color = mix(color, hazeCol, fogAmt);
         }
 
         fragColor = vec4(packHDR(color), alpha);
@@ -1917,16 +1735,16 @@
         float sunDist2 = dot(toSun * vec2(1.15, 0.92), toSun * vec2(1.15, 0.92));
         float shafts = 0.5 + 0.5 * sin((toSun.x * 7.5 - toSun.y * 5.2) + uTime * 0.22);
         float rayFalloff = (1.0 / (1.0 + sunDist2 * 3.2)) * smoothstep(0.18, 0.92, vUv.y);
-        col += vec3(0.42, 0.36, 0.20) * rayFalloff * (0.38 + 0.62 * shafts * shafts) * 0.17;
+        col += vec3(0.46, 0.38, 0.22) * rayFalloff * (0.38 + 0.62 * shafts * shafts) * 0.15;
 
-        col = agxPunchy(col * 1.18);
+        col = agxPunchy(col * 1.15);
 
         vec2 vp = vUv * 2.0 - 1.0;
-        float vig = 1.0 - dot(vp * vec2(0.50, 0.40), vp * vec2(0.50, 0.40)) * 0.28;
-        col *= clamp(vig, 0.77, 1.0);
+        float vig = 1.0 - dot(vp * vec2(0.48, 0.38), vp * vec2(0.48, 0.38)) * 0.24;
+        col *= clamp(vig, 0.80, 1.0);
 
         float ign = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
-        col += (ign - 0.5) * 0.007;
+        col += (ign - 0.5) * 0.006;
 
         fragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
       }`
@@ -1972,6 +1790,8 @@
       useTex: gl.getUniformLocation(pbrProg, 'uUseTex'),
       useNormTex: gl.getUniformLocation(pbrProg, 'uUseNormTex'),
       recvShadows: gl.getUniformLocation(pbrProg, 'uReceiveShadows'),
+      highQ: gl.getUniformLocation(pbrProg, 'uHighQ'),
+      shadowRes: gl.getUniformLocation(pbrProg, 'uShadowRes'),
       tex: gl.getUniformLocation(pbrProg, 'uTex'),
       normTex: gl.getUniformLocation(pbrProg, 'uNormTex'),
       shadowMap: gl.getUniformLocation(pbrProg, 'uShadowMap'),
@@ -1986,12 +1806,12 @@
     };
     const emptyVao = gl.createVertexArray();
 
-    // ---- ONE-TIME BAKE OF 1024x512 360° SHALLOW-DOF TROPICAL PLANTATION ENVIRONMENT TEXTURE ----
+    // ---- ONE-TIME BAKE OF 1536x768 360° GOLDEN-HOUR COASTAL TROPICAL SKY ENVIRONMENT TEXTURE ----
     const texSkyEnv = gl.createTexture();
     let fastGPU = true;
     {
       const tBake0 = performance.now();
-      const envW = 1024, envH = 512;
+      const envW = isCaptureMode ? 1536 : 1024, envH = isCaptureMode ? 768 : 512;
       gl.bindTexture(gl.TEXTURE_2D, texSkyEnv);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, envW, envH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
@@ -2019,9 +1839,10 @@
       gl.deleteFramebuffer(bakeFBO);
       gl.deleteProgram(skyBakeProg);
     }
+    const highQ = fastGPU || isCaptureMode;
 
-    // ---- 4-PASS FRAMEBUFFER OBJECTS (SHADOW 768x768 + HARDWARE 4x MSAA FBO + OPAQUE FBO + POST FBO) ----
-    const SHADOW_RES = 768;
+    // ---- 4-PASS FRAMEBUFFER OBJECTS (SHADOW 1536 GPU / 1024 CAPTURE / 768 FAST + MSAA + OPAQUE + POST) ----
+    const SHADOW_RES = fastGPU ? 1536 : (isCaptureMode ? 1024 : 768);
     const shadowFBO = gl.createFramebuffer();
     const shadowDepthTex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, shadowDepthTex);
@@ -2132,11 +1953,11 @@
       gl.bindTexture(gl.TEXTURE_2D, t);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
       gl.generateMipmap(gl.TEXTURE_2D);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, fastGPU ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR_MIPMAP_NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, highQ ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR_MIPMAP_NEAREST);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, clampT ? gl.CLAMP_TO_EDGE : gl.REPEAT);
-      if (fastGPU && anisoExt) gl.texParameterf(gl.TEXTURE_2D, anisoExt.TEXTURE_MAX_ANISOTROPY_EXT, maxAniso);
+      if (highQ && anisoExt) gl.texParameterf(gl.TEXTURE_2D, anisoExt.TEXTURE_MAX_ANISOTROPY_EXT, maxAniso);
       return t;
     }
     // Convert float heightfield + roughness + AO into packed RGBA tangent-normal texture (RG=NormalXY, B=Rough/Mask, A=AO)
@@ -2398,6 +2219,130 @@
       };
     })();
 
+    // 3e. Ringed Coconut Palm Bark (256x512 Horizontal Leaf-Scar Rings, Fissures & Sun-Weathered Silver-Taupe Fibers)
+    const { texBark, texBarkNorm } = (() => {
+      const w = 256, h = 512, c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d'), img = ctx.createImageData(w, h);
+      const hArr = new Float32Array(w * h), rArr = new Float32Array(w * h), aArr = new Float32Array(w * h);
+      const f1 = makeFbm(419), f2 = makeFbm(541);
+      for (let y = 0; y < h; y++) {
+        const v = y / h;
+        for (let x = 0; x < w; x++) {
+          const u = x / w, ang = u * Math.PI * 2;
+          const ringPhase = v * 26.0 * Math.PI * 2 + Math.sin(ang) * 1.1 + f1(Math.cos(ang) * 2.4 + 3.0, v * 8.0, 3) * 2.2;
+          const ringRidge = Math.pow(0.5 + 0.5 * Math.sin(ringPhase), 1.6);
+          const ringGroove = Math.pow(Math.max(0, -Math.sin(ringPhase)), 2.2);
+          const fissure = f2(Math.cos(ang) * 22.0 + 7.2, v * 14.0 + Math.sin(ang) * 22.0, 4);
+          const lichen = smoothstep(0.62, 0.84, f1(Math.cos(ang) * 4.5 + 1.1, v * 6.0 + 4.3, 3));
+
+          let r = 118 + ringRidge * 38 - ringGroove * 44 + (fissure - 0.5) * 34;
+          let g = 104 + ringRidge * 32 - ringGroove * 40 + (fissure - 0.5) * 28 + lichen * 18;
+          let b = 86  + ringRidge * 26 - ringGroove * 34 + (fissure - 0.5) * 22 - lichen * 6;
+          const i = y * w + x, idx = i * 4;
+          img.data[idx] = clamp(r, 0, 255);
+          img.data[idx + 1] = clamp(g, 0, 255);
+          img.data[idx + 2] = clamp(b, 0, 255);
+          img.data[idx + 3] = 255;
+
+          hArr[i] = ringRidge * 0.65 - ringGroove * 0.55 + fissure * 0.35;
+          rArr[i] = clamp(0.84 + ringGroove * 0.12 - lichen * 0.06, 0.72, 0.98);
+          aArr[i] = clamp(1.0 - ringGroove * 0.52 - (1.0 - fissure) * 0.22, 0.28, 1.0);
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+      return {
+        texBark: uploadCanvasTex(c, false),
+        texBarkNorm: uploadPackedNormalTex(w, h, hArr, rArr, aArr, 3.6, false),
+      };
+    })();
+
+    // 3f. Broad Glossy Tropical Banana Leaf (256x512 Golden Midrib + Transverse Parallel Venation)
+    const { texBananaLeaf, texBananaNorm } = (() => {
+      const w = 256, h = 512, c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d'), img = ctx.createImageData(w, h);
+      const hArr = new Float32Array(w * h), rArr = new Float32Array(w * h), aArr = new Float32Array(w * h);
+      const f1 = makeFbm(613);
+      for (let y = 0; y < h; y++) {
+        const v = y / h;
+        for (let x = 0; x < w; x++) {
+          const u = x / w;
+          const midDist = Math.abs(u - 0.5) * 2.0;
+          const midRib = Math.exp(-midDist * midDist * 90.0);
+          // Transverse veins sweeping outward & slightly forward from midrib
+          const veinCoord = v * 92.0 - midDist * 14.0;
+          const vein = (0.5 + 0.5 * Math.sin(veinCoord * Math.PI * 2)) * (1.0 - midRib);
+          const mottle = f1(u * 5.0 + 1.4, v * 7.0 + 3.2, 3);
+
+          let r = lerp(44, 152, midRib) + (mottle - 0.5) * 24 + vein * 12 + v * 16;
+          let g = lerp(104, 186, midRib) + (mottle - 0.5) * 32 + vein * 20 + v * 18;
+          let b = lerp(30, 68, midRib) + (mottle - 0.5) * 14 + vein * 6;
+          // Sun-kissed marginal edge tint
+          const margin = smoothstep(0.84, 1.0, midDist);
+          r = lerp(r, 112, margin * 0.32); g = lerp(g, 134, margin * 0.25);
+
+          const i = y * w + x, idx = i * 4;
+          img.data[idx] = clamp(r, 0, 255);
+          img.data[idx + 1] = clamp(g, 0, 255);
+          img.data[idx + 2] = clamp(b, 0, 255);
+          img.data[idx + 3] = 255;
+
+          hArr[i] = midRib * 0.95 + vein * 0.22 + mottle * 0.08;
+          rArr[i] = clamp(0.40 - midRib * 0.08 + (1.0 - vein) * 0.10, 0.28, 0.62);
+          aArr[i] = clamp(0.84 + midRib * 0.14 + vein * 0.10, 0.72, 1.0);
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+      return {
+        texBananaLeaf: uploadCanvasTex(c, true),
+        texBananaNorm: uploadPackedNormalTex(w, h, hArr, rArr, aArr, 2.4, true),
+      };
+    })();
+
+    // 3g. Sunlit Coastal Tropical Grove Earth, Warm Sand & Lush Grass Tufts (512x512 100% Seamless Torus-Periodic!)
+    const { texGround, texGroundNorm } = (() => {
+      const sz = 512, c = document.createElement('canvas');
+      c.width = sz; c.height = sz;
+      const ctx = c.getContext('2d'), img = ctx.createImageData(sz, sz);
+      const hArr = new Float32Array(sz * sz), rArr = new Float32Array(sz * sz), aArr = new Float32Array(sz * sz);
+      const f1 = makeFbm(733), f2 = makeFbm(857), f3 = makeFbm(971);
+      const TAU = Math.PI * 2;
+      for (let y = 0; y < sz; y++) {
+        const v = y / sz, cv = Math.cos(v * TAU), sv = Math.sin(v * TAU);
+        for (let x = 0; x < sz; x++) {
+          const u = x / sz, cu = Math.cos(u * TAU), su = Math.sin(u * TAU);
+          const p1x = cu * 1.4 + sv * 0.9 + 4.2, p1y = su * 1.4 + cv * 0.9 + 3.1;
+          const p2x = cu * 5.8 - cv * 4.2 + 8.5, p2y = su * 5.8 + sv * 4.2 + 6.4;
+          const p3x = cu * 12.0 + sv * 10.0 + 2.1, p3y = su * 12.0 - cv * 10.0 + 9.3;
+          const grassPatch = smoothstep(0.38, 0.68, f1(p1x, p1y, 4));
+          const blade = f2(p2x, p2y, 3);
+          const grit = f3(p3x, p3y, 3);
+          const litter = smoothstep(0.68, 0.86, f2(p2x * 0.7 + 3.0, p2y * 0.7 + 5.0, 3));
+
+          // Warm golden-coastal sandy loam vs rich tropical meadow grass
+          let r = lerp(156, 56, grassPatch) + (blade - 0.5) * 28 + (grit - 0.5) * 16 + litter * 30;
+          let g = lerp(134, 96, grassPatch) + (blade - 0.5) * 32 + (grit - 0.5) * 14 + litter * 12;
+          let b = lerp(96, 32, grassPatch) + (blade - 0.5) * 16 + (grit - 0.5) * 10 - litter * 8;
+
+          const i = y * sz + x, idx = i * 4;
+          img.data[idx] = clamp(r, 0, 255);
+          img.data[idx + 1] = clamp(g, 0, 255);
+          img.data[idx + 2] = clamp(b, 0, 255);
+          img.data[idx + 3] = 255;
+
+          hArr[i] = grassPatch * 0.35 + blade * 0.42 + grit * 0.22;
+          rArr[i] = clamp(0.86 + (1.0 - grassPatch) * 0.08, 0.78, 0.98);
+          aArr[i] = clamp(0.75 + blade * 0.25 - litter * 0.14, 0.48, 1.0);
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+      return {
+        texGround: uploadCanvasTex(c, false),
+        texGroundNorm: uploadPackedNormalTex(sz, sz, hArr, rArr, aArr, 3.0, false),
+      };
+    })();
+
     // =========================================================================
     // 4. PROCEDURAL AAA 3D MESH BUILDERS (SCULPTED INDEXED GEOMETRY)
     // =========================================================================
@@ -2620,7 +2565,7 @@
             : 0.0;
           pos.push(px + edgeWobble, py, z + zJitter);
           const uCoord = uvOffX + ((px + hw) / w) * 0.44 + (ix < 2 ? -0.06 : (ix > 6 ? 0.06 : 0));
-          const vCoord = uvOffY + tz * 1.55 - frontChamfer * 0.30;
+          const vCoord = 0.02 + tz * 0.94 - frontChamfer * 0.15;
           uv.push(uCoord, vCoord);
         }
       }
@@ -2637,13 +2582,13 @@
       for (let ix = 0; ix < nx; ix++) {
         const src = (frontRowStart + ix) * 3;
         pos.push(pos[src], pos[src + 1], pos[src + 2]);
-        uv.push(uvOffX + (ix / (nx - 1)) * 0.44, uvOffY + 1.56);
+        uv.push(uvOffX + (ix / (nx - 1)) * 0.44, 0.96);
       }
       const fBotBase = pos.length / 3;
       for (let ix = 0; ix < nx; ix++) {
         const src = (frontRowStart + ix) * 3;
         pos.push(pos[src], -h, pos[src + 2]);
-        uv.push(uvOffX + (ix / (nx - 1)) * 0.44, uvOffY + 1.72);
+        uv.push(uvOffX + (ix / (nx - 1)) * 0.44, 0.99);
       }
       for (let ix = 0; ix < nx - 1; ix++) {
         const a = fTopBase + ix, b = a + 1, c = fBotBase + ix, d = c + 1;
@@ -2780,10 +2725,95 @@
       return mergeMeshParts(parts);
     }
 
+    // Sculpted Curved Ringed 3D Coconut Palm Trunk (authentic sinusoidal horizontal leaf-scar rings + root flare!)
+    function buildPalmTrunkData(p0, p1, p2, p3, rBot, rTop, segV = 34, segU = 14, ringCount = 24) {
+      const pos = [], uv = [], idx = [];
+      for (let iv = 0; iv <= segV; iv++) {
+        const t = iv / segV;
+        const c = evalCubic(p0, p1, p2, p3, t);
+        const prev = evalCubic(p0, p1, p2, p3, Math.max(0, t - 0.02));
+        const next = evalCubic(p0, p1, p2, p3, Math.min(1, t + 0.02));
+        const tang = V3.norm(V3.sub(next, prev));
+        const ref = Math.abs(tang[0]) > 0.85 ? [0, 0, 1] : [1, 0, 0];
+        const right = V3.norm(V3.cross(tang, ref));
+        const fwd = V3.cross(right, tang);
+
+        // Organic flared root collar at base + gentle taper + sculpted 3D leaf-scar rings
+        const flare = Math.exp(-t * 9.0) * 0.42;
+        const ringBump = 1.0 + Math.sin(t * ringCount * Math.PI * 2) * 0.055;
+        const rad = lerp(rBot, rTop, Math.pow(t, 0.72)) * (1.0 + flare) * ringBump;
+
+        for (let iu = 0; iu <= segU; iu++) {
+          const u = iu / segU, a = u * Math.PI * 2;
+          const ca = Math.cos(a), sa = Math.sin(a);
+          const wobble = 1.0 + Math.sin(a * 3.0 + t * 5.0) * 0.025;
+          const r = rad * wobble;
+          pos.push(
+            c[0] + (right[0] * ca + fwd[0] * sa) * r,
+            c[1] + (right[1] * ca + fwd[1] * sa) * r,
+            c[2] + (right[2] * ca + fwd[2] * sa) * r
+          );
+          uv.push(u * 1.4, t * 2.2);
+        }
+      }
+      const st = segU + 1;
+      for (let iv = 0; iv < segV; iv++) {
+        for (let iu = 0; iu < segU; iu++) {
+          const a = iv * st + iu, b = a + 1, c = (iv + 1) * st + iu, d = c + 1;
+          idx.push(a, c, b, b, c, d);
+        }
+      }
+      return { pos, norm: computeSmoothNormals(pos, idx), uv, idx };
+    }
+
+    // Sculpted Arching Glossy 3D Tropical Banana Leaf (V-trough midrib + graceful drooping blade + natural split edges!)
+    function createBananaLeafMesh(length = 2.4, width = 0.72, archH = 0.78, droop = 0.65) {
+      const segV = 18, segU = 8;
+      const pos = [], uv = [], idx = [];
+      const p0 = [0, 0, 0], p1 = [0, archH * 0.95, length * 0.28], p2 = [0, archH * 0.72, length * 0.72], p3 = [0, archH - droop, length];
+      for (let iv = 0; iv <= segV; iv++) {
+        const v = iv / segV;
+        const ctr = evalCubic(p0, p1, p2, p3, v);
+        const nxt = evalCubic(p0, p1, p2, p3, Math.min(1, v + 0.03));
+        const prv = evalCubic(p0, p1, p2, p3, Math.max(0, v - 0.03));
+        const tang = V3.norm(V3.sub(nxt, prv));
+        const right = [1, 0, 0];
+        const up = V3.norm(V3.cross(tang, right));
+
+        // Petiole stalk for first 14%, then broad tropical oval-lanceolate blade tapering to tip
+        const bladeEnv = v < 0.12
+          ? 0.06
+          : Math.pow(Math.sin(clamp((v - 0.10) / 0.90, 0, 1) * Math.PI), 0.62);
+        const halfW = width * 0.5 * bladeEnv;
+
+        for (let iu = 0; iu <= segU; iu++) {
+          const u = iu / segU;
+          const s = (u - 0.5) * 2.0; // -1 .. +1
+          const absS = Math.abs(s);
+          // Graceful V-trough upward curl near midrib + gentle outer lamina wave & curl
+          const cupY = (absS * 0.08 - absS * absS * 0.14) * bladeEnv + Math.sin(v * 14.0 + s * 2.1) * 0.022 * absS;
+          pos.push(
+            ctr[0] + right[0] * (s * halfW) + up[0] * cupY,
+            ctr[1] + right[1] * (s * halfW) + up[1] * cupY,
+            ctr[2] + right[2] * (s * halfW) + up[2] * cupY
+          );
+          uv.push(u, v);
+        }
+      }
+      const st = segU + 1;
+      for (let iv = 0; iv < segV; iv++) {
+        for (let iu = 0; iu < segU; iu++) {
+          const a = iv * st + iu, b = a + 1, c = (iv + 1) * st + iu, d = c + 1;
+          idx.push(a, c, b, b, c, d);
+        }
+      }
+      return createMesh(pos, computeSmoothNormals(pos, idx), uv, idx);
+    }
+
     // =========================================================================
-    // 5. BUILD ALL ULTRA-HIGH-DETAIL 3D HERO ASSETS & SCENE PROPS
+    // 5. BUILD ALL ULTRA-HIGH-DETAIL 3D HERO ASSETS & FULL TROPICAL GROVE SCENE
     // =========================================================================
-    // 5a. Heavy Reclaimed Barnwood Harvest Workbench (5 distinct weathered hardwood slabs + deep shadowed apron!)
+    // 5a. Heavy Reclaimed Barnwood Harvest Workbench (5 distinct weathered hardwood slabs + timber leg structure!)
     const tablePlankMeshes = [];
     {
       const widths = [1.34, 1.28, 1.38, 1.26, 1.36];
@@ -2812,22 +2842,39 @@
         cx += pw + gap;
       });
     }
-    // Deep recessed dark timber shadow tongue + heavy lower cabinet apron (prevents seeing sky under table on any aspect ratio!)
+    // Deep recessed dark timber shadow tongue + heavy rustic workbench cross-apron & corner posts
     const tableSubstructureMesh = mergeMeshParts([
       (() => { const b = buildBoxData(6.64, 0.42, 5.90); for (let i=0;i<b.pos.length;i+=3){ b.pos[i+1]-=0.26; b.pos[i+2]+=1.24; } return b; })(),
       (() => { const b = buildBoxData(6.50, 2.80, 5.10); for (let i=0;i<b.pos.length;i+=3){ b.pos[i+1]-=1.75; b.pos[i+2]+=0.95; } return b; })(),
     ]);
 
-    // 5b. Upper-Left Overhanging Palm Crown, Woody Fruiting Rachis & 3 Non-Clipping Hanging Coconuts
+    // 5b. Grounded Hero Coconut Palm Trunk + Fibrous Crownshaft + Woody Fruiting Rachis & 3 Non-Clipping Hanging Coconuts!
+    // Built in crown-local space curving smoothly down-left-back into the coastal grove earth so the palm is NEVER floating!
+    const heroPalmTrunkMesh = createMesh(...Object.values(buildPalmTrunkData(
+      [-1.72, -5.85, -1.95], // Grounded root base in grove earth behind-left of workbench
+      [-1.36, -3.55, -1.35],
+      [-0.84, -1.20, -0.68],
+      [-0.36,  0.54, -0.22], // Meets fibrous crownshaft seamlessly!
+      0.40, 0.25, 36, 16, 26
+    )));
+    const heroCrownSheathMesh = mergeMeshParts([
+      buildPalmTrunkData(
+        [-0.44, 0.24, -0.26],
+        [-0.38, 0.46, -0.20],
+        [-0.32, 0.70, -0.15],
+        [-0.28, 0.94, -0.12],
+        0.27, 0.19, 14, 14, 6
+      ),
+    ]);
     const heroStalkMesh = mergeMeshParts([
-      // Fibrous woven palm leaf-sheath base tucked into upper-left corner
-      buildTubeData([[-0.85,0.72,-0.32],[-0.42,0.52,-0.16],[-0.08,0.38,-0.04]], (t) => 0.16 - t * 0.08, 9),
-      // Main woody fruiting rachis arching down toward the 3 separated coconuts (matching 536629923_1796314917227864.jpeg!)
+      // Fibrous woven palm leaf-sheath base emerging directly from the grounded palm trunk crownshaft!
+      buildTubeData([[-0.42,0.68,-0.22],[-0.20,0.52,-0.12],[0.02,0.38,-0.02]], (t) => 0.17 - t * 0.09, 9),
+      // Main woody fruiting rachis arching down toward the 3 separated coconuts
       buildTubeData([[-0.16,0.42,-0.08],[0.38,0.52,0.16],[0.94,0.58,0.42],[1.18,0.28,0.36]], (t) => 0.052 - t * 0.016, 8),
       // Sturdy woody pedicels connecting cleanly to each coconut's multi-petal calyx cap
       buildTubeData([[0.34,0.46,0.14],[0.14,0.12,-0.04],[0.06,-0.02,-0.12]], 0.028, 7),
       buildTubeData([[0.94,0.52,0.38],[1.12,0.02,0.28],[1.14,-0.52,0.22]], 0.028, 7),
-      // Fine dry coconut inflorescence spikelets radiating behind the cluster (exact botanical detail from mockup!)
+      // Fine dry coconut inflorescence spikelets radiating behind the cluster
       ...[0,1,2,3,4,5,6,7].map((t) => {
         const a = -0.65 + t * 0.36;
         return buildTubeData([
@@ -2854,17 +2901,139 @@
       }
       return mergeMeshParts(parts);
     })();
-    const heroFrondMesh = createPalmFrondMesh(3.35, 26, 1.22);
+    const heroFrondMesh = createPalmFrondMesh(3.45, 26, 1.24);
     const heroFrondConfigs = [
-      { pos: [-0.28, 0.56, -0.06], rot: [ 0.20, -0.18,  0.18], s: 1.06 },
-      { pos: [-0.38, 0.36,  0.34], rot: [ 0.38,  0.22, -0.14], s: 0.96 },
-      { pos: [-0.12, 0.72, -0.28], rot: [-0.12, -0.48,  0.32], s: 1.12 },
-      { pos: [-0.46, 0.10,  0.48], rot: [ 0.48,  0.58, -0.42], s: 0.88 },
-      { pos: [-0.22, 0.60, -0.48], rot: [-0.22, -0.92,  0.28], s: 1.04 },
-      { pos: [-0.52, 0.24,  0.18], rot: [ 0.32,  0.96, -0.28], s: 0.92 },
-      { pos: [-0.30, 0.48, -0.18], rot: [ 0.18,  2.28,  0.24], s: 0.98 },
-      { pos: [-0.44,-0.08,  0.32], rot: [ 0.54,  0.38, -0.52], s: 0.84 },
+      // 12 lush layered 360° radiating 3D V-folded fronds springing from the grounded crownshaft!
+      { pos: [-0.28, 0.64, -0.10], rot: [ 0.20, -0.16,  0.18], s: 1.08 },
+      { pos: [-0.36, 0.48,  0.16], rot: [ 0.36,  0.22, -0.12], s: 0.98 },
+      { pos: [-0.22, 0.80, -0.22], rot: [-0.10, -0.48,  0.34], s: 1.14 },
+      { pos: [-0.40, 0.30,  0.24], rot: [ 0.44,  0.58, -0.34], s: 0.90 },
+      { pos: [-0.26, 0.68, -0.34], rot: [-0.22, -0.92,  0.28], s: 1.06 },
+      { pos: [-0.42, 0.42,  0.04], rot: [ 0.30,  0.98, -0.22], s: 0.94 },
+      { pos: [-0.32, 0.60, -0.20], rot: [ 0.16,  2.18,  0.24], s: 1.02 },
+      { pos: [-0.38, 0.18,  0.16], rot: [ 0.50,  0.38, -0.44], s: 0.86 },
+      { pos: [-0.30, 0.82, -0.14], rot: [-0.06,  1.52,  0.42], s: 1.04 },
+      { pos: [-0.34, 0.72, -0.28], rot: [-0.14,  2.85,  0.30], s: 1.08 },
+      { pos: [-0.24, 0.86, -0.18], rot: [-0.18, -1.48,  0.38], s: 1.06 },
+      { pos: [-0.32, 0.52, -0.26], rot: [ 0.24, -2.32,  0.12], s: 0.96 },
     ];
+
+    // 5b-2. COMPLETE 3D COASTAL TROPICAL GROVE ENVIRONMENT (TERRAIN, RUSTIC FENCE, 7 BACKGROUND PALMS, BANANA UNDERSTORY, OUTER-TABLE DRESSING!)
+    // Undulating sunlit coastal grove sandy-earth & grass terrain extending behind workbench
+    const groveGroundMesh = (() => {
+      const segX = 28, segZ = 22, pos = [], uv = [], idx = [];
+      for (let iz = 0; iz <= segZ; iz++) {
+        const tz = iz / segZ;
+        const z = lerp(-1.4, -34.0, tz * tz * 0.65 + tz * 0.35);
+        for (let ix = 0; ix <= segX; ix++) {
+          const tx = ix / segX;
+          const x = lerp(-26.0, 26.0, tx);
+          const mound = Math.sin(x * 0.22 + 1.1) * Math.cos(z * 0.18) * 0.34
+                      + Math.sin(x * 0.58 - z * 0.42) * 0.12;
+          const rise = smoothstep(-2.5, -24.0, z) * 0.55;
+          pos.push(x, -2.18 + mound + rise, z);
+          uv.push(x * 0.24, z * 0.24);
+        }
+      }
+      const st = segX + 1;
+      for (let iz = 0; iz < segZ; iz++) {
+        for (let ix = 0; ix < segX; ix++) {
+          const a = iz * st + ix, b = a + 1, c = (iz + 1) * st + ix, d = c + 1;
+          idx.push(a, b, c, b, d, c);
+        }
+      }
+      return createMesh(pos, computeSmoothNormals(pos, idx), uv, idx);
+    })();
+
+    // Rustic Weathered Driftwood Split-Rail Coastal Grove Fence behind the harvest workbench
+    const groveFenceMesh = (() => {
+      const parts = [];
+      const postXs = [-9.2, -6.4, -3.7, -1.1, 1.5, 4.1, 6.8, 9.5];
+      for (let i = 0; i < postXs.length; i++) {
+        const px = postXs[i], pz = -4.35 + Math.sin(i * 1.7) * 0.22;
+        const leanX = Math.sin(i * 2.9) * 0.06;
+        parts.push(buildTubeData([
+          [px, -2.35, pz],
+          [px + leanX * 0.5, -1.25, pz + 0.02],
+          [px + leanX, -0.32 + Math.cos(i * 2.1) * 0.08, pz + 0.04],
+        ], (t) => 0.115 * (1.0 - t * 0.14), 8));
+        if (i < postXs.length - 1) {
+          const nx = postXs[i + 1], nz = -4.35 + Math.sin((i + 1) * 1.7) * 0.22;
+          for (const ry of [-0.62, -1.28]) {
+            parts.push(buildTubeData([
+              [px, ry, pz + 0.04],
+              [(px + nx) * 0.5, ry - 0.04 + Math.sin(i + ry) * 0.03, (pz + nz) * 0.5 + 0.05],
+              [nx, ry + 0.02, nz + 0.04],
+            ], 0.056, 7));
+          }
+        }
+      }
+      return mergeMeshParts(parts);
+    })();
+
+    // 7 Full 3D Midground & Background Coconut Palm Trees (curved ringed trunks + radiating backlit SSS crowns + coconuts!)
+    const bgPalmFrondMesh = createPalmFrondMesh(2.95, 16, 1.10);
+    const bgPalmSpecs = [
+      { bx: -7.8, bz: -5.4, leanX:  1.4, leanZ:  0.4, h: 6.4, rB: 0.34, rT: 0.20, yaw: 0.3, s: 1.02 },
+      { bx: -4.6, bz: -8.6, leanX: -0.9, leanZ:  0.5, h: 7.4, rB: 0.36, rT: 0.21, yaw: 1.4, s: 1.08 },
+      { bx: -0.8, bz: -11.8, leanX: 1.2, leanZ: -0.3, h: 8.2, rB: 0.38, rT: 0.22, yaw: 2.2, s: 1.12 },
+      { bx:  3.6, bz: -7.4, leanX: -1.1, leanZ:  0.6, h: 6.8, rB: 0.35, rT: 0.20, yaw: 0.8, s: 1.04 },
+      { bx:  6.4, bz: -5.0, leanX: -1.3, leanZ:  0.4, h: 6.0, rB: 0.34, rT: 0.20, yaw: 1.9, s: 0.98 },
+      { bx:  8.8, bz: -9.8, leanX:  1.0, leanZ:  0.5, h: 7.8, rB: 0.37, rT: 0.21, yaw: 2.7, s: 1.10 },
+      { bx: -10.8, bz: -10.2, leanX: 1.6, leanZ: 0.3, h: 7.6, rB: 0.36, rT: 0.21, yaw: 0.5, s: 1.08 },
+    ];
+    const bgPalmTrees = bgPalmSpecs.map((sp, idx) => {
+      const y0 = -2.25;
+      const p0 = [sp.bx, y0, sp.bz];
+      const p1 = [sp.bx + sp.leanX * 0.28, y0 + sp.h * 0.34, sp.bz + sp.leanZ * 0.28];
+      const p2 = [sp.bx + sp.leanX * 0.72, y0 + sp.h * 0.72, sp.bz + sp.leanZ * 0.72];
+      const p3 = [sp.bx + sp.leanX, y0 + sp.h, sp.bz + sp.leanZ];
+      const trunkMesh = createMesh(...Object.values(buildPalmTrunkData(p0, p1, p2, p3, sp.rB, sp.rT, 20, 10, 22)));
+      const fronds = [];
+      const nF = 8;
+      for (let k = 0; k < nF; k++) {
+        const a = sp.yaw + (k / nF) * Math.PI * 2 + (k % 2) * 0.14;
+        const elev = (k % 2 === 0) ? 0.22 : -0.06;
+        fronds.push({ rot: [0.14 + (k % 3) * 0.08, a, elev], sc: sp.s * (0.88 + (k % 3) * 0.10) });
+      }
+      return { trunkMesh, top: p3, fronds, phase: idx * 1.37 };
+    });
+
+    // 3D Glossy Broad Tropical Banana-Leaf Garden Understory Framing Left, Back-Center & Right of Harvest Workbench!
+    const bananaLeafMesh = createBananaLeafMesh(2.95, 0.88, 1.48, 0.72);
+    const understoryLeafSpecs = [
+      // Left lush tropical banana plant rising behind & framing the grounded hero palm trunk (strictly behind table!)
+      { pos: [-4.65, -1.02, -4.10], rot: [ 0.04,  0.76,  0.14], s: 1.18 },
+      { pos: [-4.05, -0.95, -4.35], rot: [-0.14,  0.34,  0.06], s: 1.24 },
+      { pos: [-5.15, -0.88, -4.55], rot: [ 0.08,  1.15,  0.18], s: 1.22 },
+      { pos: [-3.40, -1.10, -4.55], rot: [-0.08,  0.10, -0.05], s: 1.10 },
+      { pos: [-5.75, -0.85, -4.95], rot: [ 0.02,  0.92,  0.12], s: 1.38 },
+      { pos: [-4.35, -0.68, -5.15], rot: [-0.22,  0.60,  0.08], s: 1.18 },
+      // Mid-back lush sunlit tropical foliage rising behind the rustic split-rail fence (framing the ocean glimpse!)
+      { pos: [-2.15, -1.12, -4.85], rot: [-0.04,  0.26,  0.06], s: 1.04 },
+      { pos: [-1.15, -1.24, -5.15], rot: [ 0.04, -0.14, -0.04], s: 0.96 },
+      { pos: [ 0.35, -1.28, -5.25], rot: [ 0.06, -0.28,  0.05], s: 0.92 },
+      { pos: [ 1.85, -1.14, -4.85], rot: [-0.06, -0.44, -0.08], s: 1.06 },
+      // Right lush tropical banana-leaf grove framing the Mason jar side!
+      { pos: [ 3.85, -1.00, -3.95], rot: [ 0.06, -0.80, -0.14], s: 1.18 },
+      { pos: [ 4.35, -0.90, -4.25], rot: [-0.14, -0.44, -0.08], s: 1.28 },
+      { pos: [ 5.05, -0.88, -4.55], rot: [ 0.08, -1.12, -0.18], s: 1.26 },
+      { pos: [ 3.30, -1.08, -4.45], rot: [-0.06, -0.16,  0.05], s: 1.10 },
+      { pos: [ 5.75, -0.82, -4.95], rot: [ 0.04, -0.86, -0.12], s: 1.38 },
+      { pos: [ 4.25, -0.66, -5.15], rot: [-0.20, -0.60, -0.08], s: 1.20 },
+      // Deeper sunlit coastal grove shrubs
+      { pos: [-3.15, -0.95, -6.50], rot: [-0.08,  0.54,  0.08], s: 1.48 },
+      { pos: [ 2.95, -0.95, -6.60], rot: [-0.08, -0.58, -0.08], s: 1.48 },
+    ];
+
+    // Outer-Workbench Artisanal Harvest Dressing (Far Back-Left Tropical Leaf Mat + 2 Extra Coconuts, Far Back-Right Cut Lime!)
+    const tableLeafMatMesh = createBananaLeafMesh(1.58, 0.78, 0.024, 0.010);
+    const extraTableCocos = [
+      { pos: [-2.64, 0.44, -0.86], rot: [0.34, 0.65, -0.48], s: 0.94 },
+      { pos: [-2.12, 0.41, -1.26], rot: [-0.26, 1.95, 0.42], s: 0.88 },
+    ];
+    const limeRindMesh = createMesh(...Object.values(buildCoconutShellData(0.145, 0.155, Math.PI * 0.5, Math.PI * 0.5, 24, 14, false, 0.0)));
+    const limePulpMesh = createMesh(...Object.values(buildRingData(0.0, 0.138, 0.002, 24, true, 0)));
 
     // 5c. TRUE 3D RECESSED-CAVITY HERO COCONUT + SEPARATE EJECTABLE 3D CORE PLUG + STAINLESS T-HANDLE OPENER!
     // Outer green/russet shell starts at theta = 0.195 rad (r = 0.084), leaving a REAL deep open 3D circular bore at the top pole!
@@ -3476,74 +3645,29 @@
     })();
 
     // =========================================================================
-    // 7. INTERACTIVE ORDER WORKFLOW STATE, 360° ORBIT & UI HANDLERS
+    // 7. CLEAN STOREFRONT ORDER WORKFLOW STATE & UI HANDLERS (ZERO VIDEO-PLAYER UI)
     // =========================================================================
     let currentStep = 0;
     let targetP = 0.0;
     let animP = 0.0;
     let prevAnimP = 0.0;
-    let isOrbit = false, isAutoPlay = false, lastStageIdx = -1;
     let snapCameraNext = true;
     const pointer = { x: 0, y: 0, sx: 0, sy: 0 };
 
     const orderState = { plan: 'One time order', unitPrice: 99.99, qty: 1, day: 'Tuesday AM' };
-
-    const orbit = { theta: 0.02, phi: 1.48, radius: 6.0, target: [...HERO_CAM_TGT], tTheta: 0.02, tPhi: 1.48, tRadius: 6.0, dragging: false, lx: 0, ly: 0 };
     const curCamPos = [...HERO_CAM_POS], curCamTgt = [...HERO_CAM_TGT];
 
     window.addEventListener('pointermove', (e) => {
+      if (isCaptureMode) return;
       pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
       pointer.y = (e.clientY / window.innerHeight) * 2 - 1;
-      if (isOrbit && orbit.dragging) {
-        const dx = e.clientX - orbit.lx, dy = e.clientY - orbit.ly;
-        orbit.lx = e.clientX; orbit.ly = e.clientY;
-        orbit.tTheta -= dx * 0.0075;
-        orbit.tPhi = clamp(orbit.tPhi - dy * 0.0065, 0.25, 1.62);
-      }
     }, { passive: true });
-    canvas.addEventListener('pointerdown', (e) => {
-      if (!isOrbit) return;
-      orbit.dragging = true; orbit.lx = e.clientX; orbit.ly = e.clientY;
-      canvas.setPointerCapture?.(e.pointerId);
-    });
-    window.addEventListener('pointerup', () => { orbit.dragging = false; });
-    canvas.addEventListener('wheel', (e) => {
-      if (isOrbit) {
-        e.preventDefault();
-        orbit.tRadius = clamp(orbit.tRadius + e.deltaY * 0.005, 2.2, 13.5);
-      }
-    }, { passive: false });
 
     const siteHeaderEl = document.getElementById('site-header');
     const stageOpenCellEl = document.getElementById('stage-open-cell');
     const ghostStageSlotEl = document.getElementById('ghost-stage-slot');
     const ghostFocusSquareEl = document.getElementById('ghost-focus-square');
     const heroOverlay = document.getElementById('hero-overlay');
-    const bottomDockEl = document.getElementById('bottom-dock');
-    const stageCaption = document.getElementById('stage-caption');
-    const stageTitleEl = document.getElementById('stage-title');
-    const stageDescEl = document.getElementById('stage-desc');
-    const scrollCue = document.getElementById('scroll-cue');
-    const stagePillsEl = document.getElementById('stage-pills');
-    const autoBtn = document.getElementById('autoplay-btn');
-    const autoIcon = document.getElementById('autoplay-icon');
-    const autoLabel = document.getElementById('autoplay-label');
-    const orbitBtn = document.getElementById('orbit-btn');
-    const orbitLabel = document.getElementById('orbit-label');
-    const orbitBanner = document.getElementById('orbit-banner');
-    const focusGuideBtn = document.getElementById('focus-guide-btn');
-    const soundBtn = document.getElementById('sound-btn');
-    const soundIcon = document.getElementById('sound-icon');
-
-    focusGuideBtn?.addEventListener('click', () => {
-      const shown = document.body.classList.toggle('show-focus-guide');
-      focusGuideBtn.classList.toggle('active', shown);
-    });
-    soundBtn?.addEventListener('click', () => {
-      const on = foley.setEnabled(!foley.isEnabled());
-      soundBtn.classList.toggle('active', on);
-      if (soundIcon) soundIcon.innerHTML = on ? '&#128266;' : '&#128263;';
-    });
 
     const tabBtns = document.querySelectorAll('.tab-btn'), tabPanels = document.querySelectorAll('.tab-panel');
     function switchTab(name) {
@@ -3572,16 +3696,13 @@
 
     function applyWorkflowBodyState(stepIdx) {
       document.body.classList.toggle('in-workflow', stepIdx > 0);
-      heroOverlay.classList.toggle('in-workflow', stepIdx > 0);
-      scrollCue.classList.toggle('hidden', stepIdx > 0 || isOrbit);
+      heroOverlay?.classList.toggle('in-workflow', stepIdx > 0);
       scheduleLayoutSync();
     }
 
-    function goToOrderStep(stepIdx, fromAuto = false) {
+    function goToOrderStep(stepIdx) {
       const s = clamp(stepIdx, 0, 4);
       currentStep = s;
-      if (!fromAuto) setAutoPlay(false);
-      if (isOrbit) setOrbitMode(false);
       switchTab('order');
       syncOrderSummary();
       for (let i = 0; i <= 4; i++) {
@@ -3589,63 +3710,11 @@
       }
       applyWorkflowBodyState(s);
       targetP = STAGES[s].targetP;
-      if (!fromAuto) {
-        if (s > 0 && (animP < STAGES[s - 1].targetP - 0.03 || animP > STAGES[s].targetP + 0.02)) {
-          animP = STAGES[s - 1].targetP;
-          prevAnimP = animP;
-        } else if (s === 0 && animP > 0.032) {
-          animP = 0.030;
-          prevAnimP = animP;
-        }
+      if (s === 0 && animP > 0.035) {
+        animP = 0.032;
+        prevAnimP = animP;
       }
     }
-
-    const pillBtns = STAGES.map((st, idx) => {
-      const b = document.createElement('button');
-      b.className = 'stage-pill' + (idx === 0 ? ' active' : '');
-      b.dataset.stage = String(idx);
-      b.innerHTML = `<span class="pill-full">${st.label}</span><span class="pill-short">${st.short}</span>`;
-      b.addEventListener('click', () => goToOrderStep(idx));
-      stagePillsEl.appendChild(b);
-      return b;
-    });
-
-    function setAutoPlay(active) {
-      isAutoPlay = active;
-      autoBtn.classList.toggle('active', active);
-      autoIcon.innerHTML = active ? '&#10074;&#10074;' : '&#9654;';
-      autoLabel.textContent = active ? 'Pause' : 'Play';
-      if (active) {
-        if (isOrbit) setOrbitMode(false);
-        switchTab('order');
-        if (animP >= 0.98) { animP = 0; prevAnimP = 0; targetP = 0; currentStep = 0; applyWorkflowBodyState(0); }
-        targetP = 1.0;
-      }
-    }
-    function setOrbitMode(active) {
-      isOrbit = active;
-      document.body.classList.toggle('orbit-mode', active);
-      orbitBtn.classList.toggle('active', active);
-      orbitLabel.textContent = active ? 'Exit 360°' : '360°';
-      orbitBanner.classList.toggle('visible', active);
-      heroOverlay.classList.toggle('is-hidden', active);
-      scheduleLayoutSync();
-      if (active) {
-        setAutoPlay(false);
-        scrollCue.classList.add('hidden');
-        const d = V3.sub(curCamPos, curCamTgt);
-        const r = Math.max(2.2, V3.len(d));
-        orbit.target = [...curCamTgt];
-        orbit.radius = orbit.tRadius = r;
-        orbit.phi = orbit.tPhi = Math.acos(clamp(d[1] / r, -0.99, 0.99));
-        orbit.theta = orbit.tTheta = Math.atan2(d[0], d[2]);
-      } else {
-        applyWorkflowBodyState(currentStep);
-      }
-    }
-    autoBtn.addEventListener('click', () => setAutoPlay(!isAutoPlay));
-    orbitBtn.addEventListener('click', () => setOrbitMode(!isOrbit));
-    document.getElementById('orbit-reset-btn').addEventListener('click', () => setOrbitMode(false));
 
     document.querySelectorAll('.buy-sticker').forEach((b) => b.addEventListener('click', () => {
       orderState.plan = b.dataset.plan || 'One time order';
@@ -3657,42 +3726,44 @@
     document.querySelectorAll('[data-go-step]').forEach((b) => b.addEventListener('click', () => {
       goToOrderStep(parseInt(b.dataset.goStep, 10));
     }));
-    document.getElementById('qty-minus').addEventListener('click', () => { orderState.qty = Math.max(1, orderState.qty - 1); syncOrderSummary(); });
-    document.getElementById('qty-plus').addEventListener('click', () => { orderState.qty = Math.min(12, orderState.qty + 1); syncOrderSummary(); });
+    document.getElementById('qty-minus')?.addEventListener('click', () => { orderState.qty = Math.max(1, orderState.qty - 1); syncOrderSummary(); });
+    document.getElementById('qty-plus')?.addEventListener('click', () => { orderState.qty = Math.min(12, orderState.qty + 1); syncOrderSummary(); });
     document.querySelectorAll('.wf-day-pill').forEach((b) => b.addEventListener('click', () => {
       orderState.day = b.dataset.day;
       document.querySelectorAll('.wf-day-pill').forEach((x) => x.classList.toggle('active', x === b));
       syncOrderSummary();
     }));
-    document.getElementById('wf-replay-btn').addEventListener('click', () => { animP = 0; prevAnimP = 0; setAutoPlay(true); });
     document.getElementById('cta-watch-process')?.addEventListener('click', () => { animP = 0; prevAnimP = 0; goToOrderStep(1); });
-    document.getElementById('cta-inspect-3d')?.addEventListener('click', () => setOrbitMode(true));
     ['brand-reset', 'brand-reset-right'].forEach((id) => {
       document.getElementById(id)?.addEventListener('click', (e) => { e.preventDefault(); goToOrderStep(0); });
     });
 
     const menuToggle = document.getElementById('menu-toggle'), menuDrawer = document.getElementById('menu-drawer'), drawerBg = document.getElementById('drawer-backdrop');
-    const setDrawer = (o) => { menuDrawer.classList.toggle('open', o); drawerBg.classList.toggle('open', o); menuToggle.setAttribute('aria-expanded', String(o)); };
-    menuToggle.addEventListener('click', () => setDrawer(true));
-    document.getElementById('drawer-close').addEventListener('click', () => setDrawer(false));
-    drawerBg.addEventListener('click', () => setDrawer(false));
-    document.querySelectorAll('[data-drawer-step]').forEach((b) => b.addEventListener('click', () => {
+    const setDrawer = (o) => { menuDrawer?.classList.toggle('open', o); drawerBg?.classList.toggle('open', o); menuToggle?.setAttribute('aria-expanded', String(o)); };
+    menuToggle?.addEventListener('click', () => setDrawer(true));
+    document.getElementById('drawer-close')?.addEventListener('click', () => setDrawer(false));
+    drawerBg?.addEventListener('click', () => setDrawer(false));
+    document.querySelectorAll('[data-drawer-tab]').forEach((b) => b.addEventListener('click', () => {
       setDrawer(false);
-      goToOrderStep(parseInt(b.dataset.drawerStep, 10));
+      switchTab(b.dataset.drawerTab);
     }));
-    document.getElementById('drawer-orbit-toggle').addEventListener('click', () => { setDrawer(false); setOrbitMode(!isOrbit); });
+    const drawerSoundBtn = document.getElementById('drawer-sound-toggle');
+    drawerSoundBtn?.addEventListener('click', () => {
+      const on = foley.setEnabled(!foley.isEnabled());
+      drawerSoundBtn.textContent = on ? 'Ambient Audio: On' : 'Ambient Audio: Off';
+    });
 
     // =========================================================================
     // 8. RESPONSIVE GHOST FOCUS SQUARE SOLVER & 4-PASS AAA WEBGL2 RENDERER
     // =========================================================================
     const lightViewProj = M4.mul(
-      M4.ortho(-3.9, 3.9, -2.5, 4.9, 1.0, 22.0),
-      M4.lookAt([5.06, 9.18, 4.82], [0.0, 0.6, 0.2])
+      M4.ortho(-4.8, 4.8, -2.8, 5.6, 1.0, 26.0),
+      M4.lookAt([5.4, 9.6, 5.2], [-0.2, 0.6, 0.0])
     );
 
     let vw = 1, vh = 1, aspect = 1, fovRad = 0.68, isPortraitMobile = false;
-    const maxPixels = fastGPU ? 2000000 : 185000;
-    const maxDpr = fastGPU ? 1.50 : 0.85;
+    const maxPixels = isCaptureMode ? 4000000 : (fastGPU ? 2000000 : 220000);
+    const maxDpr = isCaptureMode ? 1.0 : (fastGPU ? 1.50 : 0.88);
     let perfMult = 1.0;
 
     // Live cached DOM bounds for #ghost-focus-square & #stage-open-cell (zero per-frame layout thrash!)
@@ -3707,15 +3778,24 @@
     function syncLayoutRects() {
       const w = Math.max(1, window.innerWidth);
       const h = Math.max(1, window.innerHeight);
+
+      if (isCaptureMode) {
+        layoutRects.headerBottom = 0;
+        layoutRects.dockTop = h;
+        layoutRects.heroLeft = w;
+        layoutRects.stageOpen = { left: w * 0.04, right: w * 0.96, top: h * 0.04, bottom: h * 0.96, width: w * 0.92, height: h * 0.92 };
+        layoutRects.ghostSquare = { left: w * 0.14, right: w * 0.86, top: h * 0.07, bottom: h * 0.93, width: w * 0.72, height: h * 0.86 };
+        return;
+      }
+
       const hdr = siteHeaderEl?.getBoundingClientRect();
-      const dck = bottomDockEl?.getBoundingClientRect();
       const ov  = heroOverlay?.getBoundingClientRect();
       const oc  = stageOpenCellEl?.getBoundingClientRect();
       const sl  = ghostStageSlotEl?.getBoundingClientRect();
       const sq  = ghostFocusSquareEl?.getBoundingClientRect();
 
       layoutRects.headerBottom = hdr && hdr.bottom > 0 ? hdr.bottom : 68;
-      layoutRects.dockTop = dck && dck.top > 0 ? dck.top : h - 58;
+      layoutRects.dockTop = h - 14;
       layoutRects.heroLeft = ov && ov.width > 20 ? ov.left : w * 0.66;
 
       if (oc && oc.width > 40 && oc.height > 40) {
@@ -3738,7 +3818,7 @@
     let layoutRafPending = false;
     function scheduleLayoutSync() {
       syncLayoutRects();
-      if (!layoutRafPending) {
+      if (!layoutRafPending && !isCaptureMode) {
         layoutRafPending = true;
         requestAnimationFrame(() => {
           layoutRafPending = false;
@@ -3747,7 +3827,7 @@
       }
     }
 
-    if (typeof ResizeObserver !== 'undefined') {
+    if (typeof ResizeObserver !== 'undefined' && !isCaptureMode) {
       const ro = new ResizeObserver(() => syncLayoutRects());
       [ghostFocusSquareEl, ghostStageSlotEl, stageOpenCellEl, heroOverlay, document.body].forEach((el) => {
         if (el) ro.observe(el);
@@ -3758,12 +3838,13 @@
       vw = Math.max(1, window.innerWidth);
       vh = Math.max(1, window.innerHeight);
       aspect = vw / vh;
-      isPortraitMobile = vw <= 740 && vh > vw;
+      isPortraitMobile = !isCaptureMode && vw <= 740 && vh > vw;
       fovRad = (isPortraitMobile ? 50 : (aspect < 0.95 ? 43 : 38)) * Math.PI / 180;
 
-      const baseScale = Math.min(window.devicePixelRatio || 1, maxDpr) * perfMult;
-      const budgetScale = Math.sqrt(maxPixels / (vw * vh));
-      const scale = Math.min(baseScale, budgetScale);
+      const scale = isCaptureMode ? 1.0 : Math.min(
+        Math.min(window.devicePixelRatio || 1, maxDpr) * perfMult,
+        Math.sqrt(maxPixels / (vw * vh))
+      );
       canvas.width = Math.max(1, Math.floor(vw * scale));
       canvas.height = Math.max(1, Math.floor(vh * scale));
       if (useMSAA) resizeMSAAFBO(msaaFBO, canvas.width, canvas.height);
@@ -3844,21 +3925,33 @@
       return { pos: E, tgt: T, fwd, right, up, ty, tx };
     }
 
-    // Solve world-locked Hero palm anchor by unprojecting the unobscured upper-left sky under "Source"!
+    // Solve world-locked Hero palm anchor so the grounded curved palm trunk + 3 coconuts frame cleanly in upper-left!
     function solveHeroCameraAndPalm() {
       const heroRect = isPortraitMobile ? layoutRects.ghostSquare : layoutRects.stageOpen;
-      const heroPad = isPortraitMobile ? 0.92 : 0.90;
-      const heroElev = isPortraitMobile ? 0.048 : 0.032;
-      const heroKps = [
-        [-1.60, 0.52, 0.24, 0.46], // Hero coconut + stem
-        [-0.56, 0.22, 0.42, 0.26], // Little stainless cup
-        [ 0.34, 0.50, 0.22, 0.48], // Stainless pitcher
-        [ 1.54, 0.72, 0.22, 0.72], // Wide Mouth Ball® Mason jar + lid
-        [ 0.00,-0.06, 1.65, 0.14], // Front beveled barnwood slab lip
-      ];
-      const heroCam = solveGhostSquareCamera(heroKps, 0.012, heroElev, heroRect, heroPad, 4.85);
+      const heroPad = isCaptureMode ? 0.86 : (isPortraitMobile ? 0.92 : 0.90);
+      const heroElev = isCaptureMode ? 0.055 : (isPortraitMobile ? 0.048 : 0.032);
+      const heroKps = isCaptureMode
+        ? [
+            [-2.20, 1.35, -0.40, 0.72], // Grounded hero palm trunk + crown framing left
+            [-1.60, 0.52,  0.24, 0.48], // Hero coconut spot + opener
+            [-0.56, 0.22,  0.42, 0.28], // Little stainless cup
+            [ 0.34, 0.50,  0.22, 0.50], // Stainless pitcher
+            [ 1.54, 0.72,  0.22, 0.74], // Wide Mouth Ball® Mason jar + lid
+            [ 0.00,-0.08,  1.65, 0.16], // Front beveled barnwood slab lip
+          ]
+        : [
+            [-1.60, 0.52, 0.24, 0.46],
+            [-0.56, 0.22, 0.42, 0.26],
+            [ 0.34, 0.50, 0.22, 0.48],
+            [ 1.54, 0.72, 0.22, 0.72],
+            [ 0.00,-0.06, 1.65, 0.14],
+          ];
+      const heroCam = solveGhostSquareCamera(heroKps, 0.012, heroElev, heroRect, heroPad, isCaptureMode ? 5.65 : 4.85);
 
-      // Desired screen pixel for the 3-coconut cluster center (upper-left sky below "Source", left of Order card!)
+      if (isCaptureMode) {
+        return { heroCam, palmX: -2.42, palmY: 3.12 };
+      }
+
       const px = isPortraitMobile
         ? clamp(layoutRects.heroLeft * 0.48, 52, Math.max(60, layoutRects.heroLeft - 38))
         : (layoutRects.stageOpen.left + clamp(layoutRects.stageOpen.width * 0.19, 68, 165));
@@ -3877,10 +3970,16 @@
       const clusterWorldX = heroCam.pos[0] + sRay * rayDir[0];
       const clusterWorldY = heroCam.pos[1] + sRay * rayDir[1];
 
-      const palmX = clamp(clusterWorldX - 0.60, -3.65, -1.55);
+      const palmX = clamp(clusterWorldX - 0.60, -3.55, -1.55);
       const palmY = Math.max(REST.cocoPos[1] + 2.58, clusterWorldY + 0.46);
       return { heroCam, palmX, palmY };
     }
+
+    // Precompute static outer-workbench prop matrices
+    const tableLeafMatM = M4.fromTRS([-2.54, 0.042, -1.62], [0.0, 0.36, 0.0], [1.0, 1.0, 1.0]);
+    const extraCocoMats = extraTableCocos.map((ec) => M4.fromTRS(ec.pos, ec.rot, [ec.s, ec.s, ec.s]));
+    const limeMat = M4.fromTRS([2.40, 0.148, -0.58], [0.36, -0.52, -0.22]);
+    const groundMat = M4.ident();
 
     // 2D Inertial Spring-Damper Liquid Slosh States & Contact Occluder Buffer
     const pitSlosh = { x: 0, z: 0, vx: 0, vz: 0, prevX: REST.pitPos[0], prevZ: REST.pitPos[2], prevTilt: 0 };
@@ -3892,75 +3991,24 @@
     let emaFrameMs = 16.0;
     const startTime = prevNow;
 
-    function frame(now) {
-      requestAnimationFrame(frame);
-      const rawMs = now - prevNow;
-      const dt = Math.min(Math.max(rawMs / 1000, 0.001), 0.25);
-      prevNow = now;
-      const time = (now - startTime) / 1000;
-      const isMoving = isAutoPlay || orbit.dragging || Math.abs(targetP - animP) > 0.0003;
-
-      if (fastGPU && renderCount >= 2 && rawMs > 0 && rawMs < 500) {
-        emaFrameMs = emaFrameMs * 0.72 + rawMs * 0.28;
-        if (emaFrameMs > 36.0 && perfMult > 0.65) {
-          perfMult = Math.max(0.62, perfMult * 0.82);
-          resize();
-          emaFrameMs = 18.0;
-        }
-      }
-      renderCount++;
-      if (window.innerWidth !== vw || window.innerHeight !== vh) resize();
-
-      prevAnimP = animP;
-      if (!isOrbit) {
-        if (isAutoPlay) {
-          animP = Math.min(1.0, animP + dt * 0.075);
-          const autoStep = getStageIdx(animP);
-          if (autoStep !== currentStep) {
-            currentStep = autoStep;
-            syncOrderSummary();
-            for (let i = 0; i <= 4; i++) document.getElementById(`wf-step-${i}`)?.classList.toggle('active', i === currentStep);
-            applyWorkflowBodyState(currentStep);
-          }
-          if (animP >= 0.999) setAutoPlay(false);
-        } else {
-          const diff = targetP - animP;
-          const speed = Math.abs(diff) > 0.35 ? 0.38 : (currentStep === 4 ? 0.105 : 0.148);
-          const stepDelta = Math.sign(diff) * Math.min(Math.abs(diff), dt * speed);
-          animP += stepDelta;
-        }
-      }
-
-      // Trigger Procedural Spatial Foley Milestones when advancing forward!
-      if (animP > prevAnimP) {
-        if (prevAnimP < 0.096 && animP >= 0.096) foley.playWoodDrop();
-        if (prevAnimP < 0.188 && animP >= 0.188) foley.playHuskTwist();
-        if (prevAnimP < 0.250 && animP >= 0.250) foley.playPlugPopAndBounce();
-        if (prevAnimP < 0.972 && animP >= 0.972) foley.playLidClink();
-      }
-
-      pointer.sx += (pointer.x - pointer.sx) * Math.min(1, dt * 4.5);
-      pointer.sy += (pointer.y - pointer.sy) * Math.min(1, dt * 4.5);
-
-      const p = animP;
-
-      // ---- EVALUATE 4-STEP ORDER-DRIVEN CHOREOGRAPHY ----
+    function renderScene(p, time, dt, deterministicCapture = false) {
+      // ---- EVALUATE 4-STEP ORDER-DRIVEN HARVEST CHOREOGRAPHY ----
       let palmRecoil = 0, droppableVis = true, droppableWiggle = 0;
-      let cocoVis = true, cocoScale = 1;
+      let cocoVis = !deterministicCapture, cocoScale = 1;
       let cocoPos = [...REST.cocoPos], cocoRot = [...REST.cocoRot];
       let twigDetached = false, twigPos = [0, 0, 0], twigRot = [0, 0, 0];
       let mistBurstT = 0;
-      const openerVis = p >= 0.032;
+      const openerVis = deterministicCapture ? true : (p >= 0.032);
       let openerPos = [...REST.openerPos], openerRot = [...REST.openerRot];
       let plugState = 'in_coco', plugWorldPos = [...REST.plugTablePos], plugWorldRot = [...REST.plugTableRot];
       let cupPos = [...REST.cupPos], cupRot = [0, 0, 0];
       let pitPos = [...REST.pitPos], pitRot = [0, 0, 0];
       let lidPos = [0, REST.lidRestY, 0], lidRot = [0, 0, 0];
-      let cupFill = 0, pitFill = 0, jarFill = 0.84;
+      let cupFill = 0, pitFill = 0, jarFill = deterministicCapture ? 0.0 : 0.84;
       let streamActive = 0, streamRadius = 0.024, streamStart = [0,0,0], streamEnd = [0,0,0];
       let cupSplash = 0, pitSplash = 0, jarSplash = 0;
 
-      // Solve Hero Camera & World-Locked Palm Anchor from live viewport & unobscured DOM regions!
+      // Solve Hero Camera & World-Locked Grounded Palm Anchor!
       const { heroCam, palmX, palmY } = solveHeroCameraAndPalm();
       const palmAnchorMat = M4.fromTRS([palmX, palmY, -0.28], [0, 0, 0]);
       const crownSwayMat = M4.mul(palmAnchorMat, M4.fromTRS([0, 0, 0], [Math.cos(time * 0.54) * 0.012, 0, Math.sin(time * 0.72) * 0.018]));
@@ -3968,10 +4016,18 @@
 
       // ==== STEP 0 -> STEP 1 (0.00 -> 0.28): DROP, PUNCH REAL 3D CAVITY, & EJECT CORE PLUG ONTO TABLE! ====
       if (p < 0.035) {
-        const e = easeInOutCubic(remap(p, 0.0, 0.035));
-        cocoScale = Math.max(0.0001, 1 - easeInCubic(remap(p, 0.01, 0.035)));
-        cocoVis = cocoScale > 0.01;
-        jarFill = lerp(0.84, 0, e);
+        if (deterministicCapture) {
+          // Pure live-action establishing beat: empty jar, opener resting, hanging coconut begins to sway!
+          cocoVis = false;
+          jarFill = 0.0;
+          const prep = remap(p, 0.015, 0.035);
+          droppableWiggle = Math.sin(prep * Math.PI * 4) * 0.035 * prep;
+        } else {
+          const e = easeInOutCubic(remap(p, 0.0, 0.035));
+          cocoScale = Math.max(0.0001, 1 - easeInCubic(remap(p, 0.01, 0.035)));
+          cocoVis = cocoScale > 0.01;
+          jarFill = lerp(0.84, 0, e);
+        }
       } else if (p < 0.120) {
         jarFill = 0;
         if (p < 0.052) {
@@ -3981,6 +4037,7 @@
           palmRecoil = droppableWiggle * 0.35;
         } else {
           droppableVis = false;
+          cocoVis = true;
           const tF = remap(p, 0.052, 0.098), tB = remap(p, 0.098, 0.120);
           if (p < 0.098) {
             cocoPos = [
@@ -3996,7 +4053,7 @@
           }
         }
       } else if (p < 0.28) {
-        droppableVis = false; jarFill = 0;
+        droppableVis = false; cocoVis = true; jarFill = 0;
         cocoPos = [...REST.cocoUp]; cocoRot = [0, 0, 0];
 
         const tAlign  = easeInOutCubic(remap(p, 0.120, 0.158));
@@ -4082,7 +4139,7 @@
 
       // ==== STEP 2 (0.28 -> 0.54): PIERCED WHOLE COCONUT DRAINS INTO STAINLESS PITCHER ====
       else if (p < 0.54) {
-        droppableVis = false; jarFill = 0;
+        droppableVis = false; cocoVis = true; jarFill = 0;
         twigDetached = true;
         twigPos = [REST.cocoUp[0] - 0.58, 0.04, REST.cocoUp[2] - 0.38];
         twigRot = [1.38, -0.48, 1.62];
@@ -4123,7 +4180,7 @@
 
       // ==== STEP 3 (0.54 -> 0.77): STAINLESS PITCHER TILTS LEFT & FILLS LITTLE CUP ====
       else if (p < 0.77) {
-        droppableVis = false; jarFill = 0;
+        droppableVis = false; cocoVis = true; jarFill = 0;
         cocoPos = [...REST.cocoUp]; cocoRot = [0.32, 0, -0.08];
         twigDetached = true;
         twigPos = [REST.cocoUp[0] - 0.58, 0.04, REST.cocoUp[2] - 0.38];
@@ -4163,7 +4220,7 @@
 
       // ==== STEP 4 (0.77 -> 1.00): PITCHER TURNS 180° & FILLS WIDE MOUTH BALL MASON JAR + KNURLED LID SEALS! ====
       else {
-        droppableVis = false;
+        droppableVis = false; cocoVis = true;
         cocoPos = [...REST.cocoUp]; cocoRot = [0.32, 0, -0.08];
         twigDetached = true;
         twigPos = [REST.cocoUp[0] - 0.58, 0.04, REST.cocoUp[2] - 0.38];
@@ -4222,13 +4279,20 @@
         }
       }
 
-      // Update Procedural Rising-Formant Water Pour Sound!
-      if (p < 0.54) foley.updatePour(streamActive, 430, pitFill);
-      else if (p < 0.77) foley.updatePour(streamActive, 660, cupFill);
-      else foley.updatePour(streamActive, 340, jarFill);
+      // Update Procedural Rising-Formant Water Pour Sound (live mode only)
+      if (!deterministicCapture) {
+        if (p < 0.54) foley.updatePour(streamActive, 430, pitFill);
+        else if (p < 0.77) foley.updatePour(streamActive, 660, cupFill);
+        else foley.updatePour(streamActive, 340, jarFill);
+      }
 
-      // Update 2D Inertial Spring-Damper Liquid Slosh Physics!
-      {
+      // Update 2D Liquid Slosh Physics (analytical pure-time in deterministic capture mode for 100% forward/reverse symmetry!)
+      if (deterministicCapture) {
+        pitSlosh.x = Math.sin(time * 9.5) * (0.015 + pitSplash * 0.085);
+        pitSlosh.z = Math.cos(time * 8.2) * (0.015 + pitSplash * 0.085);
+        jarSlosh.x = Math.sin(time * 10.5) * (0.008 + jarSplash * 0.095);
+        jarSlosh.z = Math.cos(time * 9.2) * (0.008 + jarSplash * 0.095);
+      } else {
         const sDt = Math.min(dt, 0.05);
         const ax = (pitPos[0] - pitSlosh.prevX) / sDt;
         const az = (pitPos[2] - pitSlosh.prevZ) / sDt;
@@ -4247,92 +4311,107 @@
       }
 
       // =======================================================================
-      // SOLVE ACTIVE GHOST FOCUS SQUARE CAMERA FOR CURRENT ANIMATION STAGE!
-      // Every workflow focus keypoint stays 100% inside #ghost-focus-square!
+      // SOLVE ACTIVE CAMERA (CINEMA WIDE-TO-FOCUS IN CAPTURE MODE, GHOST FOCUS SQUARE IN STOREFRONT!)
       // =======================================================================
       const gSq = layoutRects.ghostSquare;
       let goalCam = heroCam;
-      if (p >= 0.002) {
-        // Stage 1A: Coconut Wiggle & Drop into Workbench
-        const dropTop = V3.lerp(dropStartWorld, [REST.cocoUp[0], 0.98, REST.cocoUp[2]], smoothstep(0.075, 0.122, p));
-        const camDrop = solveGhostSquareCamera([
-          [dropTop[0], dropTop[1], dropTop[2], 0.46],
-          [cocoVis ? cocoPos[0] : REST.cocoUp[0], cocoVis ? cocoPos[1] : REST.cocoUp[1], cocoVis ? cocoPos[2] : REST.cocoUp[2], 0.50],
-          [REST.cocoUp[0], 0.08, REST.cocoUp[2], 0.36],
-        ], 0.06, 0.22, gSq, 0.86, 3.35);
+      if (deterministicCapture) {
+        // Silky cinema dolly camera that frames the full tropical grove & hero action with zero abrupt jumps!
+        const camStage1 = solveGhostSquareCamera([
+          [-1.50, 0.56, 0.26, 0.58],
+          [-1.50, 1.35, 0.26, 0.46],
+          [-1.86, 0.10, 0.68, 0.28],
+          [-2.35, 1.90, -0.30, 0.50], // Keeps grounded palm trunk & grove lushly in frame!
+        ], 0.05, 0.22, gSq, 0.85, 4.35);
+        const camStage2 = solveGhostSquareCamera([
+          [-0.65, 1.05, 0.24, 0.95],
+          [ 0.34, 0.54, 0.22, 0.62],
+          [ 1.54, 0.65, 0.22, 0.58],
+        ], -0.02, 0.16, gSq, 0.86, 4.55);
+        const camStage3 = solveGhostSquareCamera([
+          [-0.56, 0.26, 0.42, 0.42],
+          [ 0.38, 0.65, 0.34, 0.66],
+          [ 1.54, 0.68, 0.22, 0.52],
+        ], 0.04, 0.18, gSq, 0.86, 4.25);
+        const camStage4 = solveGhostSquareCamera([
+          [ 0.44, 1.08, 0.22, 0.82],
+          [ 1.54, 0.78, 0.22, 0.84],
+          [-0.56, 0.24, 0.42, 0.35],
+        ], -0.05, 0.14, gSq, 0.86, 4.40);
 
-        // Stage 1B: T-Opener Plunge, 360° Twist, Open 3D Bore & Core Plug Ejected onto Planks!
-        const opWorldMat = M4.fromTRS(openerPos, openerRot);
-        const opTipW = M4.transformPoint(opWorldMat, [0, 0.05, 0]);
-        const opHandleW = M4.transformPoint(opWorldMat, [0, 0.94, 0]);
-        const plugKp = (plugState === 'flying' || plugState === 'on_table')
-          ? [plugWorldPos[0], plugWorldPos[1], plugWorldPos[2], 0.22]
-          : [REST.plugTablePos[0], REST.plugTablePos[1], REST.plugTablePos[2], 0.20];
-        const camPoke = solveGhostSquareCamera([
-          [REST.cocoUp[0], 0.48, REST.cocoUp[2], 0.52],
-          [opTipW[0], opTipW[1], opTipW[2], 0.14],
-          [opHandleW[0], opHandleW[1], opHandleW[2], 0.28],
-          plugKp,
-        ], 0.07, 0.35, gSq, 0.86, 3.05);
-
-        // Stage 2: Pierced Whole Coconut Tips & Drains into Brushed Steel Pitcher
-        const drainKps = [
-          [cocoPos[0], cocoPos[1], cocoPos[2], 0.54],
-          [REST.pitPos[0], 0.48, REST.pitPos[2], 0.56],
-        ];
-        if (streamActive > 0.02) drainKps.push([(streamStart[0] + streamEnd[0]) * 0.5, (streamStart[1] + streamEnd[1]) * 0.5, (streamStart[2] + streamEnd[2]) * 0.5, 0.24]);
-        const camDrain = solveGhostSquareCamera(drainKps, -0.02, 0.21, gSq, 0.86, 3.40);
-
-        // Stage 3: Brushed Steel Pitcher Tilts Left & Fills Little Tasting Cup
-        const cupKps = [
-          [REST.cupPos[0], 0.22, REST.cupPos[2], 0.34],
-          [pitPos[0], pitPos[1] + 0.50, pitPos[2], 0.56],
-        ];
-        if (streamActive > 0.02) cupKps.push([(streamStart[0] + streamEnd[0]) * 0.5, (streamStart[1] + streamEnd[1]) * 0.5, (streamStart[2] + streamEnd[2]) * 0.5, 0.18]);
-        const camCup = solveGhostSquareCamera(cupKps, 0.04, 0.23, gSq, 0.86, 3.15);
-
-        // Stage 4: Pitcher Turns 180°, Fills Wide Mouth Ball® Mason Jar, & Knurled Lid Seals!
-        const jarKps = [
-          [REST.jarPos[0], 0.70, REST.jarPos[2], 0.76],
-          [REST.jarPos[0] + lidPos[0], lidPos[1], REST.jarPos[2] + lidPos[2], 0.36],
-          [pitPos[0], pitPos[1] + 0.48, pitPos[2], 0.56],
-        ];
-        if (streamActive > 0.02) jarKps.push([streamStart[0], streamStart[1], streamStart[2], 0.24]);
-        const camJar = solveGhostSquareCamera(jarKps, -0.04, 0.17, gSq, 0.87, 3.50);
-
-        const blendCam = (a, b, w) => ({
-          pos: V3.lerp(a.pos, b.pos, w),
-          tgt: V3.lerp(a.tgt, b.tgt, w),
-        });
-        if (p < 0.035) {
-          goalCam = blendCam(heroCam, camDrop, easeInOutCubic(remap(p, 0.0, 0.035)));
-        } else if (p < 0.125) {
-          goalCam = blendCam(camDrop, camPoke, easeInOutCubic(remap(p, 0.095, 0.125)));
-        } else if (p < 0.280) {
-          goalCam = camPoke;
-        } else if (p < 0.540) {
-          goalCam = blendCam(camPoke, camDrain, easeInOutCubic(remap(p, 0.280, 0.335)));
-        } else if (p < 0.770) {
-          goalCam = blendCam(camDrain, camCup, easeInOutCubic(remap(p, 0.540, 0.595)));
+        const blendCam = (a, b, w) => ({ pos: V3.lerp(a.pos, b.pos, w), tgt: V3.lerp(a.tgt, b.tgt, w) });
+        if (p < 0.10) {
+          goalCam = blendCam(heroCam, camStage1, easeInOutCubic(remap(p, 0.02, 0.10)));
+        } else if (p < 0.28) {
+          goalCam = camStage1;
+        } else if (p < 0.54) {
+          goalCam = blendCam(camStage1, camStage2, easeInOutCubic(remap(p, 0.28, 0.36)));
+        } else if (p < 0.77) {
+          goalCam = blendCam(camStage2, camStage3, easeInOutCubic(remap(p, 0.54, 0.61)));
+        } else if (p < 0.96) {
+          goalCam = blendCam(camStage3, camStage4, easeInOutCubic(remap(p, 0.77, 0.84)));
         } else {
-          goalCam = blendCam(camCup, camJar, easeInOutCubic(remap(p, 0.770, 0.825)));
+          // Gentle pull-back to show the full sunlit coastal grove + sealed Ball® Mason jar at finale!
+          goalCam = blendCam(camStage4, heroCam, easeInOutCubic(remap(p, 0.96, 1.00)) * 0.55);
         }
-      }
-
-      // ---- UPDATE CAMERA & HUD SYNC ----
-      if (isOrbit) {
-        orbit.theta += (orbit.tTheta - orbit.theta) * Math.min(1, dt * 8);
-        orbit.phi += (orbit.tPhi - orbit.phi) * Math.min(1, dt * 8);
-        orbit.radius += (orbit.tRadius - orbit.radius) * Math.min(1, dt * 8);
-        const sp = Math.sin(orbit.phi);
-        curCamPos[0] = orbit.target[0] + orbit.radius * sp * Math.sin(orbit.theta);
-        curCamPos[1] = orbit.target[1] + orbit.radius * Math.cos(orbit.phi);
-        curCamPos[2] = orbit.target[2] + orbit.radius * sp * Math.cos(orbit.theta);
-        curCamTgt[0] = orbit.target[0]; curCamTgt[1] = orbit.target[1]; curCamTgt[2] = orbit.target[2];
+        curCamPos[0] = goalCam.pos[0]; curCamPos[1] = goalCam.pos[1]; curCamPos[2] = goalCam.pos[2];
+        curCamTgt[0] = goalCam.tgt[0]; curCamTgt[1] = goalCam.tgt[1]; curCamTgt[2] = goalCam.tgt[2];
       } else {
+        if (p >= 0.002) {
+          const dropTop = V3.lerp(dropStartWorld, [REST.cocoUp[0], 0.98, REST.cocoUp[2]], smoothstep(0.075, 0.122, p));
+          const camDrop = solveGhostSquareCamera([
+            [dropTop[0], dropTop[1], dropTop[2], 0.46],
+            [cocoVis ? cocoPos[0] : REST.cocoUp[0], cocoVis ? cocoPos[1] : REST.cocoUp[1], cocoVis ? cocoPos[2] : REST.cocoUp[2], 0.50],
+            [REST.cocoUp[0], 0.08, REST.cocoUp[2], 0.36],
+          ], 0.06, 0.22, gSq, 0.86, 3.35);
+
+          const opWorldMat = M4.fromTRS(openerPos, openerRot);
+          const opTipW = M4.transformPoint(opWorldMat, [0, 0.05, 0]);
+          const opHandleW = M4.transformPoint(opWorldMat, [0, 0.94, 0]);
+          const plugKp = (plugState === 'flying' || plugState === 'on_table')
+            ? [plugWorldPos[0], plugWorldPos[1], plugWorldPos[2], 0.22]
+            : [REST.plugTablePos[0], REST.plugTablePos[1], REST.plugTablePos[2], 0.20];
+          const camPoke = solveGhostSquareCamera([
+            [REST.cocoUp[0], 0.48, REST.cocoUp[2], 0.52],
+            [opTipW[0], opTipW[1], opTipW[2], 0.14],
+            [opHandleW[0], opHandleW[1], opHandleW[2], 0.28],
+            plugKp,
+          ], 0.07, 0.35, gSq, 0.86, 3.05);
+
+          const drainKps = [
+            [cocoPos[0], cocoPos[1], cocoPos[2], 0.54],
+            [REST.pitPos[0], 0.48, REST.pitPos[2], 0.56],
+          ];
+          if (streamActive > 0.02) drainKps.push([(streamStart[0] + streamEnd[0]) * 0.5, (streamStart[1] + streamEnd[1]) * 0.5, (streamStart[2] + streamEnd[2]) * 0.5, 0.24]);
+          const camDrain = solveGhostSquareCamera(drainKps, -0.02, 0.21, gSq, 0.86, 3.40);
+
+          const cupKps = [
+            [REST.cupPos[0], 0.22, REST.cupPos[2], 0.34],
+            [pitPos[0], pitPos[1] + 0.50, pitPos[2], 0.56],
+          ];
+          if (streamActive > 0.02) cupKps.push([(streamStart[0] + streamEnd[0]) * 0.5, (streamStart[1] + streamEnd[1]) * 0.5, (streamStart[2] + streamEnd[2]) * 0.5, 0.18]);
+          const camCup = solveGhostSquareCamera(cupKps, 0.04, 0.23, gSq, 0.86, 3.15);
+
+          const jarKps = [
+            [REST.jarPos[0], 0.70, REST.jarPos[2], 0.76],
+            [REST.jarPos[0] + lidPos[0], lidPos[1], REST.jarPos[2] + lidPos[2], 0.36],
+            [pitPos[0], pitPos[1] + 0.48, pitPos[2], 0.56],
+          ];
+          if (streamActive > 0.02) jarKps.push([streamStart[0], streamStart[1], streamStart[2], 0.24]);
+          const camJar = solveGhostSquareCamera(jarKps, -0.04, 0.17, gSq, 0.87, 3.50);
+
+          const blendCam = (a, b, w) => ({ pos: V3.lerp(a.pos, b.pos, w), tgt: V3.lerp(a.tgt, b.tgt, w) });
+          if (p < 0.035) goalCam = blendCam(heroCam, camDrop, easeInOutCubic(remap(p, 0.0, 0.035)));
+          else if (p < 0.125) goalCam = blendCam(camDrop, camPoke, easeInOutCubic(remap(p, 0.095, 0.125)));
+          else if (p < 0.280) goalCam = camPoke;
+          else if (p < 0.540) goalCam = blendCam(camPoke, camDrain, easeInOutCubic(remap(p, 0.280, 0.335)));
+          else if (p < 0.770) goalCam = blendCam(camDrain, camCup, easeInOutCubic(remap(p, 0.540, 0.595)));
+          else goalCam = blendCam(camCup, camJar, easeInOutCubic(remap(p, 0.770, 0.825)));
+        }
+
         const goalPos = [goalCam.pos[0] + pointer.sx * 0.08, goalCam.pos[1] - pointer.sy * 0.05, goalCam.pos[2]];
         const goalTgt = goalCam.tgt;
-        const damp = snapCameraNext ? 1.0 : (1.0 - Math.exp(-dt * 9.5));
+        const damp = snapCameraNext ? 1.0 : (1.0 - Math.exp(-dt * 7.2));
         snapCameraNext = false;
         for (let i = 0; i < 3; i++) {
           curCamPos[i] += (goalPos[i] - curCamPos[i]) * damp;
@@ -4340,18 +4419,8 @@
         }
       }
 
-      const stageIdx = getStageIdx(p);
-      stageCaption.classList.toggle('visible', !isOrbit && !isPortraitMobile && stageIdx > 0);
-      if (stageIdx !== lastStageIdx) {
-        lastStageIdx = stageIdx;
-        const st = STAGES[stageIdx] || STAGES[0];
-        stageTitleEl.textContent = st.title;
-        stageDescEl.textContent = st.caption;
-        pillBtns.forEach((b, i) => b.classList.toggle('active', i === stageIdx));
-      }
-
       // ---- PRECOMPUTE HERO WORLD TRANSFORMS & 6 DYNAMIC CONTACT OCCLUDERS ----
-      const proj = M4.perspective(fovRad, aspect, 0.1, 100);
+      const proj = M4.perspective(fovRad, aspect, 0.1, 120);
       const view = M4.lookAt(curCamPos, curCamTgt);
       const viewProj = M4.mul(proj, view);
       const camFwd = V3.norm(V3.sub(curCamTgt, curCamPos));
@@ -4359,7 +4428,7 @@
       const camUp = V3.cross(camRight, camFwd);
 
       const liveCrownMat = M4.mul(palmAnchorMat, M4.fromTRS([0,0,0], [
-        Math.cos(time * 0.54) * 0.012 - palmRecoil * 0.06, 0, Math.sin(time * 0.72) * 0.018 + palmRecoil * 0.11
+        Math.cos(time * 0.54) * 0.010 - palmRecoil * 0.05, 0, Math.sin(time * 0.72) * 0.014 + palmRecoil * 0.09
       ]));
       const heroFrondMats = heroFrondConfigs.map((fc, idx) => M4.mul(liveCrownMat, M4.fromTRS(fc.pos, [
         fc.rot[0] + Math.cos(time * 0.85 + idx * 1.1) * 0.022,
@@ -4396,9 +4465,10 @@
       occluderData[23] = (plugState === 'flying' || plugState === 'on_table') ? 0.12 : 0.0;
 
       // =======================================================================
-      // PASS 1: REAL-TIME 768x768 DIRECTIONAL SHADOW DEPTH MAP (SMART CADENCE)
+      // PASS 1: REAL-TIME DIRECTIONAL SHADOW DEPTH MAP (1536x1536 HIGH-Q / 768 FAST)
       // =======================================================================
-      if (renderCount <= 2 || isMoving || (renderCount % 4 === 0)) {
+      const isMoving = deterministicCapture || Math.abs(targetP - animP) > 0.0003;
+      if (deterministicCapture || renderCount <= 2 || isMoving || (renderCount % 4 === 0)) {
         gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFBO);
         gl.viewport(0, 0, SHADOW_RES, SHADOW_RES);
         gl.clear(gl.DEPTH_BUFFER_BIT);
@@ -4411,9 +4481,12 @@
         gl.useProgram(shadowProg);
         gl.uniformMatrix4fv(shadowU.lightViewProj, false, lightViewProj);
 
+        drawShadow(heroPalmTrunkMesh, palmAnchorMat);
+        drawShadow(heroCrownSheathMesh, liveCrownMat);
         drawShadow(heroStalkMesh, liveCrownMat);
         for (let i = 0; i < heroFrondMats.length; i++) drawShadow(heroFrondMesh, heroFrondMats[i]);
         for (let i = 0; i < hangingMats.length; i++) { if (hangingMats[i]) drawShadow(wholeCoconutMesh, hangingMats[i]); }
+        for (let i = 0; i < extraCocoMats.length; i++) drawShadow(wholeCoconutMesh, extraCocoMats[i]);
         if (cocoVis) {
           drawShadow(heroCocoWholeMesh, cocoM);
           drawShadow(cocoTopTwigMesh, twigM);
@@ -4435,7 +4508,7 @@
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-      // 2a. 3D-Parallax Shallow-DoF Tropical Coconut Plantation Backdrop
+      // 2a. 3D-Parallax Golden-Hour Coastal Tropical Sky & Ocean Horizon Backdrop
       gl.disable(gl.DEPTH_TEST);
       gl.disable(gl.BLEND);
       gl.useProgram(skyProg);
@@ -4452,7 +4525,7 @@
       gl.uniform1f(skyU.time, time);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
 
-      // 2b. Opaque Hero PBR Geometry
+      // 2b. Opaque Full 3D Tropical Grove & Hero PBR Geometry
       gl.enable(gl.DEPTH_TEST);
       gl.depthMask(true);
       gl.useProgram(pbrProg);
@@ -4465,6 +4538,8 @@
       gl.uniform1f(pbrU.jarFill, jarFill);
       gl.uniform3fv(pbrU.jarPos, REST.jarPos);
       gl.uniform4fv(pbrU.occluders, occluderData);
+      gl.uniform1i(pbrU.highQ, highQ ? 1 : 0);
+      gl.uniform1f(pbrU.shadowRes, SHADOW_RES);
 
       gl.activeTexture(gl.TEXTURE3);
       gl.bindTexture(gl.TEXTURE_2D, dummyTex);
@@ -4474,11 +4549,54 @@
       gl.bindTexture(gl.TEXTURE_2D, shadowDepthTex);
       gl.uniform1i(pbrU.shadowMap, 2);
 
-      // Upper-Left V-Folded Pinnate Palm Crown, Woody Rachis & 3 Non-Clipping Mottled Coconuts
-      drawItem(heroStalkMesh, liveCrownMat, { color: [0.34, 0.25, 0.16], rough: 0.90, normTex: texWoodNorm, normStr: 0.9 });
+      // Complete 3D Tropical Coastal Grove Environment (Terrain, Driftwood Fence, 7 Background Palms, Banana Understory!)
+      drawItem(groveGroundMesh, groundMat, {
+        color: [0.94, 0.94, 0.88], rough: 0.92, tex: texGround, normTex: texGroundNorm, normStr: 1.15
+      });
+      drawItem(groveFenceMesh, groundMat, {
+        color: [0.76, 0.70, 0.60], rough: 0.92, tex: texWood, normTex: texWoodNorm, normStr: 1.25
+      });
+      for (let i = 0; i < bgPalmTrees.length; i++) {
+        const tree = bgPalmTrees[i];
+        drawItem(tree.trunkMesh, groundMat, {
+          color: [0.92, 0.88, 0.82], rough: 0.88, tex: texBark, normTex: texBarkNorm, normStr: 1.35
+        });
+        const crownSw = M4.fromTRS(tree.top, [
+          Math.cos(time * 0.45 + tree.phase) * 0.015, 0, Math.sin(time * 0.60 + tree.phase) * 0.022
+        ]);
+        for (let k = 0; k < tree.fronds.length; k++) {
+          const fr = tree.fronds[k];
+          const fm = M4.mul(crownSw, M4.fromTRS([0, 0, 0], [
+            fr.rot[0] + Math.sin(time * 0.72 + k + tree.phase) * 0.018, fr.rot[1], fr.rot[2]
+          ], [fr.sc, fr.sc, fr.sc]));
+          drawItem(bgPalmFrondMesh, fm, {
+            color: [0.74, 0.86, 0.66], rough: 0.58, tex: texPalmLeaf, normTex: texPalmNorm, normStr: 0.9, sss: 0.72
+          });
+        }
+      }
+      for (let i = 0; i < understoryLeafSpecs.length; i++) {
+        const ul = understoryLeafSpecs[i];
+        const lm = M4.fromTRS(ul.pos, [
+          ul.rot[0] + Math.sin(time * 0.65 + i * 0.9) * 0.020,
+          ul.rot[1],
+          ul.rot[2] + Math.cos(time * 0.52 + i * 1.1) * 0.016,
+        ], [ul.s, ul.s, ul.s]);
+        drawItem(bananaLeafMesh, lm, {
+          color: [0.84, 0.94, 0.76], rough: 0.38, tex: texBananaLeaf, normTex: texBananaNorm, normStr: 1.05, sss: 0.68
+        });
+      }
+
+      // Grounded 3D Hero Coconut Palm Trunk + Fibrous Crownshaft + 12 Layered Fronds + 3 Hanging Coconuts!
+      drawItem(heroPalmTrunkMesh, palmAnchorMat, {
+        color: [0.95, 0.90, 0.84], rough: 0.88, tex: texBark, normTex: texBarkNorm, normStr: 1.45, recvShadows: true
+      });
+      drawItem(heroCrownSheathMesh, liveCrownMat, {
+        color: [0.56, 0.44, 0.30], rough: 0.92, tex: texBark, normTex: texBarkNorm, normStr: 1.25
+      });
+      drawItem(heroStalkMesh, liveCrownMat, { color: [0.36, 0.27, 0.17], rough: 0.90, normTex: texWoodNorm, normStr: 0.9 });
       for (let i = 0; i < heroFrondMats.length; i++) {
         drawItem(heroFrondMesh, heroFrondMats[i], {
-          color: [0.78, 0.84, 0.72], rough: 0.62, tex: texPalmLeaf, normTex: texPalmNorm, normStr: 1.0, sss: 0.76
+          color: [0.80, 0.88, 0.72], rough: 0.58, tex: texPalmLeaf, normTex: texPalmNorm, normStr: 1.05, sss: 0.78
         });
       }
       for (let i = 0; i < hangingMats.length; i++) {
@@ -4497,6 +4615,17 @@
         });
       }
       drawItem(tableSubstructureMesh, M4.ident(), { color: [0.08, 0.055, 0.035], rough: 0.98 });
+
+      // Outer-Workbench Artisanal Dressing (Back-Left Tropical Banana Leaf Mat + 2 Extra Resting Coconuts)
+      drawItem(tableLeafMatMesh, tableLeafMatM, {
+        color: [0.76, 0.88, 0.68], rough: 0.42, tex: texBananaLeaf, normTex: texBananaNorm, normStr: 1.0, sss: 0.32, recvShadows: true
+      });
+      for (let i = 0; i < extraCocoMats.length; i++) {
+        drawItem(wholeCoconutMesh, extraCocoMats[i], {
+          color: [0.93, 0.91, 0.87], rough: 0.78, tex: texCoconut, normTex: texCoconutNorm, normStr: 1.2, recvShadows: true
+        });
+        drawItem(calyxOnlyMesh, extraCocoMats[i], { color: [0.30, 0.22, 0.14], rough: 0.92, normTex: texWoodNorm, normStr: 0.7 });
+      }
 
       // True 3D Recessed-Cavity Hero Coconut
       if (cocoVis) {
@@ -4524,9 +4653,9 @@
       }
 
       // Satin 304 Stainless Vessels (with Chilled Frost/Dew when filled!) + Knurled Silver Canning Lid
-      const cupCold = fastGPU ? (smoothstep(0.05, 0.55, cupFill) * 0.72) : 0.0;
-      const pitCold = fastGPU ? (smoothstep(0.05, 0.55, pitFill) * 0.78) : 0.0;
-      const jarCold = fastGPU ? (smoothstep(0.08, 0.65, jarFill) * 0.85) : 0.0;
+      const cupCold = highQ ? (smoothstep(0.05, 0.55, cupFill) * 0.72) : 0.0;
+      const pitCold = highQ ? (smoothstep(0.05, 0.55, pitFill) * 0.78) : 0.0;
+      const jarCold = highQ ? (smoothstep(0.08, 0.65, jarFill) * 0.85) : 0.0;
       drawItem(littleCupMesh, cupM, { color: [0.76, 0.78, 0.80], rough: 0.25, metal: 0.93, mode: 1, cold: cupCold, recvShadows: true });
       drawItem(pitcherMesh, pitM, { color: [0.78, 0.80, 0.82], rough: 0.24, metal: 0.94, mode: 1, cold: pitCold, recvShadows: true });
       drawItem(masonLidMesh, lidM, { color: [0.85, 0.87, 0.89], rough: 0.20, metal: 0.95, mode: 1, recvShadows: true });
@@ -4703,7 +4832,7 @@
         const pulse = 0.5 + 0.5 * Math.sin(time * 1.6 + m.ph * 2.1);
         const mm = M4.fromTRS([mx, my, mz], [0, 0, 0], [m.sc, m.sc, m.sc]);
         drawItem(bubbleSphereMesh, mm, {
-          color: [1.35, 1.24, 0.82], opacity: 0.16 + pulse * 0.22, mode: 4
+          color: [1.35, 1.24, 0.82], opacity: 0.15 + pulse * 0.20, mode: 4
         });
       }
 
@@ -4723,7 +4852,7 @@
       gl.uniform2f(postU.invRes, 1.0 / Math.max(1, canvas.width), 1.0 / Math.max(1, canvas.height));
       gl.uniform2f(postU.sunScreen, 0.82 - camFwd[0] * 0.22, 0.92 - camFwd[1] * 0.18);
       gl.uniform1f(postU.time, time);
-      gl.uniform1i(postU.fastGPU, fastGPU ? 1 : 0);
+      gl.uniform1i(postU.fastGPU, highQ ? 1 : 0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
 
       gl.activeTexture(gl.TEXTURE0);
@@ -4732,9 +4861,64 @@
       gl.bindTexture(gl.TEXTURE_2D, dummyTex);
     }
 
+    function frame(now) {
+      requestAnimationFrame(frame);
+      const rawMs = now - prevNow;
+      const dt = Math.min(Math.max(rawMs / 1000, 0.001), 0.20);
+      prevNow = now;
+      const time = (now - startTime) / 1000;
+
+      if (fastGPU && renderCount >= 2 && rawMs > 0 && rawMs < 500) {
+        emaFrameMs = emaFrameMs * 0.72 + rawMs * 0.28;
+        if (emaFrameMs > 36.0 && perfMult > 0.65) {
+          perfMult = Math.max(0.62, perfMult * 0.82);
+          resize();
+          emaFrameMs = 18.0;
+        }
+      }
+      renderCount++;
+      if (window.innerWidth !== vw || window.innerHeight !== vh) resize();
+
+      // Natural real-world normal speed (exact 15.0s full harvest cadence = ~3.5-4.2s per workflow step; ZERO hyper-acceleration!)
+      prevAnimP = animP;
+      const diff = targetP - animP;
+      if (Math.abs(diff) > 0.0002) {
+        const normalSpeed = 0.0667;
+        const stepDelta = Math.sign(diff) * Math.min(Math.abs(diff), dt * normalSpeed);
+        animP += stepDelta;
+      } else {
+        animP = targetP;
+      }
+
+      // Trigger Procedural Spatial Foley Milestones when advancing forward!
+      if (animP > prevAnimP) {
+        if (prevAnimP < 0.096 && animP >= 0.096) foley.playWoodDrop();
+        if (prevAnimP < 0.188 && animP >= 0.188) foley.playHuskTwist();
+        if (prevAnimP < 0.250 && animP >= 0.250) foley.playPlugPopAndBounce();
+        if (prevAnimP < 0.972 && animP >= 0.972) foley.playLidClink();
+      }
+
+      pointer.sx += (pointer.x - pointer.sx) * Math.min(1, dt * 4.5);
+      pointer.sy += (pointer.y - pointer.sy) * Math.min(1, dt * 4.5);
+
+      renderScene(animP, time, dt, false);
+    }
+
     syncOrderSummary();
     syncLayoutRects();
-    requestAnimationFrame(frame);
+
+    if (isCaptureMode) {
+      // Deterministic headless cinema API for rendering clean 15s MP4s with zero menus/UI
+      window.__renderCaptureFrame = (p, timeSec) => {
+        renderCount++;
+        renderScene(clamp(p, 0.0, 1.0), timeSec, 1.0 / 30.0, true);
+        gl.finish();
+      };
+      window.__renderCaptureFrame(0.0, 0.0);
+      window.__captureReady = true;
+    } else {
+      requestAnimationFrame(frame);
+    }
   })();
   </script>
 </body>
