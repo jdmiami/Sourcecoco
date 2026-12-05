@@ -581,7 +581,7 @@
       body.in-workflow .wf-sub { display: none; }
       .stage-open-cell { grid-row: 2; }
       .tab-btn { padding: 5px; font-size: 10.5px; }
-      .parchment-card { padding: 13px 12px; }
+      .parchment-card { padding: 13px 12px; max-height: min(365px, 45dvh); overflow-y: auto; -webkit-overflow-scrolling: touch; }
       .offer-title { font-size: 19px; }
       .offer-price .currency, .offer-price .dollars { font-size: 27px; }
       .buy-sticker { width: 68px; height: 36px; font-size: 14px; }
@@ -4023,6 +4023,7 @@
         if (reqDx > D) D = reqDx;
         if (reqDy > D) D = reqDy;
       }
+      D = clamp(D, minDist, isPortraitMobile ? 10.2 : 11.5);
 
       const offX = uc * D * tx;
       const offY = vc * D * ty;
@@ -4041,9 +4042,18 @@
 
     // Solve world-locked Hero palm anchor so the grounded curved palm trunk + 3 coconuts frame cleanly in upper-left!
     function solveHeroCameraAndPalm() {
-      const heroRect = isPortraitMobile ? layoutRects.ghostSquare : layoutRects.stageOpen;
-      const heroPad = isCaptureMode ? 0.86 : (isPortraitMobile ? 0.92 : 0.90);
-      const heroElev = isCaptureMode ? 0.055 : (isPortraitMobile ? 0.048 : 0.032);
+      // On portrait mobile, keep Stage-0 hero framing rock-steady across ORDER / Product / About Us / Support tabs!
+      const stablePortraitHeroRect = {
+        left: 10,
+        right: Math.max(120, vw - 10),
+        top: Math.max(layoutRects.headerBottom + 12, vh * 0.50),
+        bottom: Math.max(vh * 0.58, vh - 12),
+        width: Math.max(110, vw - 20),
+        height: Math.max(180, vh * 0.48),
+      };
+      const heroRect = isPortraitMobile ? stablePortraitHeroRect : layoutRects.stageOpen;
+      const heroPad = isCaptureMode ? 0.86 : (isPortraitMobile ? 0.94 : 0.90);
+      const heroElev = isCaptureMode ? 0.055 : (isPortraitMobile ? 0.058 : 0.032);
       const heroKps = isCaptureMode
         ? [
             [-2.20, 1.35, -0.40, 0.72], // Grounded hero palm trunk + crown framing left
@@ -4994,12 +5004,13 @@
       const pitSloshVec = [pitSlosh.x, pitSlosh.z];
       const jarSloshVec = [jarSlosh.x, jarSlosh.z];
 
-      // 3a. Back Glass Wall of Ball Wide Mouth Mason Jar
+      // 3a. Back Glass Wall & Back Neck Threads of Ball Wide Mouth Mason Jar
       gl.enable(gl.CULL_FACE);
       gl.cullFace(gl.FRONT);
       drawItem(masonJarMesh, jarFrontM, {
         color: [0.99, 1.0, 0.995], rough: 0.04, opacity: 0.12, mode: 2, normTex: texMasonNorm, normStr: 0.25
       });
+      drawItem(masonThreadsMesh, jarM, { color: [0.99, 1.0, 0.995], rough: 0.04, opacity: 0.16, mode: 2 });
       gl.disable(gl.CULL_FACE);
 
       // 3b. Little Cup Liquid + Ripple
@@ -5080,12 +5091,14 @@
         }
       }
 
-      // 3e. Dynamic Curved 3D Refractive Pouring Stream
+      // 3e. Dynamic Curved 3D Refractive Pouring Stream (writes true Z-depth so back inner jar rim NEVER overdraws the pour!)
       if (streamActive > 0.02) {
         updatePourStreamGeometry(streamStart, streamEnd, streamRadius, streamActive, time);
+        gl.depthMask(true);
         drawItem(pourStreamMesh, M4.ident(), {
           color: [0.98, 1.0, 1.0], rough: 0.02, opacity: 0.94 * streamActive, mode: 3, splash: 1.0
         });
+        gl.depthMask(false);
       }
 
       // 3f. Fresh Coconut Mist Burst when T-Opener Twists & Shears Core Plug
@@ -5117,8 +5130,8 @@
       drawItem(masonJarMesh, jarFrontM, {
         color: [1.0, 1.0, 1.0], rough: 0.03, opacity: 0.30, mode: 2, cold: jarCold, normTex: texMasonNorm, normStr: 2.65
       });
+      drawItem(masonThreadsMesh, jarM, { color: [0.99, 1.0, 0.995], rough: 0.04, opacity: 0.30, mode: 2 });
       gl.disable(gl.CULL_FACE);
-      drawItem(masonThreadsMesh, jarM, { color: [0.99, 1.0, 0.995], rough: 0.04, opacity: 0.34, mode: 2 });
 
       // 3h. Warm Flickering Morning Candle Glow Inside Poly Haven Wooden Farmstand Lantern + Drifting Golden Pollen Motes
       if (cc0Props.lantern) {
