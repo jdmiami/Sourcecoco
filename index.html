@@ -3149,22 +3149,22 @@
     const limeRindMesh = createMesh(...Object.values(buildCoconutShellData(0.145, 0.155, Math.PI * 0.5, Math.PI * 0.5, 24, 14, false, 0.0)));
     const limePulpMesh = createMesh(...Object.values(buildRingData(0.0, 0.138, 0.002, 24, true, 0)));
 
-    // 5c. TRUE 3D RECESSED-CAVITY HERO COCONUT + SEPARATE EJECTABLE 3D CORE PLUG + STAINLESS T-HANDLE OPENER!
-    // Outer green/russet shell starts at theta = 0.195 rad (r = 0.084), leaving a REAL deep open 3D circular bore at the top pole!
+    // 5c. TRUE 3D RECESSED-CAVITY HERO COCONUT + TOOL-MATCHED TAPERED 3D CORE PLUG + STAINLESS T-HANDLE OPENER!
+    // Outer green/russet shell starts at theta = 0.132 rad (r = 0.0566), matching the exact plunged furador blade bore!
     const heroCocoWholeMesh = createMesh(...Object.values(
-      buildCoconutShellData(0.43, 0.555, 0.195, Math.PI - 0.195, 44, 30, false, 0.050)
+      buildCoconutShellData(0.43, 0.555, 0.132, Math.PI - 0.132, 44, 30, false, 0.050)
     ));
-    // Beveled fibrous tan coir lip ringing the open bore (r = 0.076 .. 0.095)
+    // Beveled fibrous tan coir lip ringing the open conical bore (r = 0.052 .. 0.064)
     const cocoCavityCoirMesh = createMesh(...Object.values(buildLatheData([
-      [0.075, 0.522], [0.084, 0.545], [0.096, 0.540], [0.086, 0.528]
+      [0.052, 0.530], [0.057, 0.549], [0.065, 0.545], [0.058, 0.533]
     ], 32)));
-    // Thick 3D creamy-white coconut endosperm meat wall plunging inside the bore (y = 0.528 down to 0.445)!
+    // Tapered conical creamy-white coconut endosperm meat wall matching the exact furador blade taper (y = 0.536 down to 0.430)!
     const cocoCavityMeatMesh = createMesh(...Object.values(buildLatheData([
-      [0.060, 0.445], [0.068, 0.485], [0.076, 0.526], [0.082, 0.530]
+      [0.024, 0.430], [0.036, 0.468], [0.047, 0.506], [0.054, 0.536], [0.058, 0.538]
     ], 32)));
-    // Deep dark interior coconut water chamber visible right below the white meat rim!
+    // Deep dark interior coconut water chamber visible right below the tapered meat wall!
     const cocoCavityDarkMesh = createMesh(...Object.values(buildLatheData([
-      [0.0, 0.442], [0.064, 0.442], [0.062, 0.450]
+      [0.0, 0.428], [0.028, 0.428], [0.026, 0.436]
     ], 24)));
 
     // Multi-petal woody stem cap + branching pedicel twig (matches 536629923_1796314917227864.jpeg!)
@@ -3185,12 +3185,12 @@
       return mergeMeshParts(parts);
     })();
 
-    // Separate Ejectable 3D Coconut Core Plug (creamy white meat cylinder + mottled green/tan husk cap!)
+    // Separate Ejectable Tapered Conical 3D Coconut Core Plug (exact inner profile of coconutOpenerMesh scoop: r = 0.012 -> 0.055!)
     const cocoPlugWhiteMesh = createMesh(...Object.values(buildLatheData([
-      [0.0, -0.090], [0.068, -0.090], [0.076, -0.02], [0.080, 0.058], [0.0, 0.058]
+      [0.0, -0.130], [0.012, -0.128], [0.028, -0.085], [0.041, -0.030], [0.050, 0.028], [0.0, 0.028]
     ], 24)));
     const cocoPlugCapMesh = createMesh(...Object.values(buildLatheData([
-      [0.0, 0.055], [0.082, 0.055], [0.085, 0.084], [0.052, 0.094], [0.0, 0.096]
+      [0.0, 0.026], [0.051, 0.026], [0.055, 0.048], [0.036, 0.056], [0.0, 0.058]
     ], 24)));
 
     // 3D Brazilian Stainless T-Handle Coconut Opener ("Furador de Coco" modeled from IMG_0050–0053)
@@ -3526,7 +3526,7 @@
       cocoUp:  [-1.50, 0.49, 0.26],
       openerPos: [-1.02, 0.048, 0.22],
       openerRot: [Math.PI * 0.5, 0.82, 0.10],
-      plugTablePos: [-1.86, 0.080, 0.68],
+      plugTablePos: [-1.86, 0.048, 0.68],
       plugTableRot: [0.28, 0.55, Math.PI * 0.5],
       cupPos:  [-0.56, 0.0, 0.42],
       pitPos:  [0.34, 0.0, 0.22],
@@ -4366,7 +4366,7 @@
             lerp(0, REST.openerRot[2], tSet) + flickAmt,
           ];
 
-          const launchOrigin = [pulledUp[0] - 0.04, pulledUp[1] + 0.18, pulledUp[2] + 0.02];
+          const launchOrigin = [pulledUp[0] - 0.02, pulledUp[1] + 0.225, pulledUp[2] - 0.012];
           if (tEject < 0.68) {
             const tf = tEject / 0.68;
             plugWorldPos = [
@@ -4704,9 +4704,9 @@
       const twigM = twigDetached ? M4.fromTRS(twigPos, twigRot) : cocoM;
       const openerM = M4.fromTRS(openerPos, openerRot);
       const plugMat = plugState === 'in_coco'
-        ? M4.mul(cocoM, M4.fromTRS([0, 0.462, 0], [0, 0, 0]))
+        ? M4.mul(cocoM, M4.fromTRS([0, 0.495, 0], [0, 0, 0]))
         : (plugState === 'in_tool'
-            ? M4.mul(openerM, M4.fromTRS([0, 0.21, -0.014], [0, 0, 0]))
+            ? M4.mul(openerM, M4.fromTRS([0, 0.225, -0.012], [0, 0, 0]))
             : M4.fromTRS(plugWorldPos, plugWorldRot));
       const cupM = M4.fromTRS(cupPos, cupRot);
       const pitM = M4.fromTRS(pitPos, pitRot);
