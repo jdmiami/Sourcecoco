@@ -386,6 +386,60 @@
     }
     .inline-cta:hover { background: var(--forest-hover); transform: translateY(-1px); }
 
+    /* LUXURY ATHLETE D2C OFFER ANCHORING & MICRO-TRUST */
+    .offer-eyebrow {
+      font-family: var(--font-ui);
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--forest);
+      text-align: center;
+      margin: 0 0 8px 0;
+      padding-bottom: 7px;
+      border-bottom: 1px solid rgba(58, 49, 41, 0.12);
+    }
+    .offer-head-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+    .offer-save-pill {
+      display: inline-block;
+      font-family: var(--font-ui);
+      font-size: 8.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 99px;
+      background: var(--forest);
+      color: #f6f0e4;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .offer-meta {
+      margin: 5px 0 0 0;
+      font-family: var(--font-ui);
+      font-size: 10px;
+      line-height: 1.32;
+      color: var(--espresso-muted);
+      text-align: center;
+    }
+    .offer-trust-strip {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(58, 49, 41, 0.12);
+      font-family: var(--font-ui);
+      font-size: 9.5px;
+      font-weight: 600;
+      color: var(--espresso-muted);
+      text-align: center;
+      letter-spacing: 0.01em;
+    }
+
     /* LIVE 4-STEP ORDERING WORKFLOW INSIDE PARCHMENT CARD */
     .wf-step { display: none; animation: fadeSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
     .wf-step.active { display: block; }
@@ -394,13 +448,13 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      margin-bottom: 8px;
-      padding-bottom: 7px;
+      margin-bottom: 7px;
+      padding-bottom: 6px;
       border-bottom: 1px solid rgba(58, 49, 41, 0.12);
     }
     .wf-badge {
       font-family: var(--font-ui);
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -408,95 +462,175 @@
     }
     .wf-dots { display: flex; gap: 4px; flex-shrink: 0; }
     .wf-dot {
-      width: 15px; height: 4px; border-radius: 99px;
+      width: 14px; height: 4px; border-radius: 99px;
       background: rgba(58, 49, 41, 0.16);
       transition: background 0.25s ease;
     }
     .wf-dot.done { background: var(--forest); }
     .wf-heading {
-      margin: 0 0 3px 0;
+      margin: 0 0 2px 0;
       font-family: var(--font-serif);
-      font-size: clamp(16px, 2.8vw, 20px);
+      font-size: clamp(15.5px, 2.6vw, 19px);
       font-weight: 600;
       color: var(--espresso-dark);
     }
     .wf-sub {
-      margin: 0 0 8px 0;
+      margin: 0 0 7px 0;
       font-family: var(--font-ui);
-      font-size: 11px;
-      line-height: 1.38;
+      font-size: 10.5px;
+      line-height: 1.35;
       color: var(--espresso-muted);
     }
     .wf-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 7px 10px;
+      padding: 6px 9px;
       border-radius: 8px;
       background: rgba(58, 49, 41, 0.06);
-      margin-bottom: 8px;
+      margin-bottom: 7px;
       font-family: var(--font-ui);
-      font-size: 11.5px;
+      font-size: 11px;
     }
-    .wf-stepper { display: inline-flex; align-items: center; gap: 8px; }
+    .wf-stepper { display: inline-flex; align-items: center; gap: 7px; }
     .wf-stepper button {
-      width: 23px; height: 23px; border-radius: 50%;
+      width: 22px; height: 22px; border-radius: 50%;
       border: 1px solid rgba(58, 49, 41, 0.26);
       background: #f8f4ea; color: var(--espresso-dark);
-      font-size: 14px; line-height: 1; cursor: pointer;
+      font-size: 13px; line-height: 1; cursor: pointer;
     }
-    .wf-stepper span { font-weight: 700; min-width: 15px; text-align: center; }
-    .wf-field { display: flex; flex-direction: column; gap: 2px; margin-bottom: 6px; }
-    .wf-field label { font-family: var(--font-ui); font-size: 10px; font-weight: 600; color: var(--espresso-muted); }
+    .wf-stepper span { font-weight: 700; min-width: 14px; text-align: center; }
+    .wf-label-sm {
+      font-family: var(--font-ui);
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--espresso-muted);
+      margin: 0 0 4px 0;
+    }
+    .wf-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .wf-field { display: flex; flex-direction: column; gap: 2px; margin-bottom: 5px; }
+    .wf-field label { font-family: var(--font-ui); font-size: 9.5px; font-weight: 600; color: var(--espresso-muted); }
     .wf-field input {
-      width: 100%; padding: 5px 8px; border-radius: 7px;
+      width: 100%; padding: 5px 7px; border-radius: 7px;
       border: 1px solid rgba(58, 49, 41, 0.2);
-      background: rgba(255, 253, 248, 0.85);
+      background: rgba(255, 253, 248, 0.88);
       color: var(--espresso-dark);
-      font-family: var(--font-ui); font-size: 11.5px;
+      font-family: var(--font-ui); font-size: 11px;
       outline: none;
     }
     .wf-field input:focus { border-color: var(--forest); }
-    .wf-day-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 8px; }
-    .wf-day-pill {
+    .wf-day-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 6px; }
+    .wf-pills-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 6px; }
+    .wf-pills-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; margin-bottom: 6px; }
+    .wf-pill {
       appearance: none; border: 1px solid rgba(58, 49, 41, 0.2);
-      background: rgba(255, 253, 248, 0.7); color: var(--espresso);
-      font-family: var(--font-ui); font-size: 10.5px; font-weight: 600;
-      padding: 5px 7px; border-radius: 7px; cursor: pointer;
+      background: rgba(255, 253, 248, 0.75); color: var(--espresso);
+      font-family: var(--font-ui); font-size: 10px; font-weight: 600;
+      padding: 5px 5px; border-radius: 7px; cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .wf-day-pill.active { background: var(--forest); color: #f6f0e4; border-color: var(--forest); }
+    .wf-pill:hover { border-color: var(--forest); }
+    .wf-pill.active { background: var(--forest); color: #f6f0e4; border-color: var(--forest); }
+    .wf-bump {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      width: 100%;
+      text-align: left;
+      padding: 6px 8px;
+      margin-bottom: 5px;
+      border-radius: 8px;
+      border: 1px dashed rgba(39, 63, 49, 0.34);
+      background: rgba(39, 63, 49, 0.045);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      font-family: var(--font-ui);
+    }
+    .wf-bump:hover { background: rgba(39, 63, 49, 0.09); }
+    .wf-bump.active {
+      border-style: solid;
+      border-color: var(--forest);
+      background: rgba(39, 63, 49, 0.13);
+    }
+    .wf-bump-title { display: block; font-size: 10.5px; font-weight: 700; color: var(--espresso-dark); }
+    .wf-bump-sub { display: block; font-size: 9.5px; color: var(--espresso-muted); }
+    .wf-bump-price { font-size: 10.5px; font-weight: 700; color: var(--forest); flex-shrink: 0; }
     .wf-summary-line {
-      display: flex; justify-content: space-between;
-      font-family: var(--font-ui); font-size: 11px; color: var(--espresso);
-      padding: 3px 0;
+      display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+      font-family: var(--font-ui); font-size: 10.5px; color: var(--espresso);
+      padding: 2.5px 0;
     }
+    .wf-summary-line strong { text-align: right; }
+    .wf-free-tag { color: var(--forest); font-weight: 700; }
     .wf-summary-line.total {
-      margin-top: 3px; padding-top: 6px;
+      margin-top: 3px; padding-top: 5px;
       border-top: 1px solid rgba(58, 49, 41, 0.14);
-      font-weight: 700; font-size: 13px; color: var(--espresso-dark);
+      font-weight: 700; font-size: 12.5px; color: var(--espresso-dark);
     }
-    .wf-actions { display: flex; gap: 6px; margin-top: 8px; }
+    .wf-trust-mini {
+      margin: 5px 0 0 0;
+      font-family: var(--font-ui);
+      font-size: 9.5px;
+      color: var(--espresso-muted);
+      text-align: center;
+    }
+    .wf-actions { display: flex; gap: 6px; margin-top: 7px; }
     .wf-back-btn {
       appearance: none; border: 1px solid rgba(58, 49, 41, 0.22);
       background: transparent; color: var(--espresso);
-      font-family: var(--font-ui); font-size: 11px; font-weight: 600;
-      padding: 7px 10px; border-radius: 8px; cursor: pointer; flex-shrink: 0;
+      font-family: var(--font-ui); font-size: 10.5px; font-weight: 600;
+      padding: 7px 9px; border-radius: 8px; cursor: pointer; flex-shrink: 0;
     }
     .wf-back-btn:hover { background: rgba(58, 49, 41, 0.08); }
     .wf-next-btn {
       flex: 1; appearance: none; border: none;
       background: var(--forest); color: #f6f0e4;
-      font-family: var(--font-ui); font-size: 11px; font-weight: 600;
-      padding: 7px 11px; border-radius: 8px; cursor: pointer;
+      font-family: var(--font-ui); font-size: 10.5px; font-weight: 600;
+      padding: 7px 10px; border-radius: 8px; cursor: pointer;
       transition: background 0.2s ease, transform 0.2s ease;
     }
     .wf-next-btn:hover { background: var(--forest-hover); transform: translateY(-1px); }
+    .wf-confirm-top { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
     .wf-check-circle {
-      width: 30px; height: 30px; border-radius: 50%;
+      width: 26px; height: 26px; border-radius: 50%;
       background: var(--forest); color: #f6f0e4;
       display: inline-flex; align-items: center; justify-content: center;
-      font-size: 15px; font-weight: 700; margin-bottom: 4px;
+      font-size: 13px; font-weight: 700; flex-shrink: 0;
     }
+    .wf-batch-pill {
+      display: inline-block;
+      font-family: var(--font-ui);
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 3px 7px;
+      border-radius: 99px;
+      background: rgba(39, 63, 49, 0.12);
+      color: var(--forest);
+    }
+    .wf-referral-btn {
+      width: 100%;
+      margin-top: 6px;
+      appearance: none;
+      border: 1px solid rgba(39, 63, 49, 0.3);
+      background: rgba(39, 63, 49, 0.08);
+      color: var(--forest);
+      font-family: var(--font-ui);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .wf-referral-btn:hover { background: rgba(39, 63, 49, 0.16); }
 
     /* STAGE CAPTION (FLOWS AT TOP OF STAGE-OPEN-CELL — NEVER BLOCKS GHOST SQUARE!) */
     .stage-caption {
@@ -662,140 +796,199 @@
 
       <section class="parchment-card">
         <div class="tab-panel active" id="panel-order" role="tabpanel">
-          <!-- WORKFLOW STEP 0: CHOOSE PLAN -->
+          <!-- WORKFLOW STEP 0: MIAMI PRO ATHLETE HALF-GALLON OFFER ARCHITECTURE -->
           <div class="wf-step active" id="wf-step-0">
+            <p class="offer-eyebrow">Miami Pro Cold-Chain &middot; 64 oz Half-Gallon Raw</p>
             <div class="offer-block">
-              <h2 class="offer-title">One time order</h2>
+              <div class="offer-head-row">
+                <h2 class="offer-title" style="margin:0;">Single Half-Gallon</h2>
+              </div>
               <div class="offer-row">
-                <button class="buy-sticker" data-plan="One time order" data-price="99.99"><span>BUY</span></button>
+                <button class="buy-sticker" data-plan="Single Half-Gallon (64 oz)" data-price="99.99" data-sub="0"><span>BUY</span></button>
                 <div class="offer-price"><span class="currency">$</span><span class="dollars">99</span><sup class="cents">.99</sup></div>
               </div>
+              <p class="offer-meta">2 &times; 32 oz Ball&reg; glass &middot; Hand-cracked to order &middot; Free Miami courier</p>
             </div>
             <div class="offer-block">
-              <h2 class="offer-title">Subscription</h2>
+              <div class="offer-head-row">
+                <h2 class="offer-title" style="margin:0;">Pro Weekly Protocol</h2>
+                <span class="offer-save-pill">Save 25%</span>
+              </div>
               <div class="offer-row">
-                <button class="buy-sticker" data-plan="Monthly Subscription" data-price="299.99"><span>BUY</span></button>
+                <button class="buy-sticker" data-plan="Pro Weekly Protocol (4 × 64 oz)" data-price="299.99" data-sub="1"><span>BUY</span></button>
                 <div class="offer-price"><span class="currency">$</span><span class="dollars">299</span><sup class="cents">.99</sup></div>
               </div>
+              <p class="offer-meta">4 weekly half-gallons ($74.99/drop) &middot; Priority 6&ndash;9 AM drop &middot; Glass swap</p>
             </div>
+            <div class="offer-trust-strip">Zero Plastic &middot; Never Heated or HPP &middot; 36&deg;F Cold-Chain Guarantee</div>
           </div>
 
-          <!-- WORKFLOW STEP 1: HARVEST & POKE WITH OPENER TOOL -->
+          <!-- WORKFLOW STEP 1: HARVEST & OPEN -> PROTOCOL & ATHLETE ORDER BUMPS -->
           <div class="wf-step" id="wf-step-1">
             <div class="wf-progress">
-              <span class="wf-badge">Step 1 of 4 &middot; Fresh Harvest</span>
+              <span class="wf-badge">Step 1 of 4 &middot; Harvest &amp; Open</span>
               <div class="wf-dots"><span class="wf-dot done"></span><span class="wf-dot"></span><span class="wf-dot"></span><span class="wf-dot"></span></div>
             </div>
-            <h3 class="wf-heading" id="wf-plan-name">One time order</h3>
-            <p class="wf-sub">A young green coconut drops from the palm &amp; our stainless opener pierces a clean center bore.</p>
+            <h3 class="wf-heading" id="wf-plan-name">Single Half-Gallon (64 oz)</h3>
+            <p class="wf-sub">Cracked fresh with 304 steel (~1,900 mg natural potassium per half-gallon).</p>
             <div class="wf-row">
-              <span><strong>Qty</strong> (6 &times; 32 oz)</span>
+              <span><strong>Half-Gallons</strong> (64 oz)</span>
               <div class="wf-stepper">
-                <button id="qty-minus" aria-label="Decrease quantity">&minus;</button>
+                <button id="qty-minus" type="button" aria-label="Decrease quantity">&minus;</button>
                 <span id="qty-val">1</span>
-                <button id="qty-plus" aria-label="Increase quantity">+</button>
+                <button id="qty-plus" type="button" aria-label="Increase quantity">+</button>
               </div>
               <strong id="wf-price-1">$99.99</strong>
             </div>
+            <p class="wf-label-sm">Serve Temp</p>
+            <div class="wf-day-pills">
+              <button type="button" class="wf-pill wf-temp-pill active" data-temp="36°F Ice-Cold">36&deg;F Ice-Cold</button>
+              <button type="button" class="wf-pill wf-temp-pill" data-temp="40°F Cellar">40&deg;F Cellar</button>
+            </div>
+            <p class="wf-label-sm">1-Tap Athlete Add-Ons</p>
+            <button type="button" class="wf-bump" data-bump="meat" data-bump-price="18" data-bump-label="Young Coconut Meat (8 oz)">
+              <span>
+                <span class="wf-bump-title">+ Fresh Young Meat Bowl (8 oz)</span>
+                <span class="wf-bump-sub">Hand-scooped recovery MCTs &amp; minerals</span>
+              </span>
+              <span class="wf-bump-price">+$18</span>
+            </button>
+            <button type="button" class="wf-bump" data-bump="salt" data-bump-price="12" data-bump-label="Celtic Sea Salt Vial">
+              <span>
+                <span class="wf-bump-title">+ Celtic Sea Salt Electrolyte Vial</span>
+                <span class="wf-bump-sub">Heavy-sweat Miami sodium pairing</span>
+              </span>
+              <span class="wf-bump-price">+$12</span>
+            </button>
             <div class="wf-actions">
-              <button class="wf-back-btn" data-go-step="0">&larr; Plans</button>
-              <button class="wf-next-btn" data-go-step="2">Delivery Details &rarr;</button>
+              <button type="button" class="wf-back-btn" data-go-step="0">&larr; Plans</button>
+              <button type="button" class="wf-next-btn" data-go-step="2">Miami Cold Drop &rarr;</button>
             </div>
           </div>
 
-          <!-- WORKFLOW STEP 2: DELIVERY DETAILS -> COCONUT DRAINS INTO PITCHER -->
+          <!-- WORKFLOW STEP 2: PURE DRAIN -> MIAMI COLD-CHAIN COURIER LOGISTICS -->
           <div class="wf-step" id="wf-step-2">
             <div class="wf-progress">
               <span class="wf-badge">Step 2 of 4 &middot; Pure Drain</span>
               <div class="wf-dots"><span class="wf-dot done"></span><span class="wf-dot done"></span><span class="wf-dot"></span><span class="wf-dot"></span></div>
             </div>
-            <h3 class="wf-heading">Delivery Details</h3>
-            <p class="wf-sub">Raw coconut water drains directly into chilled brushed 304 stainless steel.</p>
-            <div class="wf-field">
-              <label for="wf-name">Full Name</label>
-              <input id="wf-name" type="text" placeholder="Alex Rivera" value="Alex Rivera" />
+            <h3 class="wf-heading">Miami Cold-Chain Drop</h3>
+            <p class="wf-sub">Zero account needed. Direct courier SMS ping on arrival.</p>
+            <p class="wf-label-sm">Miami Zone (Free Courier)</p>
+            <div class="wf-pills-4">
+              <button type="button" class="wf-pill wf-zone-pill active" data-zone="Brickell">Brickell</button>
+              <button type="button" class="wf-pill wf-zone-pill" data-zone="Miami Beach">Miami Beach</button>
+              <button type="button" class="wf-pill wf-zone-pill" data-zone="Grove / Gables">Grove / Gables</button>
+              <button type="button" class="wf-pill wf-zone-pill" data-zone="Wynwood / Design">Wynwood / Design</button>
+            </div>
+            <div class="wf-grid-2">
+              <div class="wf-field">
+                <label for="wf-name">Athlete / Recipient</label>
+                <input id="wf-name" type="text" placeholder="Jordan Alvarez" value="Jordan Alvarez" autocomplete="name" />
+              </div>
+              <div class="wf-field">
+                <label for="wf-phone">SMS Drop Alert</label>
+                <input id="wf-phone" type="tel" placeholder="(305) 555-0194" value="(305) 555-0194" autocomplete="tel" />
+              </div>
             </div>
             <div class="wf-field">
-              <label for="wf-addr">Delivery Address</label>
-              <input id="wf-addr" type="text" placeholder="Miami, FL 33131" value="Miami, FL 33131" />
+              <label for="wf-addr">Building / Valet / Private Gym Drop</label>
+              <input id="wf-addr" type="text" placeholder="Brickell Key Valet · Tower B" value="Brickell Key Valet · Tower B" autocomplete="street-address" />
             </div>
-            <div class="wf-day-pills">
-              <button class="wf-day-pill active" data-day="Tuesday AM">Tue AM Drop</button>
-              <button class="wf-day-pill" data-day="Friday AM">Fri AM Drop</button>
+            <p class="wf-label-sm">Chilled Drop Window</p>
+            <div class="wf-pills-3">
+              <button type="button" class="wf-pill wf-day-pill active" data-day="Pre-Train 6–9 AM">6&ndash;9 AM</button>
+              <button type="button" class="wf-pill wf-day-pill" data-day="Midday 12–3 PM">12&ndash;3 PM</button>
+              <button type="button" class="wf-pill wf-day-pill" data-day="Recovery 5–8 PM">5&ndash;8 PM</button>
             </div>
             <div class="wf-actions">
-              <button class="wf-back-btn" data-go-step="1">&larr; Back</button>
-              <button class="wf-next-btn" data-go-step="3">Review Order &rarr;</button>
+              <button type="button" class="wf-back-btn" data-go-step="1">&larr; Back</button>
+              <button type="button" class="wf-next-btn" data-go-step="3">Review &amp; Express Pay &rarr;</button>
             </div>
           </div>
 
-          <!-- WORKFLOW STEP 3: REVIEW ORDER -> PITCHER FILLS LITTLE CUP -->
+          <!-- WORKFLOW STEP 3: QUALITY TASTE -> TRANSPARENT REVIEW & EXPRESS PAY -->
           <div class="wf-step" id="wf-step-3">
             <div class="wf-progress">
               <span class="wf-badge">Step 3 of 4 &middot; Quality Taste</span>
               <div class="wf-dots"><span class="wf-dot done"></span><span class="wf-dot done"></span><span class="wf-dot done"></span><span class="wf-dot"></span></div>
             </div>
-            <h3 class="wf-heading">Review Your Harvest</h3>
-            <p class="wf-sub">Every batch is tasted crisp and cold before sealing your Ball&reg; glass jars.</p>
-            <div class="wf-summary-line"><span>Plan</span><strong id="wf-sum-plan">One time order</strong></div>
-            <div class="wf-summary-line"><span>Quantity</span><strong id="wf-sum-qty">1 &times; 6 Jars</strong></div>
-            <div class="wf-summary-line"><span>Chilled Drop</span><strong id="wf-sum-day">Tuesday AM</strong></div>
-            <div class="wf-summary-line"><span>Deliver To</span><strong id="wf-sum-addr">Miami, FL 33131</strong></div>
-            <div class="wf-summary-line total"><span>Total</span><span id="wf-sum-total">$99.99</span></div>
+            <h3 class="wf-heading">Review &amp; Express Lock-In</h3>
+            <div class="wf-summary-line"><span id="wf-sum-plan">Single Half-Gallon (64 oz)</span><strong id="wf-sum-base">$99.99</strong></div>
+            <div class="wf-summary-line" id="wf-sum-bumps-row" style="display:none;"><span id="wf-sum-bumps-label">Add-Ons</span><strong id="wf-sum-bumps-val">$0.00</strong></div>
+            <div class="wf-summary-line"><span>Miami Cold-Chain Courier</span><span class="wf-free-tag">FREE</span></div>
+            <div class="wf-summary-line"><span>Drop</span><strong id="wf-sum-drop">Brickell &middot; 6&ndash;9 AM</strong></div>
+            <div class="wf-summary-line"><span>Temp &amp; Glass</span><strong id="wf-sum-temp">36&deg;F &middot; Ball&reg; Swap</strong></div>
+            <div class="wf-summary-line total"><span>Total Due</span><span id="wf-sum-total">$99.99</span></div>
+            <p class="wf-label-sm" style="margin-top:6px;">Express Checkout</p>
+            <div class="wf-pills-3">
+              <button type="button" class="wf-pill wf-pay-pill active" data-pay="Apple Pay">Apple Pay</button>
+              <button type="button" class="wf-pill wf-pay-pill" data-pay="Card">Card</button>
+              <button type="button" class="wf-pill wf-pay-pill" data-pay="Concierge Invoice">Trainer Bill</button>
+            </div>
+            <p class="wf-trust-mini">Harvested to Order &middot; Arrives 36&ndash;40&deg;F or Replaced Free</p>
             <div class="wf-actions">
-              <button class="wf-back-btn" data-go-step="2">&larr; Back</button>
-              <button class="wf-next-btn" data-go-step="4">Confirm Order &rarr;</button>
+              <button type="button" class="wf-back-btn" data-go-step="2">&larr; Back</button>
+              <button type="button" class="wf-next-btn" id="wf-lock-btn" data-go-step="4">Lock In Harvest &middot; $99.99 &rarr;</button>
             </div>
           </div>
 
-          <!-- WORKFLOW STEP 4: CONFIRMED -> PITCHER TURNS 180° & FILLS BALL MASON JAR -->
+          <!-- WORKFLOW STEP 4: SEALED FRESH -> VIP BATCH CONFIRMATION & LOCKER-ROOM REFERRAL -->
           <div class="wf-step" id="wf-step-4">
             <div class="wf-progress">
-              <span class="wf-badge">Step 4 of 4 &middot; Sealed Fresh</span>
+              <span class="wf-badge">Step 4 of 4 &middot; Sealed in Glass</span>
               <div class="wf-dots"><span class="wf-dot done"></span><span class="wf-dot done"></span><span class="wf-dot done"></span><span class="wf-dot done"></span></div>
             </div>
-            <div class="wf-check-circle">&#10003;</div>
-            <h3 class="wf-heading">Order Confirmed!</h3>
+            <div class="wf-confirm-top">
+              <div class="wf-check-circle">&#10003;</div>
+              <div>
+                <h3 class="wf-heading" style="margin:0;">Harvest Locked In</h3>
+                <span class="wf-batch-pill" id="wf-batch-id">Batch #SC-MIA-4082</span>
+              </div>
+            </div>
             <p class="wf-sub" id="wf-confirm-copy">
-              Your Wide Mouth Ball&reg; Mason Jar is filled fresh and sealed chilled for delivery.
+              Your 64 oz Half-Gallon is pouring chilled into Ball&reg; Wide Mouth glass for Brickell delivery.
             </p>
+            <div class="wf-summary-line"><span>Courier SMS</span><strong id="wf-conf-phone">(305) 555-0194</strong></div>
+            <div class="wf-summary-line"><span>Settlement</span><strong id="wf-conf-pay">Apple Pay &middot; $99.99</strong></div>
+            <button type="button" class="wf-referral-btn" id="wf-ref-btn">Gift a Training Partner $25 Off &rarr;</button>
             <div class="wf-actions">
-              <button class="wf-back-btn" data-go-step="3">&larr; Review</button>
-              <button class="wf-next-btn" data-go-step="0">New Order</button>
+              <button type="button" class="wf-back-btn" data-go-step="3">&larr; Review</button>
+              <button type="button" class="wf-next-btn" data-go-step="0">New Drop</button>
             </div>
           </div>
         </div>
 
         <div class="tab-panel" id="panel-product" role="tabpanel">
-          <h2 class="info-heading">Raw Young Coconut Water</h2>
+          <h2 class="info-heading">64 oz Half-Gallon Raw Hydration</h2>
           <p class="info-copy">
-            Hand-harvested at peak green sweetness, opened cleanly with our stainless steel T-opener, drained
-            into brushed 304 steel, tasted, and sealed chilled in reusable <strong>Ball&reg; Wide Mouth Mason Jars</strong>.
+            Engineered for Miami&rsquo;s heat and elite recovery. Hand-cracked to order with 304 steel, drained pure,
+            tasted cold, and sealed in reusable <strong>Ball&reg; Wide Mouth Glass</strong> (2 &times; 32 oz).
           </p>
           <ul class="info-list">
-            <li>100% USDA Organic &middot; Zero Heat Pasteurization</li>
-            <li>No added sugar, preservatives, or plastic contact</li>
-            <li>6 &times; 32 oz chilled glass jars per curated drop</li>
+            <li>~1,900 mg bioavailable potassium + natural magnesium per half-gallon</li>
+            <li>Zero heat pasteurization, zero HPP, zero plastic leaching</li>
+            <li>Optional Celtic sea salt sodium pairing for heavy-sweat sessions</li>
           </ul>
-          <button class="inline-cta" id="cta-watch-process">Order Fresh Harvest &rarr;</button>
+          <button class="inline-cta" id="cta-watch-process">Claim Fresh Half-Gallon &rarr;</button>
         </div>
 
         <div class="tab-panel" id="panel-about" role="tabpanel">
-          <h2 class="info-heading">Grove to Glass Ritual</h2>
+          <h2 class="info-heading">Built for Miami&rsquo;s Top Athletes</h2>
           <p class="info-copy">
-            Born from coastal family groves, <strong>Source of Coco</strong> honors the untouched purity of young
-            green coconuts — harvested by hand and bottled cold straight from the grove.
+            From Brickell recovery lounges to Miami Beach fighters, tennis pros, and private chefs, <strong>Source of Coco</strong>
+            delivers untouched young green coconut water straight from grove to glass at 36&deg;F.
           </p>
-          <button class="inline-cta" data-switch-tab="order">Explore Plans &rarr;</button>
+          <button class="inline-cta" data-switch-tab="order">View Pro Protocols &rarr;</button>
         </div>
 
         <div class="tab-panel" id="panel-support" role="tabpanel">
-          <h2 class="info-heading">Chilled Concierge</h2>
+          <h2 class="info-heading">Miami Athlete Concierge</h2>
           <p class="info-copy">
-            Cold-chain doorstep delivery every Tuesday &amp; Friday. Leave rinsed Ball&reg; Mason jars on your porch for
-            our zero-waste glass exchange credit.
+            Free cold-chain courier across Brickell, Miami Beach, Coconut Grove, Coral Gables &amp; Wynwood.
+            Valet, private gym, marina &amp; locker-room drops supported with monthly trainer invoicing and Ball&reg; glass swap credits.
           </p>
-          <p class="info-meta">hello@sourceofcoco.com &middot; (305) 555-0194</p>
+          <p class="info-meta">concierge@sourceofcoco.com &middot; (305) 555-0194</p>
           <button class="inline-cta" data-switch-tab="order">&larr; Back to Order Options</button>
         </div>
       </section>
@@ -3768,7 +3961,18 @@
     let snapCameraNext = true;
     const pointer = { x: 0, y: 0, sx: 0, sy: 0 };
 
-    const orderState = { plan: 'One time order', unitPrice: 99.99, qty: 1, day: 'Tuesday AM' };
+    const orderState = {
+      plan: 'Single Half-Gallon (64 oz)',
+      unitPrice: 99.99,
+      isSub: false,
+      qty: 1,
+      temp: '36°F Ice-Cold',
+      zone: 'Brickell',
+      day: 'Pre-Train 6–9 AM',
+      pay: 'Apple Pay',
+      bumps: {},
+      batchId: 'SC-MIA-' + String(Math.floor(4100 + Math.random() * 4800)),
+    };
     const curCamPos = [...HERO_CAM_POS], curCamTgt = [...HERO_CAM_TGT];
 
     window.addEventListener('pointermove', (e) => {
@@ -3793,19 +3997,46 @@
     document.querySelectorAll('[data-switch-tab]').forEach((el) => el.addEventListener('click', () => switchTab(el.dataset.switchTab)));
 
     function syncOrderSummary() {
-      const total = `$${(orderState.unitPrice * orderState.qty).toFixed(2)}`;
+      const baseNum = orderState.unitPrice * orderState.qty;
+      const bumpEntries = Object.values(orderState.bumps);
+      const bumpNum = bumpEntries.reduce((s, x) => s + x.price, 0);
+      const grandNum = baseNum + bumpNum;
+      const baseStr = `$${baseNum.toFixed(2)}`;
+      const grandStr = `$${grandNum.toFixed(2)}`;
+
       document.getElementById('wf-plan-name').textContent = orderState.plan;
       document.getElementById('qty-val').textContent = String(orderState.qty);
-      document.getElementById('wf-price-1').textContent = total;
-      document.getElementById('wf-sum-plan').textContent = orderState.plan;
-      document.getElementById('wf-sum-qty').textContent = `${orderState.qty} × 6 Jars`;
-      document.getElementById('wf-sum-day').textContent = orderState.day;
-      const addrVal = document.getElementById('wf-addr')?.value.trim() || 'Miami, FL 33131';
-      document.getElementById('wf-sum-addr').textContent = addrVal;
-      document.getElementById('wf-sum-total').textContent = total;
-      const nameVal = document.getElementById('wf-name')?.value.trim() || 'Friend';
+      document.getElementById('wf-price-1').textContent = grandStr;
+      document.getElementById('wf-sum-plan').textContent = `${orderState.qty} × ${orderState.plan}`;
+      document.getElementById('wf-sum-base').textContent = baseStr;
+
+      const bumpsRow = document.getElementById('wf-sum-bumps-row');
+      if (bumpsRow) {
+        if (bumpEntries.length > 0) {
+          bumpsRow.style.display = 'flex';
+          document.getElementById('wf-sum-bumps-label').textContent = bumpEntries.map((x) => x.label).join(' + ');
+          document.getElementById('wf-sum-bumps-val').textContent = `+$${bumpNum.toFixed(2)}`;
+        } else {
+          bumpsRow.style.display = 'none';
+        }
+      }
+
+      const shortWin = orderState.day.replace('Pre-Train ', '').replace('Midday ', '').replace('Recovery ', '');
+      document.getElementById('wf-sum-drop').textContent = `${orderState.zone} · ${shortWin}`;
+      document.getElementById('wf-sum-temp').textContent = `${orderState.temp.split(' ')[0]} · Ball® Swap`;
+      document.getElementById('wf-sum-total').textContent = grandStr;
+
+      const lockBtn = document.getElementById('wf-lock-btn');
+      if (lockBtn) lockBtn.textContent = `Lock In Harvest · ${grandStr} →`;
+
+      const nameVal = document.getElementById('wf-name')?.value.trim() || 'Athlete';
+      const phoneVal = document.getElementById('wf-phone')?.value.trim() || '(305) 555-0194';
+      const addrVal = document.getElementById('wf-addr')?.value.trim() || `${orderState.zone}, Miami`;
+      document.getElementById('wf-batch-id').textContent = `Batch #${orderState.batchId}`;
+      document.getElementById('wf-conf-phone').textContent = phoneVal;
+      document.getElementById('wf-conf-pay').textContent = `${orderState.pay} · ${grandStr}`;
       document.getElementById('wf-confirm-copy').textContent =
-        `${nameVal}, your ${orderState.qty} × ${orderState.plan} (${total}) is sealed fresh for ${orderState.day}!`;
+        `${nameVal}, your ${orderState.qty} × 64 oz raw harvest is sealing at ${orderState.temp.split(' ')[0]} for ${addrVal} (${orderState.day}).`;
     }
 
     function applyWorkflowBodyState(stepIdx) {
@@ -3818,6 +4049,11 @@
       const s = clamp(stepIdx, 0, 4);
       currentStep = s;
       switchTab('order');
+      if (s === 4) {
+        orderState.batchId = 'SC-MIA-' + String(Math.floor(4100 + Math.random() * 4800));
+        const refBtn = document.getElementById('wf-ref-btn');
+        if (refBtn) refBtn.textContent = 'Gift a Training Partner $25 Off →';
+      }
       syncOrderSummary();
       for (let i = 0; i <= 4; i++) {
         document.getElementById(`wf-step-${i}`)?.classList.toggle('active', i === s);
@@ -3831,8 +4067,9 @@
     }
 
     document.querySelectorAll('.buy-sticker').forEach((b) => b.addEventListener('click', () => {
-      orderState.plan = b.dataset.plan || 'One time order';
+      orderState.plan = b.dataset.plan || 'Single Half-Gallon (64 oz)';
       orderState.unitPrice = parseFloat(b.dataset.price || '99.99');
+      orderState.isSub = b.dataset.sub === '1';
       orderState.qty = 1;
       animP = 0; prevAnimP = 0;
       goToOrderStep(1);
@@ -3842,11 +4079,54 @@
     }));
     document.getElementById('qty-minus')?.addEventListener('click', () => { orderState.qty = Math.max(1, orderState.qty - 1); syncOrderSummary(); });
     document.getElementById('qty-plus')?.addEventListener('click', () => { orderState.qty = Math.min(12, orderState.qty + 1); syncOrderSummary(); });
+
+    // 1-tap pills (Temp, Miami Zone, Drop Window, Express Payment)
+    document.querySelectorAll('.wf-temp-pill').forEach((b) => b.addEventListener('click', () => {
+      orderState.temp = b.dataset.temp;
+      document.querySelectorAll('.wf-temp-pill').forEach((x) => x.classList.toggle('active', x === b));
+      syncOrderSummary();
+    }));
+    document.querySelectorAll('.wf-zone-pill').forEach((b) => b.addEventListener('click', () => {
+      orderState.zone = b.dataset.zone;
+      document.querySelectorAll('.wf-zone-pill').forEach((x) => x.classList.toggle('active', x === b));
+      syncOrderSummary();
+    }));
     document.querySelectorAll('.wf-day-pill').forEach((b) => b.addEventListener('click', () => {
       orderState.day = b.dataset.day;
       document.querySelectorAll('.wf-day-pill').forEach((x) => x.classList.toggle('active', x === b));
       syncOrderSummary();
     }));
+    document.querySelectorAll('.wf-pay-pill').forEach((b) => b.addEventListener('click', () => {
+      orderState.pay = b.dataset.pay;
+      document.querySelectorAll('.wf-pay-pill').forEach((x) => x.classList.toggle('active', x === b));
+      syncOrderSummary();
+    }));
+
+    // 1-tap contextual Athlete Order Bumps
+    document.querySelectorAll('.wf-bump').forEach((b) => b.addEventListener('click', () => {
+      const key = b.dataset.bump;
+      if (orderState.bumps[key]) {
+        delete orderState.bumps[key];
+        b.classList.remove('active');
+      } else {
+        orderState.bumps[key] = { price: parseFloat(b.dataset.bumpPrice || '0'), label: b.dataset.bumpLabel || key };
+        b.classList.add('active');
+      }
+      syncOrderSummary();
+    }));
+
+    // Live input preservation & instant summary sync
+    ['wf-name', 'wf-phone', 'wf-addr'].forEach((id) => {
+      document.getElementById(id)?.addEventListener('input', syncOrderSummary);
+    });
+
+    // Locker-room referral loop button
+    document.getElementById('wf-ref-btn')?.addEventListener('click', (e) => {
+      const btn = e.currentTarget;
+      try { navigator.clipboard?.writeText('MIAMIPRO25'); } catch (_) {}
+      btn.textContent = 'Copied MIAMIPRO25 ✓ — $25 Credit Each';
+    });
+
     document.getElementById('cta-watch-process')?.addEventListener('click', () => { animP = 0; prevAnimP = 0; goToOrderStep(1); });
     ['brand-reset', 'brand-reset-right'].forEach((id) => {
       document.getElementById(id)?.addEventListener('click', (e) => { e.preventDefault(); goToOrderStep(0); });
