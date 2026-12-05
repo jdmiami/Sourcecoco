@@ -4,9 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Source of Coco — 3D Interactive Landing Page</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23f3ecde' stroke='%23273f31' stroke-width='2'/><text x='16' y='21' font-family='Georgia,serif' font-size='14' font-weight='700' text-anchor='middle' fill='%23273f31'>SC</text></svg>" />
+  <link id="dynamic-favicon" rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23f3ecde' stroke='%23273f31' stroke-width='2'/><text x='16' y='21' font-family='Georgia,serif' font-size='14' font-weight='700' text-anchor='middle' fill='%23273f31'>SC</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,500&family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;700&family=Jost:wght@400;600;700&family=Lora:ital,wght@0,400;0,600;1,400&family=Manrope:wght@400;600;700&family=Marcellus&family=Outfit:wght@400;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;600;700&family=Space+Grotesk:wght@400;600;700&family=Space+Mono:wght@400;700&family=Syne:wght@600;700&family=Work+Sans:wght@400;600;700&display=swap" />
   <style>
     :root {
+      /* Semantic Design System Tokens (Default = UI 01 · Parchment Estate) */
       --parchment: #f3ecde;
       --parchment-deep: #e6dcc7;
       --parchment-pill-active: #dad0bc;
@@ -16,9 +20,79 @@
       --forest: #273f31;
       --forest-hover: #1e3327;
       --shadow-warm: rgba(30, 20, 10, 0.28);
-      --font-display: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
-      --font-serif: Georgia, 'Iowan Old Style', 'Palatino Linotype', serif;
-      --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+      --ink: #3a3129;
+      --ink-strong: #28211b;
+      --ink-muted: #5c5044;
+      --accent: #273f31;
+      --accent-hover: #1e3327;
+      --accent-soft: rgba(39, 63, 49, 0.11);
+      --accent-border: rgba(39, 63, 49, 0.28);
+      --btn-ink: #f6f0e4;
+
+      --header-bg: radial-gradient(ellipse at 50% 0%, rgba(255, 252, 244, 0.68), transparent 72%), linear-gradient(180deg, #f6f0e4 0%, #eee6d5 100%);
+      --header-border: 1px solid rgba(58, 49, 41, 0.08);
+      --header-shadow: 0 5px 22px rgba(24, 18, 10, 0.24);
+      --header-blur: none;
+      --header-pattern: radial-gradient(rgba(74, 58, 38, 0.06) 1px, transparent 0);
+      --header-pattern-size: 7px 7px;
+      --header-pattern-op: 0.42;
+
+      --tab-bar-bg: linear-gradient(180deg, #f5efe3 0%, #eae1cf 100%);
+      --tab-bar-border: 1px solid rgba(58, 49, 41, 0.1);
+      --tab-bar-radius: 10px;
+      --tab-bar-shadow: 0 6px 20px var(--shadow-warm), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+      --tab-active-bg: #dad0bc;
+      --tab-active-ink: #28211b;
+      --tab-radius: 7px;
+
+      --card-bg: radial-gradient(ellipse at 20% 10%, rgba(255, 253, 248, 0.72), transparent 65%), linear-gradient(168deg, #f6f0e4 0%, #eee5d3 55%, #e7dec9 100%);
+      --card-border: 1px solid rgba(74, 58, 38, 0.12);
+      --card-radius: 12px;
+      --card-shadow: 0 14px 36px rgba(20, 14, 8, 0.34), 0 2px 6px rgba(20, 14, 8, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.78);
+      --card-blur: none;
+      --card-pattern: radial-gradient(rgba(82, 66, 44, 0.09) 1px, transparent 0), radial-gradient(rgba(128, 106, 74, 0.06) 1px, transparent 0);
+      --card-pattern-size: 9px 9px, 15px 15px;
+      --card-pattern-op: 0.32;
+      --card-outline: none;
+      --card-outline-offset: 0px;
+
+      --buy-bg: radial-gradient(ellipse at 32% 28%, #355442 0%, #253d2f 65%, #1d3024 100%);
+      --buy-ink: #f3ecde;
+      --buy-border: none;
+      --buy-radius: 50%;
+      --buy-rot: rotate(-14deg);
+      --buy-rot-hover: rotate(-10deg) scale(1.06) translateY(-2px);
+      --buy-shadow: 0 6px 14px rgba(18, 28, 21, 0.38), inset 0 1px 1px rgba(255, 255, 255, 0.18);
+      --buy-clip: none;
+
+      --surface-subtle: rgba(58, 49, 41, 0.06);
+      --divider-color: rgba(58, 49, 41, 0.12);
+      --input-bg: rgba(255, 253, 248, 0.88);
+      --input-border: rgba(58, 49, 41, 0.22);
+      --pill-bg: rgba(255, 253, 248, 0.75);
+      --pill-border: rgba(58, 49, 41, 0.22);
+      --pill-radius: 7px;
+      --btn-radius: 8px;
+      --bump-bg: rgba(39, 63, 49, 0.045);
+      --bump-border: rgba(39, 63, 49, 0.34);
+      --bump-active-bg: rgba(39, 63, 49, 0.13);
+      --drawer-bg: linear-gradient(180deg, #f6f0e4 0%, #eae1cf 100%);
+
+      --switcher-bg: rgba(246, 240, 228, 0.88);
+      --switcher-border: rgba(58, 49, 41, 0.18);
+      --switcher-ink: #28211b;
+      --switcher-chip-bg: rgba(58, 49, 41, 0.08);
+      --switcher-chip-active-bg: #273f31;
+      --switcher-chip-active-ink: #f6f0e4;
+
+      --font-display: 'Cormorant Garamond', 'Iowan Old Style', Georgia, serif;
+      --font-serif: 'Cormorant Garamond', Georgia, 'Palatino Linotype', serif;
+      --font-ui: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-num: var(--font-serif);
+
+      --header-h: clamp(68px, 9.8vh, 90px);
+      --dock-h: 0px;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -26,7 +100,7 @@
     body {
       margin: 0;
       padding: 0;
-      color: var(--espresso);
+      color: var(--ink);
       font-family: var(--font-serif);
       background: #2c381f;
       overflow: hidden;
@@ -47,35 +121,54 @@
     body.orbit-mode #scene-canvas { cursor: grab; }
     body.orbit-mode #scene-canvas:active { cursor: grabbing; }
 
-    /* HEADER & OVERHANGING CREST */
-    :root {
-      --header-h: clamp(68px, 9.8vh, 90px);
+    /* AMBIENT VIEWPORT STAGE FRAME (Pointer-Events-None Decorative Theme Architectural Framing) */
+    .stage-frame {
+      position: fixed;
+      inset: 0;
+      z-index: 12;
+      pointer-events: none;
+    }
+    .stage-frame::before,
+    .stage-frame::after {
+      content: '';
+      position: fixed;
+      pointer-events: none;
+      transition: all 0.35s ease;
     }
     body.capture-mode .site-header,
     body.capture-mode .responsive-stage-shell,
     body.capture-mode .menu-drawer,
-    body.capture-mode .drawer-backdrop {
+    body.capture-mode .drawer-backdrop,
+    body.capture-mode .stage-frame,
+    body.capture-mode .ui-switcher {
       display: none !important;
     }
+
+    body.ui-snap *, body.ui-snap *::before, body.ui-snap *::after {
+      transition: none !important;
+    }
+
+    /* HEADER & DYNAMIC BRAND LOGO CREST */
     .site-header {
       position: fixed;
       top: 0; left: 0; right: 0;
       height: var(--header-h);
       z-index: 30;
-      background:
-        radial-gradient(ellipse at 50% 0%, rgba(255, 252, 244, 0.68), transparent 72%),
-        linear-gradient(180deg, #f6f0e4 0%, #eee6d5 100%);
-      box-shadow: 0 5px 22px rgba(24, 18, 10, 0.24);
-      border-bottom: 1px solid rgba(58, 49, 41, 0.08);
+      background: var(--header-bg);
+      box-shadow: var(--header-shadow);
+      border-bottom: var(--header-border);
+      backdrop-filter: var(--header-blur);
+      -webkit-backdrop-filter: var(--header-blur);
     }
     .site-header::before {
       content: '';
       position: absolute;
       inset: 0;
-      opacity: 0.42;
+      border-radius: inherit;
+      opacity: var(--header-pattern-op);
       pointer-events: none;
-      background-image: radial-gradient(rgba(74, 58, 38, 0.06) 1px, transparent 0);
-      background-size: 7px 7px;
+      background-image: var(--header-pattern);
+      background-size: var(--header-pattern-size);
     }
     .header-inner {
       position: relative;
@@ -88,11 +181,11 @@
       align-items: center;
     }
     .brand-word {
-      font-family: var(--font-serif);
+      font-family: var(--font-display);
       font-weight: 500;
       font-size: clamp(25px, 4.6vw, 41px);
       letter-spacing: -0.015em;
-      color: var(--espresso);
+      color: var(--ink-strong);
       text-decoration: none;
       line-height: 1;
       transition: opacity 0.2s ease;
@@ -108,17 +201,17 @@
     }
     .brand-crest {
       position: relative;
-      width: clamp(84px, 12.5vw, 110px);
-      height: clamp(84px, 12.5vw, 110px);
+      width: clamp(82px, 12vw, 108px);
+      height: clamp(82px, 12vw, 108px);
       transform: translateY(18%);
       border-radius: 50%;
-      box-shadow: 0 8px 22px rgba(28, 20, 12, 0.24);
+      box-shadow: 0 8px 22px rgba(18, 14, 10, 0.26);
       z-index: 32;
       flex-shrink: 0;
     }
     .crest-svg { width: 100%; height: 100%; display: block; }
-    .crest-arc-text { font-family: var(--font-ui); font-weight: 700; fill: var(--espresso); }
-    .crest-monogram { font-family: var(--font-display); font-weight: 600; fill: var(--espresso); }
+    .crest-arc-text { font-family: var(--font-ui); font-weight: 700; }
+    .crest-monogram { font-family: var(--font-display); font-weight: 600; }
 
     .hamburger-btn {
       width: 40px; height: 40px;
@@ -128,8 +221,8 @@
       cursor: pointer; border-radius: 8px;
       transition: background 0.2s ease;
     }
-    .hamburger-btn:hover { background: rgba(58, 49, 41, 0.08); }
-    .hamburger-btn span { display: block; width: 100%; height: 2.5px; border-radius: 2px; background: var(--espresso); }
+    .hamburger-btn:hover { background: var(--accent-soft); }
+    .hamburger-btn span { display: block; width: 100%; height: 2.5px; border-radius: 2px; background: var(--ink-strong); }
 
     /* =====================================================================
        RESPONSIVE STAGE SHELL + INVISIBLE PHYSICAL GHOST FOCUS SQUARE!
@@ -168,7 +261,6 @@
       pointer-events: none;
     }
 
-    /* Ghost Stage Slot uses CSS Container Query Units (cqw/cqh) to size the largest 1:1 physical square in open space! */
     .ghost-stage-slot {
       flex: 1 1 0;
       align-self: stretch;
@@ -188,7 +280,7 @@
       height: min(100cqw, 100cqh);
       aspect-ratio: 1 / 1;
       position: relative;
-      opacity: 0; /* Invisible physical ghost square driving the 3D frustum solver! */
+      opacity: 0;
       border-radius: 14px;
       border: 1.5px dashed rgba(243, 236, 222, 0.65);
       box-shadow: inset 0 0 0 1px rgba(39, 63, 49, 0.35);
@@ -207,21 +299,79 @@
       opacity: 1;
       background: radial-gradient(circle at 50% 50%, rgba(243, 236, 222, 0.06), transparent 72%);
     }
-    .ghost-focus-tag {
-      position: absolute;
-      top: 8px; left: 10px;
-      padding: 2px 7px;
-      border-radius: 99px;
-      background: rgba(39, 63, 49, 0.85);
-      color: #f3ecde;
+
+    /* LIVE 10-UI DESIGN SELECTOR DOCK (Non-destructive Theme Switcher at bottom-left of open stage) */
+    .ui-switcher {
+      align-self: flex-start;
+      max-width: 100%;
+      pointer-events: auto;
+      z-index: 25;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 7px;
+      border-radius: 999px;
+      background: var(--switcher-bg);
+      border: 1px solid var(--switcher-border);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      box-shadow: 0 8px 24px rgba(10, 8, 6, 0.24);
+      overflow-x: auto;
+      scrollbar-width: none;
       font-family: var(--font-ui);
-      font-size: 9.5px;
+    }
+    .ui-switcher::-webkit-scrollbar { display: none; }
+    .ui-switcher-toggle,
+    .ui-nav-btn,
+    .ui-chip {
+      appearance: none;
+      border: none;
+      background: var(--switcher-chip-bg);
+      color: var(--switcher-ink);
+      font-family: var(--font-ui);
+      font-size: 10.5px;
       font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+      height: 24px;
+      min-width: 24px;
+      padding: 0 7px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.15s ease;
+    }
+    .ui-switcher-toggle:hover,
+    .ui-nav-btn:hover,
+    .ui-chip:hover {
+      transform: translateY(-1px);
+    }
+    .ui-chip.active {
+      background: var(--switcher-chip-active-bg);
+      color: var(--switcher-chip-active-ink);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+    }
+    .ui-chips-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .ui-active-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--switcher-ink);
+      padding: 0 6px 0 3px;
+      white-space: nowrap;
+      letter-spacing: 0.02em;
+      flex-shrink: 0;
+    }
+    .ui-switcher.collapsed .ui-chips-row,
+    .ui-switcher.collapsed .ui-nav-btn {
+      display: none;
     }
 
-    /* HERO PARCHMENT ORDER OVERLAY (FLOWS INSIDE RESPONSIVE GRID!) */
+    /* HERO ORDER OVERLAY (FLOWS INSIDE RESPONSIVE GRID!) */
     .hero-overlay {
       position: relative;
       z-index: 20;
@@ -249,60 +399,59 @@
       justify-content: space-between;
       gap: 2px;
       padding: 4px;
-      border-radius: 10px;
-      background: linear-gradient(180deg, #f5efe3 0%, #eae1cf 100%);
-      box-shadow: 0 6px 20px var(--shadow-warm), inset 0 1px 0 rgba(255, 255, 255, 0.72);
-      border: 1px solid rgba(58, 49, 41, 0.1);
+      border-radius: var(--tab-bar-radius);
+      background: var(--tab-bar-bg);
+      box-shadow: var(--tab-bar-shadow);
+      border: var(--tab-bar-border);
+      backdrop-filter: var(--card-blur);
+      -webkit-backdrop-filter: var(--card-blur);
       flex-shrink: 0;
     }
     .tab-btn {
       appearance: none;
       border: none;
       background: transparent;
-      color: var(--espresso);
+      color: var(--ink);
       font-family: var(--font-ui);
       font-size: clamp(10.5px, 1.8vw, 12.5px);
       font-weight: 500;
       padding: 6px 7px;
-      border-radius: 7px;
+      border-radius: var(--tab-radius);
       cursor: pointer;
       white-space: nowrap;
-      transition: background 0.2s ease, color 0.2s ease;
     }
-    .tab-btn:hover { background: rgba(58, 49, 41, 0.08); }
+    .tab-btn:hover { background: var(--accent-soft); }
     .tab-btn.active {
-      background: var(--parchment-pill-active);
-      color: var(--espresso-dark);
+      background: var(--tab-active-bg);
+      color: var(--tab-active-ink);
       font-weight: 700;
-      box-shadow: inset 0 1px 2px rgba(58, 49, 41, 0.1);
+      box-shadow: inset 0 1px 2px rgba(20, 14, 8, 0.1);
     }
 
     .parchment-card {
       position: relative;
       padding: clamp(13px, 2.2vw, 22px) clamp(13px, 2.2vw, 20px);
-      border-radius: 12px;
-      background:
-        radial-gradient(ellipse at 20% 10%, rgba(255, 253, 248, 0.72), transparent 65%),
-        linear-gradient(168deg, #f6f0e4 0%, #eee5d3 55%, #e7dec9 100%);
-      box-shadow:
-        0 14px 36px rgba(20, 14, 8, 0.34),
-        0 2px 6px rgba(20, 14, 8, 0.16),
-        inset 0 1px 0 rgba(255, 255, 255, 0.78);
-      border: 1px solid rgba(74, 58, 38, 0.12);
+      border-radius: var(--card-radius);
+      background: var(--card-bg);
+      box-shadow: var(--card-shadow);
+      border: var(--card-border);
+      backdrop-filter: var(--card-blur);
+      -webkit-backdrop-filter: var(--card-blur);
+      outline: var(--card-outline);
+      outline-offset: var(--card-outline-offset);
       overflow-x: hidden;
       overflow-y: auto;
-      max-height: calc(100vh - var(--header-h) - var(--dock-h) - 68px);
+      max-height: calc(100vh - var(--header-h) - 68px);
     }
     .parchment-card::after {
       content: '';
       position: absolute;
       inset: 0;
+      border-radius: inherit;
       pointer-events: none;
-      opacity: 0.32;
-      background-image:
-        radial-gradient(rgba(82, 66, 44, 0.09) 1px, transparent 0),
-        radial-gradient(rgba(128, 106, 74, 0.06) 1px, transparent 0);
-      background-size: 9px 9px, 15px 15px;
+      opacity: var(--card-pattern-op);
+      background-image: var(--card-pattern);
+      background-size: var(--card-pattern-size);
       background-position: 0 0, 4px 6px;
     }
     .tab-panel { position: relative; z-index: 1; display: none; }
@@ -319,7 +468,7 @@
       font-weight: 400;
       font-size: clamp(19px, 3.6vw, 28px);
       line-height: 1.1;
-      color: var(--espresso-dark);
+      color: var(--ink-strong);
       text-align: center;
       letter-spacing: -0.01em;
     }
@@ -331,33 +480,35 @@
     }
     .buy-sticker {
       appearance: none;
-      border: none;
+      border: var(--buy-border);
       cursor: pointer;
-      width: clamp(72px, 13vw, 96px);
+      width: clamp(74px, 13vw, 98px);
       height: clamp(38px, 6.8vw, 48px);
-      border-radius: 50%;
-      background: radial-gradient(ellipse at 32% 28%, #355442 0%, #253d2f 65%, #1d3024 100%);
-      color: #f3ecde;
+      border-radius: var(--buy-radius);
+      background: var(--buy-bg);
+      color: var(--buy-ink);
       font-family: var(--font-display);
       font-weight: 600;
-      font-size: clamp(14px, 2.6vw, 19px);
+      font-size: clamp(13.5px, 2.4vw, 18.5px);
       letter-spacing: 0.08em;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transform: rotate(-14deg);
-      box-shadow: 0 6px 14px rgba(18, 28, 21, 0.38), inset 0 1px 1px rgba(255, 255, 255, 0.18);
-      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+      transform: var(--buy-rot);
+      clip-path: var(--buy-clip);
+      box-shadow: var(--buy-shadow);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
       flex-shrink: 0;
     }
+    .buy-sticker span { display: inline-block; transition: transform 0.25s ease; }
     .buy-sticker:hover {
-      transform: rotate(-10deg) scale(1.06) translateY(-2px);
-      box-shadow: 0 10px 20px rgba(18, 28, 21, 0.45);
+      transform: var(--buy-rot-hover);
+      box-shadow: 0 10px 22px rgba(10, 14, 12, 0.42);
     }
-    .buy-sticker:active { transform: rotate(-13deg) scale(0.97); }
+    .buy-sticker:active { transform: scale(0.96); }
     .offer-price {
-      font-family: var(--font-serif);
-      color: var(--espresso-dark);
+      font-family: var(--font-num);
+      color: var(--ink-strong);
       line-height: 1;
       display: inline-flex;
       align-items: flex-start;
@@ -366,25 +517,25 @@
     .offer-price .currency, .offer-price .dollars { font-size: clamp(27px, 5vw, 40px); }
     .offer-price .cents { font-size: clamp(12.5px, 2.2vw, 18px); margin-top: 3px; margin-left: 1px; }
 
-    .info-heading { margin: 0 0 8px 0; font-family: var(--font-serif); font-size: 19px; font-weight: 600; color: var(--espresso-dark); }
-    .info-copy { margin: 0 0 10px 0; font-size: 12.5px; line-height: 1.5; color: var(--espresso); }
-    .info-list { margin: 0 0 12px 0; padding-left: 16px; font-size: 11.5px; line-height: 1.5; color: var(--espresso-muted); }
-    .info-meta { margin: 0 0 10px 0; font-family: var(--font-ui); font-size: 11.5px; font-weight: 600; color: var(--forest); }
+    .info-heading { margin: 0 0 8px 0; font-family: var(--font-display); font-size: 19px; font-weight: 600; color: var(--ink-strong); }
+    .info-copy { margin: 0 0 10px 0; font-size: 12.5px; line-height: 1.5; color: var(--ink); }
+    .info-list { margin: 0 0 12px 0; padding-left: 16px; font-size: 11.5px; line-height: 1.5; color: var(--ink-muted); }
+    .info-meta { margin: 0 0 10px 0; font-family: var(--font-ui); font-size: 11.5px; font-weight: 600; color: var(--accent); }
     .inline-cta {
       width: 100%;
       appearance: none;
-      border: 1px solid rgba(39, 63, 49, 0.24);
-      background: var(--forest);
-      color: var(--parchment);
+      border: 1px solid var(--accent-border);
+      background: var(--accent);
+      color: var(--btn-ink);
       font-family: var(--font-ui);
       font-size: 12px;
       font-weight: 600;
       padding: 8px 14px;
-      border-radius: 8px;
+      border-radius: var(--btn-radius);
       cursor: pointer;
       transition: background 0.2s ease, transform 0.2s ease;
     }
-    .inline-cta:hover { background: var(--forest-hover); transform: translateY(-1px); }
+    .inline-cta:hover { background: var(--accent-hover); transform: translateY(-1px); }
 
     /* LUXURY ATHLETE D2C OFFER ANCHORING & MICRO-TRUST */
     .offer-eyebrow {
@@ -393,11 +544,11 @@
       font-weight: 700;
       letter-spacing: 0.11em;
       text-transform: uppercase;
-      color: var(--forest);
+      color: var(--accent);
       text-align: center;
       margin: 0 0 8px 0;
       padding-bottom: 7px;
-      border-bottom: 1px solid rgba(58, 49, 41, 0.12);
+      border-bottom: 1px solid var(--divider-color);
     }
     .offer-head-row {
       display: flex;
@@ -415,8 +566,8 @@
       text-transform: uppercase;
       padding: 2px 6px;
       border-radius: 99px;
-      background: var(--forest);
-      color: #f6f0e4;
+      background: var(--accent);
+      color: var(--btn-ink);
       white-space: nowrap;
       flex-shrink: 0;
     }
@@ -425,22 +576,22 @@
       font-family: var(--font-ui);
       font-size: 10px;
       line-height: 1.32;
-      color: var(--espresso-muted);
+      color: var(--ink-muted);
       text-align: center;
     }
     .offer-trust-strip {
       margin-top: 10px;
       padding-top: 8px;
-      border-top: 1px solid rgba(58, 49, 41, 0.12);
+      border-top: 1px solid var(--divider-color);
       font-family: var(--font-ui);
       font-size: 9.5px;
       font-weight: 600;
-      color: var(--espresso-muted);
+      color: var(--ink-muted);
       text-align: center;
       letter-spacing: 0.01em;
     }
 
-    /* LIVE 4-STEP ORDERING WORKFLOW INSIDE PARCHMENT CARD */
+    /* LIVE 4-STEP ORDERING WORKFLOW INSIDE CARD */
     .wf-step { display: none; animation: fadeSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
     .wf-step.active { display: block; }
     .wf-progress {
@@ -450,7 +601,7 @@
       gap: 6px;
       margin-bottom: 7px;
       padding-bottom: 6px;
-      border-bottom: 1px solid rgba(58, 49, 41, 0.12);
+      border-bottom: 1px solid var(--divider-color);
     }
     .wf-badge {
       font-family: var(--font-ui);
@@ -458,36 +609,37 @@
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: var(--forest);
+      color: var(--accent);
     }
     .wf-dots { display: flex; gap: 4px; flex-shrink: 0; }
     .wf-dot {
       width: 14px; height: 4px; border-radius: 99px;
-      background: rgba(58, 49, 41, 0.16);
+      background: var(--divider-color);
       transition: background 0.25s ease;
     }
-    .wf-dot.done { background: var(--forest); }
+    .wf-dot.done { background: var(--accent); }
     .wf-heading {
       margin: 0 0 2px 0;
-      font-family: var(--font-serif);
+      font-family: var(--font-display);
       font-size: clamp(15.5px, 2.6vw, 19px);
       font-weight: 600;
-      color: var(--espresso-dark);
+      color: var(--ink-strong);
     }
     .wf-sub {
       margin: 0 0 7px 0;
       font-family: var(--font-ui);
       font-size: 10.5px;
       line-height: 1.35;
-      color: var(--espresso-muted);
+      color: var(--ink-muted);
     }
     .wf-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       padding: 6px 9px;
-      border-radius: 8px;
-      background: rgba(58, 49, 41, 0.06);
+      border-radius: var(--btn-radius);
+      background: var(--surface-subtle);
+      color: var(--ink-strong);
       margin-bottom: 7px;
       font-family: var(--font-ui);
       font-size: 11px;
@@ -495,8 +647,8 @@
     .wf-stepper { display: inline-flex; align-items: center; gap: 7px; }
     .wf-stepper button {
       width: 22px; height: 22px; border-radius: 50%;
-      border: 1px solid rgba(58, 49, 41, 0.26);
-      background: #f8f4ea; color: var(--espresso-dark);
+      border: 1px solid var(--input-border);
+      background: var(--input-bg); color: var(--ink-strong);
       font-size: 13px; line-height: 1; cursor: pointer;
     }
     .wf-stepper span { font-weight: 700; min-width: 14px; text-align: center; }
@@ -506,37 +658,37 @@
       font-weight: 700;
       letter-spacing: 0.05em;
       text-transform: uppercase;
-      color: var(--espresso-muted);
+      color: var(--ink-muted);
       margin: 0 0 4px 0;
     }
     .wf-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
     .wf-field { display: flex; flex-direction: column; gap: 2px; margin-bottom: 5px; }
-    .wf-field label { font-family: var(--font-ui); font-size: 9.5px; font-weight: 600; color: var(--espresso-muted); }
+    .wf-field label { font-family: var(--font-ui); font-size: 9.5px; font-weight: 600; color: var(--ink-muted); }
     .wf-field input {
-      width: 100%; padding: 5px 7px; border-radius: 7px;
-      border: 1px solid rgba(58, 49, 41, 0.2);
-      background: rgba(255, 253, 248, 0.88);
-      color: var(--espresso-dark);
+      width: 100%; padding: 5px 7px; border-radius: var(--pill-radius);
+      border: 1px solid var(--input-border);
+      background: var(--input-bg);
+      color: var(--ink-strong);
       font-family: var(--font-ui); font-size: 11px;
       outline: none;
     }
-    .wf-field input:focus { border-color: var(--forest); }
+    .wf-field input:focus { border-color: var(--accent); }
     .wf-day-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 6px; }
     .wf-pills-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 6px; }
     .wf-pills-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; margin-bottom: 6px; }
     .wf-pill {
-      appearance: none; border: 1px solid rgba(58, 49, 41, 0.2);
-      background: rgba(255, 253, 248, 0.75); color: var(--espresso);
+      appearance: none; border: 1px solid var(--pill-border);
+      background: var(--pill-bg); color: var(--ink);
       font-family: var(--font-ui); font-size: 10px; font-weight: 600;
-      padding: 5px 5px; border-radius: 7px; cursor: pointer;
-      transition: all 0.18s ease;
+      padding: 5px 5px; border-radius: var(--pill-radius); cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
       text-align: center;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .wf-pill:hover { border-color: var(--forest); }
-    .wf-pill.active { background: var(--forest); color: #f6f0e4; border-color: var(--forest); }
+    .wf-pill:hover { border-color: var(--accent); }
+    .wf-pill.active { background: var(--accent); color: var(--btn-ink); border-color: var(--accent); }
     .wf-bump {
       display: flex;
       align-items: center;
@@ -546,61 +698,61 @@
       text-align: left;
       padding: 6px 8px;
       margin-bottom: 5px;
-      border-radius: 8px;
-      border: 1px dashed rgba(39, 63, 49, 0.34);
-      background: rgba(39, 63, 49, 0.045);
+      border-radius: var(--btn-radius);
+      border: 1px dashed var(--bump-border);
+      background: var(--bump-bg);
       cursor: pointer;
-      transition: all 0.18s ease;
+      transition: transform 0.15s ease, border-color 0.15s ease;
       font-family: var(--font-ui);
     }
-    .wf-bump:hover { background: rgba(39, 63, 49, 0.09); }
+    .wf-bump:hover { background: var(--accent-soft); }
     .wf-bump.active {
       border-style: solid;
-      border-color: var(--forest);
-      background: rgba(39, 63, 49, 0.13);
+      border-color: var(--accent);
+      background: var(--bump-active-bg);
     }
-    .wf-bump-title { display: block; font-size: 10.5px; font-weight: 700; color: var(--espresso-dark); }
-    .wf-bump-sub { display: block; font-size: 9.5px; color: var(--espresso-muted); }
-    .wf-bump-price { font-size: 10.5px; font-weight: 700; color: var(--forest); flex-shrink: 0; }
+    .wf-bump-title { display: block; font-size: 10.5px; font-weight: 700; color: var(--ink-strong); }
+    .wf-bump-sub { display: block; font-size: 9.5px; color: var(--ink-muted); }
+    .wf-bump-price { font-size: 10.5px; font-weight: 700; color: var(--accent); flex-shrink: 0; }
     .wf-summary-line {
       display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
-      font-family: var(--font-ui); font-size: 10.5px; color: var(--espresso);
+      font-family: var(--font-ui); font-size: 10.5px; color: var(--ink);
       padding: 2.5px 0;
     }
-    .wf-summary-line strong { text-align: right; }
-    .wf-free-tag { color: var(--forest); font-weight: 700; }
+    .wf-summary-line strong { text-align: right; color: var(--ink-strong); }
+    .wf-free-tag { color: var(--accent); font-weight: 700; }
     .wf-summary-line.total {
       margin-top: 3px; padding-top: 5px;
-      border-top: 1px solid rgba(58, 49, 41, 0.14);
-      font-weight: 700; font-size: 12.5px; color: var(--espresso-dark);
+      border-top: 1px solid var(--divider-color);
+      font-weight: 700; font-size: 12.5px; color: var(--ink-strong);
     }
     .wf-trust-mini {
       margin: 5px 0 0 0;
       font-family: var(--font-ui);
       font-size: 9.5px;
-      color: var(--espresso-muted);
+      color: var(--ink-muted);
       text-align: center;
     }
     .wf-actions { display: flex; gap: 6px; margin-top: 7px; }
     .wf-back-btn {
-      appearance: none; border: 1px solid rgba(58, 49, 41, 0.22);
-      background: transparent; color: var(--espresso);
+      appearance: none; border: 1px solid var(--input-border);
+      background: transparent; color: var(--ink);
       font-family: var(--font-ui); font-size: 10.5px; font-weight: 600;
-      padding: 7px 9px; border-radius: 8px; cursor: pointer; flex-shrink: 0;
+      padding: 7px 9px; border-radius: var(--btn-radius); cursor: pointer; flex-shrink: 0;
     }
-    .wf-back-btn:hover { background: rgba(58, 49, 41, 0.08); }
+    .wf-back-btn:hover { background: var(--surface-subtle); }
     .wf-next-btn {
       flex: 1; appearance: none; border: none;
-      background: var(--forest); color: #f6f0e4;
-      font-family: var(--font-ui); font-size: 10.5px; font-weight: 600;
-      padding: 7px 10px; border-radius: 8px; cursor: pointer;
-      transition: background 0.2s ease, transform 0.2s ease;
+      background: var(--accent); color: var(--btn-ink);
+      font-family: var(--font-ui); font-size: 10.5px; font-weight: 700;
+      padding: 7px 10px; border-radius: var(--btn-radius); cursor: pointer;
+      transition: transform 0.15s ease;
     }
-    .wf-next-btn:hover { background: var(--forest-hover); transform: translateY(-1px); }
+    .wf-next-btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
     .wf-confirm-top { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
     .wf-check-circle {
       width: 26px; height: 26px; border-radius: 50%;
-      background: var(--forest); color: #f6f0e4;
+      background: var(--accent); color: var(--btn-ink);
       display: inline-flex; align-items: center; justify-content: center;
       font-size: 13px; font-weight: 700; flex-shrink: 0;
     }
@@ -612,79 +764,709 @@
       letter-spacing: 0.06em;
       padding: 3px 7px;
       border-radius: 99px;
-      background: rgba(39, 63, 49, 0.12);
-      color: var(--forest);
+      background: var(--accent-soft);
+      color: var(--accent);
     }
     .wf-referral-btn {
       width: 100%;
       margin-top: 6px;
       appearance: none;
-      border: 1px solid rgba(39, 63, 49, 0.3);
-      background: rgba(39, 63, 49, 0.08);
-      color: var(--forest);
+      border: 1px solid var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent);
       font-family: var(--font-ui);
       font-size: 10.5px;
       font-weight: 700;
       padding: 6px 10px;
-      border-radius: 8px;
+      border-radius: var(--btn-radius);
       cursor: pointer;
       transition: all 0.18s ease;
     }
-    .wf-referral-btn:hover { background: rgba(39, 63, 49, 0.16); }
+    .wf-referral-btn:hover { background: var(--bump-active-bg); }
 
-    /* STAGE CAPTION (FLOWS AT TOP OF STAGE-OPEN-CELL — NEVER BLOCKS GHOST SQUARE!) */
-    .stage-caption {
-      align-self: flex-start;
-      max-width: min(330px, 100%);
-      padding: 9px 13px;
-      border-radius: 11px;
-      background: rgba(243, 236, 222, 0.90);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(58, 49, 41, 0.14);
-      box-shadow: 0 8px 24px rgba(20, 14, 8, 0.20);
-      opacity: 0;
-      transform: translateY(-6px);
-      pointer-events: none;
-      flex-shrink: 0;
-      display: none;
-      transition: opacity 0.32s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
-    }
     /* MENU DRAWER */
     .drawer-backdrop {
       position: fixed; inset: 0; z-index: 40;
-      background: rgba(20, 16, 12, 0.45);
+      background: rgba(16, 12, 8, 0.45);
       backdrop-filter: blur(4px);
       opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
     }
     .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
     .menu-drawer {
       position: fixed; top: 0; right: 0; bottom: 0;
-      width: min(320px, 86vw); z-index: 45;
-      background: linear-gradient(180deg, #f6f0e4 0%, #eae1cf 100%);
-      box-shadow: -12px 0 36px rgba(18, 12, 6, 0.32);
-      padding: 24px 22px;
+      width: min(332px, 88vw); z-index: 45;
+      background: var(--drawer-bg);
+      color: var(--ink);
+      box-shadow: -12px 0 36px rgba(18, 12, 6, 0.36);
+      padding: 22px 20px;
       display: flex; flex-direction: column;
+      overflow-y: auto;
       transform: translateX(104%);
       transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .menu-drawer.open { transform: translateX(0); }
-    .drawer-header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 16px; border-bottom: 1px solid rgba(58, 49, 41, 0.14); }
-    .drawer-brand { font-family: var(--font-serif); font-size: 22px; font-weight: 600; color: var(--espresso-dark); }
-    .drawer-close { appearance: none; border: none; background: transparent; font-size: 28px; line-height: 1; color: var(--espresso); cursor: pointer; }
-    .drawer-links { display: flex; flex-direction: column; gap: 6px; margin-top: 16px; flex: 1; }
+    .drawer-header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid var(--divider-color); }
+    .drawer-brand { font-family: var(--font-display); font-size: 21px; font-weight: 600; color: var(--ink-strong); }
+    .drawer-close { appearance: none; border: none; background: transparent; font-size: 28px; line-height: 1; color: var(--ink); cursor: pointer; }
+    .drawer-links { display: flex; flex-direction: column; gap: 4px; margin-top: 12px; }
     .drawer-link {
       appearance: none; border: none; background: transparent; text-align: left;
-      font-family: var(--font-serif); font-size: 15.5px; color: var(--espresso-dark);
-      padding: 10px 12px; border-radius: 8px; cursor: pointer;
+      font-family: var(--font-serif); font-size: 15px; color: var(--ink-strong);
+      padding: 8px 10px; border-radius: 8px; cursor: pointer;
     }
-    .drawer-link:hover { background: rgba(39, 63, 49, 0.1); }
-    .drawer-footer { padding-top: 16px; border-top: 1px solid rgba(58, 49, 41, 0.14); }
+    .drawer-link:hover { background: var(--accent-soft); }
+    .drawer-ui-section {
+      margin-top: 12px; padding-top: 12px;
+      border-top: 1px solid var(--divider-color);
+      flex: 1;
+    }
+    .drawer-ui-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 6px;
+    }
+    .drawer-ui-btn {
+      appearance: none;
+      border: 1px solid var(--pill-border);
+      background: var(--pill-bg);
+      color: var(--ink);
+      font-family: var(--font-ui);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 6px 7px;
+      border-radius: 7px;
+      cursor: pointer;
+      text-align: left;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: all 0.16s ease;
+    }
+    .drawer-ui-btn.active {
+      background: var(--accent);
+      color: var(--btn-ink);
+      border-color: var(--accent);
+    }
+    .drawer-footer { padding-top: 14px; border-top: 1px solid var(--divider-color); margin-top: 12px; }
     .drawer-action-btn {
-      width: 100%; appearance: none; border: none; background: var(--forest); color: var(--parchment);
-      font-family: var(--font-ui); font-size: 13px; font-weight: 600; padding: 11px 16px; border-radius: 10px; cursor: pointer;
+      width: 100%; appearance: none; border: none; background: var(--accent); color: var(--btn-ink);
+      font-family: var(--font-ui); font-size: 12.5px; font-weight: 600; padding: 10px 14px; border-radius: var(--btn-radius); cursor: pointer;
     }
-    .drawer-note { margin: 10px 0 0; font-family: var(--font-ui); font-size: 11.5px; color: var(--espresso-muted); line-height: 1.45; }
+    .drawer-note { margin: 8px 0 0; font-family: var(--font-ui); font-size: 11px; color: var(--ink-muted); line-height: 1.4; }
+
+    /* =====================================================================
+       10 BACKGROUND-HARMONIZED BESPOKE UI DESIGN SYSTEMS (UI 01 – UI 10)
+       ===================================================================== */
+
+    /* UI 01 · PARCHMENT ESTATE (Default baseline) */
+    body[data-ui="1"] .stage-frame::before {
+      inset: 10px;
+      border: 1px solid rgba(243, 236, 222, 0.22);
+      border-radius: 10px;
+    }
+
+    /* UI 02 · LIQUID GLASS SPATIAL (Coconut Water Clear Glass + Floating Island Pill Header) */
+    body[data-ui="2"] {
+      --ink: #122822;
+      --ink-strong: #0a1b16;
+      --ink-muted: #2d4c43;
+      --accent: #145e4c;
+      --accent-hover: #0e4a3b;
+      --accent-soft: rgba(20, 94, 76, 0.12);
+      --accent-border: rgba(20, 94, 76, 0.34);
+      --btn-ink: #f4fbf9;
+      --header-bg: linear-gradient(135deg, rgba(246, 253, 251, 0.80), rgba(229, 245, 240, 0.68));
+      --header-border: 1px solid rgba(255, 255, 255, 0.78);
+      --header-shadow: 0 12px 34px rgba(8, 28, 22, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+      --header-blur: blur(26px) saturate(185%);
+      --header-pattern: none;
+      --tab-bar-bg: rgba(245, 252, 250, 0.80);
+      --tab-bar-border: 1px solid rgba(255, 255, 255, 0.76);
+      --tab-bar-radius: 999px;
+      --tab-bar-shadow: 0 10px 28px rgba(10, 32, 26, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.88);
+      --tab-active-bg: rgba(255, 255, 255, 0.92);
+      --tab-active-ink: #0a1b16;
+      --tab-radius: 999px;
+      --card-bg: linear-gradient(145deg, rgba(248, 253, 252, 0.80) 0%, rgba(232, 245, 241, 0.72) 100%);
+      --card-border: 1px solid rgba(255, 255, 255, 0.80);
+      --card-radius: 24px;
+      --card-shadow: 0 20px 46px rgba(8, 28, 22, 0.24), inset 0 1.5px 0 rgba(255, 255, 255, 0.92);
+      --card-blur: blur(26px) saturate(180%);
+      --card-pattern: none;
+      --buy-bg: linear-gradient(135deg, #1b735e 0%, #10493b 100%);
+      --buy-ink: #ffffff;
+      --buy-border: 1px solid rgba(255, 255, 255, 0.45);
+      --buy-radius: 999px;
+      --buy-rot: rotate(0deg);
+      --buy-rot-hover: translateY(-2px) scale(1.04);
+      --buy-shadow: 0 10px 22px rgba(16, 73, 59, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      --surface-subtle: rgba(255, 255, 255, 0.48);
+      --divider-color: rgba(18, 40, 34, 0.14);
+      --input-bg: rgba(255, 255, 255, 0.68);
+      --input-border: rgba(18, 40, 34, 0.22);
+      --pill-bg: rgba(255, 255, 255, 0.56);
+      --pill-border: rgba(255, 255, 255, 0.76);
+      --pill-radius: 999px;
+      --btn-radius: 999px;
+      --bump-bg: rgba(255, 255, 255, 0.42);
+      --bump-border: rgba(20, 94, 76, 0.36);
+      --bump-active-bg: rgba(20, 94, 76, 0.16);
+      --drawer-bg: linear-gradient(180deg, rgba(244, 251, 249, 0.94), rgba(226, 242, 237, 0.96));
+      --switcher-bg: rgba(245, 252, 250, 0.84);
+      --switcher-border: rgba(255, 255, 255, 0.88);
+      --switcher-ink: #0a1b16;
+      --switcher-chip-bg: rgba(18, 40, 34, 0.09);
+      --switcher-chip-active-bg: #145e4c;
+      --switcher-chip-active-ink: #ffffff;
+      --font-display: 'Syne', 'DM Sans', sans-serif;
+      --font-serif: 'DM Sans', sans-serif;
+      --font-ui: 'DM Sans', -apple-system, sans-serif;
+      --font-num: 'JetBrains Mono', monospace;
+    }
+    body[data-ui="2"] .site-header {
+      left: 14px; right: 14px;
+      max-width: 920px;
+      margin: 8px auto 0;
+      height: calc(var(--header-h) - 10px);
+      border-radius: 999px;
+      border: var(--header-border);
+    }
+    body[data-ui="2"] .brand-crest {
+      transform: translateY(10%) scale(0.92);
+      box-shadow: 0 10px 26px rgba(10, 32, 26, 0.26);
+    }
+    body[data-ui="2"] .offer-title { font-family: var(--font-display); font-weight: 700; font-size: clamp(17px, 2.8vw, 22px); }
+    body[data-ui="2"] .offer-price .currency, body[data-ui="2"] .offer-price .dollars { font-weight: 700; letter-spacing: -0.04em; }
+
+    /* UI 03 · BARNWOOD & LANTERN (Dark Smoked Timber + Warm Candlelight Gold + Octagonal Chamfer) */
+    body[data-ui="3"] {
+      --ink: #f0e3cb;
+      --ink-strong: #fff6e5;
+      --ink-muted: #c8b698;
+      --accent: #e0a548;
+      --accent-hover: #f0b65a;
+      --accent-soft: rgba(224, 165, 72, 0.16);
+      --accent-border: rgba(224, 165, 72, 0.45);
+      --btn-ink: #1e130b;
+      --header-bg: linear-gradient(180deg, rgba(31, 21, 13, 0.94) 0%, rgba(22, 15, 9, 0.90) 100%);
+      --header-border: 1.5px solid rgba(224, 165, 72, 0.42);
+      --header-shadow: 0 8px 28px rgba(0, 0, 0, 0.52);
+      --header-blur: blur(16px);
+      --header-pattern: repeating-linear-gradient(90deg, rgba(224, 165, 72, 0.03) 0 1px, transparent 1px 18px);
+      --header-pattern-size: 18px 18px;
+      --header-pattern-op: 1;
+      --tab-bar-bg: rgba(28, 19, 12, 0.88);
+      --tab-bar-border: 1px solid rgba(224, 165, 72, 0.34);
+      --tab-bar-radius: 6px;
+      --tab-bar-shadow: 0 8px 22px rgba(0, 0, 0, 0.42);
+      --tab-active-bg: #e0a548;
+      --tab-active-ink: #1c120a;
+      --tab-radius: 4px;
+      --card-bg: radial-gradient(ellipse at 70% 0%, rgba(224, 165, 72, 0.14), transparent 60%), linear-gradient(170deg, rgba(32, 22, 14, 0.90) 0%, rgba(20, 14, 9, 0.93) 100%);
+      --card-border: 1px solid rgba(224, 165, 72, 0.38);
+      --card-radius: 6px;
+      --card-shadow: 0 18px 44px rgba(0, 0, 0, 0.56), inset 0 0 0 1px rgba(255, 225, 168, 0.08);
+      --card-blur: blur(18px);
+      --card-pattern: none;
+      --card-outline: 1px solid rgba(224, 165, 72, 0.22);
+      --card-outline-offset: -6px;
+      --buy-bg: linear-gradient(135deg, #f0b85c 0%, #c6862a 100%);
+      --buy-ink: #1a1007;
+      --buy-border: none;
+      --buy-radius: 0px;
+      --buy-rot: rotate(0deg);
+      --buy-rot-hover: translateY(-2px) scale(1.04);
+      --buy-shadow: 0 8px 18px rgba(0, 0, 0, 0.48);
+      --buy-clip: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+      --surface-subtle: rgba(255, 240, 212, 0.08);
+      --divider-color: rgba(224, 165, 72, 0.24);
+      --input-bg: rgba(14, 10, 6, 0.72);
+      --input-border: rgba(224, 165, 72, 0.36);
+      --pill-bg: rgba(255, 240, 212, 0.07);
+      --pill-border: rgba(224, 165, 72, 0.32);
+      --pill-radius: 5px;
+      --btn-radius: 5px;
+      --bump-bg: rgba(224, 165, 72, 0.08);
+      --bump-border: rgba(224, 165, 72, 0.42);
+      --bump-active-bg: rgba(224, 165, 72, 0.22);
+      --drawer-bg: linear-gradient(180deg, #1f150d 0%, #140d08 100%);
+      --switcher-bg: rgba(26, 18, 11, 0.88);
+      --switcher-border: rgba(224, 165, 72, 0.42);
+      --switcher-ink: #f7eedc;
+      --switcher-chip-bg: rgba(255, 240, 212, 0.1);
+      --switcher-chip-active-bg: #e0a548;
+      --switcher-chip-active-ink: #1a1007;
+      --font-display: 'Cinzel', Georgia, serif;
+      --font-serif: 'Lora', Georgia, serif;
+      --font-ui: 'Plus Jakarta Sans', sans-serif;
+    }
+    body[data-ui="3"] .stage-frame::before {
+      inset: 14px;
+      border: 1px solid rgba(224, 165, 72, 0.28);
+      mask-image: linear-gradient(45deg, #000 6%, transparent 6%, transparent 94%, #000 94%), linear-gradient(-45deg, #000 6%, transparent 6%, transparent 94%, #000 94%);
+    }
+    body[data-ui="3"] .brand-word { letter-spacing: 0.06em; text-transform: uppercase; font-size: clamp(20px, 3.6vw, 31px); }
+
+    /* UI 04 · CARIBBEAN SEA-GLASS (Lagoon Tide Teal + Warm Horizon Sand Accent) */
+    body[data-ui="4"] {
+      --ink: #13444b;
+      --ink-strong: #0a2d33;
+      --ink-muted: #3d6d74;
+      --accent: #146b75;
+      --accent-hover: #0e545c;
+      --accent-soft: rgba(20, 107, 117, 0.11);
+      --accent-border: rgba(20, 107, 117, 0.34);
+      --btn-ink: #f3fbfa;
+      --header-bg: linear-gradient(180deg, rgba(242, 251, 249, 0.90) 0%, rgba(225, 245, 242, 0.84) 100%);
+      --header-border: 1px solid rgba(20, 107, 117, 0.18);
+      --header-shadow: 0 6px 24px rgba(10, 45, 51, 0.18);
+      --header-blur: blur(18px);
+      --header-pattern: none;
+      --tab-bar-bg: rgba(240, 250, 249, 0.88);
+      --tab-bar-border: 1px solid rgba(20, 107, 117, 0.18);
+      --tab-bar-radius: 14px;
+      --tab-bar-shadow: 0 6px 18px rgba(10, 45, 51, 0.14);
+      --tab-active-bg: transparent;
+      --tab-active-ink: #0e545c;
+      --tab-radius: 0px;
+      --card-bg: linear-gradient(165deg, rgba(245, 252, 251, 0.90) 0%, rgba(228, 245, 243, 0.84) 100%);
+      --card-border: 1px solid rgba(255, 255, 255, 0.82);
+      --card-radius: 20px;
+      --card-shadow: 0 16px 38px rgba(10, 45, 51, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      --card-blur: blur(18px);
+      --card-pattern: none;
+      --buy-bg: linear-gradient(180deg, #1b7e89 0%, #115861 100%);
+      --buy-ink: #f4fbfa;
+      --buy-border: 2px solid rgba(255, 255, 255, 0.55);
+      --buy-radius: 14px;
+      --buy-rot: rotate(0deg);
+      --buy-rot-hover: translateY(-2px) scale(1.03);
+      --buy-shadow: 0 8px 18px rgba(17, 88, 97, 0.30);
+      --surface-subtle: rgba(20, 107, 117, 0.08);
+      --divider-color: rgba(20, 107, 117, 0.16);
+      --input-bg: rgba(255, 255, 255, 0.88);
+      --input-border: rgba(20, 107, 117, 0.24);
+      --pill-bg: rgba(255, 255, 255, 0.72);
+      --pill-border: rgba(20, 107, 117, 0.24);
+      --pill-radius: 10px;
+      --btn-radius: 12px;
+      --bump-bg: rgba(184, 107, 53, 0.07);
+      --bump-border: rgba(184, 107, 53, 0.38);
+      --bump-active-bg: rgba(20, 107, 117, 0.14);
+      --drawer-bg: linear-gradient(180deg, #effaf8 0%, #d9efec 100%);
+      --switcher-bg: rgba(242, 251, 249, 0.86);
+      --switcher-border: rgba(20, 107, 117, 0.24);
+      --switcher-ink: #0a2d33;
+      --switcher-chip-bg: rgba(20, 107, 117, 0.1);
+      --switcher-chip-active-bg: #146b75;
+      --switcher-chip-active-ink: #ffffff;
+      --font-display: 'Playfair Display', Georgia, serif;
+      --font-serif: 'Outfit', sans-serif;
+      --font-ui: 'Outfit', sans-serif;
+    }
+    body[data-ui="4"] .tab-btn.active { box-shadow: inset 0 -2px 0 #b86b35; }
+    body[data-ui="4"] .offer-title { font-style: italic; font-weight: 500; }
+    body[data-ui="4"] .offer-eyebrow { color: #b86b35; }
+    body[data-ui="4"] .offer-save-pill { background: #b86b35; color: #fffaf4; }
+
+    /* UI 05 · MIAMI PRO LAB (304 Steel Slate + Bioavailable Lime Husk + Telemetry Grid HUD) */
+    body[data-ui="5"] {
+      --ink: #dbe6df;
+      --ink-strong: #f4faf6;
+      --ink-muted: #93aba0;
+      --accent: #9be15d;
+      --accent-hover: #afec79;
+      --accent-soft: rgba(155, 225, 93, 0.14);
+      --accent-border: rgba(155, 225, 93, 0.42);
+      --btn-ink: #0d1a12;
+      --header-bg: linear-gradient(180deg, rgba(16, 23, 19, 0.94) 0%, rgba(12, 18, 15, 0.90) 100%);
+      --header-border: 1px solid rgba(155, 225, 93, 0.30);
+      --header-shadow: 0 6px 26px rgba(0, 0, 0, 0.50);
+      --header-blur: blur(18px);
+      --header-pattern: none;
+      --tab-bar-bg: rgba(16, 23, 19, 0.90);
+      --tab-bar-border: 1px solid rgba(255, 255, 255, 0.14);
+      --tab-bar-radius: 4px;
+      --tab-bar-shadow: 0 6px 20px rgba(0, 0, 0, 0.42);
+      --tab-active-bg: #9be15d;
+      --tab-active-ink: #0d1a12;
+      --tab-radius: 2px;
+      --card-bg: linear-gradient(165deg, rgba(18, 26, 22, 0.90) 0%, rgba(12, 18, 15, 0.93) 100%);
+      --card-border: 1px solid rgba(255, 255, 255, 0.16);
+      --card-radius: 4px;
+      --card-shadow: 0 18px 42px rgba(0, 0, 0, 0.56);
+      --card-blur: blur(20px);
+      --card-pattern: linear-gradient(rgba(155, 225, 93, 0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(155, 225, 93, 0.04) 1px, transparent 1px);
+      --card-pattern-size: 20px 20px;
+      --card-pattern-op: 1;
+      --buy-bg: linear-gradient(135deg, #a7eb6b 0%, #7bc73f 100%);
+      --buy-ink: #0a180e;
+      --buy-border: none;
+      --buy-radius: 4px;
+      --buy-rot: skewX(-10deg);
+      --buy-rot-hover: skewX(-10deg) translateY(-2px) scale(1.04);
+      --buy-shadow: 0 6px 16px rgba(123, 199, 63, 0.30);
+      --surface-subtle: rgba(255, 255, 255, 0.07);
+      --divider-color: rgba(255, 255, 255, 0.14);
+      --input-bg: rgba(8, 13, 10, 0.85);
+      --input-border: rgba(255, 255, 255, 0.20);
+      --pill-bg: rgba(255, 255, 255, 0.06);
+      --pill-border: rgba(255, 255, 255, 0.18);
+      --pill-radius: 3px;
+      --btn-radius: 4px;
+      --bump-bg: rgba(155, 225, 93, 0.07);
+      --bump-border: rgba(155, 225, 93, 0.38);
+      --bump-active-bg: rgba(155, 225, 93, 0.18);
+      --drawer-bg: linear-gradient(180deg, #131c17 0%, #0b110e 100%);
+      --switcher-bg: rgba(16, 23, 19, 0.90);
+      --switcher-border: rgba(155, 225, 93, 0.35);
+      --switcher-ink: #f4faf6;
+      --switcher-chip-bg: rgba(255, 255, 255, 0.09);
+      --switcher-chip-active-bg: #9be15d;
+      --switcher-chip-active-ink: #0a180e;
+      --font-display: 'Barlow Condensed', sans-serif;
+      --font-serif: 'Space Grotesk', sans-serif;
+      --font-ui: 'Space Grotesk', sans-serif;
+      --font-num: 'JetBrains Mono', monospace;
+    }
+    body[data-ui="5"] .buy-sticker span { transform: skewX(10deg); }
+    body[data-ui="5"] .brand-word, body[data-ui="5"] .offer-title { text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; }
+    body[data-ui="5"] .offer-title { font-size: clamp(19px, 3vw, 24px); }
+    body[data-ui="5"] .stage-frame::before {
+      inset: 16px;
+      background:
+        linear-gradient(#9be15d, #9be15d) 0 0/22px 2px no-repeat,
+        linear-gradient(#9be15d, #9be15d) 0 0/2px 22px no-repeat,
+        linear-gradient(#9be15d, #9be15d) 100% 0/22px 2px no-repeat,
+        linear-gradient(#9be15d, #9be15d) 100% 0/2px 22px no-repeat,
+        linear-gradient(#9be15d, #9be15d) 0 100%/22px 2px no-repeat,
+        linear-gradient(#9be15d, #9be15d) 0 100%/2px 22px no-repeat,
+        linear-gradient(#9be15d, #9be15d) 100% 100%/22px 2px no-repeat,
+        linear-gradient(#9be15d, #9be15d) 100% 100%/2px 22px no-repeat;
+      opacity: 0.55;
+    }
+
+    /* UI 06 · WOVEN RATTAN STAND (Sun-Baked Basket Weave + Terracotta Clay + Stitched Frame) */
+    body[data-ui="6"] {
+      --ink: #472e19;
+      --ink-strong: #2d1b0c;
+      --ink-muted: #705136;
+      --accent: #9c4321;
+      --accent-hover: #813417;
+      --accent-soft: rgba(156, 67, 33, 0.11);
+      --accent-border: rgba(156, 67, 33, 0.34);
+      --btn-ink: #fdf5e8;
+      --header-bg: linear-gradient(180deg, #f3e4ca 0%, #e7d2af 100%);
+      --header-border: 2px dashed rgba(112, 81, 54, 0.34);
+      --header-shadow: 0 6px 20px rgba(45, 27, 12, 0.24);
+      --header-pattern: repeating-linear-gradient(45deg, rgba(112, 81, 54, 0.045) 0 6px, transparent 6px 12px);
+      --header-pattern-size: 17px 17px;
+      --header-pattern-op: 1;
+      --tab-bar-bg: linear-gradient(180deg, #f4e6ce 0%, #e9d6b6 100%);
+      --tab-bar-border: 1.5px solid rgba(112, 81, 54, 0.24);
+      --tab-bar-radius: 14px;
+      --tab-bar-shadow: 0 6px 18px rgba(45, 27, 12, 0.2);
+      --tab-active-bg: #2d5432;
+      --tab-active-ink: #fdf5e8;
+      --tab-radius: 10px;
+      --card-bg: linear-gradient(168deg, #f4e7cf 0%, #ead6b4 100%);
+      --card-border: 1.5px solid rgba(112, 81, 54, 0.28);
+      --card-radius: 16px;
+      --card-shadow: 0 14px 34px rgba(45, 27, 12, 0.30);
+      --card-blur: none;
+      --card-pattern: repeating-linear-gradient(45deg, rgba(112, 81, 54, 0.04) 0 8px, transparent 8px 16px), repeating-linear-gradient(-45deg, rgba(112, 81, 54, 0.04) 0 8px, transparent 8px 16px);
+      --card-pattern-size: 22px 22px, 22px 22px;
+      --card-pattern-op: 1;
+      --card-outline: 1.5px dashed rgba(112, 81, 54, 0.32);
+      --card-outline-offset: -6px;
+      --buy-bg: linear-gradient(145deg, #ad4c27 0%, #863416 100%);
+      --buy-ink: #fdf5e8;
+      --buy-border: 1.5px dashed rgba(253, 245, 232, 0.55);
+      --buy-radius: 12px;
+      --buy-rot: rotate(-4deg);
+      --buy-rot-hover: rotate(-1deg) translateY(-2px) scale(1.04);
+      --buy-shadow: 0 7px 16px rgba(61, 40, 23, 0.34);
+      --surface-subtle: rgba(112, 81, 54, 0.09);
+      --divider-color: rgba(112, 81, 54, 0.20);
+      --input-bg: #fcf6ea;
+      --input-border: rgba(112, 81, 54, 0.28);
+      --pill-bg: #faf2e2;
+      --pill-border: rgba(112, 81, 54, 0.26);
+      --pill-radius: 10px;
+      --btn-radius: 10px;
+      --bump-bg: rgba(45, 84, 50, 0.07);
+      --bump-border: rgba(45, 84, 50, 0.36);
+      --bump-active-bg: rgba(156, 67, 33, 0.14);
+      --drawer-bg: linear-gradient(180deg, #f4e7cf 0%, #e5cfa9 100%);
+      --switcher-bg: rgba(244, 231, 207, 0.92);
+      --switcher-border: rgba(112, 81, 54, 0.34);
+      --switcher-ink: #2d1b0c;
+      --switcher-chip-bg: rgba(112, 81, 54, 0.12);
+      --switcher-chip-active-bg: #9c4321;
+      --switcher-chip-active-ink: #fdf5e8;
+      --font-display: 'Fraunces', Georgia, serif;
+      --font-serif: 'Fraunces', Georgia, serif;
+      --font-ui: 'Work Sans', sans-serif;
+    }
+
+    /* UI 07 · MIAMI ART-DECO (Coral Limestone Ivory + Jade + Sun-Brass Stepped Borders) */
+    body[data-ui="7"] {
+      --ink: #1a332b;
+      --ink-strong: #0e211b;
+      --ink-muted: #466157;
+      --accent: #135947;
+      --accent-hover: #0d4234;
+      --accent-soft: rgba(19, 89, 71, 0.11);
+      --accent-border: rgba(196, 149, 58, 0.55);
+      --btn-ink: #fcf7ec;
+      --header-bg: linear-gradient(180deg, #fcf7ec 0%, #f3ead6 100%);
+      --header-border: 3px double #c4953a;
+      --header-shadow: 0 6px 24px rgba(14, 33, 27, 0.22);
+      --header-pattern: none;
+      --tab-bar-bg: #faf3e4;
+      --tab-bar-border: 1.5px solid #c4953a;
+      --tab-bar-radius: 2px;
+      --tab-bar-shadow: 0 6px 18px rgba(14, 33, 27, 0.18);
+      --tab-active-bg: #135947;
+      --tab-active-ink: #f4d993;
+      --tab-radius: 1px;
+      --card-bg: linear-gradient(175deg, rgba(252, 248, 239, 0.96) 0%, rgba(244, 236, 217, 0.94) 100%);
+      --card-border: 2px solid #c4953a;
+      --card-radius: 2px;
+      --card-shadow: 0 16px 38px rgba(14, 33, 27, 0.28), inset 0 0 0 4px #faf4e8, inset 0 0 0 5px #135947;
+      --card-blur: none;
+      --card-pattern: none;
+      --buy-bg: linear-gradient(135deg, #176b55 0%, #104a3b 100%);
+      --buy-ink: #f8e2a3;
+      --buy-border: 2px solid #c4953a;
+      --buy-radius: 2px;
+      --buy-rot: rotate(0deg);
+      --buy-rot-hover: translateY(-2px);
+      --buy-shadow: 0 6px 14px rgba(14, 33, 27, 0.28), inset 0 0 0 2px #faf4e8;
+      --surface-subtle: rgba(196, 149, 58, 0.11);
+      --divider-color: rgba(196, 149, 58, 0.35);
+      --input-bg: #ffffff;
+      --input-border: rgba(19, 89, 71, 0.32);
+      --pill-bg: #fdfaf2;
+      --pill-border: rgba(196, 149, 58, 0.45);
+      --pill-radius: 2px;
+      --btn-radius: 2px;
+      --bump-bg: rgba(19, 89, 71, 0.05);
+      --bump-border: #c4953a;
+      --bump-active-bg: rgba(19, 89, 71, 0.14);
+      --drawer-bg: linear-gradient(180deg, #fcf7ec 0%, #efe4cc 100%);
+      --switcher-bg: rgba(250, 244, 232, 0.94);
+      --switcher-border: #c4953a;
+      --switcher-ink: #0e211b;
+      --switcher-chip-bg: rgba(19, 89, 71, 0.1);
+      --switcher-chip-active-bg: #135947;
+      --switcher-chip-active-ink: #f7df9d;
+      --font-display: 'Marcellus', Georgia, serif;
+      --font-serif: 'Marcellus', Georgia, serif;
+      --font-ui: 'Jost', sans-serif;
+    }
+    body[data-ui="7"] .brand-word, body[data-ui="7"] .tab-btn, body[data-ui="7"] .offer-title { text-transform: uppercase; letter-spacing: 0.09em; }
+    body[data-ui="7"] .brand-left { padding-right: clamp(18px, 4vw, 42px); }
+    body[data-ui="7"] .header-right-group { padding-left: clamp(18px, 4vw, 42px); }
+    body[data-ui="7"] .offer-title { font-size: clamp(16px, 2.5vw, 20px); }
+    body[data-ui="7"] .brand-crest { border-radius: 10px; transform: translateY(14%) rotate(45deg); }
+    body[data-ui="7"] .brand-crest svg { transform: rotate(-45deg); }
+    body[data-ui="7"] .stage-frame::before {
+      inset: 12px;
+      border: 1.5px solid rgba(196, 149, 58, 0.40);
+      outline: 1px solid rgba(19, 89, 71, 0.25);
+      outline-offset: 4px;
+    }
+
+    /* UI 08 · RIVIERA COUTURE (High-Contrast Silk Ivory + Editorial Bodoni + Outline-to-Fill CTA) */
+    body[data-ui="8"] {
+      --ink: #26231a;
+      --ink-strong: #14120c;
+      --ink-muted: #66604f;
+      --accent: #3d4d2c;
+      --accent-hover: #29361d;
+      --accent-soft: rgba(61, 77, 44, 0.09);
+      --accent-border: rgba(38, 35, 26, 0.45);
+      --btn-ink: #fdf9f2;
+      --header-bg: linear-gradient(180deg, rgba(254, 251, 246, 0.94) 0%, rgba(252, 248, 240, 0.84) 100%);
+      --header-border: 1px solid rgba(38, 35, 26, 0.14);
+      --header-shadow: 0 2px 18px rgba(20, 18, 12, 0.12);
+      --header-blur: blur(20px);
+      --header-pattern: none;
+      --tab-bar-bg: rgba(254, 251, 246, 0.92);
+      --tab-bar-border: 1px solid rgba(38, 35, 26, 0.22);
+      --tab-bar-radius: 0px;
+      --tab-bar-shadow: 0 8px 24px rgba(20, 18, 12, 0.14);
+      --tab-active-bg: #26231a;
+      --tab-active-ink: #fdf9f2;
+      --tab-radius: 0px;
+      --card-bg: linear-gradient(175deg, rgba(254, 251, 246, 0.94) 0%, rgba(248, 242, 231, 0.91) 100%);
+      --card-border: 1px solid rgba(38, 35, 26, 0.24);
+      --card-radius: 0px;
+      --card-shadow: 0 18px 42px rgba(20, 18, 12, 0.20);
+      --card-blur: blur(22px);
+      --card-pattern: none;
+      --buy-bg: transparent;
+      --buy-ink: #14120c;
+      --buy-border: 1.5px solid #14120c;
+      --buy-radius: 0px;
+      --buy-rot: rotate(0deg);
+      --buy-rot-hover: translateY(-2px);
+      --buy-shadow: none;
+      --surface-subtle: rgba(38, 35, 26, 0.045);
+      --divider-color: rgba(38, 35, 26, 0.16);
+      --input-bg: rgba(255, 255, 255, 0.90);
+      --input-border: rgba(38, 35, 26, 0.28);
+      --pill-bg: transparent;
+      --pill-border: rgba(38, 35, 26, 0.28);
+      --pill-radius: 0px;
+      --btn-radius: 0px;
+      --bump-bg: rgba(255, 255, 255, 0.55);
+      --bump-border: rgba(38, 35, 26, 0.30);
+      --bump-active-bg: rgba(61, 77, 44, 0.12);
+      --drawer-bg: #fbf8f1;
+      --switcher-bg: rgba(254, 251, 246, 0.88);
+      --switcher-border: rgba(38, 35, 26, 0.26);
+      --switcher-ink: #14120c;
+      --switcher-chip-bg: rgba(38, 35, 26, 0.07);
+      --switcher-chip-active-bg: #26231a;
+      --switcher-chip-active-ink: #fdf9f2;
+      --font-display: 'Bodoni Moda', Georgia, serif;
+      --font-serif: 'Bodoni Moda', Georgia, serif;
+      --font-ui: 'Manrope', sans-serif;
+    }
+    body[data-ui="8"] .buy-sticker:hover { background: #3d4d2c; border-color: #3d4d2c; color: #fdf9f2; }
+    body[data-ui="8"] .brand-word { font-style: italic; letter-spacing: 0.02em; }
+    body[data-ui="8"] .stage-frame::before { inset: 12px; border: 1px solid rgba(254, 251, 246, 0.38); }
+
+    /* UI 09 · APOTHECARY BATCH SPEC (Botanical Kraft Paper + Typewriter Monospace Spec Ledger) */
+    body[data-ui="9"] {
+      --ink: #221f1a;
+      --ink-strong: #15130f;
+      --ink-muted: #595246;
+      --accent: #1f4230;
+      --accent-hover: #142c20;
+      --accent-soft: rgba(31, 66, 48, 0.11);
+      --accent-border: rgba(34, 31, 26, 0.45);
+      --btn-ink: #f3ecdb;
+      --header-bg: linear-gradient(180deg, #ede1c9 0%, #e1d2b5 100%);
+      --header-border: 2px solid #221f1a;
+      --header-shadow: 0 5px 18px rgba(21, 19, 15, 0.22);
+      --header-pattern: radial-gradient(rgba(34, 31, 26, 0.08) 1px, transparent 0);
+      --header-pattern-size: 6px 6px;
+      --header-pattern-op: 0.65;
+      --tab-bar-bg: #ebe0c8;
+      --tab-bar-border: 1.5px solid #221f1a;
+      --tab-bar-radius: 3px;
+      --tab-bar-shadow: 4px 4px 0 rgba(34, 31, 26, 0.85);
+      --tab-active-bg: #221f1a;
+      --tab-active-ink: #ede1c9;
+      --tab-radius: 2px;
+      --card-bg: #ece0c8;
+      --card-border: 1.5px solid #221f1a;
+      --card-radius: 3px;
+      --card-shadow: 6px 6px 0 rgba(34, 31, 26, 0.88);
+      --card-blur: none;
+      --card-pattern: radial-gradient(rgba(34, 31, 26, 0.07) 1px, transparent 0);
+      --card-pattern-size: 8px 8px;
+      --card-pattern-op: 0.55;
+      --buy-bg: #1f4230;
+      --buy-ink: #f3ecdb;
+      --buy-border: 1.5px solid #15130f;
+      --buy-radius: 3px;
+      --buy-rot: rotate(-3deg);
+      --buy-rot-hover: rotate(0deg) translateY(-2px);
+      --buy-shadow: 3px 3px 0 #15130f;
+      --surface-subtle: rgba(34, 31, 26, 0.06);
+      --divider-color: rgba(34, 31, 26, 0.24);
+      --input-bg: #f6efe0;
+      --input-border: #221f1a;
+      --pill-bg: #f4ecdb;
+      --pill-border: #221f1a;
+      --pill-radius: 2px;
+      --btn-radius: 3px;
+      --bump-bg: #f2e8d4;
+      --bump-border: #221f1a;
+      --bump-active-bg: rgba(31, 66, 48, 0.16);
+      --drawer-bg: #ebe0c8;
+      --switcher-bg: rgba(236, 224, 200, 0.96);
+      --switcher-border: #221f1a;
+      --switcher-ink: #15130f;
+      --switcher-chip-bg: rgba(34, 31, 26, 0.1);
+      --switcher-chip-active-bg: #1f4230;
+      --switcher-chip-active-ink: #f3ecdb;
+      --font-display: 'Instrument Serif', Georgia, serif;
+      --font-serif: 'Instrument Serif', Georgia, serif;
+      --font-ui: 'Space Mono', monospace;
+      --font-num: 'Space Mono', monospace;
+    }
+    body[data-ui="9"] .offer-title { font-size: clamp(22px, 3.6vw, 30px); }
+    body[data-ui="9"] .tab-btn { font-size: 10px; letter-spacing: 0.02em; }
+
+    /* UI 10 · EMERALD CANOPY (Deep Rainforest Velvet + Sunlit Frond Gold + Organic Leaf Geometry) */
+    body[data-ui="10"] {
+      --ink: #e2efe5;
+      --ink-strong: #f6fbf7;
+      --ink-muted: #a6c4b2;
+      --accent: #c7e38c;
+      --accent-hover: #d8efaa;
+      --accent-soft: rgba(199, 227, 140, 0.15);
+      --accent-border: rgba(199, 227, 140, 0.42);
+      --btn-ink: #102419;
+      --header-bg: linear-gradient(135deg, rgba(16, 40, 28, 0.90), rgba(10, 28, 19, 0.86));
+      --header-border: 1px solid rgba(199, 227, 140, 0.34);
+      --header-shadow: 0 10px 30px rgba(4, 14, 8, 0.48);
+      --header-blur: blur(22px);
+      --header-pattern: none;
+      --tab-bar-bg: rgba(14, 34, 24, 0.86);
+      --tab-bar-border: 1px solid rgba(199, 227, 140, 0.30);
+      --tab-bar-radius: 16px 4px 16px 4px;
+      --tab-bar-shadow: 0 8px 24px rgba(4, 14, 8, 0.38);
+      --tab-active-bg: #c7e38c;
+      --tab-active-ink: #102419;
+      --tab-radius: 12px 3px 12px 3px;
+      --card-bg: radial-gradient(ellipse at 15% 0%, rgba(199, 227, 140, 0.12), transparent 62%), linear-gradient(165deg, rgba(16, 40, 28, 0.88) 0%, rgba(9, 26, 18, 0.92) 100%);
+      --card-border: 1px solid rgba(199, 227, 140, 0.34);
+      --card-radius: 26px 8px 26px 8px;
+      --card-shadow: 0 20px 44px rgba(4, 14, 8, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      --card-blur: blur(22px);
+      --card-pattern: none;
+      --buy-bg: linear-gradient(135deg, #d2ec9a 0%, #9dc75c 100%);
+      --buy-ink: #0f2318;
+      --buy-border: none;
+      --buy-radius: 18px 4px 18px 4px;
+      --buy-rot: rotate(0deg);
+      --buy-rot-hover: translateY(-2px) scale(1.04);
+      --buy-shadow: 0 8px 20px rgba(157, 199, 92, 0.32);
+      --surface-subtle: rgba(255, 255, 255, 0.08);
+      --divider-color: rgba(199, 227, 140, 0.22);
+      --input-bg: rgba(8, 20, 13, 0.78);
+      --input-border: rgba(199, 227, 140, 0.30);
+      --pill-bg: rgba(255, 255, 255, 0.07);
+      --pill-border: rgba(199, 227, 140, 0.28);
+      --pill-radius: 12px 3px 12px 3px;
+      --btn-radius: 14px 4px 14px 4px;
+      --bump-bg: rgba(199, 227, 140, 0.07);
+      --bump-border: rgba(199, 227, 140, 0.36);
+      --bump-active-bg: rgba(199, 227, 140, 0.20);
+      --drawer-bg: linear-gradient(180deg, #10281c 0%, #091911 100%);
+      --switcher-bg: rgba(14, 34, 24, 0.90);
+      --switcher-border: rgba(199, 227, 140, 0.36);
+      --switcher-ink: #f6fbf7;
+      --switcher-chip-bg: rgba(255, 255, 255, 0.09);
+      --switcher-chip-active-bg: #c7e38c;
+      --switcher-chip-active-ink: #0f2318;
+      --font-display: 'Marcellus', Georgia, serif;
+      --font-serif: 'Marcellus', Georgia, serif;
+      --font-ui: 'Plus Jakarta Sans', sans-serif;
+    }
+    body[data-ui="10"] .site-header {
+      left: 14px; right: 14px;
+      max-width: 1060px;
+      margin: 8px auto 0;
+      height: calc(var(--header-h) - 10px);
+      border-radius: 18px;
+      border: var(--header-border);
+    }
+    body[data-ui="10"] .brand-crest { transform: translateY(12%); }
 
     /* =====================================================================
        PORTRAIT / MOBILE RESPONSIVE STACKING (<= 740px PORTRAIT)
@@ -719,6 +1501,10 @@
       .offer-title { font-size: 19px; }
       .offer-price .currency, .offer-price .dollars { font-size: 27px; }
       .buy-sticker { width: 68px; height: 36px; font-size: 14px; }
+      .ui-switcher { align-self: center; padding: 3px 5px; }
+      .ui-active-label { display: none; }
+      body[data-ui="2"] .site-header,
+      body[data-ui="10"] .site-header { left: 8px; right: 8px; margin-top: 6px; }
     }
 
     @media (max-height: 620px) {
@@ -734,15 +1520,16 @@
     }
   </style>
 </head>
-<body>
+<body data-ui="1">
   <canvas id="scene-canvas" aria-label="Interactive 3D Source of Coco tropical harvest scene"></canvas>
+  <div class="stage-frame" id="stage-frame" aria-hidden="true"></div>
 
-  <!-- Artisanal Parchment Header -->
+  <!-- Artisanal Header & Dynamic Crest -->
   <header class="site-header" id="site-header">
     <div class="header-inner">
       <a href="#top" class="brand-word brand-left" id="brand-reset">Source</a>
 
-      <div class="brand-crest" role="img" aria-label="Source of Coco Organic Crest">
+      <div class="brand-crest" id="brand-crest" role="img" aria-label="Source of Coco Organic Crest">
         <svg viewBox="0 0 180 180" class="crest-svg">
           <defs>
             <path id="topArc" d="M 32,90 A 58,58 0 1,1 148,90" />
@@ -751,10 +1538,10 @@
           <circle cx="90" cy="90" r="87" fill="#f3ecde" />
           <circle cx="90" cy="90" r="78" fill="none" stroke="#3a322a" stroke-width="2" />
           <circle cx="90" cy="90" r="72" fill="none" stroke="#3a322a" stroke-width="0.9" opacity="0.55" />
-          <text class="crest-arc-text" font-size="13.5" letter-spacing="2.2">
+          <text class="crest-arc-text" fill="#3a3129" font-size="13.5" letter-spacing="2.2">
             <textPath href="#topArc" startOffset="50%" text-anchor="middle">SOURCE OF COCO</textPath>
           </text>
-          <text class="crest-arc-text" font-size="13.0" letter-spacing="3.2">
+          <text class="crest-arc-text" fill="#3a3129" font-size="13.0" letter-spacing="3.2">
             <textPath href="#bottomArc" startOffset="50%" text-anchor="middle">ORGANIC</textPath>
           </text>
           <g transform="translate(90, 66)">
@@ -763,8 +1550,8 @@
             <path d="M -12,-2 Q -5,2 0,6" fill="none" stroke="#f3ecde" stroke-width="0.75" opacity="0.65" />
             <path d="M 14,-4 Q 6,1 1,6" fill="none" stroke="#f3ecde" stroke-width="0.75" opacity="0.65" />
           </g>
-          <text x="69" y="112" text-anchor="middle" class="crest-monogram" font-size="56">S</text>
-          <text x="112" y="112" text-anchor="middle" class="crest-monogram" font-size="56">C</text>
+          <text x="69" y="112" text-anchor="middle" class="crest-monogram" fill="#3a3129" font-size="56">S</text>
+          <text x="112" y="112" text-anchor="middle" class="crest-monogram" fill="#3a3129" font-size="56">C</text>
         </svg>
       </div>
 
@@ -777,15 +1564,33 @@
     </div>
   </header>
 
-  <!-- Responsive Grid Stage Shell: Unobstructed Physical Ghost Focus Square + Parchment Order Card -->
+  <!-- Responsive Grid Stage Shell: Unobstructed Physical Ghost Focus Square + Order Card + Live UI Switcher -->
   <main class="responsive-stage-shell" id="responsive-stage-shell">
     <div class="stage-open-cell" id="stage-open-cell">
       <div class="ghost-stage-slot" id="ghost-stage-slot">
         <div class="ghost-focus-square" id="ghost-focus-square" aria-hidden="true"></div>
       </div>
+      <div class="ui-switcher" id="ui-switcher" role="region" aria-label="Select UI design theme">
+        <button type="button" class="ui-switcher-toggle" id="ui-switcher-toggle" title="Minimize/Expand UI Switcher" aria-label="Toggle UI switcher">UI</button>
+        <button type="button" class="ui-nav-btn" id="ui-prev-btn" aria-label="Previous UI design">&lsaquo;</button>
+        <div class="ui-chips-row" id="ui-chips-row">
+          <button type="button" class="ui-chip active" data-set-ui="1">1</button>
+          <button type="button" class="ui-chip" data-set-ui="2">2</button>
+          <button type="button" class="ui-chip" data-set-ui="3">3</button>
+          <button type="button" class="ui-chip" data-set-ui="4">4</button>
+          <button type="button" class="ui-chip" data-set-ui="5">5</button>
+          <button type="button" class="ui-chip" data-set-ui="6">6</button>
+          <button type="button" class="ui-chip" data-set-ui="7">7</button>
+          <button type="button" class="ui-chip" data-set-ui="8">8</button>
+          <button type="button" class="ui-chip" data-set-ui="9">9</button>
+          <button type="button" class="ui-chip" data-set-ui="10">10</button>
+        </div>
+        <button type="button" class="ui-nav-btn" id="ui-next-btn" aria-label="Next UI design">&rsaquo;</button>
+        <span class="ui-active-label" id="ui-active-label">01 &middot; Parchment Estate</span>
+      </div>
     </div>
 
-    <!-- Responsive Parchment Order Card -->
+    <!-- Responsive Order Card -->
     <aside class="hero-overlay" id="hero-overlay" aria-label="Order Source of Coco">
       <nav class="tab-pill-bar" role="tablist">
         <button class="tab-btn active" role="tab" aria-selected="true" data-tab="order">ORDER</button>
@@ -1008,9 +1813,13 @@
       <button class="drawer-link" data-drawer-tab="about">Grove to Glass Story</button>
       <button class="drawer-link" data-drawer-tab="support">Delivery &amp; Support</button>
     </div>
+    <div class="drawer-ui-section">
+      <p class="wf-label-sm">10 UI Design Options (Live Preview)</p>
+      <div class="drawer-ui-grid" id="drawer-ui-grid"></div>
+    </div>
     <div class="drawer-footer">
       <button class="drawer-action-btn" id="drawer-sound-toggle">Ambient Audio: On</button>
-      <p class="drawer-note">Select a plan to experience each fresh harvest step live as you place your order.</p>
+      <p class="drawer-note">Select a UI theme above or in the bottom-left bar without resetting the live 3D harvest scene.</p>
     </div>
   </nav>
 
@@ -4148,6 +4957,255 @@
     });
 
     // =========================================================================
+    // 7B. 10 BESPOKE BACKGROUND-HARMONIZED UI DESIGN SYSTEMS (ZERO 3D RESET!)
+    // =========================================================================
+    const uiSwitcherEl = document.getElementById('ui-switcher');
+    const uiActiveLabelEl = document.getElementById('ui-active-label');
+    const brandCrestEl = document.getElementById('brand-crest');
+    const dynamicFaviconEl = document.getElementById('dynamic-favicon');
+    const drawerUiGridEl = document.getElementById('drawer-ui-grid');
+
+    const UI_THEMES = [
+      {
+        id: 1,
+        short: 'Parchment Estate',
+        faviconBg: '#f3ecde',
+        faviconFg: '#273f31',
+        crestSvg: `<svg viewBox="0 0 180 180" class="crest-svg">
+          <defs><path id="tA1" d="M 32,90 A 58,58 0 1,1 148,90" /><path id="bA1" d="M 27,92 A 63,63 0 0,0 153,92" /></defs>
+          <circle cx="90" cy="90" r="87" fill="#f3ecde" />
+          <circle cx="90" cy="90" r="78" fill="none" stroke="#3a322a" stroke-width="2" />
+          <circle cx="90" cy="90" r="72" fill="none" stroke="#3a322a" stroke-width="0.9" opacity="0.55" />
+          <text class="crest-arc-text" fill="#3a3129" font-size="13.5" letter-spacing="2.2"><textPath href="#tA1" startOffset="50%" text-anchor="middle">SOURCE OF COCO</textPath></text>
+          <text class="crest-arc-text" fill="#3a3129" font-size="13.0" letter-spacing="3.2"><textPath href="#bA1" startOffset="50%" text-anchor="middle">ORGANIC</textPath></text>
+          <g transform="translate(90, 66)">
+            <path d="M 0,6 C -5,-5 -16,-8 -19,-3 C -15,3 -6,7 0,6 Z" fill="#2d4937" />
+            <path d="M 1,6 C 5,-7 16,-13 21,-8 C 17,1 8,7 1,6 Z" fill="#3a5d45" />
+            <path d="M -12,-2 Q -5,2 0,6" fill="none" stroke="#f3ecde" stroke-width="0.75" opacity="0.65" />
+            <path d="M 14,-4 Q 6,1 1,6" fill="none" stroke="#f3ecde" stroke-width="0.75" opacity="0.65" />
+          </g>
+          <text x="69" y="112" text-anchor="middle" class="crest-monogram" fill="#3a3129" font-size="56">S</text>
+          <text x="112" y="112" text-anchor="middle" class="crest-monogram" fill="#3a3129" font-size="56">C</text>
+        </svg>`,
+      },
+      {
+        id: 2,
+        short: 'Liquid Glass',
+        faviconBg: '#e4f4f0',
+        faviconFg: '#145e4c',
+        crestSvg: `<svg viewBox="0 0 180 180" class="crest-svg">
+          <defs><linearGradient id="lg02" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f7fdfc" stop-opacity="0.96"/><stop offset="100%" stop-color="#d4ece6" stop-opacity="0.90"/></linearGradient></defs>
+          <circle cx="90" cy="90" r="86" fill="url(#lg02)" stroke="#ffffff" stroke-width="3" />
+          <circle cx="90" cy="90" r="76" fill="none" stroke="#145e4c" stroke-width="1.4" opacity="0.32" />
+          <path d="M 90,26 C 90,26 104,44 104,54 A 14,14 0 1,1 76,54 C 76,44 90,26 90,26 Z" fill="#145e4c" opacity="0.88" />
+          <path d="M 85,49 C 83,52 83,57 86,60" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.7" />
+          <text x="90" y="116" text-anchor="middle" font-family="'Syne',sans-serif" font-weight="700" font-size="52" letter-spacing="-2" fill="#0a1b16">SC</text>
+          <text x="90" y="142" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-weight="700" font-size="11" letter-spacing="2.4" fill="#145e4c">RAW · 64 OZ</text>
+        </svg>`,
+      },
+      {
+        id: 3,
+        short: 'Barnwood & Lantern',
+        faviconBg: '#1e140c',
+        faviconFg: '#e0a548',
+        crestSvg: `<svg viewBox="0 0 180 180" class="crest-svg">
+          <circle cx="90" cy="90" r="87" fill="#1b120b" />
+          <polygon points="56,14 124,14 166,56 166,124 124,166 56,166 14,124 14,56" fill="#23170e" stroke="#e0a548" stroke-width="2.5" />
+          <polygon points="60,22 120,22 158,60 158,120 120,158 60,158 22,120 22,60" fill="none" stroke="#e0a548" stroke-width="0.9" opacity="0.55" />
+          <path d="M 90,34 L 97,49 L 90,62 L 83,49 Z" fill="#f0b85c" />
+          <text x="90" y="114" text-anchor="middle" font-family="'Cinzel',serif" font-weight="700" font-size="52" letter-spacing="3" fill="#fff4df">SC</text>
+          <line x1="50" y1="128" x2="130" y2="128" stroke="#e0a548" stroke-width="1.2" opacity="0.7" />
+          <text x="90" y="145" text-anchor="middle" font-family="'Cinzel',serif" font-weight="600" font-size="10.5" letter-spacing="3" fill="#e0a548">MIAMI HARVEST</text>
+        </svg>`,
+      },
+      {
+        id: 4,
+        short: 'Sea-Glass',
+        faviconBg: '#e4f5f3',
+        faviconFg: '#146b75',
+        crestSvg: `<svg viewBox="0 0 180 180" class="crest-svg">
+          <circle cx="90" cy="90" r="86" fill="#eefaf8" stroke="#ffffff" stroke-width="3" />
+          <circle cx="90" cy="90" r="78" fill="none" stroke="#146b75" stroke-width="1.8" />
+          <path d="M 38,62 Q 64,48 90,62 T 142,62" fill="none" stroke="#b86b35" stroke-width="2.2" stroke-linecap="round" />
+          <path d="M 46,72 Q 68,61 90,72 T 134,72" fill="none" stroke="#146b75" stroke-width="1.8" stroke-linecap="round" opacity="0.65" />
+          <text x="90" y="122" text-anchor="middle" font-family="'Playfair Display',serif" font-style="italic" font-weight="700" font-size="54" fill="#0a2d33">SC</text>
+          <text x="90" y="146" text-anchor="middle" font-family="'Outfit',sans-serif" font-weight="600" font-size="10.5" letter-spacing="2.8" fill="#146b75">COASTAL RAW</text>
+        </svg>`,
+      },
+      {
+        id: 5,
+        short: 'Miami Pro Lab',
+        faviconBg: '#121a15',
+        faviconFg: '#9be15d',
+        crestSvg: `<svg viewBox="0 0 180 180" class="crest-svg">
+          <circle cx="90" cy="90" r="87" fill="#101813" />
+          <polygon points="90,10 160,50 160,130 90,170 20,130 20,50" fill="#141e18" stroke="#9be15d" stroke-width="2.6" />
+          <polygon points="90,20 151,55 151,125 90,160 29,125 29,55" fill="none" stroke="#dbe6df" stroke-width="0.9" opacity="0.35" />
+          <circle cx="90" cy="48" r="4" fill="#9be15d" />
+          <line x1="60" y1="48" x2="80" y2="48" stroke="#9be15d" stroke-width="1.4" />
+          <line x1="100" y1="48" x2="120" y2="48" stroke="#9be15d" stroke-width="1.4" />
+          <text x="90" y="114" text-anchor="middle" font-family="'Barlow Condensed',sans-serif" font-weight="700" font-size="60" letter-spacing="4" fill="#f4faf6">SC</text>
+          <text x="90" y="138" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-weight="700" font-size="10.5" letter-spacing="1.6" fill="#9be15d">36°F // ISOTONIC</text>
+        </svg>`,
+      },
+      {
+        id: 6,
+        short: 'Rattan Stand',
+        faviconBg: '#f3e4ca',
+        faviconFg: '#9c4321',
+        crestSvg: `<svg viewBox="0 0 180 180" class="crest-svg">
+          <circle cx="90" cy="90" r="86" fill="#f3e4ca" stroke="#9c4321" stroke-width="2.4" />
+          <circle cx="90" cy="90" r="76" fill="none" stroke="#705136" stroke-width="1.6" stroke-dasharray="6 4" />
+          <circle cx="80" cy="54" r="11" fill="#2d5432" />
+          <circle cx="100" cy="54" r="11" fill="#3a6b40" />
+          <text x="90" y="116" text-anchor="middle" font-family="'Fraunces',serif" font-weight="600" font-size="54" fill="#2d1b0c">SC</text>
+          <text x="90" y="143" text-anchor="middle" font-family="'Work Sans',sans-serif" font-weight="700" font-size="10.5" letter-spacing="2.4" fill="#9c4321">GROVE STAND</text>
+        </svg>`,
+      },
+      {
+        id: 7,
+        short: 'Miami Art-Deco',
+        faviconBg: '#faf4e8',
+        faviconFg: '#135947',
+        crestSvg: `<svg viewBox="0 0 180 180" class="crest-svg">
+          <rect x="6" y="6" width="168" height="168" rx="18" fill="#135947" stroke="#c4953a" stroke-width="4" />
+          <rect x="16" y="16" width="148" height="148" rx="12" fill="#faf4e8" stroke="#c4953a" stroke-width="2" />
+          <g stroke="#c4953a" stroke-width="2" stroke-linecap="round">
+            <line x1="90" y1="26" x2="90" y2="46" />
+            <line x1="72" y1="30" x2="78" y2="48" />
+            <line x1="108" y1="30" x2="102" y2="48" />
+            <line x1="56" y1="38" x2="67" y2="52" />
+            <line x1="124" y1="38" x2="113" y2="52" />
+          </g>
+          <text x="90" y="116" text-anchor="middle" font-family="'Marcellus',serif" font-size="56" letter-spacing="4" fill="#0e211b">SC</text>
+          <text x="90" y="143" text-anchor="middle" font-family="'Jost',sans-serif" font-weight="700" font-size="11" letter-spacing="3.5" fill="#135947">MIAMI · 1928</text>
+        </svg>`,
+      },
+      {
+        id: 8,
+        short: 'Riviera Couture',
+        faviconBg: '#fdf9f2',
+        faviconFg: '#26231a',
+        crestSvg: `<svg viewBox="0 0 180 180" class="crest-svg">
+          <circle cx="90" cy="90" r="86" fill="#fefbf6" stroke="#26231a" stroke-width="1.2" />
+          <circle cx="90" cy="90" r="78" fill="none" stroke="#3d4d2c" stroke-width="0.8" opacity="0.6" />
+          <path d="M 80,46 Q 90,34 100,46 Q 90,54 80,46 Z" fill="none" stroke="#3d4d2c" stroke-width="1.2" />
+          <text x="90" y="114" text-anchor="middle" font-family="'Bodoni Moda',serif" font-style="italic" font-weight="500" font-size="56" letter-spacing="2" fill="#14120c">SC</text>
+          <text x="90" y="144" text-anchor="middle" font-family="'Manrope',sans-serif" font-weight="600" font-size="9.5" letter-spacing="3.8" fill="#3d4d2c">ATELIER COCO</text>
+        </svg>`,
+      },
+      {
+        id: 9,
+        short: 'Apothecary Spec',
+        faviconBg: '#ebe0c8',
+        faviconFg: '#1f4230',
+        crestSvg: `<svg viewBox="0 0 180 180" class="crest-svg">
+          <circle cx="90" cy="90" r="86" fill="#ebe0c8" stroke="#221f1a" stroke-width="2.8" />
+          <circle cx="90" cy="90" r="76" fill="none" stroke="#221f1a" stroke-width="1" stroke-dasharray="3 3" />
+          <rect x="34" y="48" width="112" height="72" rx="8" fill="#1f4230" stroke="#15130f" stroke-width="2" />
+          <text x="90" y="101" text-anchor="middle" font-family="'Instrument Serif',serif" font-size="54" letter-spacing="3" fill="#f3ecdb">SC</text>
+          <text x="90" y="145" text-anchor="middle" font-family="'Space Mono',monospace" font-weight="700" font-size="10.5" letter-spacing="1.6" fill="#15130f">BATCH N°64</text>
+        </svg>`,
+      },
+      {
+        id: 10,
+        short: 'Emerald Canopy',
+        faviconBg: '#10281c',
+        faviconFg: '#c7e38c',
+        crestSvg: `<svg viewBox="0 0 180 180" class="crest-svg">
+          <circle cx="90" cy="90" r="86" fill="#10281c" stroke="#c7e38c" stroke-width="2.4" />
+          <circle cx="90" cy="90" r="77" fill="none" stroke="#c7e38c" stroke-width="0.9" opacity="0.45" />
+          <path d="M 90,56 C 74,36 52,36 44,46 C 58,54 74,58 90,56 Z" fill="#c7e38c" />
+          <path d="M 90,56 C 106,36 128,36 136,46 C 122,54 106,58 90,56 Z" fill="#9dc75c" />
+          <text x="90" y="118" text-anchor="middle" font-family="'Marcellus',serif" font-size="56" letter-spacing="3" fill="#f6fbf7">SC</text>
+          <text x="90" y="144" text-anchor="middle" font-family="'Plus Jakarta Sans',sans-serif" font-weight="700" font-size="9.5" letter-spacing="2.8" fill="#c7e38c">PURE CANOPY</text>
+        </svg>`,
+      },
+    ];
+
+    let activeUiId = 1;
+    let layoutSyncReady = false;
+    function populateDrawerUiGrid() {
+      if (!drawerUiGridEl || drawerUiGridEl.children.length > 0) return;
+      UI_THEMES.forEach((th) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'drawer-ui-btn' + (th.id === activeUiId ? ' active' : '');
+        btn.dataset.drawerUi = String(th.id);
+        btn.textContent = `${String(th.id).padStart(2, '0')} · ${th.short}`;
+        btn.addEventListener('click', () => {
+          setUiTheme(th.id, true);
+        });
+        drawerUiGridEl.appendChild(btn);
+      });
+    }
+
+    function setUiTheme(id, updateUrl = true) {
+      const nextId = ((Number(id) - 1 + UI_THEMES.length) % UI_THEMES.length) + 1;
+      const theme = UI_THEMES.find((t) => t.id === nextId) || UI_THEMES[0];
+      activeUiId = theme.id;
+
+      document.body.classList.add('ui-snap');
+      document.body.dataset.ui = String(theme.id);
+
+      if (brandCrestEl) brandCrestEl.innerHTML = theme.crestSvg;
+      if (uiActiveLabelEl) uiActiveLabelEl.textContent = `${String(theme.id).padStart(2, '0')} · ${theme.short}`;
+
+      if (dynamicFaviconEl) {
+        const favSvg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='${encodeURIComponent(theme.faviconBg)}' stroke='${encodeURIComponent(theme.faviconFg)}' stroke-width='2'/><text x='16' y='21' font-family='Georgia,serif' font-size='14' font-weight='700' text-anchor='middle' fill='${encodeURIComponent(theme.faviconFg)}'>SC</text></svg>`;
+        dynamicFaviconEl.setAttribute('href', `data:image/svg+xml,${favSvg}`);
+      }
+
+      document.querySelectorAll('.ui-chip').forEach((chip) => {
+        chip.classList.toggle('active', Number(chip.dataset.setUi) === theme.id);
+      });
+      document.querySelectorAll('.drawer-ui-btn').forEach((btn) => {
+        btn.classList.toggle('active', Number(btn.dataset.drawerUi) === theme.id);
+      });
+
+      void document.body.offsetWidth;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        document.body.classList.remove('ui-snap');
+      }));
+
+      if (updateUrl && !isCaptureMode) {
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.set('ui', String(theme.id));
+          window.history.replaceState(null, '', url.toString());
+        } catch (_) {}
+      }
+
+      if (layoutSyncReady && typeof scheduleLayoutSync === 'function') {
+        scheduleLayoutSync();
+        setTimeout(scheduleLayoutSync, 280);
+      }
+    }
+
+    window.__setUiTheme = setUiTheme;
+    populateDrawerUiGrid();
+
+    document.querySelectorAll('.ui-chip').forEach((chip) => {
+      chip.addEventListener('click', () => setUiTheme(Number(chip.dataset.setUi), true));
+    });
+    document.getElementById('ui-prev-btn')?.addEventListener('click', () => setUiTheme(activeUiId - 1, true));
+    document.getElementById('ui-next-btn')?.addEventListener('click', () => setUiTheme(activeUiId + 1, true));
+    document.getElementById('ui-switcher-toggle')?.addEventListener('click', () => {
+      uiSwitcherEl?.classList.toggle('collapsed');
+      if (typeof scheduleLayoutSync === 'function') scheduleLayoutSync();
+    });
+    window.addEventListener('keydown', (e) => {
+      if (isCaptureMode) return;
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      if (e.key === ']') setUiTheme(activeUiId + 1, true);
+      else if (e.key === '[') setUiTheme(activeUiId - 1, true);
+    });
+
+    const initialUiParam = parseInt(new URLSearchParams(window.location.search).get('ui') || '1', 10);
+    setUiTheme(Number.isFinite(initialUiParam) && initialUiParam >= 1 && initialUiParam <= 10 ? initialUiParam : 1, false);
+
+    // =========================================================================
     // 8. RESPONSIVE GHOST FOCUS SQUARE SOLVER & 4-PASS AAA WEBGL2 RENDERER
     // =========================================================================
     const lightViewProj = M4.mul(
@@ -4220,10 +5278,11 @@
         });
       }
     }
+    layoutSyncReady = true;
 
     if (typeof ResizeObserver !== 'undefined' && !isCaptureMode) {
       const ro = new ResizeObserver(() => syncLayoutRects());
-      [ghostFocusSquareEl, ghostStageSlotEl, stageOpenCellEl, heroOverlay, document.body].forEach((el) => {
+      [ghostFocusSquareEl, ghostStageSlotEl, stageOpenCellEl, heroOverlay, uiSwitcherEl, document.body].forEach((el) => {
         if (el) ro.observe(el);
       });
     }
