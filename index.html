@@ -4,91 +4,74 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Source of Coco — 3D Interactive Landing Page</title>
-  <link id="dynamic-favicon" rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23f3ecde' stroke='%23273f31' stroke-width='2'/><text x='16' y='21' font-family='Georgia,serif' font-size='14' font-weight='700' text-anchor='middle' fill='%23273f31'>SC</text></svg>" />
+  <link id="dynamic-favicon" rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23fdf9f2' stroke='%2326231a' stroke-width='1.8'/><text x='16' y='21' font-family='Georgia,serif' font-style='italic' font-size='14' font-weight='600' text-anchor='middle' fill='%2314120c'>SC</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,500&family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;700&family=Jost:wght@400;600;700&family=Lora:ital,wght@0,400;0,600;1,400&family=Manrope:wght@400;600;700&family=Marcellus&family=Outfit:wght@400;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;600;700&family=Space+Grotesk:wght@400;600;700&family=Space+Mono:wght@400;700&family=Syne:wght@600;700&family=Work+Sans:wght@400;600;700&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;0,6..96,700;1,6..96,400;1,6..96,500;1,6..96,600&family=Manrope:wght@400;500;600;700&display=swap" />
   <style>
     :root {
-      /* Semantic Design System Tokens (Default = UI 01 · Parchment Estate) */
-      --parchment: #f3ecde;
-      --parchment-deep: #e6dcc7;
-      --parchment-pill-active: #dad0bc;
-      --espresso: #3a3129;
-      --espresso-dark: #28211b;
-      --espresso-muted: #5c5044;
-      --forest: #273f31;
-      --forest-hover: #1e3327;
-      --shadow-warm: rgba(30, 20, 10, 0.28);
+      /* Source of Coco · Riviera Couture Atelier Design System */
+      --ink: #26231a;
+      --ink-strong: #14120c;
+      --ink-muted: #66604f;
+      --accent: #3d4d2c;
+      --accent-hover: #29361d;
+      --accent-soft: rgba(61, 77, 44, 0.09);
+      --accent-border: rgba(38, 35, 26, 0.45);
+      --btn-ink: #fdf9f2;
 
-      --ink: #3a3129;
-      --ink-strong: #28211b;
-      --ink-muted: #5c5044;
-      --accent: #273f31;
-      --accent-hover: #1e3327;
-      --accent-soft: rgba(39, 63, 49, 0.11);
-      --accent-border: rgba(39, 63, 49, 0.28);
-      --btn-ink: #f6f0e4;
+      --header-bg: linear-gradient(180deg, rgba(254, 251, 246, 0.94) 0%, rgba(252, 248, 240, 0.84) 100%);
+      --header-border: 1px solid rgba(38, 35, 26, 0.14);
+      --header-shadow: 0 2px 18px rgba(20, 18, 12, 0.12);
+      --header-blur: blur(20px);
+      --header-pattern: none;
+      --header-pattern-size: 0 0;
+      --header-pattern-op: 0;
 
-      --header-bg: radial-gradient(ellipse at 50% 0%, rgba(255, 252, 244, 0.68), transparent 72%), linear-gradient(180deg, #f6f0e4 0%, #eee6d5 100%);
-      --header-border: 1px solid rgba(58, 49, 41, 0.08);
-      --header-shadow: 0 5px 22px rgba(24, 18, 10, 0.24);
-      --header-blur: none;
-      --header-pattern: radial-gradient(rgba(74, 58, 38, 0.06) 1px, transparent 0);
-      --header-pattern-size: 7px 7px;
-      --header-pattern-op: 0.42;
+      --tab-bar-bg: rgba(254, 251, 246, 0.92);
+      --tab-bar-border: 1px solid rgba(38, 35, 26, 0.22);
+      --tab-bar-radius: 0px;
+      --tab-bar-shadow: 0 8px 24px rgba(20, 18, 12, 0.14);
+      --tab-active-bg: #26231a;
+      --tab-active-ink: #fdf9f2;
+      --tab-radius: 0px;
 
-      --tab-bar-bg: linear-gradient(180deg, #f5efe3 0%, #eae1cf 100%);
-      --tab-bar-border: 1px solid rgba(58, 49, 41, 0.1);
-      --tab-bar-radius: 10px;
-      --tab-bar-shadow: 0 6px 20px var(--shadow-warm), inset 0 1px 0 rgba(255, 255, 255, 0.72);
-      --tab-active-bg: #dad0bc;
-      --tab-active-ink: #28211b;
-      --tab-radius: 7px;
-
-      --card-bg: radial-gradient(ellipse at 20% 10%, rgba(255, 253, 248, 0.72), transparent 65%), linear-gradient(168deg, #f6f0e4 0%, #eee5d3 55%, #e7dec9 100%);
-      --card-border: 1px solid rgba(74, 58, 38, 0.12);
-      --card-radius: 12px;
-      --card-shadow: 0 14px 36px rgba(20, 14, 8, 0.34), 0 2px 6px rgba(20, 14, 8, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.78);
-      --card-blur: none;
-      --card-pattern: radial-gradient(rgba(82, 66, 44, 0.09) 1px, transparent 0), radial-gradient(rgba(128, 106, 74, 0.06) 1px, transparent 0);
-      --card-pattern-size: 9px 9px, 15px 15px;
-      --card-pattern-op: 0.32;
+      --card-bg: linear-gradient(175deg, rgba(254, 251, 246, 0.94) 0%, rgba(248, 242, 231, 0.91) 100%);
+      --card-border: 1px solid rgba(38, 35, 26, 0.24);
+      --card-radius: 0px;
+      --card-shadow: 0 18px 42px rgba(20, 18, 12, 0.20);
+      --card-blur: blur(22px);
+      --card-pattern: none;
+      --card-pattern-size: 0 0;
+      --card-pattern-op: 0;
       --card-outline: none;
       --card-outline-offset: 0px;
 
-      --buy-bg: radial-gradient(ellipse at 32% 28%, #355442 0%, #253d2f 65%, #1d3024 100%);
-      --buy-ink: #f3ecde;
-      --buy-border: none;
-      --buy-radius: 50%;
-      --buy-rot: rotate(-14deg);
-      --buy-rot-hover: rotate(-10deg) scale(1.06) translateY(-2px);
-      --buy-shadow: 0 6px 14px rgba(18, 28, 21, 0.38), inset 0 1px 1px rgba(255, 255, 255, 0.18);
+      --buy-bg: transparent;
+      --buy-ink: #14120c;
+      --buy-border: 1.5px solid #14120c;
+      --buy-radius: 0px;
+      --buy-rot: rotate(0deg);
+      --buy-rot-hover: translateY(-2px);
+      --buy-shadow: none;
       --buy-clip: none;
 
-      --surface-subtle: rgba(58, 49, 41, 0.06);
-      --divider-color: rgba(58, 49, 41, 0.12);
-      --input-bg: rgba(255, 253, 248, 0.88);
-      --input-border: rgba(58, 49, 41, 0.22);
-      --pill-bg: rgba(255, 253, 248, 0.75);
-      --pill-border: rgba(58, 49, 41, 0.22);
-      --pill-radius: 7px;
-      --btn-radius: 8px;
-      --bump-bg: rgba(39, 63, 49, 0.045);
-      --bump-border: rgba(39, 63, 49, 0.34);
-      --bump-active-bg: rgba(39, 63, 49, 0.13);
-      --drawer-bg: linear-gradient(180deg, #f6f0e4 0%, #eae1cf 100%);
+      --surface-subtle: rgba(38, 35, 26, 0.045);
+      --divider-color: rgba(38, 35, 26, 0.16);
+      --input-bg: rgba(255, 255, 255, 0.90);
+      --input-border: rgba(38, 35, 26, 0.28);
+      --pill-bg: transparent;
+      --pill-border: rgba(38, 35, 26, 0.28);
+      --pill-radius: 0px;
+      --btn-radius: 0px;
+      --bump-bg: rgba(255, 255, 255, 0.55);
+      --bump-border: rgba(38, 35, 26, 0.30);
+      --bump-active-bg: rgba(61, 77, 44, 0.12);
+      --drawer-bg: #fbf8f1;
 
-      --switcher-bg: rgba(246, 240, 228, 0.88);
-      --switcher-border: rgba(58, 49, 41, 0.18);
-      --switcher-ink: #28211b;
-      --switcher-chip-bg: rgba(58, 49, 41, 0.08);
-      --switcher-chip-active-bg: #273f31;
-      --switcher-chip-active-ink: #f6f0e4;
-
-      --font-display: 'Cormorant Garamond', 'Iowan Old Style', Georgia, serif;
-      --font-serif: 'Cormorant Garamond', Georgia, 'Palatino Linotype', serif;
-      --font-ui: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-display: 'Bodoni Moda', Georgia, serif;
+      --font-serif: 'Bodoni Moda', Georgia, serif;
+      --font-ui: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       --font-num: var(--font-serif);
 
       --header-h: clamp(68px, 9.8vh, 90px);
@@ -182,9 +165,10 @@
     }
     .brand-word {
       font-family: var(--font-display);
+      font-style: italic;
       font-weight: 500;
       font-size: clamp(25px, 4.6vw, 41px);
-      letter-spacing: -0.015em;
+      letter-spacing: 0.02em;
       color: var(--ink-strong);
       text-decoration: none;
       line-height: 1;
@@ -300,77 +284,6 @@
       background: radial-gradient(circle at 50% 50%, rgba(243, 236, 222, 0.06), transparent 72%);
     }
 
-    /* LIVE 10-UI DESIGN SELECTOR DOCK (Non-destructive Theme Switcher at bottom-left of open stage) */
-    .ui-switcher {
-      align-self: flex-start;
-      max-width: 100%;
-      pointer-events: auto;
-      z-index: 25;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 4px 7px;
-      border-radius: 999px;
-      background: var(--switcher-bg);
-      border: 1px solid var(--switcher-border);
-      backdrop-filter: blur(18px) saturate(160%);
-      -webkit-backdrop-filter: blur(18px) saturate(160%);
-      box-shadow: 0 8px 24px rgba(10, 8, 6, 0.24);
-      overflow-x: auto;
-      scrollbar-width: none;
-      font-family: var(--font-ui);
-    }
-    .ui-switcher::-webkit-scrollbar { display: none; }
-    .ui-switcher-toggle,
-    .ui-nav-btn,
-    .ui-chip {
-      appearance: none;
-      border: none;
-      background: var(--switcher-chip-bg);
-      color: var(--switcher-ink);
-      font-family: var(--font-ui);
-      font-size: 10.5px;
-      font-weight: 700;
-      height: 24px;
-      min-width: 24px;
-      padding: 0 7px;
-      border-radius: 999px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      transition: transform 0.15s ease;
-    }
-    .ui-switcher-toggle:hover,
-    .ui-nav-btn:hover,
-    .ui-chip:hover {
-      transform: translateY(-1px);
-    }
-    .ui-chip.active {
-      background: var(--switcher-chip-active-bg);
-      color: var(--switcher-chip-active-ink);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
-    }
-    .ui-chips-row {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-    }
-    .ui-active-label {
-      font-size: 10.5px;
-      font-weight: 700;
-      color: var(--switcher-ink);
-      padding: 0 6px 0 3px;
-      white-space: nowrap;
-      letter-spacing: 0.02em;
-      flex-shrink: 0;
-    }
-    .ui-switcher.collapsed .ui-chips-row,
-    .ui-switcher.collapsed .ui-nav-btn {
-      display: none;
-    }
-
     /* HERO ORDER OVERLAY (FLOWS INSIDE RESPONSIVE GRID!) */
     .hero-overlay {
       position: relative;
@@ -457,7 +370,7 @@
     .tab-panel { position: relative; z-index: 1; display: none; }
     .tab-panel.active { display: block; animation: fadeSlideIn 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
     @keyframes fadeSlideIn {
-      from { opacity: 0; transform: translateY(5px); }
+      from { opacity: 0.85; transform: translateY(3px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
@@ -502,10 +415,13 @@
     }
     .buy-sticker span { display: inline-block; transition: transform 0.25s ease; }
     .buy-sticker:hover {
+      background: #3d4d2c;
+      border-color: #3d4d2c;
+      color: #fdf9f2;
       transform: var(--buy-rot-hover);
-      box-shadow: 0 10px 22px rgba(10, 14, 12, 0.42);
+      box-shadow: 0 10px 22px rgba(20, 18, 12, 0.24);
     }
-    .buy-sticker:active { transform: scale(0.96); }
+    .buy-sticker:active { transform: scale(0.97); }
     .offer-price {
       font-family: var(--font-num);
       color: var(--ink-strong);
@@ -537,17 +453,17 @@
     }
     .inline-cta:hover { background: var(--accent-hover); transform: translateY(-1px); }
 
-    /* LUXURY ATHLETE D2C OFFER ANCHORING & MICRO-TRUST */
+    /* QUIET-LUXURY OFFER ARCHITECTURE & MICRO-PROVENANCE */
     .offer-eyebrow {
       font-family: var(--font-ui);
-      font-size: 9.5px;
-      font-weight: 700;
-      letter-spacing: 0.11em;
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--accent);
       text-align: center;
-      margin: 0 0 8px 0;
-      padding-bottom: 7px;
+      margin: 0 0 10px 0;
+      padding-bottom: 8px;
       border-bottom: 1px solid var(--divider-color);
     }
     .offer-head-row {
@@ -555,40 +471,28 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      margin-bottom: 3px;
-    }
-    .offer-save-pill {
-      display: inline-block;
-      font-family: var(--font-ui);
-      font-size: 8.5px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      padding: 2px 6px;
-      border-radius: 99px;
-      background: var(--accent);
-      color: var(--btn-ink);
-      white-space: nowrap;
-      flex-shrink: 0;
+      margin-bottom: 5px;
     }
     .offer-meta {
-      margin: 5px 0 0 0;
+      margin: 6px 0 0 0;
       font-family: var(--font-ui);
       font-size: 10px;
-      line-height: 1.32;
-      color: var(--ink-muted);
-      text-align: center;
-    }
-    .offer-trust-strip {
-      margin-top: 10px;
-      padding-top: 8px;
-      border-top: 1px solid var(--divider-color);
-      font-family: var(--font-ui);
-      font-size: 9.5px;
-      font-weight: 600;
+      line-height: 1.38;
       color: var(--ink-muted);
       text-align: center;
       letter-spacing: 0.01em;
+    }
+    .offer-trust-strip {
+      margin-top: 12px;
+      padding-top: 9px;
+      border-top: 1px solid var(--divider-color);
+      font-family: var(--font-ui);
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      text-align: center;
     }
 
     /* LIVE 4-STEP ORDERING WORKFLOW INSIDE CARD */
@@ -605,15 +509,15 @@
     }
     .wf-badge {
       font-family: var(--font-ui);
-      font-size: 9.5px;
+      font-size: 9px;
       font-weight: 700;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.11em;
       text-transform: uppercase;
       color: var(--accent);
     }
     .wf-dots { display: flex; gap: 4px; flex-shrink: 0; }
     .wf-dot {
-      width: 14px; height: 4px; border-radius: 99px;
+      width: 15px; height: 2px; border-radius: 0px;
       background: var(--divider-color);
       transition: background 0.25s ease;
     }
@@ -759,11 +663,13 @@
     .wf-batch-pill {
       display: inline-block;
       font-family: var(--font-ui);
-      font-size: 9.5px;
+      font-size: 9px;
       font-weight: 700;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
       padding: 3px 7px;
-      border-radius: 99px;
+      border-radius: 0px;
+      border: 1px solid var(--divider-color);
       background: var(--accent-soft);
       color: var(--accent);
     }
@@ -772,17 +678,18 @@
       margin-top: 6px;
       appearance: none;
       border: 1px solid var(--accent-border);
-      background: var(--accent-soft);
-      color: var(--accent);
+      background: transparent;
+      color: var(--ink-strong);
       font-family: var(--font-ui);
       font-size: 10.5px;
-      font-weight: 700;
-      padding: 6px 10px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding: 7px 10px;
       border-radius: var(--btn-radius);
       cursor: pointer;
-      transition: all 0.18s ease;
+      transition: background 0.18s ease, color 0.18s ease;
     }
-    .wf-referral-btn:hover { background: var(--bump-active-bg); }
+    .wf-referral-btn:hover { background: var(--accent); color: var(--btn-ink); border-color: var(--accent); }
 
     /* MENU DRAWER */
     .drawer-backdrop {
@@ -806,671 +713,31 @@
     }
     .menu-drawer.open { transform: translateX(0); }
     .drawer-header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid var(--divider-color); }
-    .drawer-brand { font-family: var(--font-display); font-size: 21px; font-weight: 600; color: var(--ink-strong); }
+    .drawer-brand { font-family: var(--font-display); font-style: italic; font-size: 21px; font-weight: 500; color: var(--ink-strong); }
     .drawer-close { appearance: none; border: none; background: transparent; font-size: 28px; line-height: 1; color: var(--ink); cursor: pointer; }
-    .drawer-links { display: flex; flex-direction: column; gap: 4px; margin-top: 12px; }
+    .drawer-links { display: flex; flex-direction: column; gap: 4px; margin-top: 12px; flex: 1; }
     .drawer-link {
       appearance: none; border: none; background: transparent; text-align: left;
-      font-family: var(--font-serif); font-size: 15px; color: var(--ink-strong);
-      padding: 8px 10px; border-radius: 8px; cursor: pointer;
+      font-family: var(--font-serif); font-size: 16px; color: var(--ink-strong);
+      padding: 9px 10px; border-radius: 0px; cursor: pointer;
     }
     .drawer-link:hover { background: var(--accent-soft); }
-    .drawer-ui-section {
-      margin-top: 12px; padding-top: 12px;
-      border-top: 1px solid var(--divider-color);
-      flex: 1;
-    }
-    .drawer-ui-grid {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 6px;
-    }
-    .drawer-ui-btn {
-      appearance: none;
-      border: 1px solid var(--pill-border);
-      background: var(--pill-bg);
-      color: var(--ink);
-      font-family: var(--font-ui);
-      font-size: 10px;
-      font-weight: 600;
-      padding: 6px 7px;
-      border-radius: 7px;
-      cursor: pointer;
-      text-align: left;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      transition: all 0.16s ease;
-    }
-    .drawer-ui-btn.active {
-      background: var(--accent);
-      color: var(--btn-ink);
-      border-color: var(--accent);
-    }
     .drawer-footer { padding-top: 14px; border-top: 1px solid var(--divider-color); margin-top: 12px; }
     .drawer-action-btn {
       width: 100%; appearance: none; border: none; background: var(--accent); color: var(--btn-ink);
-      font-family: var(--font-ui); font-size: 12.5px; font-weight: 600; padding: 10px 14px; border-radius: var(--btn-radius); cursor: pointer;
+      font-family: var(--font-ui); font-size: 12px; font-weight: 600; letter-spacing: 0.04em; padding: 10px 14px; border-radius: var(--btn-radius); cursor: pointer;
     }
-    .drawer-note { margin: 8px 0 0; font-family: var(--font-ui); font-size: 11px; color: var(--ink-muted); line-height: 1.4; }
+    .drawer-note { margin: 8px 0 0; font-family: var(--font-ui); font-size: 11px; color: var(--ink-muted); line-height: 1.45; }
 
-    /* =====================================================================
-       10 BACKGROUND-HARMONIZED BESPOKE UI DESIGN SYSTEMS (UI 01 – UI 10)
-       ===================================================================== */
-
-    /* UI 01 · PARCHMENT ESTATE (Default baseline) */
-    body[data-ui="1"] .stage-frame::before {
-      inset: 10px;
-      border: 1px solid rgba(243, 236, 222, 0.22);
-      border-radius: 10px;
-    }
-
-    /* UI 02 · LIQUID GLASS SPATIAL (Coconut Water Clear Glass + Floating Island Pill Header) */
-    body[data-ui="2"] {
-      --ink: #122822;
-      --ink-strong: #0a1b16;
-      --ink-muted: #2d4c43;
-      --accent: #145e4c;
-      --accent-hover: #0e4a3b;
-      --accent-soft: rgba(20, 94, 76, 0.12);
-      --accent-border: rgba(20, 94, 76, 0.34);
-      --btn-ink: #f4fbf9;
-      --header-bg: linear-gradient(135deg, rgba(246, 253, 251, 0.80), rgba(229, 245, 240, 0.68));
-      --header-border: 1px solid rgba(255, 255, 255, 0.78);
-      --header-shadow: 0 12px 34px rgba(8, 28, 22, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.92);
-      --header-blur: blur(26px) saturate(185%);
-      --header-pattern: none;
-      --tab-bar-bg: rgba(245, 252, 250, 0.80);
-      --tab-bar-border: 1px solid rgba(255, 255, 255, 0.76);
-      --tab-bar-radius: 999px;
-      --tab-bar-shadow: 0 10px 28px rgba(10, 32, 26, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.88);
-      --tab-active-bg: rgba(255, 255, 255, 0.92);
-      --tab-active-ink: #0a1b16;
-      --tab-radius: 999px;
-      --card-bg: linear-gradient(145deg, rgba(248, 253, 252, 0.80) 0%, rgba(232, 245, 241, 0.72) 100%);
-      --card-border: 1px solid rgba(255, 255, 255, 0.80);
-      --card-radius: 24px;
-      --card-shadow: 0 20px 46px rgba(8, 28, 22, 0.24), inset 0 1.5px 0 rgba(255, 255, 255, 0.92);
-      --card-blur: blur(26px) saturate(180%);
-      --card-pattern: none;
-      --buy-bg: linear-gradient(135deg, #1b735e 0%, #10493b 100%);
-      --buy-ink: #ffffff;
-      --buy-border: 1px solid rgba(255, 255, 255, 0.45);
-      --buy-radius: 999px;
-      --buy-rot: rotate(0deg);
-      --buy-rot-hover: translateY(-2px) scale(1.04);
-      --buy-shadow: 0 10px 22px rgba(16, 73, 59, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.45);
-      --surface-subtle: rgba(255, 255, 255, 0.48);
-      --divider-color: rgba(18, 40, 34, 0.14);
-      --input-bg: rgba(255, 255, 255, 0.68);
-      --input-border: rgba(18, 40, 34, 0.22);
-      --pill-bg: rgba(255, 255, 255, 0.56);
-      --pill-border: rgba(255, 255, 255, 0.76);
-      --pill-radius: 999px;
-      --btn-radius: 999px;
-      --bump-bg: rgba(255, 255, 255, 0.42);
-      --bump-border: rgba(20, 94, 76, 0.36);
-      --bump-active-bg: rgba(20, 94, 76, 0.16);
-      --drawer-bg: linear-gradient(180deg, rgba(244, 251, 249, 0.94), rgba(226, 242, 237, 0.96));
-      --switcher-bg: rgba(245, 252, 250, 0.84);
-      --switcher-border: rgba(255, 255, 255, 0.88);
-      --switcher-ink: #0a1b16;
-      --switcher-chip-bg: rgba(18, 40, 34, 0.09);
-      --switcher-chip-active-bg: #145e4c;
-      --switcher-chip-active-ink: #ffffff;
-      --font-display: 'Syne', 'DM Sans', sans-serif;
-      --font-serif: 'DM Sans', sans-serif;
-      --font-ui: 'DM Sans', -apple-system, sans-serif;
-      --font-num: 'JetBrains Mono', monospace;
-    }
-    body[data-ui="2"] .site-header {
-      left: 14px; right: 14px;
-      max-width: 920px;
-      margin: 8px auto 0;
-      height: calc(var(--header-h) - 10px);
-      border-radius: 999px;
-      border: var(--header-border);
-    }
-    body[data-ui="2"] .brand-crest {
-      transform: translateY(10%) scale(0.92);
-      box-shadow: 0 10px 26px rgba(10, 32, 26, 0.26);
-    }
-    body[data-ui="2"] .offer-title { font-family: var(--font-display); font-weight: 700; font-size: clamp(17px, 2.8vw, 22px); }
-    body[data-ui="2"] .offer-price .currency, body[data-ui="2"] .offer-price .dollars { font-weight: 700; letter-spacing: -0.04em; }
-
-    /* UI 03 · BARNWOOD & LANTERN (Dark Smoked Timber + Warm Candlelight Gold + Octagonal Chamfer) */
-    body[data-ui="3"] {
-      --ink: #f0e3cb;
-      --ink-strong: #fff6e5;
-      --ink-muted: #c8b698;
-      --accent: #e0a548;
-      --accent-hover: #f0b65a;
-      --accent-soft: rgba(224, 165, 72, 0.16);
-      --accent-border: rgba(224, 165, 72, 0.45);
-      --btn-ink: #1e130b;
-      --header-bg: linear-gradient(180deg, rgba(31, 21, 13, 0.94) 0%, rgba(22, 15, 9, 0.90) 100%);
-      --header-border: 1.5px solid rgba(224, 165, 72, 0.42);
-      --header-shadow: 0 8px 28px rgba(0, 0, 0, 0.52);
-      --header-blur: blur(16px);
-      --header-pattern: repeating-linear-gradient(90deg, rgba(224, 165, 72, 0.03) 0 1px, transparent 1px 18px);
-      --header-pattern-size: 18px 18px;
-      --header-pattern-op: 1;
-      --tab-bar-bg: rgba(28, 19, 12, 0.88);
-      --tab-bar-border: 1px solid rgba(224, 165, 72, 0.34);
-      --tab-bar-radius: 6px;
-      --tab-bar-shadow: 0 8px 22px rgba(0, 0, 0, 0.42);
-      --tab-active-bg: #e0a548;
-      --tab-active-ink: #1c120a;
-      --tab-radius: 4px;
-      --card-bg: radial-gradient(ellipse at 70% 0%, rgba(224, 165, 72, 0.14), transparent 60%), linear-gradient(170deg, rgba(32, 22, 14, 0.90) 0%, rgba(20, 14, 9, 0.93) 100%);
-      --card-border: 1px solid rgba(224, 165, 72, 0.38);
-      --card-radius: 6px;
-      --card-shadow: 0 18px 44px rgba(0, 0, 0, 0.56), inset 0 0 0 1px rgba(255, 225, 168, 0.08);
-      --card-blur: blur(18px);
-      --card-pattern: none;
-      --card-outline: 1px solid rgba(224, 165, 72, 0.22);
-      --card-outline-offset: -6px;
-      --buy-bg: linear-gradient(135deg, #f0b85c 0%, #c6862a 100%);
-      --buy-ink: #1a1007;
-      --buy-border: none;
-      --buy-radius: 0px;
-      --buy-rot: rotate(0deg);
-      --buy-rot-hover: translateY(-2px) scale(1.04);
-      --buy-shadow: 0 8px 18px rgba(0, 0, 0, 0.48);
-      --buy-clip: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
-      --surface-subtle: rgba(255, 240, 212, 0.08);
-      --divider-color: rgba(224, 165, 72, 0.24);
-      --input-bg: rgba(14, 10, 6, 0.72);
-      --input-border: rgba(224, 165, 72, 0.36);
-      --pill-bg: rgba(255, 240, 212, 0.07);
-      --pill-border: rgba(224, 165, 72, 0.32);
-      --pill-radius: 5px;
-      --btn-radius: 5px;
-      --bump-bg: rgba(224, 165, 72, 0.08);
-      --bump-border: rgba(224, 165, 72, 0.42);
-      --bump-active-bg: rgba(224, 165, 72, 0.22);
-      --drawer-bg: linear-gradient(180deg, #1f150d 0%, #140d08 100%);
-      --switcher-bg: rgba(26, 18, 11, 0.88);
-      --switcher-border: rgba(224, 165, 72, 0.42);
-      --switcher-ink: #f7eedc;
-      --switcher-chip-bg: rgba(255, 240, 212, 0.1);
-      --switcher-chip-active-bg: #e0a548;
-      --switcher-chip-active-ink: #1a1007;
-      --font-display: 'Cinzel', Georgia, serif;
-      --font-serif: 'Lora', Georgia, serif;
-      --font-ui: 'Plus Jakarta Sans', sans-serif;
-    }
-    body[data-ui="3"] .stage-frame::before {
-      inset: 14px;
-      border: 1px solid rgba(224, 165, 72, 0.28);
-      mask-image: linear-gradient(45deg, #000 6%, transparent 6%, transparent 94%, #000 94%), linear-gradient(-45deg, #000 6%, transparent 6%, transparent 94%, #000 94%);
-    }
-    body[data-ui="3"] .brand-word { letter-spacing: 0.06em; text-transform: uppercase; font-size: clamp(20px, 3.6vw, 31px); }
-
-    /* UI 04 · CARIBBEAN SEA-GLASS (Lagoon Tide Teal + Warm Horizon Sand Accent) */
-    body[data-ui="4"] {
-      --ink: #13444b;
-      --ink-strong: #0a2d33;
-      --ink-muted: #3d6d74;
-      --accent: #146b75;
-      --accent-hover: #0e545c;
-      --accent-soft: rgba(20, 107, 117, 0.11);
-      --accent-border: rgba(20, 107, 117, 0.34);
-      --btn-ink: #f3fbfa;
-      --header-bg: linear-gradient(180deg, rgba(242, 251, 249, 0.90) 0%, rgba(225, 245, 242, 0.84) 100%);
-      --header-border: 1px solid rgba(20, 107, 117, 0.18);
-      --header-shadow: 0 6px 24px rgba(10, 45, 51, 0.18);
-      --header-blur: blur(18px);
-      --header-pattern: none;
-      --tab-bar-bg: rgba(240, 250, 249, 0.88);
-      --tab-bar-border: 1px solid rgba(20, 107, 117, 0.18);
-      --tab-bar-radius: 14px;
-      --tab-bar-shadow: 0 6px 18px rgba(10, 45, 51, 0.14);
-      --tab-active-bg: transparent;
-      --tab-active-ink: #0e545c;
-      --tab-radius: 0px;
-      --card-bg: linear-gradient(165deg, rgba(245, 252, 251, 0.90) 0%, rgba(228, 245, 243, 0.84) 100%);
-      --card-border: 1px solid rgba(255, 255, 255, 0.82);
-      --card-radius: 20px;
-      --card-shadow: 0 16px 38px rgba(10, 45, 51, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-      --card-blur: blur(18px);
-      --card-pattern: none;
-      --buy-bg: linear-gradient(180deg, #1b7e89 0%, #115861 100%);
-      --buy-ink: #f4fbfa;
-      --buy-border: 2px solid rgba(255, 255, 255, 0.55);
-      --buy-radius: 14px;
-      --buy-rot: rotate(0deg);
-      --buy-rot-hover: translateY(-2px) scale(1.03);
-      --buy-shadow: 0 8px 18px rgba(17, 88, 97, 0.30);
-      --surface-subtle: rgba(20, 107, 117, 0.08);
-      --divider-color: rgba(20, 107, 117, 0.16);
-      --input-bg: rgba(255, 255, 255, 0.88);
-      --input-border: rgba(20, 107, 117, 0.24);
-      --pill-bg: rgba(255, 255, 255, 0.72);
-      --pill-border: rgba(20, 107, 117, 0.24);
-      --pill-radius: 10px;
-      --btn-radius: 12px;
-      --bump-bg: rgba(184, 107, 53, 0.07);
-      --bump-border: rgba(184, 107, 53, 0.38);
-      --bump-active-bg: rgba(20, 107, 117, 0.14);
-      --drawer-bg: linear-gradient(180deg, #effaf8 0%, #d9efec 100%);
-      --switcher-bg: rgba(242, 251, 249, 0.86);
-      --switcher-border: rgba(20, 107, 117, 0.24);
-      --switcher-ink: #0a2d33;
-      --switcher-chip-bg: rgba(20, 107, 117, 0.1);
-      --switcher-chip-active-bg: #146b75;
-      --switcher-chip-active-ink: #ffffff;
-      --font-display: 'Playfair Display', Georgia, serif;
-      --font-serif: 'Outfit', sans-serif;
-      --font-ui: 'Outfit', sans-serif;
-    }
-    body[data-ui="4"] .tab-btn.active { box-shadow: inset 0 -2px 0 #b86b35; }
-    body[data-ui="4"] .offer-title { font-style: italic; font-weight: 500; }
-    body[data-ui="4"] .offer-eyebrow { color: #b86b35; }
-    body[data-ui="4"] .offer-save-pill { background: #b86b35; color: #fffaf4; }
-
-    /* UI 05 · MIAMI PRO LAB (304 Steel Slate + Bioavailable Lime Husk + Telemetry Grid HUD) */
-    body[data-ui="5"] {
-      --ink: #dbe6df;
-      --ink-strong: #f4faf6;
-      --ink-muted: #93aba0;
-      --accent: #9be15d;
-      --accent-hover: #afec79;
-      --accent-soft: rgba(155, 225, 93, 0.14);
-      --accent-border: rgba(155, 225, 93, 0.42);
-      --btn-ink: #0d1a12;
-      --header-bg: linear-gradient(180deg, rgba(16, 23, 19, 0.94) 0%, rgba(12, 18, 15, 0.90) 100%);
-      --header-border: 1px solid rgba(155, 225, 93, 0.30);
-      --header-shadow: 0 6px 26px rgba(0, 0, 0, 0.50);
-      --header-blur: blur(18px);
-      --header-pattern: none;
-      --tab-bar-bg: rgba(16, 23, 19, 0.90);
-      --tab-bar-border: 1px solid rgba(255, 255, 255, 0.14);
-      --tab-bar-radius: 4px;
-      --tab-bar-shadow: 0 6px 20px rgba(0, 0, 0, 0.42);
-      --tab-active-bg: #9be15d;
-      --tab-active-ink: #0d1a12;
-      --tab-radius: 2px;
-      --card-bg: linear-gradient(165deg, rgba(18, 26, 22, 0.90) 0%, rgba(12, 18, 15, 0.93) 100%);
-      --card-border: 1px solid rgba(255, 255, 255, 0.16);
-      --card-radius: 4px;
-      --card-shadow: 0 18px 42px rgba(0, 0, 0, 0.56);
-      --card-blur: blur(20px);
-      --card-pattern: linear-gradient(rgba(155, 225, 93, 0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(155, 225, 93, 0.04) 1px, transparent 1px);
-      --card-pattern-size: 20px 20px;
-      --card-pattern-op: 1;
-      --buy-bg: linear-gradient(135deg, #a7eb6b 0%, #7bc73f 100%);
-      --buy-ink: #0a180e;
-      --buy-border: none;
-      --buy-radius: 4px;
-      --buy-rot: skewX(-10deg);
-      --buy-rot-hover: skewX(-10deg) translateY(-2px) scale(1.04);
-      --buy-shadow: 0 6px 16px rgba(123, 199, 63, 0.30);
-      --surface-subtle: rgba(255, 255, 255, 0.07);
-      --divider-color: rgba(255, 255, 255, 0.14);
-      --input-bg: rgba(8, 13, 10, 0.85);
-      --input-border: rgba(255, 255, 255, 0.20);
-      --pill-bg: rgba(255, 255, 255, 0.06);
-      --pill-border: rgba(255, 255, 255, 0.18);
-      --pill-radius: 3px;
-      --btn-radius: 4px;
-      --bump-bg: rgba(155, 225, 93, 0.07);
-      --bump-border: rgba(155, 225, 93, 0.38);
-      --bump-active-bg: rgba(155, 225, 93, 0.18);
-      --drawer-bg: linear-gradient(180deg, #131c17 0%, #0b110e 100%);
-      --switcher-bg: rgba(16, 23, 19, 0.90);
-      --switcher-border: rgba(155, 225, 93, 0.35);
-      --switcher-ink: #f4faf6;
-      --switcher-chip-bg: rgba(255, 255, 255, 0.09);
-      --switcher-chip-active-bg: #9be15d;
-      --switcher-chip-active-ink: #0a180e;
-      --font-display: 'Barlow Condensed', sans-serif;
-      --font-serif: 'Space Grotesk', sans-serif;
-      --font-ui: 'Space Grotesk', sans-serif;
-      --font-num: 'JetBrains Mono', monospace;
-    }
-    body[data-ui="5"] .buy-sticker span { transform: skewX(10deg); }
-    body[data-ui="5"] .brand-word, body[data-ui="5"] .offer-title { text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; }
-    body[data-ui="5"] .offer-title { font-size: clamp(19px, 3vw, 24px); }
-    body[data-ui="5"] .stage-frame::before {
-      inset: 16px;
-      background:
-        linear-gradient(#9be15d, #9be15d) 0 0/22px 2px no-repeat,
-        linear-gradient(#9be15d, #9be15d) 0 0/2px 22px no-repeat,
-        linear-gradient(#9be15d, #9be15d) 100% 0/22px 2px no-repeat,
-        linear-gradient(#9be15d, #9be15d) 100% 0/2px 22px no-repeat,
-        linear-gradient(#9be15d, #9be15d) 0 100%/22px 2px no-repeat,
-        linear-gradient(#9be15d, #9be15d) 0 100%/2px 22px no-repeat,
-        linear-gradient(#9be15d, #9be15d) 100% 100%/22px 2px no-repeat,
-        linear-gradient(#9be15d, #9be15d) 100% 100%/2px 22px no-repeat;
-      opacity: 0.55;
-    }
-
-    /* UI 06 · WOVEN RATTAN STAND (Sun-Baked Basket Weave + Terracotta Clay + Stitched Frame) */
-    body[data-ui="6"] {
-      --ink: #472e19;
-      --ink-strong: #2d1b0c;
-      --ink-muted: #705136;
-      --accent: #9c4321;
-      --accent-hover: #813417;
-      --accent-soft: rgba(156, 67, 33, 0.11);
-      --accent-border: rgba(156, 67, 33, 0.34);
-      --btn-ink: #fdf5e8;
-      --header-bg: linear-gradient(180deg, #f3e4ca 0%, #e7d2af 100%);
-      --header-border: 2px dashed rgba(112, 81, 54, 0.34);
-      --header-shadow: 0 6px 20px rgba(45, 27, 12, 0.24);
-      --header-pattern: repeating-linear-gradient(45deg, rgba(112, 81, 54, 0.045) 0 6px, transparent 6px 12px);
-      --header-pattern-size: 17px 17px;
-      --header-pattern-op: 1;
-      --tab-bar-bg: linear-gradient(180deg, #f4e6ce 0%, #e9d6b6 100%);
-      --tab-bar-border: 1.5px solid rgba(112, 81, 54, 0.24);
-      --tab-bar-radius: 14px;
-      --tab-bar-shadow: 0 6px 18px rgba(45, 27, 12, 0.2);
-      --tab-active-bg: #2d5432;
-      --tab-active-ink: #fdf5e8;
-      --tab-radius: 10px;
-      --card-bg: linear-gradient(168deg, #f4e7cf 0%, #ead6b4 100%);
-      --card-border: 1.5px solid rgba(112, 81, 54, 0.28);
-      --card-radius: 16px;
-      --card-shadow: 0 14px 34px rgba(45, 27, 12, 0.30);
-      --card-blur: none;
-      --card-pattern: repeating-linear-gradient(45deg, rgba(112, 81, 54, 0.04) 0 8px, transparent 8px 16px), repeating-linear-gradient(-45deg, rgba(112, 81, 54, 0.04) 0 8px, transparent 8px 16px);
-      --card-pattern-size: 22px 22px, 22px 22px;
-      --card-pattern-op: 1;
-      --card-outline: 1.5px dashed rgba(112, 81, 54, 0.32);
-      --card-outline-offset: -6px;
-      --buy-bg: linear-gradient(145deg, #ad4c27 0%, #863416 100%);
-      --buy-ink: #fdf5e8;
-      --buy-border: 1.5px dashed rgba(253, 245, 232, 0.55);
-      --buy-radius: 12px;
-      --buy-rot: rotate(-4deg);
-      --buy-rot-hover: rotate(-1deg) translateY(-2px) scale(1.04);
-      --buy-shadow: 0 7px 16px rgba(61, 40, 23, 0.34);
-      --surface-subtle: rgba(112, 81, 54, 0.09);
-      --divider-color: rgba(112, 81, 54, 0.20);
-      --input-bg: #fcf6ea;
-      --input-border: rgba(112, 81, 54, 0.28);
-      --pill-bg: #faf2e2;
-      --pill-border: rgba(112, 81, 54, 0.26);
-      --pill-radius: 10px;
-      --btn-radius: 10px;
-      --bump-bg: rgba(45, 84, 50, 0.07);
-      --bump-border: rgba(45, 84, 50, 0.36);
-      --bump-active-bg: rgba(156, 67, 33, 0.14);
-      --drawer-bg: linear-gradient(180deg, #f4e7cf 0%, #e5cfa9 100%);
-      --switcher-bg: rgba(244, 231, 207, 0.92);
-      --switcher-border: rgba(112, 81, 54, 0.34);
-      --switcher-ink: #2d1b0c;
-      --switcher-chip-bg: rgba(112, 81, 54, 0.12);
-      --switcher-chip-active-bg: #9c4321;
-      --switcher-chip-active-ink: #fdf5e8;
-      --font-display: 'Fraunces', Georgia, serif;
-      --font-serif: 'Fraunces', Georgia, serif;
-      --font-ui: 'Work Sans', sans-serif;
-    }
-
-    /* UI 07 · MIAMI ART-DECO (Coral Limestone Ivory + Jade + Sun-Brass Stepped Borders) */
-    body[data-ui="7"] {
-      --ink: #1a332b;
-      --ink-strong: #0e211b;
-      --ink-muted: #466157;
-      --accent: #135947;
-      --accent-hover: #0d4234;
-      --accent-soft: rgba(19, 89, 71, 0.11);
-      --accent-border: rgba(196, 149, 58, 0.55);
-      --btn-ink: #fcf7ec;
-      --header-bg: linear-gradient(180deg, #fcf7ec 0%, #f3ead6 100%);
-      --header-border: 3px double #c4953a;
-      --header-shadow: 0 6px 24px rgba(14, 33, 27, 0.22);
-      --header-pattern: none;
-      --tab-bar-bg: #faf3e4;
-      --tab-bar-border: 1.5px solid #c4953a;
-      --tab-bar-radius: 2px;
-      --tab-bar-shadow: 0 6px 18px rgba(14, 33, 27, 0.18);
-      --tab-active-bg: #135947;
-      --tab-active-ink: #f4d993;
-      --tab-radius: 1px;
-      --card-bg: linear-gradient(175deg, rgba(252, 248, 239, 0.96) 0%, rgba(244, 236, 217, 0.94) 100%);
-      --card-border: 2px solid #c4953a;
-      --card-radius: 2px;
-      --card-shadow: 0 16px 38px rgba(14, 33, 27, 0.28), inset 0 0 0 4px #faf4e8, inset 0 0 0 5px #135947;
-      --card-blur: none;
-      --card-pattern: none;
-      --buy-bg: linear-gradient(135deg, #176b55 0%, #104a3b 100%);
-      --buy-ink: #f8e2a3;
-      --buy-border: 2px solid #c4953a;
-      --buy-radius: 2px;
-      --buy-rot: rotate(0deg);
-      --buy-rot-hover: translateY(-2px);
-      --buy-shadow: 0 6px 14px rgba(14, 33, 27, 0.28), inset 0 0 0 2px #faf4e8;
-      --surface-subtle: rgba(196, 149, 58, 0.11);
-      --divider-color: rgba(196, 149, 58, 0.35);
-      --input-bg: #ffffff;
-      --input-border: rgba(19, 89, 71, 0.32);
-      --pill-bg: #fdfaf2;
-      --pill-border: rgba(196, 149, 58, 0.45);
-      --pill-radius: 2px;
-      --btn-radius: 2px;
-      --bump-bg: rgba(19, 89, 71, 0.05);
-      --bump-border: #c4953a;
-      --bump-active-bg: rgba(19, 89, 71, 0.14);
-      --drawer-bg: linear-gradient(180deg, #fcf7ec 0%, #efe4cc 100%);
-      --switcher-bg: rgba(250, 244, 232, 0.94);
-      --switcher-border: #c4953a;
-      --switcher-ink: #0e211b;
-      --switcher-chip-bg: rgba(19, 89, 71, 0.1);
-      --switcher-chip-active-bg: #135947;
-      --switcher-chip-active-ink: #f7df9d;
-      --font-display: 'Marcellus', Georgia, serif;
-      --font-serif: 'Marcellus', Georgia, serif;
-      --font-ui: 'Jost', sans-serif;
-    }
-    body[data-ui="7"] .brand-word, body[data-ui="7"] .tab-btn, body[data-ui="7"] .offer-title { text-transform: uppercase; letter-spacing: 0.09em; }
-    body[data-ui="7"] .brand-left { padding-right: clamp(18px, 4vw, 42px); }
-    body[data-ui="7"] .header-right-group { padding-left: clamp(18px, 4vw, 42px); }
-    body[data-ui="7"] .offer-title { font-size: clamp(16px, 2.5vw, 20px); }
-    body[data-ui="7"] .brand-crest { border-radius: 10px; transform: translateY(14%) rotate(45deg); }
-    body[data-ui="7"] .brand-crest svg { transform: rotate(-45deg); }
-    body[data-ui="7"] .stage-frame::before {
+    /* RIVIERA COUTURE HAIRLINE STAGE FRAME */
+    .stage-frame::before {
       inset: 12px;
-      border: 1.5px solid rgba(196, 149, 58, 0.40);
-      outline: 1px solid rgba(19, 89, 71, 0.25);
-      outline-offset: 4px;
+      border: 1px solid rgba(254, 251, 246, 0.38);
     }
-
-    /* UI 08 · RIVIERA COUTURE (High-Contrast Silk Ivory + Editorial Bodoni + Outline-to-Fill CTA) */
-    body[data-ui="8"] {
-      --ink: #26231a;
-      --ink-strong: #14120c;
-      --ink-muted: #66604f;
-      --accent: #3d4d2c;
-      --accent-hover: #29361d;
-      --accent-soft: rgba(61, 77, 44, 0.09);
-      --accent-border: rgba(38, 35, 26, 0.45);
-      --btn-ink: #fdf9f2;
-      --header-bg: linear-gradient(180deg, rgba(254, 251, 246, 0.94) 0%, rgba(252, 248, 240, 0.84) 100%);
-      --header-border: 1px solid rgba(38, 35, 26, 0.14);
-      --header-shadow: 0 2px 18px rgba(20, 18, 12, 0.12);
-      --header-blur: blur(20px);
-      --header-pattern: none;
-      --tab-bar-bg: rgba(254, 251, 246, 0.92);
-      --tab-bar-border: 1px solid rgba(38, 35, 26, 0.22);
-      --tab-bar-radius: 0px;
-      --tab-bar-shadow: 0 8px 24px rgba(20, 18, 12, 0.14);
-      --tab-active-bg: #26231a;
-      --tab-active-ink: #fdf9f2;
-      --tab-radius: 0px;
-      --card-bg: linear-gradient(175deg, rgba(254, 251, 246, 0.94) 0%, rgba(248, 242, 231, 0.91) 100%);
-      --card-border: 1px solid rgba(38, 35, 26, 0.24);
-      --card-radius: 0px;
-      --card-shadow: 0 18px 42px rgba(20, 18, 12, 0.20);
-      --card-blur: blur(22px);
-      --card-pattern: none;
-      --buy-bg: transparent;
-      --buy-ink: #14120c;
-      --buy-border: 1.5px solid #14120c;
-      --buy-radius: 0px;
-      --buy-rot: rotate(0deg);
-      --buy-rot-hover: translateY(-2px);
-      --buy-shadow: none;
-      --surface-subtle: rgba(38, 35, 26, 0.045);
-      --divider-color: rgba(38, 35, 26, 0.16);
-      --input-bg: rgba(255, 255, 255, 0.90);
-      --input-border: rgba(38, 35, 26, 0.28);
-      --pill-bg: transparent;
-      --pill-border: rgba(38, 35, 26, 0.28);
-      --pill-radius: 0px;
-      --btn-radius: 0px;
-      --bump-bg: rgba(255, 255, 255, 0.55);
-      --bump-border: rgba(38, 35, 26, 0.30);
-      --bump-active-bg: rgba(61, 77, 44, 0.12);
-      --drawer-bg: #fbf8f1;
-      --switcher-bg: rgba(254, 251, 246, 0.88);
-      --switcher-border: rgba(38, 35, 26, 0.26);
-      --switcher-ink: #14120c;
-      --switcher-chip-bg: rgba(38, 35, 26, 0.07);
-      --switcher-chip-active-bg: #26231a;
-      --switcher-chip-active-ink: #fdf9f2;
-      --font-display: 'Bodoni Moda', Georgia, serif;
-      --font-serif: 'Bodoni Moda', Georgia, serif;
-      --font-ui: 'Manrope', sans-serif;
-    }
-    body[data-ui="8"] .buy-sticker:hover { background: #3d4d2c; border-color: #3d4d2c; color: #fdf9f2; }
-    body[data-ui="8"] .brand-word { font-style: italic; letter-spacing: 0.02em; }
-    body[data-ui="8"] .stage-frame::before { inset: 12px; border: 1px solid rgba(254, 251, 246, 0.38); }
-
-    /* UI 09 · APOTHECARY BATCH SPEC (Botanical Kraft Paper + Typewriter Monospace Spec Ledger) */
-    body[data-ui="9"] {
-      --ink: #221f1a;
-      --ink-strong: #15130f;
-      --ink-muted: #595246;
-      --accent: #1f4230;
-      --accent-hover: #142c20;
-      --accent-soft: rgba(31, 66, 48, 0.11);
-      --accent-border: rgba(34, 31, 26, 0.45);
-      --btn-ink: #f3ecdb;
-      --header-bg: linear-gradient(180deg, #ede1c9 0%, #e1d2b5 100%);
-      --header-border: 2px solid #221f1a;
-      --header-shadow: 0 5px 18px rgba(21, 19, 15, 0.22);
-      --header-pattern: radial-gradient(rgba(34, 31, 26, 0.08) 1px, transparent 0);
-      --header-pattern-size: 6px 6px;
-      --header-pattern-op: 0.65;
-      --tab-bar-bg: #ebe0c8;
-      --tab-bar-border: 1.5px solid #221f1a;
-      --tab-bar-radius: 3px;
-      --tab-bar-shadow: 4px 4px 0 rgba(34, 31, 26, 0.85);
-      --tab-active-bg: #221f1a;
-      --tab-active-ink: #ede1c9;
-      --tab-radius: 2px;
-      --card-bg: #ece0c8;
-      --card-border: 1.5px solid #221f1a;
-      --card-radius: 3px;
-      --card-shadow: 6px 6px 0 rgba(34, 31, 26, 0.88);
-      --card-blur: none;
-      --card-pattern: radial-gradient(rgba(34, 31, 26, 0.07) 1px, transparent 0);
-      --card-pattern-size: 8px 8px;
-      --card-pattern-op: 0.55;
-      --buy-bg: #1f4230;
-      --buy-ink: #f3ecdb;
-      --buy-border: 1.5px solid #15130f;
-      --buy-radius: 3px;
-      --buy-rot: rotate(-3deg);
-      --buy-rot-hover: rotate(0deg) translateY(-2px);
-      --buy-shadow: 3px 3px 0 #15130f;
-      --surface-subtle: rgba(34, 31, 26, 0.06);
-      --divider-color: rgba(34, 31, 26, 0.24);
-      --input-bg: #f6efe0;
-      --input-border: #221f1a;
-      --pill-bg: #f4ecdb;
-      --pill-border: #221f1a;
-      --pill-radius: 2px;
-      --btn-radius: 3px;
-      --bump-bg: #f2e8d4;
-      --bump-border: #221f1a;
-      --bump-active-bg: rgba(31, 66, 48, 0.16);
-      --drawer-bg: #ebe0c8;
-      --switcher-bg: rgba(236, 224, 200, 0.96);
-      --switcher-border: #221f1a;
-      --switcher-ink: #15130f;
-      --switcher-chip-bg: rgba(34, 31, 26, 0.1);
-      --switcher-chip-active-bg: #1f4230;
-      --switcher-chip-active-ink: #f3ecdb;
-      --font-display: 'Instrument Serif', Georgia, serif;
-      --font-serif: 'Instrument Serif', Georgia, serif;
-      --font-ui: 'Space Mono', monospace;
-      --font-num: 'Space Mono', monospace;
-    }
-    body[data-ui="9"] .offer-title { font-size: clamp(22px, 3.6vw, 30px); }
-    body[data-ui="9"] .tab-btn { font-size: 10px; letter-spacing: 0.02em; }
-
-    /* UI 10 · EMERALD CANOPY (Deep Rainforest Velvet + Sunlit Frond Gold + Organic Leaf Geometry) */
-    body[data-ui="10"] {
-      --ink: #e2efe5;
-      --ink-strong: #f6fbf7;
-      --ink-muted: #a6c4b2;
-      --accent: #c7e38c;
-      --accent-hover: #d8efaa;
-      --accent-soft: rgba(199, 227, 140, 0.15);
-      --accent-border: rgba(199, 227, 140, 0.42);
-      --btn-ink: #102419;
-      --header-bg: linear-gradient(135deg, rgba(16, 40, 28, 0.90), rgba(10, 28, 19, 0.86));
-      --header-border: 1px solid rgba(199, 227, 140, 0.34);
-      --header-shadow: 0 10px 30px rgba(4, 14, 8, 0.48);
-      --header-blur: blur(22px);
-      --header-pattern: none;
-      --tab-bar-bg: rgba(14, 34, 24, 0.86);
-      --tab-bar-border: 1px solid rgba(199, 227, 140, 0.30);
-      --tab-bar-radius: 16px 4px 16px 4px;
-      --tab-bar-shadow: 0 8px 24px rgba(4, 14, 8, 0.38);
-      --tab-active-bg: #c7e38c;
-      --tab-active-ink: #102419;
-      --tab-radius: 12px 3px 12px 3px;
-      --card-bg: radial-gradient(ellipse at 15% 0%, rgba(199, 227, 140, 0.12), transparent 62%), linear-gradient(165deg, rgba(16, 40, 28, 0.88) 0%, rgba(9, 26, 18, 0.92) 100%);
-      --card-border: 1px solid rgba(199, 227, 140, 0.34);
-      --card-radius: 26px 8px 26px 8px;
-      --card-shadow: 0 20px 44px rgba(4, 14, 8, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-      --card-blur: blur(22px);
-      --card-pattern: none;
-      --buy-bg: linear-gradient(135deg, #d2ec9a 0%, #9dc75c 100%);
-      --buy-ink: #0f2318;
-      --buy-border: none;
-      --buy-radius: 18px 4px 18px 4px;
-      --buy-rot: rotate(0deg);
-      --buy-rot-hover: translateY(-2px) scale(1.04);
-      --buy-shadow: 0 8px 20px rgba(157, 199, 92, 0.32);
-      --surface-subtle: rgba(255, 255, 255, 0.08);
-      --divider-color: rgba(199, 227, 140, 0.22);
-      --input-bg: rgba(8, 20, 13, 0.78);
-      --input-border: rgba(199, 227, 140, 0.30);
-      --pill-bg: rgba(255, 255, 255, 0.07);
-      --pill-border: rgba(199, 227, 140, 0.28);
-      --pill-radius: 12px 3px 12px 3px;
-      --btn-radius: 14px 4px 14px 4px;
-      --bump-bg: rgba(199, 227, 140, 0.07);
-      --bump-border: rgba(199, 227, 140, 0.36);
-      --bump-active-bg: rgba(199, 227, 140, 0.20);
-      --drawer-bg: linear-gradient(180deg, #10281c 0%, #091911 100%);
-      --switcher-bg: rgba(14, 34, 24, 0.90);
-      --switcher-border: rgba(199, 227, 140, 0.36);
-      --switcher-ink: #f6fbf7;
-      --switcher-chip-bg: rgba(255, 255, 255, 0.09);
-      --switcher-chip-active-bg: #c7e38c;
-      --switcher-chip-active-ink: #0f2318;
-      --font-display: 'Marcellus', Georgia, serif;
-      --font-serif: 'Marcellus', Georgia, serif;
-      --font-ui: 'Plus Jakarta Sans', sans-serif;
-    }
-    body[data-ui="10"] .site-header {
-      left: 14px; right: 14px;
-      max-width: 1060px;
-      margin: 8px auto 0;
-      height: calc(var(--header-h) - 10px);
-      border-radius: 18px;
-      border: var(--header-border);
-    }
-    body[data-ui="10"] .brand-crest { transform: translateY(12%); }
 
     /* =====================================================================
        PORTRAIT / MOBILE RESPONSIVE STACKING (<= 740px PORTRAIT)
-       - Stage 0 (Hero): Matches 536629923_1796314917227864.jpeg (card top-right, full open stage below!)
+       - Stage 0 (Hero): Editorial card top-right, full open stage below!
        - Steps 1-4 (Workflow): Compact card top row, large Ghost Focus Square bottom row!
        ===================================================================== */
     @media (max-width: 740px) and (orientation: portrait) {
@@ -1501,10 +768,6 @@
       .offer-title { font-size: 19px; }
       .offer-price .currency, .offer-price .dollars { font-size: 27px; }
       .buy-sticker { width: 68px; height: 36px; font-size: 14px; }
-      .ui-switcher { align-self: center; padding: 3px 5px; }
-      .ui-active-label { display: none; }
-      body[data-ui="2"] .site-header,
-      body[data-ui="10"] .site-header { left: 8px; right: 8px; margin-top: 6px; }
     }
 
     @media (max-height: 620px) {
@@ -1520,38 +783,22 @@
     }
   </style>
 </head>
-<body data-ui="1">
+<body>
   <canvas id="scene-canvas" aria-label="Interactive 3D Source of Coco tropical harvest scene"></canvas>
   <div class="stage-frame" id="stage-frame" aria-hidden="true"></div>
 
-  <!-- Artisanal Header & Dynamic Crest -->
+  <!-- Riviera Couture Header & Atelier Crest -->
   <header class="site-header" id="site-header">
     <div class="header-inner">
       <a href="#top" class="brand-word brand-left" id="brand-reset">Source</a>
 
-      <div class="brand-crest" id="brand-crest" role="img" aria-label="Source of Coco Organic Crest">
+      <div class="brand-crest" id="brand-crest" role="img" aria-label="Source of Coco Atelier Crest">
         <svg viewBox="0 0 180 180" class="crest-svg">
-          <defs>
-            <path id="topArc" d="M 32,90 A 58,58 0 1,1 148,90" />
-            <path id="bottomArc" d="M 27,92 A 63,63 0 0,0 153,92" />
-          </defs>
-          <circle cx="90" cy="90" r="87" fill="#f3ecde" />
-          <circle cx="90" cy="90" r="78" fill="none" stroke="#3a322a" stroke-width="2" />
-          <circle cx="90" cy="90" r="72" fill="none" stroke="#3a322a" stroke-width="0.9" opacity="0.55" />
-          <text class="crest-arc-text" fill="#3a3129" font-size="13.5" letter-spacing="2.2">
-            <textPath href="#topArc" startOffset="50%" text-anchor="middle">SOURCE OF COCO</textPath>
-          </text>
-          <text class="crest-arc-text" fill="#3a3129" font-size="13.0" letter-spacing="3.2">
-            <textPath href="#bottomArc" startOffset="50%" text-anchor="middle">ORGANIC</textPath>
-          </text>
-          <g transform="translate(90, 66)">
-            <path d="M 0,6 C -5,-5 -16,-8 -19,-3 C -15,3 -6,7 0,6 Z" fill="#2d4937" />
-            <path d="M 1,6 C 5,-7 16,-13 21,-8 C 17,1 8,7 1,6 Z" fill="#3a5d45" />
-            <path d="M -12,-2 Q -5,2 0,6" fill="none" stroke="#f3ecde" stroke-width="0.75" opacity="0.65" />
-            <path d="M 14,-4 Q 6,1 1,6" fill="none" stroke="#f3ecde" stroke-width="0.75" opacity="0.65" />
-          </g>
-          <text x="69" y="112" text-anchor="middle" class="crest-monogram" fill="#3a3129" font-size="56">S</text>
-          <text x="112" y="112" text-anchor="middle" class="crest-monogram" fill="#3a3129" font-size="56">C</text>
+          <circle cx="90" cy="90" r="86" fill="#fefbf6" stroke="#26231a" stroke-width="1.2" />
+          <circle cx="90" cy="90" r="78" fill="none" stroke="#3d4d2c" stroke-width="0.8" opacity="0.6" />
+          <path d="M 80,46 Q 90,34 100,46 Q 90,54 80,46 Z" fill="none" stroke="#3d4d2c" stroke-width="1.2" />
+          <text x="90" y="114" text-anchor="middle" font-family="'Bodoni Moda',serif" font-style="italic" font-weight="500" font-size="56" letter-spacing="2" fill="#14120c">SC</text>
+          <text x="90" y="144" text-anchor="middle" font-family="'Manrope',sans-serif" font-weight="600" font-size="9.5" letter-spacing="3.8" fill="#3d4d2c">ATELIER COCO</text>
         </svg>
       </div>
 
@@ -1564,29 +811,11 @@
     </div>
   </header>
 
-  <!-- Responsive Grid Stage Shell: Unobstructed Physical Ghost Focus Square + Order Card + Live UI Switcher -->
+  <!-- Responsive Grid Stage Shell: Unobstructed Physical Ghost Focus Square + Editorial Order Card -->
   <main class="responsive-stage-shell" id="responsive-stage-shell">
     <div class="stage-open-cell" id="stage-open-cell">
       <div class="ghost-stage-slot" id="ghost-stage-slot">
         <div class="ghost-focus-square" id="ghost-focus-square" aria-hidden="true"></div>
-      </div>
-      <div class="ui-switcher" id="ui-switcher" role="region" aria-label="Select UI design theme">
-        <button type="button" class="ui-switcher-toggle" id="ui-switcher-toggle" title="Minimize/Expand UI Switcher" aria-label="Toggle UI switcher">UI</button>
-        <button type="button" class="ui-nav-btn" id="ui-prev-btn" aria-label="Previous UI design">&lsaquo;</button>
-        <div class="ui-chips-row" id="ui-chips-row">
-          <button type="button" class="ui-chip active" data-set-ui="1">1</button>
-          <button type="button" class="ui-chip" data-set-ui="2">2</button>
-          <button type="button" class="ui-chip" data-set-ui="3">3</button>
-          <button type="button" class="ui-chip" data-set-ui="4">4</button>
-          <button type="button" class="ui-chip" data-set-ui="5">5</button>
-          <button type="button" class="ui-chip" data-set-ui="6">6</button>
-          <button type="button" class="ui-chip" data-set-ui="7">7</button>
-          <button type="button" class="ui-chip" data-set-ui="8">8</button>
-          <button type="button" class="ui-chip" data-set-ui="9">9</button>
-          <button type="button" class="ui-chip" data-set-ui="10">10</button>
-        </div>
-        <button type="button" class="ui-nav-btn" id="ui-next-btn" aria-label="Next UI design">&rsaquo;</button>
-        <span class="ui-active-label" id="ui-active-label">01 &middot; Parchment Estate</span>
       </div>
     </div>
 
@@ -1601,9 +830,9 @@
 
       <section class="parchment-card">
         <div class="tab-panel active" id="panel-order" role="tabpanel">
-          <!-- WORKFLOW STEP 0: MIAMI PRO ATHLETE HALF-GALLON OFFER ARCHITECTURE -->
+          <!-- WORKFLOW STEP 0: QUIET-LUXURY ALLOCATION ARCHITECTURE -->
           <div class="wf-step active" id="wf-step-0">
-            <p class="offer-eyebrow">Miami Pro Cold-Chain &middot; 64 oz Half-Gallon Raw</p>
+            <p class="offer-eyebrow">Miami Private Cold-Chain &middot; 64 oz Raw Harvest</p>
             <div class="offer-block">
               <div class="offer-head-row">
                 <h2 class="offer-title" style="margin:0;">Single Half-Gallon</h2>
@@ -1612,30 +841,29 @@
                 <button class="buy-sticker" data-plan="Single Half-Gallon (64 oz)" data-price="99.99" data-sub="0"><span>BUY</span></button>
                 <div class="offer-price"><span class="currency">$</span><span class="dollars">99</span><sup class="cents">.99</sup></div>
               </div>
-              <p class="offer-meta">2 &times; 32 oz Ball&reg; glass &middot; Hand-cracked to order &middot; Free Miami courier</p>
+              <p class="offer-meta">2 &times; 32 oz Ball&reg; glass &middot; Hand-cracked to order &middot; Complimentary Miami courier</p>
             </div>
             <div class="offer-block">
               <div class="offer-head-row">
-                <h2 class="offer-title" style="margin:0;">Pro Weekly Protocol</h2>
-                <span class="offer-save-pill">Save 25%</span>
+                <h2 class="offer-title" style="margin:0;">Weekly Allocation</h2>
               </div>
               <div class="offer-row">
-                <button class="buy-sticker" data-plan="Pro Weekly Protocol (4 × 64 oz)" data-price="299.99" data-sub="1"><span>BUY</span></button>
+                <button class="buy-sticker" data-plan="Weekly Allocation (4 × 64 oz)" data-price="299.99" data-sub="1"><span>BUY</span></button>
                 <div class="offer-price"><span class="currency">$</span><span class="dollars">299</span><sup class="cents">.99</sup></div>
               </div>
-              <p class="offer-meta">4 weekly half-gallons ($74.99/drop) &middot; Priority 6&ndash;9 AM drop &middot; Glass swap</p>
+              <p class="offer-meta">4 weekly half-gallons &middot; Priority 6&ndash;9 AM courier &middot; Glass exchange</p>
             </div>
-            <div class="offer-trust-strip">Zero Plastic &middot; Never Heated or HPP &middot; 36&deg;F Cold-Chain Guarantee</div>
+            <div class="offer-trust-strip">Glass Only &middot; Never Heated or HPP &middot; Chilled 36&deg;F</div>
           </div>
 
-          <!-- WORKFLOW STEP 1: HARVEST & OPEN -> PROTOCOL & ATHLETE ORDER BUMPS -->
+          <!-- WORKFLOW STEP 1: HARVEST & OPEN -> ALLOCATION & ACCOMPANIMENTS -->
           <div class="wf-step" id="wf-step-1">
             <div class="wf-progress">
               <span class="wf-badge">Step 1 of 4 &middot; Harvest &amp; Open</span>
               <div class="wf-dots"><span class="wf-dot done"></span><span class="wf-dot"></span><span class="wf-dot"></span><span class="wf-dot"></span></div>
             </div>
             <h3 class="wf-heading" id="wf-plan-name">Single Half-Gallon (64 oz)</h3>
-            <p class="wf-sub">Cracked fresh with 304 steel (~1,900 mg natural potassium per half-gallon).</p>
+            <p class="wf-sub">Hand-cracked with 304 steel (~1,900 mg natural potassium per half-gallon).</p>
             <div class="wf-row">
               <span><strong>Half-Gallons</strong> (64 oz)</span>
               <div class="wf-stepper">
@@ -1645,41 +873,41 @@
               </div>
               <strong id="wf-price-1">$99.99</strong>
             </div>
-            <p class="wf-label-sm">Serve Temp</p>
+            <p class="wf-label-sm">Serve Temperature</p>
             <div class="wf-day-pills">
               <button type="button" class="wf-pill wf-temp-pill active" data-temp="36°F Ice-Cold">36&deg;F Ice-Cold</button>
               <button type="button" class="wf-pill wf-temp-pill" data-temp="40°F Cellar">40&deg;F Cellar</button>
             </div>
-            <p class="wf-label-sm">1-Tap Athlete Add-Ons</p>
+            <p class="wf-label-sm">Harvest Accompaniments</p>
             <button type="button" class="wf-bump" data-bump="meat" data-bump-price="18" data-bump-label="Young Coconut Meat (8 oz)">
               <span>
-                <span class="wf-bump-title">+ Fresh Young Meat Bowl (8 oz)</span>
-                <span class="wf-bump-sub">Hand-scooped recovery MCTs &amp; minerals</span>
+                <span class="wf-bump-title">Young Coconut Meat (8 oz)</span>
+                <span class="wf-bump-sub">Hand-scooped fresh per harvest</span>
               </span>
               <span class="wf-bump-price">+$18</span>
             </button>
             <button type="button" class="wf-bump" data-bump="salt" data-bump-price="12" data-bump-label="Celtic Sea Salt Vial">
               <span>
-                <span class="wf-bump-title">+ Celtic Sea Salt Electrolyte Vial</span>
-                <span class="wf-bump-sub">Heavy-sweat Miami sodium pairing</span>
+                <span class="wf-bump-title">Celtic Sea Salt Vial</span>
+                <span class="wf-bump-sub">Mineral finishing pairing</span>
               </span>
               <span class="wf-bump-price">+$12</span>
             </button>
             <div class="wf-actions">
-              <button type="button" class="wf-back-btn" data-go-step="0">&larr; Plans</button>
-              <button type="button" class="wf-next-btn" data-go-step="2">Miami Cold Drop &rarr;</button>
+              <button type="button" class="wf-back-btn" data-go-step="0">&larr; Selection</button>
+              <button type="button" class="wf-next-btn" data-go-step="2">Courier Details &rarr;</button>
             </div>
           </div>
 
-          <!-- WORKFLOW STEP 2: PURE DRAIN -> MIAMI COLD-CHAIN COURIER LOGISTICS -->
+          <!-- WORKFLOW STEP 2: PURE DRAIN -> MIAMI PRIVATE COURIER LOGISTICS -->
           <div class="wf-step" id="wf-step-2">
             <div class="wf-progress">
               <span class="wf-badge">Step 2 of 4 &middot; Pure Drain</span>
               <div class="wf-dots"><span class="wf-dot done"></span><span class="wf-dot done"></span><span class="wf-dot"></span><span class="wf-dot"></span></div>
             </div>
-            <h3 class="wf-heading">Miami Cold-Chain Drop</h3>
-            <p class="wf-sub">Zero account needed. Direct courier SMS ping on arrival.</p>
-            <p class="wf-label-sm">Miami Zone (Free Courier)</p>
+            <h3 class="wf-heading">Miami Private Courier</h3>
+            <p class="wf-sub">Direct SMS notice upon chilled arrival.</p>
+            <p class="wf-label-sm">Miami Zone &middot; Complimentary Courier</p>
             <div class="wf-pills-4">
               <button type="button" class="wf-pill wf-zone-pill active" data-zone="Brickell">Brickell</button>
               <button type="button" class="wf-pill wf-zone-pill" data-zone="Miami Beach">Miami Beach</button>
@@ -1688,57 +916,57 @@
             </div>
             <div class="wf-grid-2">
               <div class="wf-field">
-                <label for="wf-name">Athlete / Recipient</label>
+                <label for="wf-name">Recipient</label>
                 <input id="wf-name" type="text" placeholder="Jordan Alvarez" value="Jordan Alvarez" autocomplete="name" />
               </div>
               <div class="wf-field">
-                <label for="wf-phone">SMS Drop Alert</label>
+                <label for="wf-phone">SMS Notice</label>
                 <input id="wf-phone" type="tel" placeholder="(305) 555-0194" value="(305) 555-0194" autocomplete="tel" />
               </div>
             </div>
             <div class="wf-field">
-              <label for="wf-addr">Building / Valet / Private Gym Drop</label>
+              <label for="wf-addr">Residence / Valet / Private Club</label>
               <input id="wf-addr" type="text" placeholder="Brickell Key Valet · Tower B" value="Brickell Key Valet · Tower B" autocomplete="street-address" />
             </div>
-            <p class="wf-label-sm">Chilled Drop Window</p>
+            <p class="wf-label-sm">Chilled Arrival Window</p>
             <div class="wf-pills-3">
-              <button type="button" class="wf-pill wf-day-pill active" data-day="Pre-Train 6–9 AM">6&ndash;9 AM</button>
-              <button type="button" class="wf-pill wf-day-pill" data-day="Midday 12–3 PM">12&ndash;3 PM</button>
-              <button type="button" class="wf-pill wf-day-pill" data-day="Recovery 5–8 PM">5&ndash;8 PM</button>
+              <button type="button" class="wf-pill wf-day-pill active" data-day="6–9 AM">6&ndash;9 AM</button>
+              <button type="button" class="wf-pill wf-day-pill" data-day="12–3 PM">12&ndash;3 PM</button>
+              <button type="button" class="wf-pill wf-day-pill" data-day="5–8 PM">5&ndash;8 PM</button>
             </div>
             <div class="wf-actions">
               <button type="button" class="wf-back-btn" data-go-step="1">&larr; Back</button>
-              <button type="button" class="wf-next-btn" data-go-step="3">Review &amp; Express Pay &rarr;</button>
+              <button type="button" class="wf-next-btn" data-go-step="3">Review Allocation &rarr;</button>
             </div>
           </div>
 
-          <!-- WORKFLOW STEP 3: QUALITY TASTE -> TRANSPARENT REVIEW & EXPRESS PAY -->
+          <!-- WORKFLOW STEP 3: QUALITY TASTE -> ALLOCATION SUMMARY & SETTLEMENT -->
           <div class="wf-step" id="wf-step-3">
             <div class="wf-progress">
               <span class="wf-badge">Step 3 of 4 &middot; Quality Taste</span>
               <div class="wf-dots"><span class="wf-dot done"></span><span class="wf-dot done"></span><span class="wf-dot done"></span><span class="wf-dot"></span></div>
             </div>
-            <h3 class="wf-heading">Review &amp; Express Lock-In</h3>
+            <h3 class="wf-heading">Allocation Summary</h3>
             <div class="wf-summary-line"><span id="wf-sum-plan">Single Half-Gallon (64 oz)</span><strong id="wf-sum-base">$99.99</strong></div>
-            <div class="wf-summary-line" id="wf-sum-bumps-row" style="display:none;"><span id="wf-sum-bumps-label">Add-Ons</span><strong id="wf-sum-bumps-val">$0.00</strong></div>
-            <div class="wf-summary-line"><span>Miami Cold-Chain Courier</span><span class="wf-free-tag">FREE</span></div>
-            <div class="wf-summary-line"><span>Drop</span><strong id="wf-sum-drop">Brickell &middot; 6&ndash;9 AM</strong></div>
-            <div class="wf-summary-line"><span>Temp &amp; Glass</span><strong id="wf-sum-temp">36&deg;F &middot; Ball&reg; Swap</strong></div>
-            <div class="wf-summary-line total"><span>Total Due</span><span id="wf-sum-total">$99.99</span></div>
-            <p class="wf-label-sm" style="margin-top:6px;">Express Checkout</p>
+            <div class="wf-summary-line" id="wf-sum-bumps-row" style="display:none;"><span id="wf-sum-bumps-label">Accompaniments</span><strong id="wf-sum-bumps-val">$0.00</strong></div>
+            <div class="wf-summary-line"><span>Private Miami Courier</span><span class="wf-free-tag">Complimentary</span></div>
+            <div class="wf-summary-line"><span>Delivery</span><strong id="wf-sum-drop">Brickell &middot; 6&ndash;9 AM</strong></div>
+            <div class="wf-summary-line"><span>Service</span><strong id="wf-sum-temp">36&deg;F &middot; Glass Exchange</strong></div>
+            <div class="wf-summary-line total"><span>Total</span><span id="wf-sum-total">$99.99</span></div>
+            <p class="wf-label-sm" style="margin-top:6px;">Settlement</p>
             <div class="wf-pills-3">
               <button type="button" class="wf-pill wf-pay-pill active" data-pay="Apple Pay">Apple Pay</button>
               <button type="button" class="wf-pill wf-pay-pill" data-pay="Card">Card</button>
-              <button type="button" class="wf-pill wf-pay-pill" data-pay="Concierge Invoice">Trainer Bill</button>
+              <button type="button" class="wf-pill wf-pay-pill" data-pay="Private Account">Private Account</button>
             </div>
-            <p class="wf-trust-mini">Harvested to Order &middot; Arrives 36&ndash;40&deg;F or Replaced Free</p>
+            <p class="wf-trust-mini">Cracked to Order &middot; Chilled 36&ndash;40&deg;F in Ball&reg; Glass</p>
             <div class="wf-actions">
               <button type="button" class="wf-back-btn" data-go-step="2">&larr; Back</button>
-              <button type="button" class="wf-next-btn" id="wf-lock-btn" data-go-step="4">Lock In Harvest &middot; $99.99 &rarr;</button>
+              <button type="button" class="wf-next-btn" id="wf-lock-btn" data-go-step="4">Confirm Allocation &middot; $99.99 &rarr;</button>
             </div>
           </div>
 
-          <!-- WORKFLOW STEP 4: SEALED FRESH -> VIP BATCH CONFIRMATION & LOCKER-ROOM REFERRAL -->
+          <!-- WORKFLOW STEP 4: SEALED FRESH -> PRIVATE BATCH CONFIRMATION -->
           <div class="wf-step" id="wf-step-4">
             <div class="wf-progress">
               <span class="wf-badge">Step 4 of 4 &middot; Sealed in Glass</span>
@@ -1747,7 +975,7 @@
             <div class="wf-confirm-top">
               <div class="wf-check-circle">&#10003;</div>
               <div>
-                <h3 class="wf-heading" style="margin:0;">Harvest Locked In</h3>
+                <h3 class="wf-heading" style="margin:0;">Allocation Confirmed</h3>
                 <span class="wf-batch-pill" id="wf-batch-id">Batch #SC-MIA-4082</span>
               </div>
             </div>
@@ -1756,45 +984,45 @@
             </p>
             <div class="wf-summary-line"><span>Courier SMS</span><strong id="wf-conf-phone">(305) 555-0194</strong></div>
             <div class="wf-summary-line"><span>Settlement</span><strong id="wf-conf-pay">Apple Pay &middot; $99.99</strong></div>
-            <button type="button" class="wf-referral-btn" id="wf-ref-btn">Gift a Training Partner $25 Off &rarr;</button>
+            <button type="button" class="wf-referral-btn" id="wf-ref-btn">Extend a Private Invitation &rarr;</button>
             <div class="wf-actions">
               <button type="button" class="wf-back-btn" data-go-step="3">&larr; Review</button>
-              <button type="button" class="wf-next-btn" data-go-step="0">New Drop</button>
+              <button type="button" class="wf-next-btn" data-go-step="0">Return</button>
             </div>
           </div>
         </div>
 
         <div class="tab-panel" id="panel-product" role="tabpanel">
-          <h2 class="info-heading">64 oz Half-Gallon Raw Hydration</h2>
+          <h2 class="info-heading">64 oz Half-Gallon Raw Harvest</h2>
           <p class="info-copy">
-            Engineered for Miami&rsquo;s heat and elite recovery. Hand-cracked to order with 304 steel, drained pure,
+            Crafted for Miami&rsquo;s climate and peak recovery. Hand-cracked to order with 304 steel, drained pure,
             tasted cold, and sealed in reusable <strong>Ball&reg; Wide Mouth Glass</strong> (2 &times; 32 oz).
           </p>
           <ul class="info-list">
-            <li>~1,900 mg bioavailable potassium + natural magnesium per half-gallon</li>
-            <li>Zero heat pasteurization, zero HPP, zero plastic leaching</li>
-            <li>Optional Celtic sea salt sodium pairing for heavy-sweat sessions</li>
+            <li>~1,900 mg bioavailable potassium and natural magnesium per half-gallon</li>
+            <li>Never heat pasteurized, never HPP, zero plastic contact</li>
+            <li>Optional Celtic sea salt pairing for high-output sessions</li>
           </ul>
-          <button class="inline-cta" id="cta-watch-process">Claim Fresh Half-Gallon &rarr;</button>
+          <button class="inline-cta" id="cta-watch-process">Reserve Half-Gallon &rarr;</button>
         </div>
 
         <div class="tab-panel" id="panel-about" role="tabpanel">
-          <h2 class="info-heading">Built for Miami&rsquo;s Top Athletes</h2>
+          <h2 class="info-heading">Grove to Glass in Miami</h2>
           <p class="info-copy">
-            From Brickell recovery lounges to Miami Beach fighters, tennis pros, and private chefs, <strong>Source of Coco</strong>
-            delivers untouched young green coconut water straight from grove to glass at 36&deg;F.
+            Trusted by Miami&rsquo;s top athletes, recovery clubs, and private kitchens, <strong>Source of Coco</strong>
+            delivers untouched young green coconut water chilled at 36&deg;F directly from harvest to glass.
           </p>
-          <button class="inline-cta" data-switch-tab="order">View Pro Protocols &rarr;</button>
+          <button class="inline-cta" data-switch-tab="order">View Allocations &rarr;</button>
         </div>
 
         <div class="tab-panel" id="panel-support" role="tabpanel">
-          <h2 class="info-heading">Miami Athlete Concierge</h2>
+          <h2 class="info-heading">Miami Private Concierge</h2>
           <p class="info-copy">
-            Free cold-chain courier across Brickell, Miami Beach, Coconut Grove, Coral Gables &amp; Wynwood.
-            Valet, private gym, marina &amp; locker-room drops supported with monthly trainer invoicing and Ball&reg; glass swap credits.
+            Complimentary cold-chain courier across Brickell, Miami Beach, Coconut Grove, Coral Gables &amp; Wynwood.
+            Valet, private residence, marina &amp; club deliveries with private account billing and Ball&reg; vessel exchange.
           </p>
           <p class="info-meta">concierge@sourceofcoco.com &middot; (305) 555-0194</p>
-          <button class="inline-cta" data-switch-tab="order">&larr; Back to Order Options</button>
+          <button class="inline-cta" data-switch-tab="order">&larr; Return to Selection</button>
         </div>
       </section>
     </aside>
@@ -1808,18 +1036,14 @@
       <button class="drawer-close" id="drawer-close">&times;</button>
     </div>
     <div class="drawer-links">
-      <button class="drawer-link" data-drawer-tab="order">Order &amp; Subscriptions</button>
-      <button class="drawer-link" data-drawer-tab="product">Our Raw Coconut Water</button>
-      <button class="drawer-link" data-drawer-tab="about">Grove to Glass Story</button>
-      <button class="drawer-link" data-drawer-tab="support">Delivery &amp; Support</button>
-    </div>
-    <div class="drawer-ui-section">
-      <p class="wf-label-sm">10 UI Design Options (Live Preview)</p>
-      <div class="drawer-ui-grid" id="drawer-ui-grid"></div>
+      <button class="drawer-link" data-drawer-tab="order">Allocations &amp; Order</button>
+      <button class="drawer-link" data-drawer-tab="product">Raw Coconut Water</button>
+      <button class="drawer-link" data-drawer-tab="about">Grove to Glass</button>
+      <button class="drawer-link" data-drawer-tab="support">Private Concierge</button>
     </div>
     <div class="drawer-footer">
       <button class="drawer-action-btn" id="drawer-sound-toggle">Ambient Audio: On</button>
-      <p class="drawer-note">Select a UI theme above or in the bottom-left bar without resetting the live 3D harvest scene.</p>
+      <p class="drawer-note">Hand-cracked raw coconut water &middot; Miami private cold-chain in Ball&reg; glass.</p>
     </div>
   </nav>
 
@@ -4832,20 +4056,23 @@
 
       const shortWin = orderState.day.replace('Pre-Train ', '').replace('Midday ', '').replace('Recovery ', '');
       document.getElementById('wf-sum-drop').textContent = `${orderState.zone} · ${shortWin}`;
-      document.getElementById('wf-sum-temp').textContent = `${orderState.temp.split(' ')[0]} · Ball® Swap`;
+      document.getElementById('wf-sum-temp').textContent = `${orderState.temp.split(' ')[0]} · Glass Exchange`;
       document.getElementById('wf-sum-total').textContent = grandStr;
 
       const lockBtn = document.getElementById('wf-lock-btn');
-      if (lockBtn) lockBtn.textContent = `Lock In Harvest · ${grandStr} →`;
+      if (lockBtn) lockBtn.textContent = `Confirm Allocation · ${grandStr} →`;
 
-      const nameVal = document.getElementById('wf-name')?.value.trim() || 'Athlete';
+      const nameVal = document.getElementById('wf-name')?.value.trim() || 'Guest';
       const phoneVal = document.getElementById('wf-phone')?.value.trim() || '(305) 555-0194';
       const addrVal = document.getElementById('wf-addr')?.value.trim() || `${orderState.zone}, Miami`;
       document.getElementById('wf-batch-id').textContent = `Batch #${orderState.batchId}`;
       document.getElementById('wf-conf-phone').textContent = phoneVal;
       document.getElementById('wf-conf-pay').textContent = `${orderState.pay} · ${grandStr}`;
+      const harvestLabel = orderState.isSub
+        ? `Weekly Allocation (${orderState.qty * 4} × 64 oz)`
+        : `${orderState.qty} × 64 oz raw harvest`;
       document.getElementById('wf-confirm-copy').textContent =
-        `${nameVal}, your ${orderState.qty} × 64 oz raw harvest is sealing at ${orderState.temp.split(' ')[0]} for ${addrVal} (${orderState.day}).`;
+        `${nameVal}, your ${harvestLabel} is sealing at ${orderState.temp.split(' ')[0]} for ${addrVal} (${shortWin}).`;
     }
 
     function applyWorkflowBodyState(stepIdx) {
@@ -4861,7 +4088,7 @@
       if (s === 4) {
         orderState.batchId = 'SC-MIA-' + String(Math.floor(4100 + Math.random() * 4800));
         const refBtn = document.getElementById('wf-ref-btn');
-        if (refBtn) refBtn.textContent = 'Gift a Training Partner $25 Off →';
+        if (refBtn) refBtn.textContent = 'Extend a Private Invitation →';
       }
       syncOrderSummary();
       for (let i = 0; i <= 4; i++) {
@@ -4889,7 +4116,7 @@
     document.getElementById('qty-minus')?.addEventListener('click', () => { orderState.qty = Math.max(1, orderState.qty - 1); syncOrderSummary(); });
     document.getElementById('qty-plus')?.addEventListener('click', () => { orderState.qty = Math.min(12, orderState.qty + 1); syncOrderSummary(); });
 
-    // 1-tap pills (Temp, Miami Zone, Drop Window, Express Payment)
+    // Selection pills (Temp, Miami Zone, Arrival Window, Settlement)
     document.querySelectorAll('.wf-temp-pill').forEach((b) => b.addEventListener('click', () => {
       orderState.temp = b.dataset.temp;
       document.querySelectorAll('.wf-temp-pill').forEach((x) => x.classList.toggle('active', x === b));
@@ -4911,7 +4138,7 @@
       syncOrderSummary();
     }));
 
-    // 1-tap contextual Athlete Order Bumps
+    // Harvest Accompaniments
     document.querySelectorAll('.wf-bump').forEach((b) => b.addEventListener('click', () => {
       const key = b.dataset.bump;
       if (orderState.bumps[key]) {
@@ -4929,11 +4156,11 @@
       document.getElementById(id)?.addEventListener('input', syncOrderSummary);
     });
 
-    // Locker-room referral loop button
+    // Private invitation link copy (zero discount codes)
     document.getElementById('wf-ref-btn')?.addEventListener('click', (e) => {
       const btn = e.currentTarget;
-      try { navigator.clipboard?.writeText('MIAMIPRO25'); } catch (_) {}
-      btn.textContent = 'Copied MIAMIPRO25 ✓ — $25 Credit Each';
+      try { navigator.clipboard?.writeText(window.location.origin + window.location.pathname); } catch (_) {}
+      btn.textContent = 'Private Invitation Link Copied ✓';
     });
 
     document.getElementById('cta-watch-process')?.addEventListener('click', () => { animP = 0; prevAnimP = 0; goToOrderStep(1); });
@@ -4955,255 +4182,6 @@
       const on = foley.setEnabled(!foley.isEnabled());
       drawerSoundBtn.textContent = on ? 'Ambient Audio: On' : 'Ambient Audio: Off';
     });
-
-    // =========================================================================
-    // 7B. 10 BESPOKE BACKGROUND-HARMONIZED UI DESIGN SYSTEMS (ZERO 3D RESET!)
-    // =========================================================================
-    const uiSwitcherEl = document.getElementById('ui-switcher');
-    const uiActiveLabelEl = document.getElementById('ui-active-label');
-    const brandCrestEl = document.getElementById('brand-crest');
-    const dynamicFaviconEl = document.getElementById('dynamic-favicon');
-    const drawerUiGridEl = document.getElementById('drawer-ui-grid');
-
-    const UI_THEMES = [
-      {
-        id: 1,
-        short: 'Parchment Estate',
-        faviconBg: '#f3ecde',
-        faviconFg: '#273f31',
-        crestSvg: `<svg viewBox="0 0 180 180" class="crest-svg">
-          <defs><path id="tA1" d="M 32,90 A 58,58 0 1,1 148,90" /><path id="bA1" d="M 27,92 A 63,63 0 0,0 153,92" /></defs>
-          <circle cx="90" cy="90" r="87" fill="#f3ecde" />
-          <circle cx="90" cy="90" r="78" fill="none" stroke="#3a322a" stroke-width="2" />
-          <circle cx="90" cy="90" r="72" fill="none" stroke="#3a322a" stroke-width="0.9" opacity="0.55" />
-          <text class="crest-arc-text" fill="#3a3129" font-size="13.5" letter-spacing="2.2"><textPath href="#tA1" startOffset="50%" text-anchor="middle">SOURCE OF COCO</textPath></text>
-          <text class="crest-arc-text" fill="#3a3129" font-size="13.0" letter-spacing="3.2"><textPath href="#bA1" startOffset="50%" text-anchor="middle">ORGANIC</textPath></text>
-          <g transform="translate(90, 66)">
-            <path d="M 0,6 C -5,-5 -16,-8 -19,-3 C -15,3 -6,7 0,6 Z" fill="#2d4937" />
-            <path d="M 1,6 C 5,-7 16,-13 21,-8 C 17,1 8,7 1,6 Z" fill="#3a5d45" />
-            <path d="M -12,-2 Q -5,2 0,6" fill="none" stroke="#f3ecde" stroke-width="0.75" opacity="0.65" />
-            <path d="M 14,-4 Q 6,1 1,6" fill="none" stroke="#f3ecde" stroke-width="0.75" opacity="0.65" />
-          </g>
-          <text x="69" y="112" text-anchor="middle" class="crest-monogram" fill="#3a3129" font-size="56">S</text>
-          <text x="112" y="112" text-anchor="middle" class="crest-monogram" fill="#3a3129" font-size="56">C</text>
-        </svg>`,
-      },
-      {
-        id: 2,
-        short: 'Liquid Glass',
-        faviconBg: '#e4f4f0',
-        faviconFg: '#145e4c',
-        crestSvg: `<svg viewBox="0 0 180 180" class="crest-svg">
-          <defs><linearGradient id="lg02" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f7fdfc" stop-opacity="0.96"/><stop offset="100%" stop-color="#d4ece6" stop-opacity="0.90"/></linearGradient></defs>
-          <circle cx="90" cy="90" r="86" fill="url(#lg02)" stroke="#ffffff" stroke-width="3" />
-          <circle cx="90" cy="90" r="76" fill="none" stroke="#145e4c" stroke-width="1.4" opacity="0.32" />
-          <path d="M 90,26 C 90,26 104,44 104,54 A 14,14 0 1,1 76,54 C 76,44 90,26 90,26 Z" fill="#145e4c" opacity="0.88" />
-          <path d="M 85,49 C 83,52 83,57 86,60" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.7" />
-          <text x="90" y="116" text-anchor="middle" font-family="'Syne',sans-serif" font-weight="700" font-size="52" letter-spacing="-2" fill="#0a1b16">SC</text>
-          <text x="90" y="142" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-weight="700" font-size="11" letter-spacing="2.4" fill="#145e4c">RAW · 64 OZ</text>
-        </svg>`,
-      },
-      {
-        id: 3,
-        short: 'Barnwood & Lantern',
-        faviconBg: '#1e140c',
-        faviconFg: '#e0a548',
-        crestSvg: `<svg viewBox="0 0 180 180" class="crest-svg">
-          <circle cx="90" cy="90" r="87" fill="#1b120b" />
-          <polygon points="56,14 124,14 166,56 166,124 124,166 56,166 14,124 14,56" fill="#23170e" stroke="#e0a548" stroke-width="2.5" />
-          <polygon points="60,22 120,22 158,60 158,120 120,158 60,158 22,120 22,60" fill="none" stroke="#e0a548" stroke-width="0.9" opacity="0.55" />
-          <path d="M 90,34 L 97,49 L 90,62 L 83,49 Z" fill="#f0b85c" />
-          <text x="90" y="114" text-anchor="middle" font-family="'Cinzel',serif" font-weight="700" font-size="52" letter-spacing="3" fill="#fff4df">SC</text>
-          <line x1="50" y1="128" x2="130" y2="128" stroke="#e0a548" stroke-width="1.2" opacity="0.7" />
-          <text x="90" y="145" text-anchor="middle" font-family="'Cinzel',serif" font-weight="600" font-size="10.5" letter-spacing="3" fill="#e0a548">MIAMI HARVEST</text>
-        </svg>`,
-      },
-      {
-        id: 4,
-        short: 'Sea-Glass',
-        faviconBg: '#e4f5f3',
-        faviconFg: '#146b75',
-        crestSvg: `<svg viewBox="0 0 180 180" class="crest-svg">
-          <circle cx="90" cy="90" r="86" fill="#eefaf8" stroke="#ffffff" stroke-width="3" />
-          <circle cx="90" cy="90" r="78" fill="none" stroke="#146b75" stroke-width="1.8" />
-          <path d="M 38,62 Q 64,48 90,62 T 142,62" fill="none" stroke="#b86b35" stroke-width="2.2" stroke-linecap="round" />
-          <path d="M 46,72 Q 68,61 90,72 T 134,72" fill="none" stroke="#146b75" stroke-width="1.8" stroke-linecap="round" opacity="0.65" />
-          <text x="90" y="122" text-anchor="middle" font-family="'Playfair Display',serif" font-style="italic" font-weight="700" font-size="54" fill="#0a2d33">SC</text>
-          <text x="90" y="146" text-anchor="middle" font-family="'Outfit',sans-serif" font-weight="600" font-size="10.5" letter-spacing="2.8" fill="#146b75">COASTAL RAW</text>
-        </svg>`,
-      },
-      {
-        id: 5,
-        short: 'Miami Pro Lab',
-        faviconBg: '#121a15',
-        faviconFg: '#9be15d',
-        crestSvg: `<svg viewBox="0 0 180 180" class="crest-svg">
-          <circle cx="90" cy="90" r="87" fill="#101813" />
-          <polygon points="90,10 160,50 160,130 90,170 20,130 20,50" fill="#141e18" stroke="#9be15d" stroke-width="2.6" />
-          <polygon points="90,20 151,55 151,125 90,160 29,125 29,55" fill="none" stroke="#dbe6df" stroke-width="0.9" opacity="0.35" />
-          <circle cx="90" cy="48" r="4" fill="#9be15d" />
-          <line x1="60" y1="48" x2="80" y2="48" stroke="#9be15d" stroke-width="1.4" />
-          <line x1="100" y1="48" x2="120" y2="48" stroke="#9be15d" stroke-width="1.4" />
-          <text x="90" y="114" text-anchor="middle" font-family="'Barlow Condensed',sans-serif" font-weight="700" font-size="60" letter-spacing="4" fill="#f4faf6">SC</text>
-          <text x="90" y="138" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-weight="700" font-size="10.5" letter-spacing="1.6" fill="#9be15d">36°F // ISOTONIC</text>
-        </svg>`,
-      },
-      {
-        id: 6,
-        short: 'Rattan Stand',
-        faviconBg: '#f3e4ca',
-        faviconFg: '#9c4321',
-        crestSvg: `<svg viewBox="0 0 180 180" class="crest-svg">
-          <circle cx="90" cy="90" r="86" fill="#f3e4ca" stroke="#9c4321" stroke-width="2.4" />
-          <circle cx="90" cy="90" r="76" fill="none" stroke="#705136" stroke-width="1.6" stroke-dasharray="6 4" />
-          <circle cx="80" cy="54" r="11" fill="#2d5432" />
-          <circle cx="100" cy="54" r="11" fill="#3a6b40" />
-          <text x="90" y="116" text-anchor="middle" font-family="'Fraunces',serif" font-weight="600" font-size="54" fill="#2d1b0c">SC</text>
-          <text x="90" y="143" text-anchor="middle" font-family="'Work Sans',sans-serif" font-weight="700" font-size="10.5" letter-spacing="2.4" fill="#9c4321">GROVE STAND</text>
-        </svg>`,
-      },
-      {
-        id: 7,
-        short: 'Miami Art-Deco',
-        faviconBg: '#faf4e8',
-        faviconFg: '#135947',
-        crestSvg: `<svg viewBox="0 0 180 180" class="crest-svg">
-          <rect x="6" y="6" width="168" height="168" rx="18" fill="#135947" stroke="#c4953a" stroke-width="4" />
-          <rect x="16" y="16" width="148" height="148" rx="12" fill="#faf4e8" stroke="#c4953a" stroke-width="2" />
-          <g stroke="#c4953a" stroke-width="2" stroke-linecap="round">
-            <line x1="90" y1="26" x2="90" y2="46" />
-            <line x1="72" y1="30" x2="78" y2="48" />
-            <line x1="108" y1="30" x2="102" y2="48" />
-            <line x1="56" y1="38" x2="67" y2="52" />
-            <line x1="124" y1="38" x2="113" y2="52" />
-          </g>
-          <text x="90" y="116" text-anchor="middle" font-family="'Marcellus',serif" font-size="56" letter-spacing="4" fill="#0e211b">SC</text>
-          <text x="90" y="143" text-anchor="middle" font-family="'Jost',sans-serif" font-weight="700" font-size="11" letter-spacing="3.5" fill="#135947">MIAMI · 1928</text>
-        </svg>`,
-      },
-      {
-        id: 8,
-        short: 'Riviera Couture',
-        faviconBg: '#fdf9f2',
-        faviconFg: '#26231a',
-        crestSvg: `<svg viewBox="0 0 180 180" class="crest-svg">
-          <circle cx="90" cy="90" r="86" fill="#fefbf6" stroke="#26231a" stroke-width="1.2" />
-          <circle cx="90" cy="90" r="78" fill="none" stroke="#3d4d2c" stroke-width="0.8" opacity="0.6" />
-          <path d="M 80,46 Q 90,34 100,46 Q 90,54 80,46 Z" fill="none" stroke="#3d4d2c" stroke-width="1.2" />
-          <text x="90" y="114" text-anchor="middle" font-family="'Bodoni Moda',serif" font-style="italic" font-weight="500" font-size="56" letter-spacing="2" fill="#14120c">SC</text>
-          <text x="90" y="144" text-anchor="middle" font-family="'Manrope',sans-serif" font-weight="600" font-size="9.5" letter-spacing="3.8" fill="#3d4d2c">ATELIER COCO</text>
-        </svg>`,
-      },
-      {
-        id: 9,
-        short: 'Apothecary Spec',
-        faviconBg: '#ebe0c8',
-        faviconFg: '#1f4230',
-        crestSvg: `<svg viewBox="0 0 180 180" class="crest-svg">
-          <circle cx="90" cy="90" r="86" fill="#ebe0c8" stroke="#221f1a" stroke-width="2.8" />
-          <circle cx="90" cy="90" r="76" fill="none" stroke="#221f1a" stroke-width="1" stroke-dasharray="3 3" />
-          <rect x="34" y="48" width="112" height="72" rx="8" fill="#1f4230" stroke="#15130f" stroke-width="2" />
-          <text x="90" y="101" text-anchor="middle" font-family="'Instrument Serif',serif" font-size="54" letter-spacing="3" fill="#f3ecdb">SC</text>
-          <text x="90" y="145" text-anchor="middle" font-family="'Space Mono',monospace" font-weight="700" font-size="10.5" letter-spacing="1.6" fill="#15130f">BATCH N°64</text>
-        </svg>`,
-      },
-      {
-        id: 10,
-        short: 'Emerald Canopy',
-        faviconBg: '#10281c',
-        faviconFg: '#c7e38c',
-        crestSvg: `<svg viewBox="0 0 180 180" class="crest-svg">
-          <circle cx="90" cy="90" r="86" fill="#10281c" stroke="#c7e38c" stroke-width="2.4" />
-          <circle cx="90" cy="90" r="77" fill="none" stroke="#c7e38c" stroke-width="0.9" opacity="0.45" />
-          <path d="M 90,56 C 74,36 52,36 44,46 C 58,54 74,58 90,56 Z" fill="#c7e38c" />
-          <path d="M 90,56 C 106,36 128,36 136,46 C 122,54 106,58 90,56 Z" fill="#9dc75c" />
-          <text x="90" y="118" text-anchor="middle" font-family="'Marcellus',serif" font-size="56" letter-spacing="3" fill="#f6fbf7">SC</text>
-          <text x="90" y="144" text-anchor="middle" font-family="'Plus Jakarta Sans',sans-serif" font-weight="700" font-size="9.5" letter-spacing="2.8" fill="#c7e38c">PURE CANOPY</text>
-        </svg>`,
-      },
-    ];
-
-    let activeUiId = 1;
-    let layoutSyncReady = false;
-    function populateDrawerUiGrid() {
-      if (!drawerUiGridEl || drawerUiGridEl.children.length > 0) return;
-      UI_THEMES.forEach((th) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'drawer-ui-btn' + (th.id === activeUiId ? ' active' : '');
-        btn.dataset.drawerUi = String(th.id);
-        btn.textContent = `${String(th.id).padStart(2, '0')} · ${th.short}`;
-        btn.addEventListener('click', () => {
-          setUiTheme(th.id, true);
-        });
-        drawerUiGridEl.appendChild(btn);
-      });
-    }
-
-    function setUiTheme(id, updateUrl = true) {
-      const nextId = ((Number(id) - 1 + UI_THEMES.length) % UI_THEMES.length) + 1;
-      const theme = UI_THEMES.find((t) => t.id === nextId) || UI_THEMES[0];
-      activeUiId = theme.id;
-
-      document.body.classList.add('ui-snap');
-      document.body.dataset.ui = String(theme.id);
-
-      if (brandCrestEl) brandCrestEl.innerHTML = theme.crestSvg;
-      if (uiActiveLabelEl) uiActiveLabelEl.textContent = `${String(theme.id).padStart(2, '0')} · ${theme.short}`;
-
-      if (dynamicFaviconEl) {
-        const favSvg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='${encodeURIComponent(theme.faviconBg)}' stroke='${encodeURIComponent(theme.faviconFg)}' stroke-width='2'/><text x='16' y='21' font-family='Georgia,serif' font-size='14' font-weight='700' text-anchor='middle' fill='${encodeURIComponent(theme.faviconFg)}'>SC</text></svg>`;
-        dynamicFaviconEl.setAttribute('href', `data:image/svg+xml,${favSvg}`);
-      }
-
-      document.querySelectorAll('.ui-chip').forEach((chip) => {
-        chip.classList.toggle('active', Number(chip.dataset.setUi) === theme.id);
-      });
-      document.querySelectorAll('.drawer-ui-btn').forEach((btn) => {
-        btn.classList.toggle('active', Number(btn.dataset.drawerUi) === theme.id);
-      });
-
-      void document.body.offsetWidth;
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        document.body.classList.remove('ui-snap');
-      }));
-
-      if (updateUrl && !isCaptureMode) {
-        try {
-          const url = new URL(window.location.href);
-          url.searchParams.set('ui', String(theme.id));
-          window.history.replaceState(null, '', url.toString());
-        } catch (_) {}
-      }
-
-      if (layoutSyncReady && typeof scheduleLayoutSync === 'function') {
-        scheduleLayoutSync();
-        setTimeout(scheduleLayoutSync, 280);
-      }
-    }
-
-    window.__setUiTheme = setUiTheme;
-    populateDrawerUiGrid();
-
-    document.querySelectorAll('.ui-chip').forEach((chip) => {
-      chip.addEventListener('click', () => setUiTheme(Number(chip.dataset.setUi), true));
-    });
-    document.getElementById('ui-prev-btn')?.addEventListener('click', () => setUiTheme(activeUiId - 1, true));
-    document.getElementById('ui-next-btn')?.addEventListener('click', () => setUiTheme(activeUiId + 1, true));
-    document.getElementById('ui-switcher-toggle')?.addEventListener('click', () => {
-      uiSwitcherEl?.classList.toggle('collapsed');
-      if (typeof scheduleLayoutSync === 'function') scheduleLayoutSync();
-    });
-    window.addEventListener('keydown', (e) => {
-      if (isCaptureMode) return;
-      const tag = document.activeElement?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-      if (e.key === ']') setUiTheme(activeUiId + 1, true);
-      else if (e.key === '[') setUiTheme(activeUiId - 1, true);
-    });
-
-    const initialUiParam = parseInt(new URLSearchParams(window.location.search).get('ui') || '1', 10);
-    setUiTheme(Number.isFinite(initialUiParam) && initialUiParam >= 1 && initialUiParam <= 10 ? initialUiParam : 1, false);
 
     // =========================================================================
     // 8. RESPONSIVE GHOST FOCUS SQUARE SOLVER & 4-PASS AAA WEBGL2 RENDERER
@@ -5278,11 +4256,9 @@
         });
       }
     }
-    layoutSyncReady = true;
-
     if (typeof ResizeObserver !== 'undefined' && !isCaptureMode) {
       const ro = new ResizeObserver(() => syncLayoutRects());
-      [ghostFocusSquareEl, ghostStageSlotEl, stageOpenCellEl, heroOverlay, uiSwitcherEl, document.body].forEach((el) => {
+      [ghostFocusSquareEl, ghostStageSlotEl, stageOpenCellEl, heroOverlay, document.body].forEach((el) => {
         if (el) ro.observe(el);
       });
     }
