@@ -343,7 +343,7 @@
 
     .parchment-card {
       position: relative;
-      padding: clamp(13px, 2.2vw, 22px) clamp(13px, 2.2vw, 20px);
+      padding: clamp(11px, 1.8vw, 18px) clamp(12px, 2vw, 18px);
       border-radius: var(--card-radius);
       background: var(--card-bg);
       box-shadow: var(--card-shadow);
@@ -352,9 +352,7 @@
       -webkit-backdrop-filter: var(--card-blur);
       outline: var(--card-outline);
       outline-offset: var(--card-outline-offset);
-      overflow-x: hidden;
-      overflow-y: auto;
-      max-height: calc(100vh - var(--header-h) - 68px);
+      overflow: hidden;
     }
     .parchment-card::after {
       content: '';
@@ -525,32 +523,33 @@
     .wf-heading {
       margin: 0 0 2px 0;
       font-family: var(--font-display);
-      font-size: clamp(15.5px, 2.6vw, 19px);
+      font-size: clamp(15px, 2.3vw, 18px);
       font-weight: 600;
+      line-height: 1.15;
       color: var(--ink-strong);
     }
     .wf-sub {
-      margin: 0 0 7px 0;
+      margin: 0 0 5px 0;
       font-family: var(--font-ui);
-      font-size: 10.5px;
-      line-height: 1.35;
+      font-size: 10px;
+      line-height: 1.32;
       color: var(--ink-muted);
     }
     .wf-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 6px 9px;
+      padding: 5px 8px;
       border-radius: var(--btn-radius);
       background: var(--surface-subtle);
       color: var(--ink-strong);
-      margin-bottom: 7px;
+      margin-bottom: 5px;
       font-family: var(--font-ui);
-      font-size: 11px;
+      font-size: 10.5px;
     }
     .wf-stepper { display: inline-flex; align-items: center; gap: 7px; }
     .wf-stepper button {
-      width: 22px; height: 22px; border-radius: 50%;
+      width: 21px; height: 21px; border-radius: 50%;
       border: 1px solid var(--input-border);
       background: var(--input-bg); color: var(--ink-strong);
       font-size: 13px; line-height: 1; cursor: pointer;
@@ -558,33 +557,33 @@
     .wf-stepper span { font-weight: 700; min-width: 14px; text-align: center; }
     .wf-label-sm {
       font-family: var(--font-ui);
-      font-size: 9.5px;
+      font-size: 8.5px;
       font-weight: 700;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--ink-muted);
-      margin: 0 0 4px 0;
+      margin: 0 0 3px 0;
     }
     .wf-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
-    .wf-field { display: flex; flex-direction: column; gap: 2px; margin-bottom: 5px; }
-    .wf-field label { font-family: var(--font-ui); font-size: 9.5px; font-weight: 600; color: var(--ink-muted); }
+    .wf-field { display: flex; flex-direction: column; gap: 1px; margin-bottom: 4px; }
+    .wf-field label { font-family: var(--font-ui); font-size: 9px; font-weight: 600; color: var(--ink-muted); }
     .wf-field input {
-      width: 100%; padding: 5px 7px; border-radius: var(--pill-radius);
+      width: 100%; padding: 4px 6px; border-radius: var(--pill-radius);
       border: 1px solid var(--input-border);
       background: var(--input-bg);
       color: var(--ink-strong);
-      font-family: var(--font-ui); font-size: 11px;
+      font-family: var(--font-ui); font-size: 10.5px;
       outline: none;
     }
     .wf-field input:focus { border-color: var(--accent); }
-    .wf-day-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 6px; }
-    .wf-pills-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 6px; }
-    .wf-pills-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; margin-bottom: 6px; }
+    .wf-day-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 5px; }
+    .wf-pills-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 5px; }
+    .wf-pills-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; margin-bottom: 5px; }
     .wf-pill {
       appearance: none; border: 1px solid var(--pill-border);
       background: var(--pill-bg); color: var(--ink);
-      font-family: var(--font-ui); font-size: 10px; font-weight: 600;
-      padding: 5px 5px; border-radius: var(--pill-radius); cursor: pointer;
+      font-family: var(--font-ui); font-size: 9.5px; font-weight: 600;
+      padding: 4px 4px; border-radius: var(--pill-radius); cursor: pointer;
       transition: transform 0.15s ease, border-color 0.15s ease;
       text-align: center;
       white-space: nowrap;
@@ -593,15 +592,22 @@
     }
     .wf-pill:hover { border-color: var(--accent); }
     .wf-pill.active { background: var(--accent); color: var(--btn-ink); border-color: var(--accent); }
+    .wf-bumps-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+      margin-bottom: 5px;
+    }
     .wf-bump {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: center;
+      gap: 2px;
       width: 100%;
       text-align: left;
-      padding: 6px 8px;
-      margin-bottom: 5px;
+      padding: 5px 7px;
+      margin-bottom: 0;
       border-radius: var(--btn-radius);
       border: 1px dashed var(--bump-border);
       background: var(--bump-bg);
@@ -615,50 +621,51 @@
       border-color: var(--accent);
       background: var(--bump-active-bg);
     }
-    .wf-bump-title { display: block; font-size: 10.5px; font-weight: 700; color: var(--ink-strong); }
-    .wf-bump-sub { display: block; font-size: 9.5px; color: var(--ink-muted); }
-    .wf-bump-price { font-size: 10.5px; font-weight: 700; color: var(--accent); flex-shrink: 0; }
+    .wf-bump-top { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; width: 100%; }
+    .wf-bump-title { display: block; font-size: 10px; font-weight: 700; color: var(--ink-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .wf-bump-sub { display: block; font-size: 8.5px; color: var(--ink-muted); line-height: 1.25; }
+    .wf-bump-price { font-size: 9.5px; font-weight: 700; color: var(--accent); flex-shrink: 0; }
     .wf-summary-line {
       display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
-      font-family: var(--font-ui); font-size: 10.5px; color: var(--ink);
-      padding: 2.5px 0;
+      font-family: var(--font-ui); font-size: 10px; color: var(--ink);
+      padding: 2px 0;
     }
     .wf-summary-line strong { text-align: right; color: var(--ink-strong); }
     .wf-free-tag { color: var(--accent); font-weight: 700; }
     .wf-summary-line.total {
-      margin-top: 3px; padding-top: 5px;
+      margin-top: 3px; padding-top: 4px;
       border-top: 1px solid var(--divider-color);
-      font-weight: 700; font-size: 12.5px; color: var(--ink-strong);
+      font-weight: 700; font-size: 12px; color: var(--ink-strong);
     }
     .wf-trust-mini {
-      margin: 5px 0 0 0;
+      margin: 4px 0 0 0;
       font-family: var(--font-ui);
-      font-size: 9.5px;
+      font-size: 9px;
       color: var(--ink-muted);
       text-align: center;
     }
-    .wf-actions { display: flex; gap: 6px; margin-top: 7px; }
+    .wf-actions { display: flex; gap: 6px; margin-top: 6px; }
     .wf-back-btn {
       appearance: none; border: 1px solid var(--input-border);
       background: transparent; color: var(--ink);
-      font-family: var(--font-ui); font-size: 10.5px; font-weight: 600;
-      padding: 7px 9px; border-radius: var(--btn-radius); cursor: pointer; flex-shrink: 0;
+      font-family: var(--font-ui); font-size: 10px; font-weight: 600;
+      padding: 6px 9px; border-radius: var(--btn-radius); cursor: pointer; flex-shrink: 0;
     }
     .wf-back-btn:hover { background: var(--surface-subtle); }
     .wf-next-btn {
       flex: 1; appearance: none; border: none;
       background: var(--accent); color: var(--btn-ink);
-      font-family: var(--font-ui); font-size: 10.5px; font-weight: 700;
-      padding: 7px 10px; border-radius: var(--btn-radius); cursor: pointer;
+      font-family: var(--font-ui); font-size: 10px; font-weight: 700;
+      padding: 6px 10px; border-radius: var(--btn-radius); cursor: pointer;
       transition: transform 0.15s ease;
     }
     .wf-next-btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
-    .wf-confirm-top { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+    .wf-confirm-top { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
     .wf-check-circle {
-      width: 26px; height: 26px; border-radius: 50%;
+      width: 24px; height: 24px; border-radius: 50%;
       background: var(--accent); color: var(--btn-ink);
       display: inline-flex; align-items: center; justify-content: center;
-      font-size: 13px; font-weight: 700; flex-shrink: 0;
+      font-size: 12px; font-weight: 700; flex-shrink: 0;
     }
     .wf-batch-pill {
       display: inline-block;
@@ -667,7 +674,7 @@
       font-weight: 700;
       letter-spacing: 0.10em;
       text-transform: uppercase;
-      padding: 3px 7px;
+      padding: 2px 6px;
       border-radius: 0px;
       border: 1px solid var(--divider-color);
       background: var(--accent-soft);
@@ -675,16 +682,16 @@
     }
     .wf-referral-btn {
       width: 100%;
-      margin-top: 6px;
+      margin-top: 5px;
       appearance: none;
       border: 1px solid var(--accent-border);
       background: transparent;
       color: var(--ink-strong);
       font-family: var(--font-ui);
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 600;
       letter-spacing: 0.04em;
-      padding: 7px 10px;
+      padding: 6px 10px;
       border-radius: var(--btn-radius);
       cursor: pointer;
       transition: background 0.18s ease, color 0.18s ease;
@@ -738,44 +745,55 @@
     /* =====================================================================
        PORTRAIT / MOBILE RESPONSIVE STACKING (<= 740px PORTRAIT)
        - Stage 0 (Hero): Editorial card top-right, full open stage below!
-       - Steps 1-4 (Workflow): Compact card top row, large Ghost Focus Square bottom row!
+       - Steps 1-4 (Workflow): Zero-scroll compact card top row, large Ghost Focus Square below!
        ===================================================================== */
     @media (max-width: 740px) and (orientation: portrait) {
       .responsive-stage-shell {
-        top: calc(var(--header-h) + 12px);
-        padding: 6px 12px 10px;
+        top: calc(var(--header-h) + 8px);
+        padding: 4px 12px 10px;
         grid-template-columns: 1fr;
         grid-template-rows: auto minmax(0, 1fr);
-        gap: 8px;
+        gap: 6px;
       }
       .hero-overlay {
         grid-row: 1;
         justify-self: end;
         width: min(256px, 60vw);
-        margin-top: clamp(22px, 5vh, 54px);
+        margin-top: clamp(18px, 4vh, 46px);
       }
       body.in-workflow .hero-overlay {
         justify-self: center;
         width: min(366px, 100%);
-        margin-top: 2px;
+        margin-top: 12px;
       }
       body.in-workflow .tab-pill-bar { display: none; }
-      body.in-workflow .parchment-card { padding: 10px 13px; }
       body.in-workflow .wf-sub { display: none; }
       .stage-open-cell { grid-row: 2; }
       .tab-btn { padding: 5px; font-size: 10.5px; }
-      .parchment-card { padding: 13px 12px; max-height: min(365px, 45dvh); overflow-y: auto; -webkit-overflow-scrolling: touch; }
+      .parchment-card { padding: 10px 12px; overflow: hidden; }
+      body.in-workflow .parchment-card { padding: 8px 11px; overflow: hidden; }
+      body.in-workflow .wf-progress { margin-bottom: 4px; padding-bottom: 4px; }
+      body.in-workflow .wf-heading { font-size: 15px; }
+      body.in-workflow .wf-row { padding: 4px 7px; margin-bottom: 4px; }
+      body.in-workflow .wf-field { margin-bottom: 3px; }
+      body.in-workflow .wf-field input { padding: 3.5px 6px; font-size: 10.5px; }
+      body.in-workflow .wf-day-pills,
+      body.in-workflow .wf-pills-3,
+      body.in-workflow .wf-pills-4,
+      body.in-workflow .wf-bumps-grid { margin-bottom: 4px; gap: 4px; }
+      body.in-workflow .wf-actions { margin-top: 4px; }
       .offer-title { font-size: 19px; }
       .offer-price .currency, .offer-price .dollars { font-size: 27px; }
       .buy-sticker { width: 68px; height: 36px; font-size: 14px; }
     }
 
-    @media (max-height: 620px) {
+    @media (max-height: 660px) {
       :root { --header-h: 60px; }
       .brand-crest { width: 76px; height: 76px; }
       .brand-word { font-size: 26px; }
-      .responsive-stage-shell { grid-template-columns: minmax(0, 1fr) clamp(238px, 34vw, 286px); padding: 4px 14px; }
-      .parchment-card { padding: 10px 13px; max-height: calc(100vh - var(--header-h) - 52px); }
+      .responsive-stage-shell { grid-template-columns: minmax(0, 1fr) clamp(248px, 34vw, 310px); padding: 4px 14px; }
+      .parchment-card { padding: 9px 12px; overflow: hidden; }
+      body.in-workflow .wf-sub { display: none; }
       .offer-block + .offer-block { margin-top: 8px; }
       .offer-title { font-size: 18px; margin-bottom: 3px; }
       .buy-sticker { width: 66px; height: 33px; font-size: 13px; }
@@ -879,20 +897,22 @@
               <button type="button" class="wf-pill wf-temp-pill" data-temp="40°F Cellar">40&deg;F Cellar</button>
             </div>
             <p class="wf-label-sm">Harvest Accompaniments</p>
-            <button type="button" class="wf-bump" data-bump="meat" data-bump-price="18" data-bump-label="Young Coconut Meat (8 oz)">
-              <span>
-                <span class="wf-bump-title">Young Coconut Meat (8 oz)</span>
-                <span class="wf-bump-sub">Hand-scooped fresh per harvest</span>
-              </span>
-              <span class="wf-bump-price">+$18</span>
-            </button>
-            <button type="button" class="wf-bump" data-bump="salt" data-bump-price="12" data-bump-label="Celtic Sea Salt Vial">
-              <span>
-                <span class="wf-bump-title">Celtic Sea Salt Vial</span>
-                <span class="wf-bump-sub">Mineral finishing pairing</span>
-              </span>
-              <span class="wf-bump-price">+$12</span>
-            </button>
+            <div class="wf-bumps-grid">
+              <button type="button" class="wf-bump" data-bump="meat" data-bump-price="18" data-bump-label="Young Coconut Meat (8 oz)">
+                <span class="wf-bump-top">
+                  <span class="wf-bump-title">Young Meat</span>
+                  <span class="wf-bump-price">+$18</span>
+                </span>
+                <span class="wf-bump-sub">8 oz &middot; Fresh scooped</span>
+              </button>
+              <button type="button" class="wf-bump" data-bump="salt" data-bump-price="12" data-bump-label="Celtic Sea Salt Vial">
+                <span class="wf-bump-top">
+                  <span class="wf-bump-title">Celtic Salt</span>
+                  <span class="wf-bump-price">+$12</span>
+                </span>
+                <span class="wf-bump-sub">Mineral vial pairing</span>
+              </button>
+            </div>
             <div class="wf-actions">
               <button type="button" class="wf-back-btn" data-go-step="0">&larr; Selection</button>
               <button type="button" class="wf-next-btn" data-go-step="2">Courier Details &rarr;</button>
@@ -4640,46 +4660,102 @@
         droppableVis = false; cocoVis = true; jarFill = 0;
         cocoPos = [...REST.cocoUp]; cocoRot = [0, 0, 0];
 
-        const tAlign  = easeInOutCubic(remap(p, 0.120, 0.158));
-        const tPlunge = easeInOutCubic(remap(p, 0.158, 0.192));
-        const tTwist  = easeInOutCubic(remap(p, 0.192, 0.228));
-        const tPull   = easeInOutCubic(remap(p, 0.228, 0.250));
-        const tEject  = remap(p, 0.250, 0.280);
+        // Real-world Furador de Coco choreography:
+        // 1) Approach sideways (0.120->0.146)  2) Wedge & lever stem off sideways (0.146->0.178)
+        // 3) Pivot upright above eye (0.178->0.198)  4) Plunge (0.198->0.220)
+        // 5) Twist 360° (0.220->0.244)  6) Pull plug (0.244->0.260)  7) Flick plug & rest (0.260->0.280)
+        const tApproach = easeInOutCubic(remap(p, 0.120, 0.146));
+        const tPry      = easeInOutCubic(remap(p, 0.146, 0.178));
+        const tUpright  = easeInOutCubic(remap(p, 0.178, 0.198));
+        const tPlunge   = easeInOutCubic(remap(p, 0.198, 0.220));
+        const tTwist    = easeInOutCubic(remap(p, 0.220, 0.244));
+        const tPull     = easeInOutCubic(remap(p, 0.244, 0.260));
+        const tEject    = remap(p, 0.260, 0.280);
 
-        twigDetached = true;
-        const capArc = Math.sin(tAlign * Math.PI) * 0.34;
-        twigPos = [
-          lerp(REST.cocoUp[0], REST.cocoUp[0] - 0.58, tAlign),
-          lerp(REST.cocoUp[1], 0.04, tAlign) + capArc,
-          lerp(REST.cocoUp[2], REST.cocoUp[2] - 0.38, tAlign),
-        ];
-        twigRot = [lerp(0, 1.38, tAlign), lerp(0, -0.48, tAlign), lerp(0, 1.62, tAlign)];
+        const pryWedgePos = [REST.cocoUp[0] + 0.18, REST.cocoUp[1] + 0.515, REST.cocoUp[2]];
+        const pryEndPos   = [REST.cocoUp[0] - 0.08, REST.cocoUp[1] + 0.595, REST.cocoUp[2]];
+        const pryWedgeRot = [0.04, 0.0, -1.34];
+        const pryEndRot   = [0.04, 0.0, -1.90];
 
-        const aboveCoco = [REST.cocoUp[0], REST.cocoUp[1] + 0.70, REST.cocoUp[2]];
+        const aboveCoco = [REST.cocoUp[0], REST.cocoUp[1] + 0.72, REST.cocoUp[2]];
         const plunged   = [REST.cocoUp[0], REST.cocoUp[1] + 0.27, REST.cocoUp[2]];
         const pulledUp  = [REST.cocoUp[0], REST.cocoUp[1] + 0.88, REST.cocoUp[2]];
 
-        if (p < 0.158) {
+        // Woody stem stays firmly attached until the steel blade wedges underneath and pries it sideways!
+        if (p < 0.150) {
+          twigDetached = false;
+        } else if (p < 0.162) {
+          twigDetached = true;
+          const tCrack = easeInOutCubic(remap(p, 0.150, 0.162));
+          twigPos = [
+            REST.cocoUp[0] - 0.04 * tCrack,
+            REST.cocoUp[1] + 0.025 * tCrack,
+            REST.cocoUp[2],
+          ];
+          twigRot = [0.12 * tCrack, -0.06 * tCrack, 0.42 * tCrack];
+        } else if (p < 0.205) {
+          twigDetached = true;
+          const tFly = remap(p, 0.162, 0.205);
+          const capArc = Math.sin(tFly * Math.PI) * 0.30;
+          twigPos = [
+            lerp(REST.cocoUp[0] - 0.04, REST.cocoUp[0] - 0.58, tFly),
+            lerp(REST.cocoUp[1] + 0.025, 0.04, tFly * tFly) + capArc,
+            lerp(REST.cocoUp[2], REST.cocoUp[2] - 0.38, tFly),
+          ];
+          twigRot = [
+            lerp(0.12, 1.38, tFly),
+            lerp(-0.06, -0.48, tFly),
+            lerp(0.42, 1.62, tFly),
+          ];
+        } else {
+          twigDetached = true;
+          twigPos = [REST.cocoUp[0] - 0.58, 0.04, REST.cocoUp[2] - 0.38];
+          twigRot = [1.38, -0.48, 1.62];
+        }
+
+        if (p < 0.146) {
           plugState = 'in_coco';
-          openerPos = V3.lerp(REST.openerPos, aboveCoco, tAlign);
-          openerPos[1] += Math.sin(tAlign * Math.PI) * 0.26;
-          openerRot = [lerp(REST.openerRot[0], 0, tAlign), lerp(REST.openerRot[1], 0, tAlign), lerp(REST.openerRot[2], 0, tAlign)];
-        } else if (p < 0.192) {
+          openerPos = V3.lerp(REST.openerPos, pryWedgePos, tApproach);
+          openerPos[1] += Math.sin(tApproach * Math.PI) * 0.16;
+          openerRot = [
+            lerp(REST.openerRot[0], pryWedgeRot[0], tApproach),
+            lerp(REST.openerRot[1], pryWedgeRot[1], tApproach),
+            lerp(REST.openerRot[2], pryWedgeRot[2], tApproach),
+          ];
+        } else if (p < 0.178) {
+          plugState = 'in_coco';
+          openerPos = V3.lerp(pryWedgePos, pryEndPos, tPry);
+          openerRot = [
+            pryWedgeRot[0],
+            0,
+            lerp(pryWedgeRot[2], pryEndRot[2], tPry),
+          ];
+          cocoRot = [0, 0, Math.sin(tPry * Math.PI) * 0.085];
+        } else if (p < 0.198) {
+          plugState = 'in_coco';
+          openerPos = V3.lerp(pryEndPos, aboveCoco, tUpright);
+          openerPos[1] += Math.sin(tUpright * Math.PI) * 0.16;
+          openerRot = [
+            lerp(pryEndRot[0], 0, tUpright),
+            0,
+            lerp(pryEndRot[2], 0, tUpright),
+          ];
+        } else if (p < 0.220) {
           plugState = 'in_coco';
           openerPos = V3.lerp(aboveCoco, plunged, tPlunge);
           openerRot = [0, 0, 0];
           cocoPos[1] = REST.cocoUp[1] - Math.sin(tPlunge * Math.PI) * 0.018;
-        } else if (p < 0.228) {
+        } else if (p < 0.244) {
           plugState = 'in_tool';
           openerPos = [...plunged];
           openerRot = [0, tTwist * Math.PI * 2.0, 0];
           cocoRot = [0, Math.sin(tTwist * Math.PI * 2) * 0.055, 0];
-          mistBurstT = remap(p, 0.198, 0.245);
-        } else if (p < 0.250) {
+          mistBurstT = remap(p, 0.224, 0.258);
+        } else if (p < 0.260) {
           plugState = 'in_tool';
           openerPos = V3.lerp(plunged, pulledUp, tPull);
           openerRot = [0, Math.PI * 2.0, 0];
-          mistBurstT = remap(p, 0.198, 0.245);
+          mistBurstT = remap(p, 0.224, 0.258);
         } else {
           plugState = 'flying';
           const flickAmt = Math.sin(clamp(tEject * 2.5, 0, 1) * Math.PI) * 0.65;
@@ -4715,8 +4791,8 @@
           }
         }
 
-        if (p >= 0.228) {
-          const tiltShow = smoothstep(0.228, 0.275, p);
+        if (p >= 0.244) {
+          const tiltShow = smoothstep(0.244, 0.278, p);
           cocoRot = [0.38 * tiltShow, 0, -0.06 * tiltShow];
         }
       }
@@ -5524,8 +5600,9 @@
       // Trigger Procedural Spatial Foley Milestones when advancing forward!
       if (animP > prevAnimP) {
         if (prevAnimP < 0.096 && animP >= 0.096) foley.playWoodDrop();
-        if (prevAnimP < 0.188 && animP >= 0.188) foley.playHuskTwist();
-        if (prevAnimP < 0.250 && animP >= 0.250) foley.playPlugPopAndBounce();
+        if (prevAnimP < 0.155 && animP >= 0.155) foley.playWoodDrop();
+        if (prevAnimP < 0.218 && animP >= 0.218) foley.playHuskTwist();
+        if (prevAnimP < 0.258 && animP >= 0.258) foley.playPlugPopAndBounce();
         if (prevAnimP < 0.972 && animP >= 0.972) foley.playLidClink();
       }
 
