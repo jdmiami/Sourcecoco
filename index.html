@@ -756,19 +756,21 @@
         gap: 6px;
       }
       .hero-overlay {
+        grid-column: 1;
         grid-row: 1;
         justify-self: end;
         width: min(256px, 60vw);
-        margin-top: clamp(18px, 4vh, 46px);
+        margin-top: clamp(14px, 3vh, 40px);
       }
       body.in-workflow .hero-overlay {
+        grid-column: 1;
         justify-self: center;
         width: min(366px, 100%);
         margin-top: 12px;
       }
       body.in-workflow .tab-pill-bar { display: none; }
       body.in-workflow .wf-sub { display: none; }
-      .stage-open-cell { grid-row: 2; }
+      .stage-open-cell { grid-column: 1; grid-row: 2; }
       .tab-btn { padding: 5px; font-size: 10.5px; }
       .parchment-card { padding: 10px 12px; overflow: hidden; }
       body.in-workflow .parchment-card { padding: 8px 11px; overflow: hidden; }
@@ -787,7 +789,20 @@
       .buy-sticker { width: 68px; height: 36px; font-size: 14px; }
     }
 
-    @media (max-height: 660px) {
+    @media (max-width: 740px) and (orientation: portrait) and (max-height: 680px) {
+      :root { --header-h: 58px; }
+      .brand-crest { width: 72px; height: 72px; }
+      .brand-word { font-size: 24px; }
+      .hero-overlay { margin-top: 12px; }
+      .offer-block + .offer-block { margin-top: 8px; }
+      .offer-eyebrow { margin-bottom: 6px; padding-bottom: 5px; }
+      .offer-trust-strip { margin-top: 8px; padding-top: 6px; }
+      .offer-title { font-size: 17.5px; }
+      .offer-price .currency, .offer-price .dollars { font-size: 24px; }
+      .buy-sticker { width: 64px; height: 32px; font-size: 13px; }
+    }
+
+    @media (max-height: 660px) and (min-width: 741px) {
       :root { --header-h: 60px; }
       .brand-crest { width: 76px; height: 76px; }
       .brand-word { font-size: 26px; }
