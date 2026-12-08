@@ -1,0 +1,479 @@
+{
+  "schema_version": "4.0",
+  "title": "Source of Coco v4 \u2014 3D Coastal Miami Palapa Commercial Scene",
+  "coordinate_space": "gltf_yup_meters",
+  "blender_version": "4.0.2",
+  "fps": 30,
+  "total_frames": 450,
+  "duration_s": 15.0,
+  "glb_file": "source_of_coco_scene_v4.glb",
+  "glb_pose_frame": 446,
+  "glb_size_bytes": 12769816,
+  "preview_video": "v4_physics_preview_15s.mp4",
+  "ad_shot_plan": "AD_SHOT_PLAN.md",
+  "cameras": [
+    {
+      "id": "cam_01",
+      "name": "Cam_01_Hero_9x16",
+      "label": "Cam 01 \u00b7 Hero 9:16 Master",
+      "position": [
+        0.0,
+        0.335,
+        1.26
+      ],
+      "target": [
+        0.0,
+        0.235,
+        -0.04
+      ],
+      "blender_position": [
+        0.0,
+        -1.26,
+        0.335
+      ],
+      "blender_target": [
+        0.0,
+        0.04,
+        0.235
+      ],
+      "fov_deg": 48.455,
+      "aspect": "9:16",
+      "aspect_ratio": 0.5625,
+      "lens_mm": 40.0,
+      "fstop": 4.0,
+      "focus_distance_m": 1.3038,
+      "best_frame": 1,
+      "beat_label": "Full 15s Continuous Ritual (f0001\u2013f0450)",
+      "description": "Master 40mm f/4.0 vertical hero shot framing the full palm-to-Ball\u00ae jar ritual, beveled reclaimed planks, coastal cove path, 3D palm grove & turquoise Atlantic.",
+      "preview_image": "v4_cam01.png"
+    },
+    {
+      "id": "cam_02",
+      "name": "Cam_02_LowHero_PalmDrop",
+      "label": "Cam 02 \u00b7 Low-Angle Palm Drop",
+      "position": [
+        0.18,
+        0.088,
+        0.78
+      ],
+      "target": [
+        -0.22,
+        0.315,
+        -0.04
+      ],
+      "blender_position": [
+        0.18,
+        -0.78,
+        0.088
+      ],
+      "blender_target": [
+        -0.22,
+        0.04,
+        0.315
+      ],
+      "fov_deg": 32.378,
+      "aspect": "9:16",
+      "aspect_ratio": 0.5625,
+      "lens_mm": 62.0,
+      "fstop": 2.2,
+      "focus_distance_m": 0.9402,
+      "best_frame": 18,
+      "beat_label": "Beat 1 \u00b7 Palm Snap & Gravity Drop (f0001\u2013f0044)",
+      "description": "Dramatic 62mm f/2.2 low-angle upward shot into the gnarled botanical coconut spadix & hanging cluster, whip-tilting with golden sun rim flares to track plank impact.",
+      "preview_image": "v4_cam02.png"
+    },
+    {
+      "id": "cam_03",
+      "name": "Cam_03_Macro_FlowerPry",
+      "label": "Cam 03 \u00b7 95mm Macro Flower Pry",
+      "position": [
+        0.06294,
+        0.25799,
+        0.64345
+      ],
+      "target": [
+        -0.17606,
+        0.13999,
+        0.03845
+      ],
+      "blender_position": [
+        0.06294,
+        -0.64345,
+        0.25799
+      ],
+      "blender_target": [
+        -0.17606,
+        -0.03845,
+        0.13999
+      ],
+      "fov_deg": 21.458,
+      "aspect": "9:16",
+      "aspect_ratio": 0.5625,
+      "lens_mm": 95.0,
+      "fstop": 2.0,
+      "focus_distance_m": 0.6611,
+      "best_frame": 58,
+      "beat_label": "Beat 2a \u00b7 Calyx Flower Cap Pry (f0045\u2013f0072)",
+      "description": "Extreme 95mm f/2.0 tactile macro tracking the brushed INOX Furador wedging beneath the multi-petal calyx rosette in dramatic slow-mo.",
+      "preview_image": "v4_cam03.png"
+    },
+    {
+      "id": "cam_04",
+      "name": "Cam_04_Macro_CorkExtract",
+      "label": "Cam 04 \u00b7 85mm Macro Cork Extract",
+      "position": [
+        0.04594,
+        0.34499,
+        0.53345
+      ],
+      "target": [
+        -0.21006,
+        0.16799,
+        0.03845
+      ],
+      "blender_position": [
+        0.04594,
+        -0.53345,
+        0.34499
+      ],
+      "blender_target": [
+        -0.21006,
+        -0.03845,
+        0.16799
+      ],
+      "fov_deg": 23.913,
+      "aspect": "9:16",
+      "aspect_ratio": 0.5625,
+      "lens_mm": 85.0,
+      "fstop": 2.2,
+      "focus_distance_m": 0.5847,
+      "best_frame": 110,
+      "beat_label": "Beat 2b \u00b7 360\u00b0 Twist & Conical Cork (f0072\u2013f0142)",
+      "description": "45\u00b0 hero 85mm f/2.2 macro capturing the 48mm plunge, two-phase 360\u00b0 twist, and glistening tapered conical white-pith cork rising inside the U-gouge spear.",
+      "preview_image": "v4_cam04.png"
+    },
+    {
+      "id": "cam_05",
+      "name": "Cam_05_Backlit_CocoPour",
+      "label": "Cam 05 \u00b7 Backlit Crystal Pour",
+      "position": [
+        -0.24,
+        0.245,
+        0.66
+      ],
+      "target": [
+        -0.015,
+        0.205,
+        -0.002
+      ],
+      "blender_position": [
+        -0.24,
+        -0.66,
+        0.245
+      ],
+      "blender_target": [
+        -0.015,
+        0.002,
+        0.205
+      ],
+      "fov_deg": 23.913,
+      "aspect": "9:16",
+      "aspect_ratio": 0.5625,
+      "lens_mm": 85.0,
+      "fstop": 2.0,
+      "focus_distance_m": 0.7003,
+      "best_frame": 185,
+      "beat_label": "Beat 3 \u00b7 Sun-Backlit Coco -> Pitcher (f0142\u2013f0236)",
+      "description": "Sun-backlit golden-hour 85mm f/2.0 macro of crystal-clear coconut water arcing into the brushed stainless pitcher with specular droplets & coastal bokeh.",
+      "preview_image": "v4_cam05.png"
+    },
+    {
+      "id": "cam_06",
+      "name": "Cam_06_TopDown_Editorial",
+      "label": "Cam 06 \u00b7 82\u00b0 Top-Down Editorial",
+      "position": [
+        -0.135,
+        0.855,
+        0.175
+      ],
+      "target": [
+        -0.14,
+        0.025,
+        0.042
+      ],
+      "blender_position": [
+        -0.135,
+        -0.175,
+        0.855
+      ],
+      "blender_target": [
+        -0.14,
+        -0.042,
+        0.025
+      ],
+      "fov_deg": 39.598,
+      "aspect": "9:16",
+      "aspect_ratio": 0.5625,
+      "lens_mm": 50.0,
+      "fstop": 4.0,
+      "focus_distance_m": 0.8406,
+      "best_frame": 274,
+      "beat_label": "Beat 4 \u00b7 Editorial Tasting Cup Pour (f0236\u2013f0302)",
+      "description": "Crisp ~82\u00b0 bird's-eye luxury food-editorial 50mm f/4.0 angle over the tasting cup pour, conical cork, pruned calyx flower cap, INOX Furador & barnwood grain.",
+      "preview_image": "v4_cam06.png"
+    },
+    {
+      "id": "cam_07",
+      "name": "Cam_07_Dolly_BallJarSeal",
+      "label": "Cam 07 \u00b7 Dolly Ball\u00ae Jar & Seal",
+      "position": [
+        0.168,
+        0.192,
+        0.71
+      ],
+      "target": [
+        0.148,
+        0.14,
+        -0.005
+      ],
+      "blender_position": [
+        0.168,
+        -0.71,
+        0.192
+      ],
+      "blender_target": [
+        0.148,
+        0.005,
+        0.14
+      ],
+      "fov_deg": 36.244,
+      "aspect": "9:16",
+      "aspect_ratio": 0.5625,
+      "lens_mm": 55.0,
+      "fstop": 2.4,
+      "focus_distance_m": 0.7172,
+      "best_frame": 384,
+      "beat_label": "Beat 5 \u00b7 32 oz Ball\u00ae Fill & Helical Seal (f0302\u2013f0450)",
+      "description": "Heroic slow 55mm f/2.4 dolly-in onto the embossed 32 oz Ball\u00ae Wide Mouth Mason jar filling, micro-bubbles sparkling, and 96-flute lid spinning shut.",
+      "preview_image": "v4_cam07.png"
+    },
+    {
+      "id": "cam_08",
+      "name": "Cam_08_Wide_Grove_16x9",
+      "label": "Cam 08 \u00b7 16:9 Coastal Palapa Wide",
+      "position": [
+        0.03,
+        0.435,
+        1.86
+      ],
+      "target": [
+        0.0,
+        0.285,
+        -0.08
+      ],
+      "blender_position": [
+        0.03,
+        -1.86,
+        0.435
+      ],
+      "blender_target": [
+        0.0,
+        0.08,
+        0.285
+      ],
+      "fov_deg": 35.115,
+      "aspect": "16:9",
+      "aspect_ratio": 1.77778,
+      "lens_mm": 32.0,
+      "fstop": 4.5,
+      "focus_distance_m": 1.946,
+      "best_frame": 446,
+      "beat_label": "Establishing 16:9 Coastal Farmstand Lockup (f0001\u2013f0450)",
+      "description": "Sweeping 32mm f/4.5 16:9 golden-hour coastal Miami palapa establishing shot showcasing timber shelter, thatch eaves, grove palms, sandy cove & Atlantic horizon.",
+      "preview_image": "v4_cam08.png"
+    }
+  ],
+  "outliner": [
+    {
+      "id": "Hero_Palm_And_Cluster",
+      "label": "Hero Palm & Coconut Cluster",
+      "collection": "04_Hero_Palm_Cluster",
+      "node_prefixes": [
+        "Hero_Palm",
+        "Spadix",
+        "Crownshaft",
+        "Hanging_Coco",
+        "Palm_Frond",
+        "Hero_Palm_And_Cluster"
+      ],
+      "default_visible": true
+    },
+    {
+      "id": "Hero_Ritual_Props",
+      "label": "Hero Ritual Props",
+      "collection": "05_Hero_Ritual_Props",
+      "node_prefixes": [
+        "Hero_Coconut",
+        "Coco_Flower_Cap",
+        "Coconut_Conical_Cork",
+        "Furador",
+        "Opener",
+        "Pitcher",
+        "Tasting_Cup",
+        "Ball_Jar",
+        "Ball_Lid",
+        "Hero_Ritual_Props"
+      ],
+      "default_visible": true
+    },
+    {
+      "id": "Farmstand_And_SetDressing",
+      "label": "Palapa Farmstand & Set Dressing",
+      "collection": "01_Farmstand_Structure",
+      "node_prefixes": [
+        "Palapa",
+        "Hardwood_Plank",
+        "Apron",
+        "Farmstand",
+        "Bamboo_Skirt",
+        "Wicker_",
+        "Carved_Wooden_Bowl",
+        "Split_Coconut",
+        "Wooden_Lantern",
+        "Lantern_",
+        "Coastal_Lambis",
+        "BG_Coco",
+        "Table_Corner_Fern",
+        "Fallen_Palm",
+        "Farmstand_And_SetDressing"
+      ],
+      "default_visible": true
+    },
+    {
+      "id": "Coastal_Grove_Environment",
+      "label": "3D Coastal Grove & Atlantic Ocean",
+      "collection": "02_Coastal_Grove_3D",
+      "node_prefixes": [
+        "Coastal_Beach",
+        "Atlantic_Ocean",
+        "BG_Palm",
+        "Pachira_",
+        "Calathea_",
+        "Anthurium_",
+        "Coastal_Fern",
+        "Saw_Palmetto",
+        "Coastal_Limestone",
+        "Coastal_Driftwood",
+        "Coastal_Grove_Environment"
+      ],
+      "default_visible": true
+    }
+  ],
+  "beats": [
+    {
+      "id": "beat_0",
+      "label": "Grove Establish & Breeze",
+      "start_frame": 1,
+      "end_frame": 11,
+      "start_s": 0.0,
+      "end_s": 0.37,
+      "hero_camera": "cam_01"
+    },
+    {
+      "id": "beat_1",
+      "label": "Palm Snap & 9.81 m/s\u00b2 Drop",
+      "start_frame": 11,
+      "end_frame": 44,
+      "start_s": 0.37,
+      "end_s": 1.47,
+      "hero_camera": "cam_02"
+    },
+    {
+      "id": "beat_2a",
+      "label": "Furador Calyx Flower Pry",
+      "start_frame": 45,
+      "end_frame": 72,
+      "start_s": 1.5,
+      "end_s": 2.4,
+      "hero_camera": "cam_03"
+    },
+    {
+      "id": "beat_2b",
+      "label": "48mm Plunge, 360\u00b0 Twist & Conical Cork",
+      "start_frame": 72,
+      "end_frame": 142,
+      "start_s": 2.4,
+      "end_s": 4.73,
+      "hero_camera": "cam_04"
+    },
+    {
+      "id": "beat_3",
+      "label": "Backlit Coconut -> Pitcher Pour",
+      "start_frame": 142,
+      "end_frame": 236,
+      "start_s": 4.73,
+      "end_s": 7.87,
+      "hero_camera": "cam_05"
+    },
+    {
+      "id": "beat_4",
+      "label": "Editorial Tasting Cup Pour",
+      "start_frame": 236,
+      "end_frame": 302,
+      "start_s": 7.87,
+      "end_s": 10.07,
+      "hero_camera": "cam_06"
+    },
+    {
+      "id": "beat_5",
+      "label": "32 oz Ball\u00ae Jar Fill & Helical 540\u00b0 Seal",
+      "start_frame": 302,
+      "end_frame": 450,
+      "start_s": 10.07,
+      "end_s": 15.0,
+      "hero_camera": "cam_07"
+    }
+  ],
+  "solo_assets": [
+    {
+      "id": "miami_coconut_fresh",
+      "label": "Miami Green Coconut",
+      "file": "miami_coconut_fresh.glb"
+    },
+    {
+      "id": "coconut_conical_cork",
+      "label": "48mm Tapered Conical Cork",
+      "file": "coconut_conical_cork.glb"
+    },
+    {
+      "id": "coco_flower_cap",
+      "label": "Pruned Calyx Flower Cap",
+      "file": "coco_flower_cap.glb"
+    },
+    {
+      "id": "furador_de_coco",
+      "label": "Brazilian INOX Furador",
+      "file": "furador_de_coco.glb"
+    },
+    {
+      "id": "ball_jar",
+      "label": "32 oz Ball\u00ae Wide Mouth Jar",
+      "file": "ball_jar.glb"
+    },
+    {
+      "id": "pitcher",
+      "label": "Brushed 304 Barista Pitcher",
+      "file": "pitcher.glb"
+    },
+    {
+      "id": "tasting_cup",
+      "label": "Stainless Tasting Cup",
+      "file": "tasting_cup.glb"
+    },
+    {
+      "id": "miami_coconut_harvest",
+      "label": "Golden Harvest Coconut",
+      "file": "miami_coconut_harvest.glb"
+    }
+  ]
+}
