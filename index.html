@@ -103,6 +103,146 @@
     }
     body.orbit-mode #scene-canvas { cursor: grab; }
     body.orbit-mode #scene-canvas:active { cursor: grabbing; }
+    body.video-stage-mode #scene-canvas {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* DRIVING CYCLES OPTIX VIDEO STAGE LAYER */
+    #video-stage-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      overflow: hidden;
+      display: none;
+    }
+    body.video-stage-mode:not(.capture-mode) #video-stage-layer {
+      display: block;
+    }
+    .video-ambient-bg {
+      position: absolute;
+      inset: -24px;
+      background: url('assets/hero_wide_bg_v4.jpg') center center / cover no-repeat;
+      filter: blur(11px) brightness(0.84) saturate(1.06);
+      transform: scale(1.04);
+    }
+    .video-ambient-bg::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, rgba(22, 18, 13, 0.28) 0%, rgba(22, 18, 13, 0.14) 55%, rgba(22, 18, 13, 0.34) 100%);
+    }
+    .video-portal {
+      position: absolute;
+      top: calc(var(--header-h) + 48px);
+      bottom: max(20px, env(safe-area-inset-bottom));
+      left: clamp(18px, 4vw, 56px);
+      right: calc(clamp(266px, 30vw, 336px) + clamp(24px, 5vw, 72px));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .video-frame-shell {
+      position: relative;
+      height: 100%;
+      max-height: 100%;
+      max-width: 100%;
+      aspect-ratio: 9 / 16;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(254, 251, 246, 0.38);
+      box-shadow: 0 26px 70px rgba(18, 12, 6, 0.44);
+      background: #14100b;
+    }
+    #hero-driving-video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      background: #14100b;
+    }
+    .video-stage-hud {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(20, 17, 12, 0.72);
+      border: 1px solid rgba(254, 251, 246, 0.22);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #fefbf6;
+      font-family: var(--font-ui);
+      font-size: 10.5px;
+      letter-spacing: 0.03em;
+      pointer-events: auto;
+      z-index: 4;
+    }
+    .video-hud-beat {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+      opacity: 0.92;
+    }
+    .video-hud-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .video-hud-btn {
+      appearance: none;
+      border: 1px solid rgba(254, 251, 246, 0.30);
+      background: rgba(254, 251, 246, 0.10);
+      color: #fefbf6;
+      font-family: var(--font-ui);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .video-hud-btn:hover,
+    .video-hud-btn.active {
+      background: #e5b869;
+      color: #16120b;
+      border-color: #e5b869;
+    }
+    @media (max-width: 740px) and (orientation: portrait) {
+      .video-ambient-bg { display: none; }
+      .video-portal {
+        inset: 0;
+        padding: 0;
+      }
+      .video-frame-shell {
+        width: 100vw;
+        height: 100vh;
+        max-width: none;
+        max-height: none;
+        aspect-ratio: auto;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+      }
+      #hero-driving-video {
+        object-position: 50% 54%;
+      }
+      .video-stage-hud {
+        left: 12px;
+        right: auto;
+        max-width: calc(100vw - 24px);
+        bottom: max(10px, env(safe-area-inset-bottom));
+      }
+    }
 
     /* AMBIENT VIEWPORT STAGE FRAME (Pointer-Events-None Decorative Theme Architectural Framing) */
     .stage-frame {
@@ -818,6 +958,29 @@
 </head>
 <body>
   <canvas id="scene-canvas" aria-label="Interactive 3D Source of Coco tropical harvest scene"></canvas>
+  <div id="video-stage-layer" aria-hidden="true">
+    <div class="video-ambient-bg"></div>
+    <div class="video-portal" id="video-portal">
+      <div class="video-frame-shell">
+        <video
+          id="hero-driving-video"
+          src="assets/hero_driving_v4.mp4"
+          poster="assets/hero_poster_v4.jpg"
+          muted
+          playsinline
+          preload="auto"
+          aria-label="Source of Coco harvest to Ball jar ritual film"
+        ></video>
+        <div class="video-stage-hud" id="video-stage-hud">
+          <span class="video-hud-beat" id="video-hud-beat">Cycles OptiX Film · Grove to Glass</span>
+          <div class="video-hud-actions">
+            <button type="button" class="video-hud-btn" id="video-play15-btn">&#9654; Full 15s</button>
+            <button type="button" class="video-hud-btn" id="video-reels-btn">Reels Ad</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
   <div class="stage-frame" id="stage-frame" aria-hidden="true"></div>
 
   <!-- Riviera Couture Header & Atelier Crest -->
@@ -1075,8 +1238,12 @@
       <button class="drawer-link" data-drawer-tab="product">Raw Coconut Water</button>
       <button class="drawer-link" data-drawer-tab="about">Grove to Glass</button>
       <button class="drawer-link" data-drawer-tab="support">Private Concierge</button>
+      <a class="drawer-link" href="./studio/viewer/" style="text-decoration:none;">3D Blender Scene Viewer</a>
+      <a class="drawer-link" href="./studio/cartoons/" style="text-decoration:none;">10 Cartoon Styles</a>
+      <a class="drawer-link" href="./studio/" style="text-decoration:none;">Studio Hub &amp; Reels Ad</a>
     </div>
     <div class="drawer-footer">
+      <button class="drawer-action-btn" id="drawer-engine-toggle" style="margin-bottom:8px;">Stage: Cycles OptiX Film</button>
       <button class="drawer-action-btn" id="drawer-sound-toggle">Ambient Audio: On</button>
       <p class="drawer-note">Hand-cracked raw coconut water &middot; Miami private cold-chain in Ball&reg; glass.</p>
     </div>
@@ -1194,7 +1361,9 @@
     // =========================================================================
     const urlParams = new URLSearchParams(window.location.search);
     const isCaptureMode = urlParams.get('capture') === '1';
+    let videoStageMode = !isCaptureMode && urlParams.get('engine') !== 'webgl';
     if (isCaptureMode) document.body.classList.add('capture-mode');
+    if (videoStageMode) document.body.classList.add('video-stage-mode');
 
     const canvas = document.getElementById('scene-canvas');
     const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
@@ -4016,7 +4185,7 @@
         return enabled;
       }
 
-      return { playWoodDrop, playHuskTwist, playPlugPopAndBounce, playLidClink, updatePour, setEnabled, isEnabled: () => enabled };
+      return { unlock, playWoodDrop, playHuskTwist, playPlugPopAndBounce, playLidClink, updatePour, setEnabled, isEnabled: () => enabled };
     })();
 
     // =========================================================================
@@ -4116,6 +4285,112 @@
       scheduleLayoutSync();
     }
 
+    const heroVideo = document.getElementById('hero-driving-video');
+    const videoHudBeat = document.getElementById('video-hud-beat');
+    const videoPlay15Btn = document.getElementById('video-play15-btn');
+    const videoReelsBtn = document.getElementById('video-reels-btn');
+    const HERO_VIDEO_SRC = 'assets/hero_driving_v4.mp4';
+    const REELS_VIDEO_SRC = 'studio/previews/source_of_coco_v4_reels_ad_15s_1080p.mp4';
+    const VIDEO_STEP_TIMES = [0.00, 4.73, 7.87, 10.07, 14.95];
+    const VIDEO_BEAT_LABELS = [
+      'Cycles OptiX Film · Grove to Glass',
+      'Beat 1 · Palm Drop & Cork Extracted',
+      'Beat 2 · Drained Into 304 Steel',
+      'Beat 3 · Tasting Check Pour',
+      'Beat 4 · Ball® Jar Sealed Shut',
+    ];
+    let videoTargetTime = 0.0;
+    let videoPrevTime = 0.0;
+    let videoModeKind = 'step';
+    let cc0Started = false;
+    let ensureExternalCC0Loaded = () => Promise.resolve();
+
+    function updateVideoHudUi() {
+      if (videoPlay15Btn) videoPlay15Btn.classList.toggle('active', videoModeKind === 'full15');
+      if (videoReelsBtn) videoReelsBtn.classList.toggle('active', videoModeKind === 'reels');
+      if (videoHudBeat) {
+        if (videoModeKind === 'full15') videoHudBeat.textContent = 'Full 15s Continuous Ritual · OptiX';
+        else if (videoModeKind === 'reels') videoHudBeat.textContent = '15s Multi-Angle Reels Ad · OptiX';
+        else videoHudBeat.textContent = VIDEO_BEAT_LABELS[currentStep] || VIDEO_BEAT_LABELS[0];
+      }
+    }
+
+    function ensureVideoSource(src, loopIt) {
+      if (!heroVideo) return;
+      heroVideo.loop = !!loopIt;
+      if (heroVideo.getAttribute('src') !== src) {
+        heroVideo.setAttribute('src', src);
+        heroVideo.load();
+      }
+    }
+
+    function driveVideoToStep(stepIdx) {
+      if (!heroVideo) return;
+      videoModeKind = 'step';
+      ensureVideoSource(HERO_VIDEO_SRC, false);
+      videoTargetTime = VIDEO_STEP_TIMES[stepIdx] ?? 0.0;
+      updateVideoHudUi();
+      const applySeekOrPlay = () => {
+        if (stepIdx === 0) {
+          heroVideo.pause();
+          try { heroVideo.currentTime = 0.0; } catch (_) {}
+          videoPrevTime = 0.0;
+          return;
+        }
+        const cur = heroVideo.currentTime || 0;
+        if (videoTargetTime > cur + 0.06) {
+          heroVideo.playbackRate = 1.0;
+          heroVideo.play().catch(() => {});
+        } else if (cur > videoTargetTime + 0.06) {
+          heroVideo.pause();
+          try { heroVideo.currentTime = videoTargetTime; } catch (_) {}
+          videoPrevTime = videoTargetTime;
+        } else {
+          heroVideo.pause();
+        }
+      };
+      if (heroVideo.readyState >= 1) applySeekOrPlay();
+      else heroVideo.addEventListener('loadedmetadata', applySeekOrPlay, { once: true });
+    }
+
+    videoPlay15Btn?.addEventListener('click', () => {
+      if (!heroVideo) return;
+      foley.unlock();
+      if (videoModeKind === 'full15') {
+        driveVideoToStep(currentStep);
+        return;
+      }
+      videoModeKind = 'full15';
+      ensureVideoSource(HERO_VIDEO_SRC, true);
+      updateVideoHudUi();
+      const startFull = () => {
+        try { heroVideo.currentTime = 0.0; } catch (_) {}
+        heroVideo.playbackRate = 1.0;
+        heroVideo.play().catch(() => {});
+      };
+      if (heroVideo.readyState >= 1) startFull();
+      else heroVideo.addEventListener('loadedmetadata', startFull, { once: true });
+    });
+
+    videoReelsBtn?.addEventListener('click', () => {
+      if (!heroVideo) return;
+      foley.unlock();
+      if (videoModeKind === 'reels') {
+        driveVideoToStep(currentStep);
+        return;
+      }
+      videoModeKind = 'reels';
+      ensureVideoSource(REELS_VIDEO_SRC, true);
+      updateVideoHudUi();
+      const startReels = () => {
+        try { heroVideo.currentTime = 0.0; } catch (_) {}
+        heroVideo.playbackRate = 1.0;
+        heroVideo.play().catch(() => {});
+      };
+      if (heroVideo.readyState >= 1) startReels();
+      else heroVideo.addEventListener('loadedmetadata', startReels, { once: true });
+    });
+
     function goToOrderStep(stepIdx) {
       const s = clamp(stepIdx, 0, 4);
       currentStep = s;
@@ -4135,17 +4410,24 @@
         animP = 0.032;
         prevAnimP = animP;
       }
+      if (videoStageMode) driveVideoToStep(s);
     }
 
     document.querySelectorAll('.buy-sticker').forEach((b) => b.addEventListener('click', () => {
+      foley.unlock();
       orderState.plan = b.dataset.plan || 'Single Half-Gallon (64 oz)';
       orderState.unitPrice = parseFloat(b.dataset.price || '99.99');
       orderState.isSub = b.dataset.sub === '1';
       orderState.qty = 1;
       animP = 0; prevAnimP = 0;
+      if (heroVideo && videoStageMode) {
+        try { heroVideo.currentTime = 0.0; } catch (_) {}
+        videoPrevTime = 0.0;
+      }
       goToOrderStep(1);
     }));
     document.querySelectorAll('[data-go-step]').forEach((b) => b.addEventListener('click', () => {
+      foley.unlock();
       goToOrderStep(parseInt(b.dataset.goStep, 10));
     }));
     document.getElementById('qty-minus')?.addEventListener('click', () => { orderState.qty = Math.max(1, orderState.qty - 1); syncOrderSummary(); });
@@ -4212,6 +4494,25 @@
       setDrawer(false);
       switchTab(b.dataset.drawerTab);
     }));
+    const drawerEngineBtn = document.getElementById('drawer-engine-toggle');
+    drawerEngineBtn?.addEventListener('click', () => {
+      videoStageMode = !videoStageMode;
+      document.body.classList.toggle('video-stage-mode', videoStageMode);
+      drawerEngineBtn.textContent = videoStageMode ? 'Stage: Cycles OptiX Film' : 'Stage: Interactive 3D WebGL2';
+      if (videoStageMode) {
+        driveVideoToStep(currentStep);
+      } else {
+        if (heroVideo && !heroVideo.paused) heroVideo.pause();
+        ensureExternalCC0Loaded();
+        syncLayoutRects();
+        resize();
+        targetP = STAGES[currentStep].targetP;
+        animP = targetP;
+        prevAnimP = animP;
+        snapCameraNext = true;
+      }
+      setDrawer(false);
+    });
     const drawerSoundBtn = document.getElementById('drawer-sound-toggle');
     drawerSoundBtn?.addEventListener('click', () => {
       const on = foley.setEnabled(!foley.isEnabled());
@@ -5590,6 +5891,27 @@
       prevNow = now;
       const time = (now - startTime) / 1000;
 
+      if (videoStageMode) {
+        if (heroVideo && videoModeKind === 'step') {
+          const cur = heroVideo.currentTime || 0;
+          if (!heroVideo.paused && cur >= videoTargetTime - 0.025) {
+            heroVideo.pause();
+            if (Math.abs(cur - videoTargetTime) > 0.04 && heroVideo.readyState >= 1) {
+              try { heroVideo.currentTime = videoTargetTime; } catch (_) {}
+            }
+          }
+          if (cur > videoPrevTime) {
+            if (videoPrevTime < 0.80 && cur >= 0.80) foley.playWoodDrop();
+            if (videoPrevTime < 1.95 && cur >= 1.95) foley.playWoodDrop();
+            if (videoPrevTime < 2.90 && cur >= 2.90) foley.playHuskTwist();
+            if (videoPrevTime < 3.55 && cur >= 3.55) foley.playPlugPopAndBounce();
+            if (videoPrevTime < 14.55 && cur >= 14.55) foley.playLidClink();
+          }
+          videoPrevTime = heroVideo.currentTime || cur;
+        }
+        return;
+      }
+
       if (fastGPU && renderCount >= 2 && rawMs > 0 && rawMs < 500) {
         emaFrameMs = emaFrameMs * 0.72 + rawMs * 0.28;
         if (emaFrameMs > 36.0 && perfMult > 0.65) {
@@ -5630,7 +5952,14 @@
     syncOrderSummary();
     syncLayoutRects();
 
-    const cc0LoadPromise = loadExternalCC0Assets();
+    ensureExternalCC0Loaded = () => {
+      if (!cc0Started) {
+        cc0Started = true;
+        return loadExternalCC0Assets();
+      }
+      return Promise.resolve();
+    };
+    const cc0LoadPromise = (!videoStageMode || isCaptureMode) ? ensureExternalCC0Loaded() : Promise.resolve();
 
     if (isCaptureMode) {
       // Deterministic headless cinema API for rendering clean 15s MP4s with zero menus/UI
