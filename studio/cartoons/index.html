@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Source of Coco — 10 Cartoon Styles (Nano Banana 3)</title>
+  <style>
+    :root {
+      --bg: #12100d;
+      --card: #1d1914;
+      --border: rgba(246, 238, 222, 0.14);
+      --ink: #f6eede;
+      --muted: #b8ae9c;
+      --gold: #e5b869;
+      --green: #9ec854;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #1f1a13, var(--bg) 60%);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+    a { color: inherit; text-decoration: none; }
+    .wrap { max-width: 1240px; margin: 0 auto; padding: 20px 18px 48px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 20px;
+    }
+    .brand h1 { margin: 0; font-size: 20px; font-weight: 650; }
+    .brand p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+    .nav { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      padding: 8px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 550;
+      border: 1px solid var(--border); background: var(--card); color: var(--ink); cursor: pointer;
+    }
+    .btn:hover { border-color: var(--gold); }
+    .btn.primary { background: var(--gold); color: #16120b; border-color: var(--gold); }
+    .hero-grid {
+      display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 18px; align-items: start;
+      margin-bottom: 26px;
+    }
+    @media (max-width: 880px) { .hero-grid { grid-template-columns: 1fr; } }
+    .stage-card, .side-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+    }
+    .stage-box {
+      position: relative; width: 100%; height: 64vh; min-height: 360px; max-height: 700px;
+      background: #0c0b09; border-radius: 10px; overflow: hidden; display: flex;
+      align-items: center; justify-content: center; border: 1px solid var(--border);
+    }
+    .stage-box img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+    .stage-badge {
+      position: absolute; top: 12px; left: 12px; padding: 5px 10px; border-radius: 999px;
+      background: rgba(18, 16, 13, 0.86); border: 1px solid var(--border); font-size: 12px; color: var(--gold);
+    }
+    .stage-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-top: 12px; font-size: 13px; color: var(--muted);
+    }
+    .style-list { display: flex; flex-direction: column; gap: 7px; }
+    .style-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.02); cursor: pointer; text-align: left; color: var(--ink);
+    }
+    .style-item:hover { border-color: rgba(229, 184, 105, 0.5); }
+    .style-item.active { border-color: var(--gold); background: rgba(229, 184, 105, 0.12); }
+    .style-item strong { display: block; font-size: 13px; }
+    .style-item span { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .thumbs-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 14px;
+    }
+    .thumb {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      overflow: hidden; cursor: pointer; transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .thumb:hover { transform: translateY(-2px); border-color: var(--gold); }
+    .thumb img { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; display: block; }
+    .thumb-cap { padding: 9px 11px; font-size: 12px; }
+    .thumb-cap strong { display: block; color: var(--gold); }
+    .thumb-cap span { color: var(--muted); font-size: 11.5px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <h1>Source of Coco &mdash; 10 Cartoon Styles (Nano Banana 3)</h1>
+        <p>Transformed from Cycles OptiX Frame 1 &middot; Hold &ldquo;Compare Original&rdquo; or click any style below</p>
+      </div>
+      <nav class="nav">
+        <a class="btn" href="../">&larr; Studio Hub</a>
+        <a class="btn" href="../viewer/">3D Blender Scene Viewer</a>
+        <a class="btn primary" href="nano_banana_10_cartoon_grid.png" download>Download 5&times;2 Grid PNG</a>
+      </nav>
+    </header>
+
+    <section class="hero-grid">
+      <div class="stage-card">
+        <div class="stage-box" id="stageBox">
+          <img id="mainImg" src="cartoon_01_ghibli_watercolor.jpg" alt="Cartoon Style Preview" />
+          <div class="stage-badge" id="stageBadge">01 &middot; Studio Ghibli Watercolor</div>
+        </div>
+        <div class="stage-bar">
+          <span id="stageDesc">Hand-painted anime watercolor wash, soft ink contours &amp; warm gouache wood/foliage.</span>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button type="button" class="btn" id="compareBtn">Hold: Original Cycles</button>
+            <a class="btn primary" id="dlBtn" href="cartoon_01_ghibli_watercolor.jpg" download>Download JPG</a>
+          </div>
+        </div>
+      </div>
+
+      <aside class="side-card">
+        <div style="font-size:12px;font-weight:650;letter-spacing:0.05em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;">
+          Select Cartoon Style (01&ndash;10)
+        </div>
+        <div class="style-list" id="styleList"></div>
+      </aside>
+    </section>
+
+    <h2 style="font-size:16px;margin:0 0 12px;">All 10 Full-Resolution 9:16 Styles</h2>
+    <section class="thumbs-grid" id="thumbsGrid"></section>
+  </div>
+
+  <script>
+    (function () {
+      const ORIG = "../previews/v4_optix_cam01.png";
+      const STYLES = [
+        { id: "01", title: "Studio Ghibli Watercolor", sub: "Gouache & soft ink lines", file: "cartoon_01_ghibli_watercolor.jpg", desc: "Hand-painted anime watercolor wash, soft ink contours & warm gouache wood/foliage." },
+        { id: "02", title: "Pixar / Disney Stylized 3D", sub: "Sculpted 3D feature look", file: "cartoon_02_pixar_stylized_3d.jpg", desc: "Chunky stylized 3D feature-animation proportions, warm subsurface glow & dreamy clouds." },
+        { id: "03", title: "Spider-Verse Comic Pop", sub: "Ben-Day halftones & ink", file: "cartoon_03_spiderverse_comic.jpg", desc: "Dynamic comic ink linework, Ben-Day halftone dots & vibrant pop-art sunrise contrast." },
+        { id: "04", title: "1930s Rubber-Hose Cel", sub: "Fleischer / Cuphead retro", file: "cartoon_04_1930s_rubberhose.jpg", desc: "Fleischer / Cuphead hand-inked nib lines, retro muted watercolor wash & celluloid grain." },
+        { id: "05", title: "French-Belgian Ligne Claire", sub: "Hergé / Moebius precision", file: "cartoon_05_ligne_claire_bande.jpg", desc: "Uniform crisp black ink contours & luminous flat-cel Mediterranean coastal pastels." },
+        { id: "06", title: "1990s Golden-Age Cel Anime", sub: "Retro OVA cel & glints", file: "cartoon_06_90s_cel_anime.jpg", desc: "Hard two-tone anime shadow bands & sparkling white specular glints on steel and glass." },
+        { id: "07", title: "Stop-Motion Claymation", sub: "Aardman / Laika miniature", file: "cartoon_07_stopmotion_claymation.jpg", desc: "Handmade sculpted plasticine pitcher, coconuts & miniature diorama beach." },
+        { id: "08", title: "1950s Mid-Century UPA", sub: "Mary Blair graphic blocks", file: "cartoon_08_midcentury_upa_flat.jpg", desc: "Bold flat geometric gouache shapes, screenprint texture & retro Miami palette." },
+        { id: "09", title: "Fortiche Arcane 2.5D", sub: "Chiseled oil-paint cinema", file: "cartoon_09_arcane_painterly.jpg", desc: "Visible chiseled oil-paint brushstrokes, angular planes & teal-amber rim lighting." },
+        { id: "10", title: "Whimsical 2D Storybook Toon", sub: "Cozy pastel sparkles", file: "cartoon_10_sunday_storybook_toon.jpg", desc: "Cozy modern 2D animation with soft colored outlines, pastel gradients & morning sparkles." }
+      ];
+
+      const mainImg = document.getElementById("mainImg");
+      const stageBadge = document.getElementById("stageBadge");
+      const stageDesc = document.getElementById("stageDesc");
+      const dlBtn = document.getElementById("dlBtn");
+      const compareBtn = document.getElementById("compareBtn");
+      const styleList = document.getElementById("styleList");
+      const thumbsGrid = document.getElementById("thumbsGrid");
+      let active = 0;
+      let showingOrig = false;
+
+      function render() {
+        const s = STYLES[active];
+        if (showingOrig) {
+          mainImg.src = ORIG;
+          stageBadge.textContent = "Original Cycles OptiX Frame 1 (Reference)";
+        } else {
+          mainImg.src = s.file;
+          stageBadge.textContent = `${s.id} · ${s.title}`;
+        }
+        stageDesc.textContent = s.desc;
+        dlBtn.href = s.file;
+        dlBtn.download = s.file;
+        Array.from(styleList.children).forEach((el, i) => el.classList.toggle("active", i === active));
+      }
+
+      STYLES.forEach((s, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "style-item" + (idx === 0 ? " active" : "");
+        btn.innerHTML = `<div><strong>${s.id} · ${s.title}</strong><span>${s.sub}</span></div>`;
+        btn.addEventListener("click", () => { active = idx; showingOrig = false; render(); });
+        styleList.appendChild(btn);
+
+        const card = document.createElement("div");
+        card.className = "thumb";
+        card.innerHTML = `<img src="${s.file}" alt="${s.title}" loading="lazy" /><div class="thumb-cap"><strong>${s.id} · ${s.title}</strong><span>${s.sub}</span></div>`;
+        card.addEventListener("click", () => {
+          active = idx; showingOrig = false; render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+        thumbsGrid.appendChild(card);
+      });
+
+      const onOrig = () => { showingOrig = true; render(); };
+      const offOrig = () => { if (showingOrig) { showingOrig = false; render(); } };
+      compareBtn.addEventListener("mousedown", onOrig);
+      compareBtn.addEventListener("touchstart", (e) => { e.preventDefault(); onOrig(); }, { passive: false });
+      window.addEventListener("mouseup", offOrig);
+      window.addEventListener("touchend", offOrig);
+      render();
+    })();
+  </script>
+</body>
+</html>
