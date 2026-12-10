@@ -133,23 +133,25 @@
       inset: 0;
       background: linear-gradient(120deg, rgba(22, 18, 13, 0.28) 0%, rgba(22, 18, 13, 0.14) 55%, rgba(22, 18, 13, 0.34) 100%);
     }
+    .offer-grid { display: block; }
     .video-portal {
       position: absolute;
-      top: calc(var(--header-h) + 48px);
-      bottom: max(20px, env(safe-area-inset-bottom));
-      left: clamp(18px, 4vw, 56px);
-      right: calc(clamp(266px, 30vw, 336px) + clamp(24px, 5vw, 72px));
+      top: var(--desk-portal-top, calc(var(--header-h) + 46px));
+      bottom: var(--desk-portal-bottom, max(20px, env(safe-area-inset-bottom)));
+      left: var(--desk-portal-left, clamp(18px, 4vw, 56px));
+      right: var(--desk-portal-right, calc(clamp(304px, 31vw, 356px) + clamp(36px, 5vw, 72px)));
       display: flex;
       align-items: center;
-      justify-content: center;
+      justify-content: flex-end;
+      container-type: size;
       pointer-events: none;
     }
     .video-frame-shell {
       position: relative;
-      height: 100%;
-      max-height: 100%;
+      width: min(100cqw, calc(100cqh * 5 / 6));
+      height: min(100cqh, calc(100cqw * 6 / 5));
       max-width: 100%;
-      aspect-ratio: 9 / 16;
+      max-height: 100%;
       border-radius: 16px;
       overflow: hidden;
       border: 1px solid rgba(254, 251, 246, 0.38);
@@ -161,6 +163,7 @@
       height: 100%;
       display: block;
       object-fit: cover;
+      object-position: 50% 56%;
       background: #14100b;
     }
     .video-stage-hud {
@@ -216,32 +219,6 @@
       background: #e5b869;
       color: #16120b;
       border-color: #e5b869;
-    }
-    @media (max-width: 740px) and (orientation: portrait) {
-      .video-ambient-bg { display: none; }
-      .video-portal {
-        inset: 0;
-        padding: 0;
-      }
-      .video-frame-shell {
-        width: 100vw;
-        height: 100vh;
-        max-width: none;
-        max-height: none;
-        aspect-ratio: auto;
-        border: none;
-        border-radius: 0;
-        box-shadow: none;
-      }
-      #hero-driving-video {
-        object-position: 50% 54%;
-      }
-      .video-stage-hud {
-        left: 12px;
-        right: auto;
-        max-width: calc(100vw - 24px);
-        bottom: max(10px, env(safe-area-inset-bottom));
-      }
     }
 
     /* AMBIENT VIEWPORT STAGE FRAME (Pointer-Events-None Decorative Theme Architectural Framing) */
@@ -954,6 +931,136 @@
       .buy-sticker { width: 66px; height: 33px; font-size: 13px; }
       .offer-price .currency, .offer-price .dollars { font-size: 25px; }
     }
+
+    /* =====================================================================
+       DRIVING VIDEO STAGE MODE: BALANCED DESKTOP PORTAL & MOBILE BOTTOM DOCK
+       ===================================================================== */
+    body.video-stage-mode .responsive-stage-shell {
+      top: calc(var(--header-h) + 42px);
+      bottom: max(18px, env(safe-area-inset-bottom));
+      max-width: 1120px;
+      padding: clamp(4px, 1vh, 12px) clamp(16px, 2.8vw, 32px);
+      grid-template-columns: minmax(0, 1fr) clamp(304px, 31vw, 356px);
+      gap: clamp(20px, 3vw, 40px);
+    }
+
+    @media (max-height: 660px) and (min-width: 741px) {
+      body.video-stage-mode .responsive-stage-shell {
+        top: calc(var(--header-h) + 28px);
+        grid-template-columns: minmax(0, 1fr) clamp(268px, 32vw, 316px);
+        gap: clamp(16px, 2.4vw, 28px);
+      }
+    }
+
+    @media (max-width: 740px) and (orientation: portrait) {
+      body.video-stage-mode { --header-h: 56px; }
+      body.video-stage-mode .brand-crest { width: 64px; height: 64px; transform: translateY(8%); }
+      body.video-stage-mode .brand-word { font-size: 25px; }
+      body.video-stage-mode .stage-frame { display: none; }
+
+      body.video-stage-mode .responsive-stage-shell {
+        top: var(--header-h);
+        bottom: 0;
+        max-width: none;
+        padding: 0 10px max(8px, env(safe-area-inset-bottom));
+        grid-template-columns: 1fr;
+        grid-template-rows: minmax(0, 1fr) auto;
+        gap: 0;
+        align-items: stretch;
+      }
+      body.video-stage-mode .stage-open-cell {
+        grid-column: 1;
+        grid-row: 1;
+      }
+      body.video-stage-mode .hero-overlay,
+      body.video-stage-mode.in-workflow .hero-overlay {
+        grid-column: 1;
+        grid-row: 2;
+        justify-self: stretch;
+        align-self: end;
+        width: 100%;
+        max-width: 440px;
+        margin: 0 auto;
+        gap: 5px;
+      }
+      body.video-stage-mode .video-portal {
+        top: var(--header-h);
+        bottom: var(--mobile-menu-h, 224px);
+        left: 0;
+        right: 0;
+        justify-content: center;
+      }
+      body.video-stage-mode .video-frame-shell {
+        width: 100%;
+        height: 100%;
+        max-width: none;
+        max-height: none;
+        border: none;
+        border-bottom: 1px solid rgba(254, 251, 246, 0.22);
+        border-radius: 0;
+        box-shadow: 0 8px 24px rgba(12, 9, 5, 0.35);
+      }
+      body.video-stage-mode #hero-driving-video {
+        object-position: 50% 56%;
+      }
+      body.video-stage-mode .video-stage-hud {
+        left: 10px;
+        right: 10px;
+        bottom: 8px;
+        padding: 5px 9px;
+        font-size: 10px;
+      }
+
+      body.video-stage-mode .tab-pill-bar { padding: 3px; }
+      body.video-stage-mode .tab-btn { padding: 4px 6px; font-size: 10.5px; }
+      body.video-stage-mode .parchment-card,
+      body.video-stage-mode.in-workflow .parchment-card { padding: 8px 10px; }
+      body.video-stage-mode .offer-eyebrow { font-size: 8.5px; margin-bottom: 6px; padding-bottom: 5px; }
+      body.video-stage-mode .offer-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        align-items: stretch;
+      }
+      body.video-stage-mode .offer-block + .offer-block {
+        margin-top: 0;
+        padding-left: 10px;
+        border-left: 1px solid var(--divider-color);
+      }
+      body.video-stage-mode .offer-title { font-size: 15px; line-height: 1.1; }
+      body.video-stage-mode .offer-row { gap: 6px; }
+      body.video-stage-mode .buy-sticker { width: 52px; height: 28px; font-size: 11.5px; }
+      body.video-stage-mode .offer-price .currency,
+      body.video-stage-mode .offer-price .dollars { font-size: 21px; }
+      body.video-stage-mode .offer-price .cents { font-size: 10.5px; margin-top: 2px; }
+      body.video-stage-mode .offer-meta { font-size: 8.8px; line-height: 1.25; margin-top: 4px; }
+      body.video-stage-mode .offer-trust-strip { margin-top: 6px; padding-top: 5px; font-size: 8px; }
+      body.video-stage-mode .wf-pills-4 { grid-template-columns: repeat(4, 1fr); gap: 4px; }
+      body.video-stage-mode .wf-pill { font-size: 8.5px; padding: 4px 2px; }
+    }
+
+    @media (max-width: 740px) and (orientation: portrait) and (max-height: 700px) {
+      body.video-stage-mode { --header-h: 50px; }
+      body.video-stage-mode .brand-crest { width: 56px; height: 56px; transform: translateY(6%); }
+      body.video-stage-mode .brand-word { font-size: 23px; }
+      body.video-stage-mode .parchment-card,
+      body.video-stage-mode.in-workflow .parchment-card { padding: 7px 9px; }
+      body.video-stage-mode .offer-eyebrow { margin-bottom: 5px; padding-bottom: 4px; }
+      body.video-stage-mode .offer-title { font-size: 14px; }
+      body.video-stage-mode .buy-sticker { width: 48px; height: 26px; font-size: 11px; }
+      body.video-stage-mode .offer-price .currency,
+      body.video-stage-mode .offer-price .dollars { font-size: 19px; }
+      body.video-stage-mode .offer-trust-strip { margin-top: 5px; padding-top: 4px; }
+      body.video-stage-mode.in-workflow .wf-heading { font-size: 14px; }
+      body.video-stage-mode.in-workflow .wf-row { padding: 3px 6px; margin-bottom: 3px; }
+      body.video-stage-mode.in-workflow .wf-field { margin-bottom: 2px; }
+      body.video-stage-mode.in-workflow .wf-field input { padding: 3px 6px; font-size: 10px; }
+      body.video-stage-mode.in-workflow .wf-day-pills,
+      body.video-stage-mode.in-workflow .wf-pills-3,
+      body.video-stage-mode.in-workflow .wf-pills-4,
+      body.video-stage-mode.in-workflow .wf-bumps-grid { margin-bottom: 3px; gap: 3px; }
+      body.video-stage-mode.in-workflow .wf-actions { margin-top: 3px; }
+    }
   </style>
 </head>
 <body>
@@ -1029,25 +1136,27 @@
           <!-- WORKFLOW STEP 0: QUIET-LUXURY ALLOCATION ARCHITECTURE -->
           <div class="wf-step active" id="wf-step-0">
             <p class="offer-eyebrow">Miami Private Cold-Chain &middot; 64 oz Raw Harvest</p>
-            <div class="offer-block">
-              <div class="offer-head-row">
-                <h2 class="offer-title" style="margin:0;">Single Half-Gallon</h2>
+            <div class="offer-grid">
+              <div class="offer-block">
+                <div class="offer-head-row">
+                  <h2 class="offer-title" style="margin:0;">Single Half-Gallon</h2>
+                </div>
+                <div class="offer-row">
+                  <button class="buy-sticker" data-plan="Single Half-Gallon (64 oz)" data-price="99.99" data-sub="0"><span>BUY</span></button>
+                  <div class="offer-price"><span class="currency">$</span><span class="dollars">99</span><sup class="cents">.99</sup></div>
+                </div>
+                <p class="offer-meta">2 &times; 32 oz Ball&reg; glass &middot; Hand-cracked to order &middot; Complimentary Miami courier</p>
               </div>
-              <div class="offer-row">
-                <button class="buy-sticker" data-plan="Single Half-Gallon (64 oz)" data-price="99.99" data-sub="0"><span>BUY</span></button>
-                <div class="offer-price"><span class="currency">$</span><span class="dollars">99</span><sup class="cents">.99</sup></div>
+              <div class="offer-block">
+                <div class="offer-head-row">
+                  <h2 class="offer-title" style="margin:0;">Weekly Allocation</h2>
+                </div>
+                <div class="offer-row">
+                  <button class="buy-sticker" data-plan="Weekly Allocation (4 × 64 oz)" data-price="299.99" data-sub="1"><span>BUY</span></button>
+                  <div class="offer-price"><span class="currency">$</span><span class="dollars">299</span><sup class="cents">.99</sup></div>
+                </div>
+                <p class="offer-meta">4 weekly half-gallons &middot; Priority 6&ndash;9 AM courier &middot; Glass exchange</p>
               </div>
-              <p class="offer-meta">2 &times; 32 oz Ball&reg; glass &middot; Hand-cracked to order &middot; Complimentary Miami courier</p>
-            </div>
-            <div class="offer-block">
-              <div class="offer-head-row">
-                <h2 class="offer-title" style="margin:0;">Weekly Allocation</h2>
-              </div>
-              <div class="offer-row">
-                <button class="buy-sticker" data-plan="Weekly Allocation (4 × 64 oz)" data-price="299.99" data-sub="1"><span>BUY</span></button>
-                <div class="offer-price"><span class="currency">$</span><span class="dollars">299</span><sup class="cents">.99</sup></div>
-              </div>
-              <p class="offer-meta">4 weekly half-gallons &middot; Priority 6&ndash;9 AM courier &middot; Glass exchange</p>
             </div>
             <div class="offer-trust-strip">Glass Only &middot; Never Heated or HPP &middot; Chilled 36&deg;F</div>
           </div>
@@ -4501,6 +4610,7 @@
       drawerEngineBtn.textContent = videoStageMode ? 'Stage: Cycles OptiX Film' : 'Stage: Interactive 3D WebGL2';
       if (videoStageMode) {
         driveVideoToStep(currentStep);
+        scheduleLayoutSync();
       } else {
         if (heroVideo && !heroVideo.paused) heroVideo.pause();
         ensureExternalCC0Loaded();
@@ -4578,6 +4688,29 @@
         const cx = (ref.left + ref.right) * 0.5;
         const cy = (ref.top + ref.bottom) * 0.5;
         layoutRects.ghostSquare = { left: cx - side * 0.5, right: cx + side * 0.5, top: cy - side * 0.5, bottom: cy + side * 0.5, width: side, height: side };
+      }
+
+      if (videoStageMode && !isCaptureMode) {
+        const rootStyle = document.documentElement.style;
+        const crestRect = document.getElementById('brand-crest')?.getBoundingClientRect();
+        const safeTop = Math.max(layoutRects.headerBottom + 6, (crestRect?.bottom || layoutRects.headerBottom) + 8);
+        if (w <= 740 && h > w) {
+          const menuOccupied = ov && ov.height > 40 ? Math.ceil(h - ov.top + 6) : 224;
+          const clampedMenu = Math.max(150, Math.min(Math.round(h * 0.46), menuOccupied));
+          rootStyle.setProperty('--mobile-menu-h', `${clampedMenu}px`);
+          rootStyle.removeProperty('--desk-portal-left');
+          rootStyle.removeProperty('--desk-portal-right');
+          rootStyle.removeProperty('--desk-portal-top');
+          rootStyle.removeProperty('--desk-portal-bottom');
+        } else {
+          rootStyle.removeProperty('--mobile-menu-h');
+          if (oc && oc.width > 120 && oc.height > 120) {
+            rootStyle.setProperty('--desk-portal-left', `${Math.floor(oc.left)}px`);
+            rootStyle.setProperty('--desk-portal-right', `${Math.floor(w - oc.right)}px`);
+            rootStyle.setProperty('--desk-portal-top', `${Math.max(safeTop, Math.floor(oc.top))}px`);
+            rootStyle.setProperty('--desk-portal-bottom', `${Math.max(16, Math.floor(h - oc.bottom))}px`);
+          }
+        }
       }
     }
 
