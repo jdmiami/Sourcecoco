@@ -1358,75 +1358,189 @@ def make_hy3d_coconut_material(
         nt.links.new(r2.outputs["Value"], rad.inputs[0])
 
         crown_noise = nt.nodes.new("ShaderNodeTexNoise")
-        crown_noise.inputs["Scale"].default_value = 72.0
-        crown_noise.inputs["Detail"].default_value = 8.0
-        crown_noise.inputs["Roughness"].default_value = 0.72
+        crown_noise.inputs["Scale"].default_value = 140.0
+        crown_noise.inputs["Detail"].default_value = 10.0
+        crown_noise.inputs["Roughness"].default_value = 0.78
         nt.links.new(tc.outputs["Object"], crown_noise.inputs["Vector"])
+
+        skin_noise = nt.nodes.new("ShaderNodeTexNoise")
+        skin_noise.inputs["Scale"].default_value = 28.0
+        skin_noise.inputs["Detail"].default_value = 6.0
+        skin_noise.inputs["Roughness"].default_value = 0.65
+        nt.links.new(tc.outputs["Object"], skin_noise.inputs["Vector"])
+
+        speck_noise = nt.nodes.new("ShaderNodeTexNoise")
+        speck_noise.inputs["Scale"].default_value = 190.0
+        speck_noise.inputs["Detail"].default_value = 8.0
+        speck_noise.inputs["Roughness"].default_value = 0.72
+        nt.links.new(tc.outputs["Object"], speck_noise.inputs["Vector"])
 
         n_off = nt.nodes.new("ShaderNodeMath")
         n_off.operation = "MULTIPLY_ADD"
-        n_off.inputs[1].default_value = 0.0055
+        n_off.inputs[1].default_value = 0.0042
         nt.links.new(crown_noise.outputs["Fac"], n_off.inputs[0])
         nt.links.new(rad.outputs["Value"], n_off.inputs[2])
 
-        z_gate = nt.nodes.new("ShaderNodeMapRange")
-        z_gate.clamp = True
-        z_gate.inputs["From Min"].default_value = 0.125
-        z_gate.inputs["From Max"].default_value = 0.133
-        nt.links.new(sep.outputs["Z"], z_gate.inputs["Value"])
+        # 1. Clean procedural fresh green shoulder (erases 100% of baked brown calyx decals z>=0.110, r<=0.052)
+        z_erase = nt.nodes.new("ShaderNodeMapRange")
+        z_erase.clamp = True
+        z_erase.inputs["From Min"].default_value = 0.110
+        z_erase.inputs["From Max"].default_value = 0.124
+        nt.links.new(sep.outputs["Z"], z_erase.inputs["Value"])
 
-        white_rad = nt.nodes.new("ShaderNodeMapRange")
-        white_rad.clamp = True
-        white_rad.inputs["From Min"].default_value = 0.0235
-        white_rad.inputs["From Max"].default_value = 0.0175
-        nt.links.new(n_off.outputs["Value"], white_rad.inputs["Value"])
+        r_erase = nt.nodes.new("ShaderNodeMapRange")
+        r_erase.clamp = True
+        r_erase.inputs["From Min"].default_value = 0.052
+        r_erase.inputs["From Max"].default_value = 0.036
+        nt.links.new(n_off.outputs["Value"], r_erase.inputs["Value"])
 
-        white_mask = nt.nodes.new("ShaderNodeMath")
-        white_mask.operation = "MULTIPLY"
-        nt.links.new(white_rad.outputs["Result"], white_mask.inputs[0])
-        nt.links.new(z_gate.outputs["Result"], white_mask.inputs[1])
+        calyx_erase_mask = nt.nodes.new("ShaderNodeMath")
+        calyx_erase_mask.operation = "MULTIPLY"
+        nt.links.new(r_erase.outputs["Result"], calyx_erase_mask.inputs[0])
+        nt.links.new(z_erase.outputs["Result"], calyx_erase_mask.inputs[1])
+
+        green_ramp = nt.nodes.new("ShaderNodeValToRGB")
+        green_ramp.color_ramp.elements[0].position = 0.25
+        green_ramp.color_ramp.elements[0].color = (0.115, 0.255, 0.028, 1.0)
+        green_ramp.color_ramp.elements[1].position = 0.78
+        green_ramp.color_ramp.elements[1].color = (0.175, 0.345, 0.045, 1.0)
+        nt.links.new(skin_noise.outputs["Fac"], green_ramp.inputs["Fac"])
+
+        speck_ramp = nt.nodes.new("ShaderNodeValToRGB")
+        speck_ramp.color_ramp.elements[0].position = 0.72
+        speck_ramp.color_ramp.elements[0].color = (1.0, 1.0, 1.0, 1.0)
+        speck_ramp.color_ramp.elements[1].position = 0.86
+        speck_ramp.color_ramp.elements[1].color = (0.48, 0.42, 0.24, 1.0)
+        nt.links.new(speck_noise.outputs["Fac"], speck_ramp.inputs["Fac"])
+
+        green_specked = nt.nodes.new("ShaderNodeMix")
+        green_specked.data_type = "RGBA"
+        green_specked.blend_type = "MULTIPLY"
+        green_specked.inputs["Factor"].default_value = 0.35
+        nt.links.new(green_ramp.outputs["Color"], green_specked.inputs[6])
+        nt.links.new(speck_ramp.outputs["Color"], green_specked.inputs[7])
+
+        mix_clean_green = nt.nodes.new("ShaderNodeMix")
+        mix_clean_green.data_type = "RGBA"
+        nt.links.new(calyx_erase_mask.outputs["Value"], mix_clean_green.inputs["Factor"])
+        nt.links.new(hsv.outputs["Color"], mix_clean_green.inputs[6])
+        nt.links.new(green_specked.outputs[2], mix_clean_green.inputs[7])
+
+        # 2. Natural matte calyx scar (r<=0.024, z>=0.126) matching IMG_0050/IMG_5073 (NO glow!)
+        z_scar = nt.nodes.new("ShaderNodeMapRange")
+        z_scar.clamp = True
+        z_scar.inputs["From Min"].default_value = 0.126
+        z_scar.inputs["From Max"].default_value = 0.132
+        nt.links.new(sep.outputs["Z"], z_scar.inputs["Value"])
 
         collar_rad = nt.nodes.new("ShaderNodeMapRange")
         collar_rad.clamp = True
-        collar_rad.inputs["From Min"].default_value = 0.0295
-        collar_rad.inputs["From Max"].default_value = 0.0220
+        collar_rad.inputs["From Min"].default_value = 0.0290
+        collar_rad.inputs["From Max"].default_value = 0.0210
         nt.links.new(n_off.outputs["Value"], collar_rad.inputs["Value"])
 
         collar_mask = nt.nodes.new("ShaderNodeMath")
         collar_mask.operation = "MULTIPLY"
         nt.links.new(collar_rad.outputs["Result"], collar_mask.inputs[0])
-        nt.links.new(z_gate.outputs["Result"], collar_mask.inputs[1])
+        nt.links.new(z_scar.outputs["Result"], collar_mask.inputs[1])
+
+        scar_rad = nt.nodes.new("ShaderNodeMapRange")
+        scar_rad.clamp = True
+        scar_rad.inputs["From Min"].default_value = 0.0235
+        scar_rad.inputs["From Max"].default_value = 0.0155
+        nt.links.new(n_off.outputs["Value"], scar_rad.inputs["Value"])
+
+        scar_mask = nt.nodes.new("ShaderNodeMath")
+        scar_mask.operation = "MULTIPLY"
+        nt.links.new(scar_rad.outputs["Result"], scar_mask.inputs[0])
+        nt.links.new(z_scar.outputs["Result"], scar_mask.inputs[1])
+
+        center_rad = nt.nodes.new("ShaderNodeMapRange")
+        center_rad.clamp = True
+        center_rad.inputs["From Min"].default_value = 0.0125
+        center_rad.inputs["From Max"].default_value = 0.0050
+        nt.links.new(n_off.outputs["Value"], center_rad.inputs["Value"])
+
+        center_mask = nt.nodes.new("ShaderNodeMath")
+        center_mask.operation = "MULTIPLY"
+        nt.links.new(center_rad.outputs["Result"], center_mask.inputs[0])
+        nt.links.new(z_scar.outputs["Result"], center_mask.inputs[1])
 
         pith_ramp = nt.nodes.new("ShaderNodeValToRGB")
-        pith_ramp.color_ramp.elements[0].position = 0.30
-        pith_ramp.color_ramp.elements[0].color = (0.79, 0.72, 0.53, 1.0)
-        pith_ramp.color_ramp.elements[1].position = 0.68
-        pith_ramp.color_ramp.elements[1].color = (0.93, 0.90, 0.79, 1.0)
+        pith_ramp.color_ramp.elements[0].position = 0.28
+        pith_ramp.color_ramp.elements[0].color = (0.34, 0.31, 0.17, 1.0)
+        pith_ramp.color_ramp.elements[1].position = 0.72
+        pith_ramp.color_ramp.elements[1].color = (0.44, 0.40, 0.23, 1.0)
         nt.links.new(crown_noise.outputs["Fac"], pith_ramp.inputs["Fac"])
+
+        center_ramp = nt.nodes.new("ShaderNodeValToRGB")
+        center_ramp.color_ramp.elements[0].position = 0.25
+        center_ramp.color_ramp.elements[0].color = (0.20, 0.12, 0.048, 1.0)
+        center_ramp.color_ramp.elements[1].position = 0.72
+        center_ramp.color_ramp.elements[1].color = (0.29, 0.19, 0.075, 1.0)
+        nt.links.new(crown_noise.outputs["Fac"], center_ramp.inputs["Fac"])
 
         mix_collar = nt.nodes.new("ShaderNodeMix")
         mix_collar.data_type = "RGBA"
-        mix_collar.inputs[7].default_value = (0.45, 0.49, 0.14, 1.0)
+        mix_collar.inputs[7].default_value = (0.20, 0.32, 0.06, 1.0)
         nt.links.new(collar_mask.outputs["Value"], mix_collar.inputs["Factor"])
-        nt.links.new(hsv.outputs["Color"], mix_collar.inputs[6])
+        nt.links.new(mix_clean_green.outputs[2], mix_collar.inputs[6])
 
-        mix_white = nt.nodes.new("ShaderNodeMix")
-        mix_white.data_type = "RGBA"
-        nt.links.new(white_mask.outputs["Value"], mix_white.inputs["Factor"])
-        nt.links.new(mix_collar.outputs[2], mix_white.inputs[6])
-        nt.links.new(pith_ramp.outputs["Color"], mix_white.inputs[7])
-        nt.links.new(mix_white.outputs[2], bsdf.inputs["Base Color"])
+        mix_scar = nt.nodes.new("ShaderNodeMix")
+        mix_scar.data_type = "RGBA"
+        nt.links.new(scar_mask.outputs["Value"], mix_scar.inputs["Factor"])
+        nt.links.new(mix_collar.outputs[2], mix_scar.inputs[6])
+        nt.links.new(pith_ramp.outputs["Color"], mix_scar.inputs[7])
 
+        mix_center = nt.nodes.new("ShaderNodeMix")
+        mix_center.data_type = "RGBA"
+        nt.links.new(center_mask.outputs["Value"], mix_center.inputs["Factor"])
+        nt.links.new(mix_scar.outputs[2], mix_center.inputs[6])
+        nt.links.new(center_ramp.outputs["Color"], mix_center.inputs[7])
+        nt.links.new(mix_center.outputs[2], bsdf.inputs["Base Color"])
+
+        # Matte roughness/specular/coat/SSS suppression on scar & erased shoulder
         mix_r = nt.nodes.new("ShaderNodeMix")
         mix_r.data_type = "FLOAT"
-        mix_r.inputs[3].default_value = 0.62
-        nt.links.new(white_mask.outputs["Value"], mix_r.inputs["Factor"])
+        mix_r.inputs[3].default_value = 0.88
+        nt.links.new(scar_mask.outputs["Value"], mix_r.inputs["Factor"])
         nt.links.new(rmap.outputs["Result"], mix_r.inputs[2])
         nt.links.new(mix_r.outputs[0], bsdf.inputs["Roughness"])
 
+        for cands, base_val, scar_val in (
+            (("Specular IOR Level", "Specular"), 0.30, 0.09),
+            (("Coat Weight", "Clearcoat"), 0.02, 0.0),
+            (("Subsurface Weight", "Subsurface"), 0.035, 0.0),
+        ):
+            sock = next((bsdf.inputs[k] for k in cands if k in bsdf.inputs), None)
+            if sock is not None:
+                mnode = nt.nodes.new("ShaderNodeMix")
+                mnode.data_type = "FLOAT"
+                mnode.inputs[2].default_value = base_val
+                mnode.inputs[3].default_value = scar_val
+                nt.links.new(scar_mask.outputs["Value"], mnode.inputs["Factor"])
+                nt.links.new(mnode.outputs[0], sock)
+
+        # Attenuate old baked albedo bump across calyx_erase_mask, apply fibrous scar bump
+        inv_erase = nt.nodes.new("ShaderNodeMath")
+        inv_erase.operation = "SUBTRACT"
+        inv_erase.inputs[0].default_value = 1.0
+        nt.links.new(calyx_erase_mask.outputs["Value"], inv_erase.inputs[1])
+
+        bmp_strength = nt.nodes.new("ShaderNodeMath")
+        bmp_strength.operation = "MULTIPLY"
+        bmp_strength.inputs[1].default_value = 0.25
+        nt.links.new(inv_erase.outputs["Value"], bmp_strength.inputs[0])
+        nt.links.new(bmp_strength.outputs["Value"], bmp.inputs["Strength"])
+
+        pith_bmp_str = nt.nodes.new("ShaderNodeMath")
+        pith_bmp_str.operation = "MULTIPLY"
+        pith_bmp_str.inputs[1].default_value = 0.28
+        nt.links.new(scar_mask.outputs["Value"], pith_bmp_str.inputs[0])
+
         bmp_pith = nt.nodes.new("ShaderNodeBump")
-        bmp_pith.inputs["Strength"].default_value = 0.22
         bmp_pith.inputs["Distance"].default_value = 0.0018
+        nt.links.new(pith_bmp_str.outputs["Value"], bmp_pith.inputs["Strength"])
         nt.links.new(crown_noise.outputs["Fac"], bmp_pith.inputs["Height"])
         nt.links.new(bmp.outputs["Normal"], bmp_pith.inputs["Normal"])
         nt.links.new(bmp_pith.outputs["Normal"], bsdf.inputs["Normal"])
@@ -1454,31 +1568,32 @@ def make_coconut_meat_material(name="V4_Coconut_White_Meat"):
 
 
 def make_conical_cork_material(name="V4_Conical_Cork_Pith"):
-    """Creamy-white coconut pith warming to golden-tan coir at the tapered spear tip (ZERO green skin!)."""
+    """Moist matte coconut pith warming to toasted golden-tan coir at the tapered spear tip (zero glow!)."""
     existing = bpy.data.materials.get(name)
     if existing is not None:
         return existing
     mat = bpy.data.materials.new(name)
     mat.use_nodes = True
-    mat.diffuse_color = (0.94, 0.90, 0.78, 1.0)
-    mat.roughness = 0.40
+    mat.diffuse_color = (0.62, 0.56, 0.42, 1.0)
+    mat.roughness = 0.74
     nt = mat.node_tree
     nt.nodes.clear()
 
     out = nt.nodes.new("ShaderNodeOutputMaterial")
     bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
-    bsdf.inputs["Roughness"].default_value = 0.42
-    set_bsdf(bsdf, "Subsurface", 0.28)
-    set_bsdf(bsdf, "Subsurface Scale", 0.003)
-    set_bsdf(bsdf, "Coat", 0.14)
-    set_bsdf(bsdf, "Coat Roughness", 0.24)
+    bsdf.inputs["Roughness"].default_value = 0.74
+    set_bsdf(bsdf, "Specular", 0.14)
+    set_bsdf(bsdf, "Subsurface", 0.05)
+    set_bsdf(bsdf, "Subsurface Scale", 0.002)
+    set_bsdf(bsdf, "Coat", 0.02)
+    set_bsdf(bsdf, "Coat Roughness", 0.42)
 
     tc = nt.nodes.new("ShaderNodeTexCoord")
     sep = nt.nodes.new("ShaderNodeSeparateXYZ")
     nt.links.new(tc.outputs["Object"], sep.inputs["Vector"])
 
     noise = nt.nodes.new("ShaderNodeTexNoise")
-    noise.inputs["Scale"].default_value = 95.0
+    noise.inputs["Scale"].default_value = 110.0
     noise.inputs["Detail"].default_value = 8.0
     nt.links.new(tc.outputs["Object"], noise.inputs["Vector"])
 
@@ -1500,17 +1615,17 @@ def make_conical_cork_material(name="V4_Conical_Cork_Pith"):
 
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.15
-    ramp.color_ramp.elements[0].color = (0.76, 0.62, 0.36, 1.0)
-    e_mid = ramp.color_ramp.elements.new(0.45)
-    e_mid.color = (0.91, 0.87, 0.72, 1.0)
-    ramp.color_ramp.elements[2].position = 0.82
-    ramp.color_ramp.elements[2].color = (0.96, 0.94, 0.87, 1.0)
+    ramp.color_ramp.elements[0].color = (0.34, 0.21, 0.09, 1.0)
+    e_mid = ramp.color_ramp.elements.new(0.48)
+    e_mid.color = (0.48, 0.42, 0.27, 1.0)
+    ramp.color_ramp.elements[2].position = 0.84
+    ramp.color_ramp.elements[2].color = (0.56, 0.52, 0.38, 1.0)
     nt.links.new(comb.outputs["Value"], ramp.inputs["Fac"])
     nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
 
     bump = nt.nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.24
-    bump.inputs["Distance"].default_value = 0.0012
+    bump.inputs["Strength"].default_value = 0.28
+    bump.inputs["Distance"].default_value = 0.0014
     nt.links.new(noise.outputs["Fac"], bump.inputs["Height"])
     nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
 
@@ -1731,44 +1846,113 @@ def make_micro_bubble_material(name="V4_Micro_Bubble_Mat"):
 # COCONUT MESH & CALYX BUILDERS (Used by both Hero Palm & Hero Props)
 # ---------------------------------------------------------------------------
 def _build_recessed_bore_cavity(name, collection, meat_mat, z_crown=0.1364, parent=None):
-    """Flush creamy-white wavy circular bore rim + recessed dark interior bore cavity."""
+    """Ragged matte toasted-brown fibrous coir bore funnel & deep dark cavity aligned to Hero_Coconut opening."""
+    # Called with z_crown = crown_z - 0.0004 (0.1364); rim sits at z_rim = crown_z - 0.0015 = z_crown - 0.0011
+    z_rim = z_crown - 0.0011
+    z_bot = z_rim - 0.0220
+    fiber_mat = bpy.data.materials.get("V4_Bore_Husk_Fiber")
+    if fiber_mat is None:
+        fiber_mat = bpy.data.materials.new("V4_Bore_Husk_Fiber")
+        fiber_mat.use_nodes = True
+        fiber_mat.diffuse_color = (0.28, 0.16, 0.06, 1.0)
+        fiber_mat.roughness = 0.94
+        fnt = fiber_mat.node_tree
+        fnt.nodes.clear()
+        fout = fnt.nodes.new("ShaderNodeOutputMaterial")
+        fbsdf = fnt.nodes.new("ShaderNodeBsdfPrincipled")
+        fbsdf.inputs["Roughness"].default_value = 0.94
+        set_bsdf(fbsdf, "Specular", 0.05)
+        set_bsdf(fbsdf, "Coat", 0.0)
+        set_bsdf(fbsdf, "Subsurface", 0.0)
+
+        ftc = fnt.nodes.new("ShaderNodeTexCoord")
+        fsep = fnt.nodes.new("ShaderNodeSeparateXYZ")
+        fnt.links.new(ftc.outputs["Object"], fsep.inputs["Vector"])
+
+        fnoise = fnt.nodes.new("ShaderNodeTexNoise")
+        fnoise.inputs["Scale"].default_value = 185.0
+        fnoise.inputs["Detail"].default_value = 10.0
+        fnoise.inputs["Roughness"].default_value = 0.82
+        fnt.links.new(ftc.outputs["Object"], fnoise.inputs["Vector"])
+
+        fz = fnt.nodes.new("ShaderNodeMapRange")
+        fz.clamp = True
+        fz.inputs["From Min"].default_value = z_bot
+        fz.inputs["From Max"].default_value = z_rim + 0.0005
+        fnt.links.new(fsep.outputs["Z"], fz.inputs["Value"])
+
+        fcomb = fnt.nodes.new("ShaderNodeMath")
+        fcomb.operation = "MULTIPLY_ADD"
+        fcomb.inputs[1].default_value = 0.80
+        fnt.links.new(fz.outputs["Result"], fcomb.inputs[0])
+        fn_mul = fnt.nodes.new("ShaderNodeMath")
+        fn_mul.operation = "MULTIPLY"
+        fn_mul.inputs[1].default_value = 0.20
+        fnt.links.new(fnoise.outputs["Fac"], fn_mul.inputs[0])
+        fnt.links.new(fn_mul.outputs["Value"], fcomb.inputs[2])
+
+        framp = fnt.nodes.new("ShaderNodeValToRGB")
+        framp.color_ramp.elements[0].position = 0.14
+        framp.color_ramp.elements[0].color = (0.035, 0.018, 0.006, 1.0)
+        fmid = framp.color_ramp.elements.new(0.55)
+        fmid.color = (0.13, 0.068, 0.022, 1.0)
+        framp.color_ramp.elements[2].position = 0.90
+        framp.color_ramp.elements[2].color = (0.27, 0.145, 0.052, 1.0)
+        fnt.links.new(fcomb.outputs["Value"], framp.inputs["Fac"])
+        fnt.links.new(framp.outputs["Color"], fbsdf.inputs["Base Color"])
+
+        fbmp = fnt.nodes.new("ShaderNodeBump")
+        fbmp.inputs["Strength"].default_value = 0.42
+        fbmp.inputs["Distance"].default_value = 0.0018
+        fnt.links.new(fnoise.outputs["Fac"], fbmp.inputs["Height"])
+        fnt.links.new(fbmp.outputs["Normal"], fbsdf.inputs["Normal"])
+        fnt.links.new(fbsdf.outputs["BSDF"], fout.inputs["Surface"])
+
     bm_rim = bmesh.new()
-    maj_seg, min_seg = 36, 14
-    r_maj, r_min = 0.0102, 0.0024
+    seg = 48
     rings = []
-    for i in range(maj_seg):
-        ang = 2.0 * math.pi * i / maj_seg
-        r_rip = 1.0 + 0.045 * math.sin(6.0 * ang) + 0.025 * math.cos(11.0 * ang)
-        ca, sa = math.cos(ang), math.sin(ang)
+    # Tattered outer coir skirt resting gently over the r=0.0106m shell opening -> plunging deep inside
+    ring_specs = [
+        (0.0165, z_rim - 0.0004, 1.00),
+        (0.0135, z_rim + 0.0003, 0.90),
+        (0.0110, z_rim + 0.0006, 0.85),
+        (0.0102, z_rim - 0.0016, 0.55),
+        (0.0096, z_rim - 0.0055, 0.40),
+        (0.0090, z_rim - 0.0110, 0.25),
+        (0.0085, z_rim - 0.0165, 0.15),
+        (0.0082, z_bot,          0.10),
+    ]
+    for r_base, zz, rip_w in ring_specs:
         ring = []
-        for j in range(min_seg):
-            phi = 2.0 * math.pi * j / min_seg
-            rr = (r_maj + r_min * math.cos(phi)) * r_rip
-            zz = (z_crown + 0.0005) + (r_min * 0.55) * math.sin(phi)
-            ring.append(bm_rim.verts.new((rr * ca, rr * sa, zz)))
+        for i in range(seg):
+            ang = 2.0 * math.pi * i / seg
+            r_rip = 1.0 + rip_w * (
+                0.085 * math.sin(5.0 * ang) + 0.055 * math.cos(9.0 * ang) + 0.030 * math.sin(13.0 * ang)
+            )
+            rr = r_base * r_rip
+            ring.append(bm_rim.verts.new((rr * math.cos(ang), rr * math.sin(ang), zz)))
         rings.append(ring)
-    for i in range(maj_seg):
-        inext = (i + 1) % maj_seg
-        for j in range(min_seg):
-            jnext = (j + 1) % min_seg
-            bm_rim.faces.new((rings[i][j], rings[inext][j], rings[inext][jnext], rings[i][jnext]))
-    bore_ring = _new_mesh_obj(f"{name}_WhiteMeatRim", bm_rim, collection, mat=meat_mat, smooth_angle=50.0, parent=parent)
+    for k in range(len(rings) - 1):
+        for i in range(seg):
+            inext = (i + 1) % seg
+            bm_rim.faces.new((rings[k][i], rings[k][inext], rings[k + 1][inext], rings[k + 1][i]))
+    bore_ring = _new_mesh_obj(f"{name}_WhiteMeatRim", bm_rim, collection, mat=fiber_mat, smooth_angle=55.0, parent=parent)
 
     bm_cav = bmesh.new()
     bmesh.ops.create_cone(
         bm_cav, cap_ends=True, cap_tris=False, segments=32,
-        radius1=0.0092, radius2=0.0092, depth=0.0014,
-        matrix=Matrix.Translation((0.0, 0.0, z_crown + 0.0006)),
+        radius1=0.0088, radius2=0.0088, depth=0.0012,
+        matrix=Matrix.Translation((0.0, 0.0, z_rim - 0.0215)),
     )
     dark_mat = bpy.data.materials.get("V4_Bore_Cavity_Dark")
     if dark_mat is None:
         dark_mat = bpy.data.materials.new("V4_Bore_Cavity_Dark")
         dark_mat.use_nodes = True
         dark_bsdf = dark_mat.node_tree.nodes["Principled BSDF"]
-        dark_bsdf.inputs["Base Color"].default_value = (0.006, 0.005, 0.003, 1.0)
-        dark_bsdf.inputs["Roughness"].default_value = 0.94
-        set_bsdf(dark_bsdf, "Specular", 0.05)
-        dark_mat.diffuse_color = (0.015, 0.012, 0.009, 1.0)
+        dark_bsdf.inputs["Base Color"].default_value = (0.003, 0.002, 0.0015, 1.0)
+        dark_bsdf.inputs["Roughness"].default_value = 0.96
+        set_bsdf(dark_bsdf, "Specular", 0.02)
+        dark_mat.diffuse_color = (0.008, 0.006, 0.005, 1.0)
     _new_mesh_obj(f"{name}_BoreCavity", bm_cav, collection, mat=dark_mat, smooth_angle=45.0, parent=bore_ring)
     return bore_ring
 
@@ -1846,7 +2030,7 @@ def _build_coco_flower_cap(name, collection, calyx_mat=None, pith_mat=None, seed
 
     root = _new_empty(name, collection)
     bm_c = bmesh.new()
-    _add_calyx_rosette_to_bmesh(bm_c, z_offset=0.0, outer_scale=1.0, include_stem=True, stem_len=0.0195, seed=seed)
+    _add_calyx_rosette_to_bmesh(bm_c, z_offset=0.0, outer_scale=1.06, include_stem=True, stem_len=0.0195, seed=seed)
     _new_mesh_obj(f"{name}_BractRosette", bm_c, collection, mat=calyx_mat, smooth_angle=50.0, parent=root)
 
     bm_u = bmesh.new()
@@ -1901,18 +2085,151 @@ def _load_hy3d_coconut_mesh(
     body.matrix_world = Matrix.Identity(4)
 
     crown_z = target_height * (0.1368 / 0.158)
+
+    def _crown_profile_z(r):
+        return crown_z - 1.50 * (r * r) - 0.0022 * math.exp(-(r * r) / (0.0145 * 0.0145))
+
+    bm_plug = None
     if dome_crown:
-        top_verts = []
+        # 1. Weld split UV-island seam vertices first (BMesh preserves loop UVs!)
+        bmesh.ops.remove_doubles(bm, verts=list(bm.verts), dist=2e-4)
+        bm.verts.ensure_lookup_table()
+        bm.edges.ensure_lookup_table()
+        bm.faces.ensure_lookup_table()
+
+        # 2. Cleanly slice off overhanging mushroom stem & bumpy calyx at convex shoulder
+        z_cut = crown_z - 0.0055
+        bmesh.ops.bisect_plane(
+            bm,
+            geom=list(bm.verts) + list(bm.edges) + list(bm.faces),
+            dist=1e-5,
+            plane_co=(0.0, 0.0, z_cut),
+            plane_no=(0.0, 0.0, 1.0),
+            clear_outer=True,
+        )
+        bm.verts.ensure_lookup_table()
+        bm.edges.ensure_lookup_table()
+        bm.faces.ensure_lookup_table()
+
+        # 3. Extract the single main closed boundary perimeter loop near z_cut via edge-walk
+        cut_edges = [
+            e for e in bm.edges
+            if e.is_boundary and e.verts[0].co.z >= z_cut - 0.0015 and e.verts[1].co.z >= z_cut - 0.0015
+        ]
+        adj = {}
+        for e in cut_edges:
+            v0, v1 = e.verts[0], e.verts[1]
+            adj.setdefault(v0, []).append(v1)
+            adj.setdefault(v1, []).append(v0)
+
+        visited = set()
+        best_loop = []
+        for sv in adj:
+            if sv in visited:
+                continue
+            comp = []
+            curr = sv
+            prev = None
+            while True:
+                visited.add(curr)
+                comp.append(curr)
+                nxt = None
+                for cand in adj.get(curr, ()):
+                    if cand is not prev and cand not in visited:
+                        nxt = cand
+                        break
+                if nxt is None:
+                    break
+                prev, curr = curr, nxt
+            if len(comp) > len(best_loop):
+                best_loop = comp
+
+        assert len(best_loop) >= 16, f"Expected closed crown cut loop >=16 verts, got {len(best_loop)}"
+
+        # Ensure CCW winding around +Z so bridged dome faces point outward (+Z)
+        signed_area = sum(
+            best_loop[i].co.x * best_loop[(i + 1) % len(best_loop)].co.y
+            - best_loop[(i + 1) % len(best_loop)].co.x * best_loop[i].co.y
+            for i in range(len(best_loop))
+        )
+        if signed_area < 0.0:
+            best_loop.reverse()
+
+        ring_specs = [
+            (0.86, 0.0,    0.45),
+            (0.70, 0.0,    0.80),
+            (0.54, 0.0,    1.00),
+            (0.42, 0.0145, 1.00),
+            (0.0,  0.0106, 1.00),
+        ]
+        rings = []
+        for scale_f, r_floor, t_blend in ring_specs:
+            ring = []
+            for vb in best_loop:
+                rb = max(1e-4, math.hypot(vb.co.x, vb.co.y))
+                ux, uy = vb.co.x / rb, vb.co.y / rb
+                if scale_f > 0.0:
+                    rr = max(r_floor, scale_f * rb) if r_floor > 0.0 else (scale_f * rb)
+                else:
+                    rr = r_floor
+                zz = (1.0 - t_blend) * z_cut + t_blend * _crown_profile_z(rr)
+                ring.append(bm.verts.new((rr * ux, rr * uy, zz)))
+            rings.append(ring)
+
+        n_loop = len(best_loop)
+        prev_ring = best_loop
+        for ring in rings:
+            for i in range(n_loop):
+                inext = (i + 1) % n_loop
+                bm.faces.new((prev_ring[i], prev_ring[inext], ring[inext], ring[i]))
+            prev_ring = ring
+
+        if not prunable_mat:
+            ring_in = [
+                bm.verts.new((
+                    0.0052 * (vb.co.x / max(1e-4, math.hypot(vb.co.x, vb.co.y))),
+                    0.0052 * (vb.co.y / max(1e-4, math.hypot(vb.co.x, vb.co.y))),
+                    _crown_profile_z(0.0052),
+                ))
+                for vb in best_loop
+            ]
+            for i in range(n_loop):
+                inext = (i + 1) % n_loop
+                bm.faces.new((prev_ring[i], prev_ring[inext], ring_in[inext], ring_in[i]))
+            v_center = bm.verts.new((0.0, 0.0, _crown_profile_z(0.0)))
+            for i in range(n_loop):
+                inext = (i + 1) % n_loop
+                bm.faces.new((ring_in[i], ring_in[inext], v_center))
+        else:
+            # Build flush Unbored_Plug disc hiding the r=0.0106m hole before f102
+            bm_plug = bmesh.new()
+            plug_seg = 48
+            plug_radii = [0.0109, 0.0068, 0.0032]
+            plug_rings = []
+            for idx_r, pr in enumerate(plug_radii):
+                dz_ov = 0.00008 if idx_r == 0 else 0.0
+                pring = []
+                for i in range(plug_seg):
+                    ang = 2.0 * math.pi * i / plug_seg
+                    pring.append(bm_plug.verts.new((pr * math.cos(ang), pr * math.sin(ang), _crown_profile_z(pr) + dz_ov)))
+                plug_rings.append(pring)
+            for k_r in range(len(plug_rings) - 1):
+                for i in range(plug_seg):
+                    inext = (i + 1) % plug_seg
+                    bm_plug.faces.new((plug_rings[k_r][i], plug_rings[k_r][inext], plug_rings[k_r + 1][inext], plug_rings[k_r + 1][i]))
+            p_ctr = bm_plug.verts.new((0.0, 0.0, _crown_profile_z(0.0)))
+            for i in range(plug_seg):
+                inext = (i + 1) % plug_seg
+                bm_plug.faces.new((plug_rings[-1][i], plug_rings[-1][inext], p_ctr))
+
+        # 4. Smooth welded shoulder transition band (keep inner r=0.0106m bore rim fixed)
+        smooth_targets = list(best_loop) + list(rings[0]) + list(rings[1])
         for v in bm.verts:
-            r2 = v.co.x * v.co.x + v.co.y * v.co.y
-            z_cap = crown_z - 2.2 * r2
-            if v.co.z > z_cap:
-                v.co.z = z_cap
-                top_verts.append(v)
-            elif v.co.z > crown_z - 0.0088 and r2 < 0.0012:
-                top_verts.append(v)
-        if top_verts:
-            bmesh.ops.smooth_vert(bm, verts=top_verts, factor=0.55, use_axis_x=False, use_axis_y=False, use_axis_z=True)
+            if z_cut - 0.0055 <= v.co.z <= z_cut + 0.0006 and math.hypot(v.co.x, v.co.y) > 0.020:
+                smooth_targets.append(v)
+        smooth_targets = list(dict.fromkeys(smooth_targets))
+        for _ in range(2):
+            bmesh.ops.smooth_vert(bm, verts=smooth_targets, factor=0.45, use_axis_x=True, use_axis_y=True, use_axis_z=True)
 
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     bm.to_mesh(body.data)
@@ -1926,6 +2243,17 @@ def _load_hy3d_coconut_mesh(
     set_smooth(body, 55.0)
     if parent is not None:
         body.parent = parent
+
+    if bm_plug is not None:
+        _new_mesh_obj(
+            f"{name}_Unbored_Plug",
+            bm_plug,
+            collection,
+            mat=mat,
+            smooth_angle=55.0,
+            parent=(parent if parent is not None else body),
+        )
+
     return body, crown_z
 
 
@@ -3410,14 +3738,120 @@ def _build_condensation_dew_beads(
     return _new_mesh_obj(name, bm, collection, mat=dew_mat, smooth_angle=60.0, parent=parent)
 
 
+_JAR_LIQ_PROFILE = [
+    (0.0086, 0.0328),
+    (0.0105, 0.0348),
+    (0.0125, 0.0382),
+    (0.0155, 0.0398),
+    (0.0200, 0.0414),
+    (0.0260, 0.0420),
+    (0.1140, 0.0420),
+    (0.1220, 0.0410),
+    (0.1280, 0.0394),
+    (0.1340, 0.0378),
+    (0.1395, 0.0356),
+]
+
+
+def _jar_inner_safe_r(z):
+    if z <= _JAR_LIQ_PROFILE[0][0]:
+        return _JAR_LIQ_PROFILE[0][1]
+    if z >= _JAR_LIQ_PROFILE[-1][0]:
+        return _JAR_LIQ_PROFILE[-1][1]
+    for i in range(len(_JAR_LIQ_PROFILE) - 1):
+        z0, r0 = _JAR_LIQ_PROFILE[i]
+        z1, r1 = _JAR_LIQ_PROFILE[i + 1]
+        if z0 <= z <= z1:
+            t = (z - z0) / max(1e-6, (z1 - z0))
+            return r0 + t * (r1 - r0)
+    return _JAR_LIQ_PROFILE[-1][1]
+
+
+def _jar_liquid_coords(u, z_base=0.0086, z_min_top=0.0125, z_max_top=0.1385, n_seg=64, n_body=18):
+    u = max(0.0, min(1.0, float(u)))
+    z_surf = z_min_top + u * (z_max_top - z_min_top)
+    z_top_body = max(z_base + 0.0022, z_surf - 0.0004)
+    ang_table = [(math.cos(2.0 * math.pi * i / n_seg), math.sin(2.0 * math.pi * i / n_seg)) for i in range(n_seg)]
+    coords = [(0.0, 0.0, z_base)]
+    for k in range(n_body):
+        frac = k / float(n_body - 1)
+        zk = z_base + frac * (z_top_body - z_base)
+        rk = _jar_inner_safe_r(zk)
+        for ca, sa in ang_table:
+            coords.append((rk * ca, rk * sa, zk))
+    r_surf = _jar_inner_safe_r(z_surf)
+    meniscus_rings = [
+        (z_surf + 0.0005, _jar_inner_safe_r(z_surf + 0.0005)),
+        (z_surf - 0.0001, r_surf * 0.86),
+        (z_surf - 0.0002, r_surf * 0.45),
+    ]
+    for zm, rm in meniscus_rings:
+        for ca, sa in ang_table:
+            coords.append((rm * ca, rm * sa, zm))
+    coords.append((0.0, 0.0, z_surf - 0.0002))
+    return coords
+
+
+def _build_conforming_jar_liquid(name, collection, water_mat, parent):
+    """Build a wall-conforming Ball Jar liquid column with 15 absolute shape keys so fill never clips heel or neck."""
+    n_seg = 64
+    n_body = 18
+    n_rings = n_body + 3
+    init_coords = _jar_liquid_coords(0.0, n_seg=n_seg, n_body=n_body)
+
+    bm = bmesh.new()
+    v_bot = bm.verts.new(init_coords[0])
+    rings = []
+    idx = 1
+    for _ in range(n_rings):
+        ring = []
+        for _ in range(n_seg):
+            ring.append(bm.verts.new(init_coords[idx]))
+            idx += 1
+        rings.append(ring)
+    v_top = bm.verts.new(init_coords[idx])
+
+    for i in range(n_seg):
+        inext = (i + 1) % n_seg
+        bm.faces.new((v_bot, rings[0][inext], rings[0][i]))
+    for j in range(n_rings - 1):
+        for i in range(n_seg):
+            inext = (i + 1) % n_seg
+            bm.faces.new((rings[j][i], rings[j][inext], rings[j + 1][inext], rings[j + 1][i]))
+    for i in range(n_seg):
+        inext = (i + 1) % n_seg
+        bm.faces.new((rings[-1][i], rings[-1][inext], v_top))
+
+    obj = _new_mesh_obj(name, bm, collection, mat=water_mat, smooth_angle=55.0, parent=parent)
+    obj.rotation_mode = "XYZ"
+
+    sk_basis = obj.shape_key_add(name="Basis", from_mix=False)
+    sk_data = obj.data.shape_keys
+    sk_data.use_relative = False
+    sk_basis.interpolation = "KEY_LINEAR"
+
+    n_keys = 15
+    for m in range(1, n_keys):
+        kb = obj.shape_key_add(name=f"Fill_{m:02d}", from_mix=False)
+        kb.interpolation = "KEY_LINEAR"
+        coords_m = _jar_liquid_coords(m / float(n_keys - 1), n_seg=n_seg, n_body=n_body)
+        assert len(coords_m) == len(kb.data), f"Shape key vert mismatch: {len(coords_m)} vs {len(kb.data)}"
+        for v_i, co in enumerate(coords_m):
+            kb.data[v_i].co = co
+    sk_data.eval_time = 0.0
+    return obj
+
+
 def _build_micro_bubbles(name, collection, parent_liquid, bubble_mat, count=110, seed=101):
     bm = bmesh.new()
     rng = random.Random(seed)
     for _ in range(count):
         ang = rng.uniform(0.0, 2.0 * math.pi)
-        rad = rng.uniform(0.0365, 0.0418) if rng.random() < 0.76 else rng.uniform(0.004, 0.036)
-        z = rng.uniform(0.014, 0.140)
+        z = rng.uniform(0.014, 0.126)
         br = rng.uniform(0.00050, 0.00145)
+        r_safe = max(0.005, _jar_inner_safe_r(z) - br - 0.0026)
+        r_min_rim = max(0.004, r_safe - 0.0045)
+        rad = rng.uniform(r_min_rim, r_safe) if rng.random() < 0.76 else rng.uniform(0.004, r_min_rim)
         bmesh.ops.create_icosphere(
             bm, subdivisions=2, radius=br,
             matrix=Matrix.Translation((rad * math.cos(ang), rad * math.sin(ang), z)),
@@ -3536,7 +3970,7 @@ def build_v4_hero_props(collection, manifest=None, palm_info=None):
         sub.render_levels = 2
 
     pitcher_liquid = _build_meniscus_liquid_cylinder(
-        "Pitcher_Liquid", col, r_bot=0.0435, r_top=0.0402, height=0.114, water_mat=water_mat, parent=pitcher_rig, z_base=0.0045
+        "Pitcher_Liquid", col, r_bot=0.0405, r_top=0.0368, height=0.106, water_mat=water_mat, parent=pitcher_rig, z_base=0.0055
     )
     # Chilled condensation dew beads along lower cold belly of stainless pitcher (r ≈ 0.0485 at z=0.01 -> 0.0442 at z=0.088)
     pitcher_dew = _build_condensation_dew_beads(
@@ -3554,7 +3988,7 @@ def build_v4_hero_props(collection, manifest=None, palm_info=None):
         m.data.materials.append(steel_mat)
 
     cup_liquid = _build_meniscus_liquid_cylinder(
-        "Cup_Liquid", col, r_bot=0.0168, r_top=0.0212, height=0.052, water_mat=water_mat, parent=cup_rig, z_base=0.0040
+        "Cup_Liquid", col, r_bot=0.0140, r_top=0.0188, height=0.049, water_mat=water_mat, parent=cup_rig, z_base=0.0050
     )
 
     # 5. 32 oz Ball® Wide Mouth Mason Jar + Accurately Re-Pivoted Lid (z=0 bottom!) + Bubbles + Chilled Dew
@@ -3564,21 +3998,18 @@ def build_v4_hero_props(collection, manifest=None, palm_info=None):
 
     jar_meshes = _import_glb_parts(os.path.join(PROPS_DIR, "ball_jar.glb"), "BallJar", col)
     lid_parts = []
-    jar_liquid = None
     for m in jar_meshes:
         lname = m.name.lower()
         if any(k in lname for k in ("lid_band", "lid_disc", "knurl")):
             lid_parts.append(m)
         elif "coco_water" in lname:
-            m.name = "Ball_Jar_Liquid"
-            m.parent = jar_rig
-            m.data.materials.clear()
-            m.data.materials.append(water_mat)
-            jar_liquid = m
+            bpy.data.objects.remove(m, do_unlink=True)
         else:
             m.parent = jar_rig
             m.data.materials.clear()
             m.data.materials.append(glass_mat)
+
+    jar_liquid = _build_conforming_jar_liquid("Ball_Jar_Liquid", col, water_mat=water_mat, parent=jar_rig)
 
     # Measure EXACT minimum Z across all lid vertices so Ball_Lid_Rig local origin sits at lid bottom z=0.0!
     bpy.context.view_layer.update()

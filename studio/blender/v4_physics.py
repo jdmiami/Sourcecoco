@@ -1476,6 +1476,8 @@ def apply_v4_physics(scene, palm_info, props_info, fps=DEFAULT_FPS, total_frames
         jar_rig, jar_liquid, jar_bubbles, lid_rig, spadix_root,
     ):
         _clear_action(obj)
+    if jar_liquid is not None and jar_liquid.data and jar_liquid.data.shape_keys:
+        _clear_action(jar_liquid.data.shape_keys)
 
     # --- 2. Resolve layout positions & exact mesh contact profiles ---
     coco_land_default = Vector(props_info.get("coco_land", DEFAULT_COCO_LAND))
@@ -2296,7 +2298,7 @@ def apply_v4_physics(scene, palm_info, props_info, fps=DEFAULT_FPS, total_frames
     ripples_jar = [
         _create_torus_mesh_obj(f"Ripple_Jar_{i}", 0.020, 0.0012, water_mat, fx_col) for i in range(2)
     ]
-    cup_meniscus_ring = _create_torus_mesh_obj("Cup_Capillary_Meniscus", 0.0188, 0.00095, water_mat, fx_col, maj_seg=32, min_seg=10)
+    cup_meniscus_ring = _create_torus_mesh_obj("Cup_Capillary_Meniscus", 0.0172, 0.00070, water_mat, fx_col, maj_seg=32, min_seg=10)
 
     splashes_pitcher = [_create_droplet_obj(f"Splash_Pitcher_{i:02d}", 0.00165, water_mat, fx_col) for i in range(10)]
     splashes_cup = [_create_droplet_obj(f"Splash_Cup_{i:02d}", 0.00115, water_mat, fx_col) for i in range(5)]
@@ -2338,6 +2340,12 @@ def apply_v4_physics(scene, palm_info, props_info, fps=DEFAULT_FPS, total_frames
     kf_vis(bore_ring, 1, False)
     kf_vis(bore_ring, 102, True)
 
+    unbored_plug = bpy.data.objects.get("Hero_Coconut_Unbored_Plug")
+    if unbored_plug is not None:
+        _clear_action(unbored_plug)
+        kf_vis(unbored_plug, 1, True)
+        kf_vis(unbored_plug, 102, False)
+
     kf_vis(conical_cork, 1, False)
     kf_vis(conical_cork, 102, True)
 
@@ -2349,8 +2357,10 @@ def apply_v4_physics(scene, palm_info, props_info, fps=DEFAULT_FPS, total_frames
     kf_vis(cup_meniscus_ring, 1, False, recursive=False)
     kf_vis(cup_meniscus_ring, 260, True, recursive=False)
 
-    kf_vis(jar_liquid, 1, False)
-    kf_vis(jar_liquid, 354, True)
+    kf_vis(jar_liquid, 1, False, recursive=False)
+    kf_vis(jar_liquid, 354, True, recursive=False)
+    kf_vis(jar_bubbles, 1, False, recursive=False)
+    kf_vis(jar_bubbles, 362, True, recursive=False)
 
     kf_vis(stream_coco_obj, 1, False, recursive=False)
     kf_vis(stream_coco_obj, 160, True, recursive=False)
@@ -2377,7 +2387,8 @@ def apply_v4_physics(scene, palm_info, props_info, fps=DEFAULT_FPS, total_frames
 
     def jar_meniscus_world_z(f):
         jf = jar_fill_list[max(0, min(total_frames - 1, f - 1))]
-        return jar_pos.z + jar_liq_zmin + (jar_liq_zmax - jar_liq_zmin) * 0.94 * jf
+        u_j = clamp01((jf - 0.04) / 0.94)
+        return jar_pos.z + 0.0125 + (0.1385 - 0.0125) * u_j
 
     # Record initial bubbles offset if present
     bubbles_base_loc = jar_bubbles.location.copy() if jar_bubbles is not None else Vector((0, 0, 0))
@@ -2458,68 +2469,65 @@ def apply_v4_physics(scene, palm_info, props_info, fps=DEFAULT_FPS, total_frames
         if cup_rig is not None:
             kf(cup_rig, "location", f, cup_pos)
 
-        # C) Liquids with 2-Axis Hydrodynamic Slosh + Accurate Bottom Seating
+        # C) Conforming Liquids with Accurate Bottom Seating (zero rigid-tilt glass wall penetration!)
         idx0 = f - 1
         pf = pit_fill_list[idx0]
-        ps_rx, ps_ry = pit_slosh[idx0]
         if pitcher_liquid is not None:
-            # Keep pitcher liquid seated cleanly above pitcher bottom (z_local ~ 0.005 m)
+            # Keep pitcher liquid seated cleanly above pitcher bottom (z_local ~ 0.0055 m), upright to prevent steel wall clip
             pit_sz = max(0.04, pf)
             kf(pitcher_liquid, "scale", f, Vector((1.0, 1.0, pit_sz)))
-            # Support both centered-origin cylinder (zmin < 0) and bottom-origin mesh (zmin >= 0)
             if pit_liq_zmin < -0.005:
-                pl_z = 0.005 + (-pit_liq_zmin) * pit_sz
+                pl_z = 0.0055 + (-pit_liq_zmin) * pit_sz
             else:
                 pl_z = pit_liq_zmin * (1.0 - pit_sz)
             kf(pitcher_liquid, "location", f, Vector((0.0, 0.0, pl_z)))
-            # Apply inertial slosh tilt safely clamped inside vessel wall!
-            kf(pitcher_liquid, "rotation_euler", f, Euler((ps_rx, ps_ry, 0.0), "XYZ"))
+            kf(pitcher_liquid, "rotation_euler", f, Euler((0.0, 0.0, 0.0), "XYZ"))
 
         cf = cup_fill_list[idx0]
-        cs_rx, cs_ry = cup_slosh[idx0]
         if cup_liquid is not None:
             cup_sz = max(0.05, cf)
-            c_rad = flerp(0.90, 1.0, clamp01((cf - 0.05) / 0.82))
+            c_rad = flerp(0.76, 0.96, clamp01((cf - 0.05) / 0.82))
             kf(cup_liquid, "scale", f, Vector((c_rad, c_rad, cup_sz)))
             if cup_liq_zmin < -0.002:
-                cl_z = 0.004 + (-cup_liq_zmin) * cup_sz
+                cl_z = 0.0050 + (-cup_liq_zmin) * cup_sz
             else:
                 cl_z = cup_liq_zmin * (1.0 - cup_sz)
             kf(cup_liquid, "location", f, Vector((0.0, 0.0, cl_z)))
-            kf(cup_liquid, "rotation_euler", f, Euler((cs_rx, cs_ry, 0.0), "XYZ"))
+            kf(cup_liquid, "rotation_euler", f, Euler((0.0, 0.0, 0.0), "XYZ"))
 
-        # Capillary meniscus rim hugging tasting cup inner wall
+        # Capillary meniscus rim hugging tasting cup inner wall cleanly
         cm_z = cup_meniscus_world_z(f)
         kf(cup_meniscus_ring, "location", f, Vector((cup_pos.x, cup_pos.y, cm_z + 0.0005)))
-        kf(cup_meniscus_ring, "rotation_euler", f, Euler((cs_rx * 0.7, cs_ry * 0.7, 0.0), "XYZ"))
-        cm_r_sc = flerp(0.92, 1.0, clamp01((cf - 0.05) / 0.82))
+        kf(cup_meniscus_ring, "rotation_euler", f, Euler((0.0, 0.0, 0.0), "XYZ"))
+        cm_r_sc = flerp(0.76, 0.96, clamp01((cf - 0.05) / 0.82))
         kf(cup_meniscus_ring, "scale", f, Vector((cm_r_sc, cm_r_sc, 1.0)))
 
         jf = jar_fill_list[idx0]
-        js_rx, js_ry = jar_slosh[idx0]
+        u_j = clamp01((jf - 0.04) / 0.94)
         if jar_liquid is not None:
-            jar_sz = max(0.04, jf)
-            kf(jar_liquid, "scale", f, Vector((1.0, 1.0, jar_sz)))
-            # Keep bottom of jar_liquid anchored cleanly at jar_liq_zmin (0.0082 m) inside glass floor!
-            if jar_liq_zmin >= 0.0:
-                jl_z = jar_liq_zmin * (1.0 - jar_sz)
+            if getattr(jar_liquid, "data", None) and getattr(jar_liquid.data, "shape_keys", None):
+                kf(jar_liquid, "scale", f, Vector((1.0, 1.0, 1.0)))
+                kf(jar_liquid, "location", f, Vector((0.0, 0.0, 0.0)))
+                kf(jar_liquid, "rotation_euler", f, Euler((0.0, 0.0, 0.0), "XYZ"))
+                jar_liquid.data.shape_keys.eval_time = 140.0 * u_j
+                jar_liquid.data.shape_keys.keyframe_insert("eval_time", frame=f)
             else:
-                jl_z = 0.0082 + (-jar_liq_zmin) * jar_sz
-            kf(jar_liquid, "location", f, Vector((0.0, 0.0, jl_z)))
-            kf(jar_liquid, "rotation_euler", f, Euler((js_rx, js_ry, 0.0), "XYZ"))
+                jar_sz = max(0.04, jf)
+                kf(jar_liquid, "scale", f, Vector((1.0, 1.0, jar_sz)))
+                jl_z = jar_liq_zmin * (1.0 - jar_sz) if jar_liq_zmin >= 0.0 else (0.0086 + (-jar_liq_zmin) * jar_sz)
+                kf(jar_liquid, "location", f, Vector((0.0, 0.0, jl_z)))
+                kf(jar_liquid, "rotation_euler", f, Euler((0.0, 0.0, 0.0), "XYZ"))
 
-        # Sparkling rising micro-bubbles inside Ball jar (buoyant rise + gentle swirl!)
+        # Sparkling rising micro-bubbles scaled smoothly beneath the rising Ball jar meniscus
         if jar_bubbles is not None:
-            if f >= 354:
-                t_b = (f - 354) / float(fps)
-                # Subtle continuous buoyant vertical shimmer + gentle spiral swirl
-                b_rise = 0.0045 * math.sin(t_b * 1.4) + 0.0025 * (1.0 - math.exp(-t_b * 1.2))
-                b_swirl_z = math.radians(18.0 * t_b * math.exp(-max(0.0, t_b - 2.0) * 0.8))
-                kf(jar_bubbles, "location", f, bubbles_base_loc + Vector((0.0, 0.0, b_rise)))
-                kf(jar_bubbles, "rotation_euler", f, Euler((0.0, 0.0, b_swirl_z), "XYZ"))
-            else:
-                kf(jar_bubbles, "location", f, bubbles_base_loc)
-                kf(jar_bubbles, "rotation_euler", f, Euler((0.0, 0.0, 0.0), "XYZ"))
+            b_sz = max(0.04, u_j * 0.96)
+            b_xy = flerp(0.82, 1.0, b_sz)
+            t_b = max(0.0, (f - 362) / float(fps)) if f >= 362 else 0.0
+            safe_rise = min(0.0020, 0.0020 * b_sz) * (0.5 + 0.5 * math.sin(t_b * 1.4)) if f >= 362 else 0.0
+            b_swirl_z = math.radians(18.0 * t_b * math.exp(-max(0.0, t_b - 2.0) * 0.8)) if f >= 362 else 0.0
+            kf(jar_bubbles, "scale", f, Vector((b_xy, b_xy, b_sz)))
+            kf(jar_bubbles, "location", f, Vector((0.0, 0.0, 0.0095 * (1.0 - b_sz) + safe_rise)))
+            kf(jar_bubbles, "rotation_euler", f, Euler((0.0, 0.0, b_swirl_z), "XYZ"))
 
         # D) Live 11-Point Newtonian Projectile NURBS Pour Streams (Exact g = 9.81 + Continuity Taper!)
         if 160 <= f <= 214:
@@ -2561,11 +2569,11 @@ def apply_v4_physics(scene, palm_info, props_info, fps=DEFAULT_FPS, total_frames
     # --- 16. Bake Dynamic Ripple Rings, Ballistic Splash Droplets & Post-Pour Spout Drips ---
     _animate_ripple_pair(ripples_pitcher, pitcher_home, pitcher_meniscus_world_z, 163, 214, 0.005, 0.032, 0.018, fps=fps)
     _animate_ripple_pair(ripples_cup, cup_pos, cup_meniscus_world_z, 261, 298, 0.0035, 0.0165, 0.011, fps=fps)
-    _animate_ripple_pair(ripples_jar, jar_pos, jar_meniscus_world_z, 355, 412, 0.006, 0.035, 0.020, fps=fps)
+    _animate_ripple_pair(ripples_jar, jar_pos, jar_meniscus_world_z, 355, 412, 0.006, 0.028, 0.020, fps=fps)
 
-    _animate_splash_droplets(splashes_pitcher, pitcher_home, pitcher_meniscus_world_z, 163, 213, 0.041, seed=101, fps=fps)
-    _animate_splash_droplets(splashes_cup, cup_pos, cup_meniscus_world_z, 261, 297, 0.020, seed=202, fps=fps)
-    _animate_splash_droplets(splashes_jar, jar_pos, jar_meniscus_world_z, 355, 411, 0.043, seed=303, fps=fps)
+    _animate_splash_droplets(splashes_pitcher, pitcher_home, pitcher_meniscus_world_z, 163, 213, 0.036, seed=101, fps=fps)
+    _animate_splash_droplets(splashes_cup, cup_pos, cup_meniscus_world_z, 261, 297, 0.017, seed=202, fps=fps)
+    _animate_splash_droplets(splashes_jar, jar_pos, jar_meniscus_world_z, 355, 411, 0.028, seed=303, fps=fps)
 
     def spout_w_at(frame):
         p_f, r_f = pitcher_traj[max(1, min(total_frames, frame))]
@@ -2581,6 +2589,8 @@ def apply_v4_physics(scene, palm_info, props_info, fps=DEFAULT_FPS, total_frames
         lid_rig, spadix_root,
     ):
         _set_fcurves_linear(obj)
+    if jar_liquid is not None and jar_liquid.data and jar_liquid.data.shape_keys:
+        _set_fcurves_linear(jar_liquid.data.shape_keys)
     for f_obj, _, _, _ in frond_entries:
         _set_fcurves_linear(f_obj)
     for s_rig, _, _ in sibling_entries:

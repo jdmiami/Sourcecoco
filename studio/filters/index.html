@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Source Coco &mdash; 6 Advanced 3D Render Filters Gallery</title>
+  <style>
+    :root {
+      --bg: #0f0d0a;
+      --card: #1a1611;
+      --card-elev: #231d16;
+      --border: rgba(246, 238, 222, 0.14);
+      --ink: #f6eede;
+      --muted: #b5ab98;
+      --gold: #e5b869;
+      --emerald: #6fd396;
+      --cyan: #5eead4;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #241d14, var(--bg) 58%);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+    a { color: inherit; text-decoration: none; }
+    .wrap { max-width: 1320px; margin: 0 auto; padding: 24px 18px 64px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 14px; padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 20px;
+    }
+    h1 { margin: 0; font-size: 23px; letter-spacing: -0.02em; }
+    .sub { margin: 5px 0 0; font-size: 13.5px; color: var(--muted); }
+    .nav { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      padding: 8px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--card); color: var(--ink);
+      cursor: pointer; transition: border-color .18s ease, transform .15s ease;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn:hover { border-color: var(--gold); transform: translateY(-1px); }
+    .btn.primary { background: var(--gold); color: #16120b; border-color: var(--gold); }
+    .sync-bar {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px 16px; margin-bottom: 22px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .sync-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .sync-label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-right: 4px; }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 18px; margin-bottom: 32px;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px; display: flex; flex-direction: column; gap: 12px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+    }
+    .card-head { display: flex; flex-direction: column; gap: 6px; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .badge {
+      font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px;
+      background: rgba(229, 184, 105, 0.14); color: var(--gold);
+      border: 1px solid rgba(229, 184, 105, 0.28);
+    }
+    .badge.tech { background: rgba(94, 234, 212, 0.10); color: var(--cyan); border-color: rgba(94, 234, 212, 0.24); }
+    .card h2 { margin: 0; font-size: 17px; color: var(--ink); }
+    .card p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
+    .video-wrap {
+      position: relative; width: 100%; border-radius: 12px; overflow: hidden;
+      background: #080705; border: 1px solid var(--border);
+    }
+    video {
+      width: 100%; aspect-ratio: 9 / 16; max-height: 540px; object-fit: contain; display: block;
+    }
+    .card-foot {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding-top: 4px;
+    }
+    .meta { font-size: 12px; color: var(--muted); }
+    .sheet {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px;
+    }
+    .sheet h2 { margin: 0 0 6px; font-size: 17px; color: var(--gold); }
+    .sheet p { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+    .sheet img {
+      width: 100%; display: block; border-radius: 10px; border: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div>
+        <h1>Source Coco &mdash; 6 Advanced 3D Render Filters Gallery</h1>
+        <p class="sub">All 6 full 15s multi-angle Reels cuts rendered on NVIDIA RTX 6000 Ada (Cycles OptiX &middot; 3D Depth+Normal Contours &middot; Compositor NPR &amp; Physical Crown/Liquid Fix)</p>
+      </div>
+      <nav class="nav">
+        <a class="btn primary" href="../">Studio Hub</a>
+        <a class="btn" href="../cartoons/">10 Cartoon Styles</a>
+        <a class="btn" href="../viewer/">3D Scene Viewer</a>
+        <a class="btn" href="../../">Storefront</a>
+      </nav>
+    </header>
+
+    <section class="sync-bar" aria-label="Synchronized comparison controls">
+      <div class="sync-group">
+        <span class="sync-label">Sync Playback</span>
+        <button class="btn primary" id="btn-play-all" type="button">Play All 6 Synced</button>
+        <button class="btn" id="btn-pause-all" type="button">Pause All</button>
+      </div>
+      <div class="sync-group">
+        <span class="sync-label">Jump Beat</span>
+        <button class="btn" data-seek="0.00" type="button">0.00s &middot; Drop</button>
+        <button class="btn" data-seek="4.48" type="button">4.48s &middot; Cork &amp; Bore</button>
+        <button class="btn" data-seek="12.80" type="button">12.80s &middot; Ball&reg; Jar</button>
+        <button class="btn" data-seek="14.30" type="button">14.30s &middot; Grove Final</button>
+      </div>
+    </section>
+
+    <section class="grid">
+      <article class="card">
+        <div class="card-head">
+          <div class="badge-row">
+            <span class="badge">Master Hero</span>
+            <span class="badge tech">Cycles OptiX 64-spp &middot; AgX</span>
+          </div>
+          <h2>01 &middot; Photorealistic Master</h2>
+          <p>Fixed watertight coconut crown, matte green calyx scar, open coir bore &amp; wall-conforming liquid volumes. Powers the main storefront hero reel.</p>
+        </div>
+        <div class="video-wrap">
+          <video class="filter-vid" src="./videos/photoreal.mp4" controls muted loop playsinline preload="metadata"></video>
+        </div>
+        <div class="card-foot">
+          <span class="meta">1080&times;1920 &middot; 30fps &middot; H.264</span>
+          <a class="btn primary" href="./videos/photoreal.mp4" download>Download MP4</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <div class="badge-row">
+            <span class="badge">Anime Cel + Ink</span>
+            <span class="badge tech">cymatics &amp; CielShading &middot; 3D Depth+Normal Contours</span>
+          </div>
+          <h2>02 &middot; 3D Shaded Cel + Line Art</h2>
+          <p>True 3D render-pass lighting bands (<code>DiffDir</code> + <code>DiffInd</code> + <code>AO</code> cooled shadow / warm sun ramp), metallic glint separation, and crisp 3D Depth+Normal contours.</p>
+        </div>
+        <div class="video-wrap">
+          <video class="filter-vid" src="./videos/cel_lineart.mp4" controls muted loop playsinline preload="metadata"></video>
+        </div>
+        <div class="card-foot">
+          <span class="meta">1080&times;1920 &middot; 30fps &middot; H.264</span>
+          <a class="btn primary" href="./videos/cel_lineart.mp4" download>Download MP4</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <div class="badge-row">
+            <span class="badge">Painterly Brushwork</span>
+            <span class="badge tech">Anisotropic Kuwahara &middot; Fog Glow</span>
+          </div>
+          <h2>03 &middot; Anisotropic Kuwahara Painterly</h2>
+          <p>Structure-tensor Blender 4.0 Anisotropic Kuwahara filtering layered with tropical warm/cool color grading, subtle highlight bloom &amp; 3D Depth+Normal ink contours.</p>
+        </div>
+        <div class="video-wrap">
+          <video class="filter-vid" src="./videos/kuwahara_painterly.mp4" controls muted loop playsinline preload="metadata"></video>
+        </div>
+        <div class="card-foot">
+          <span class="meta">1080&times;1920 &middot; 30fps &middot; H.264</span>
+          <a class="btn primary" href="./videos/kuwahara_painterly.mp4" download>Download MP4</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <div class="badge-row">
+            <span class="badge">Comic Print</span>
+            <span class="badge tech">Ben-Day 45&deg; Halftone &middot; 3D Depth+Normal</span>
+          </div>
+          <h2>04 &middot; Comic Halftone &amp; Ink</h2>
+          <p>3D shadow-driven 45&deg; Ben-Day halftone screen dots, stepped vibrant chroma quantization, print registration shift &amp; heavy India-ink outlines.</p>
+        </div>
+        <div class="video-wrap">
+          <video class="filter-vid" src="./videos/comic_halftone.mp4" controls muted loop playsinline preload="metadata"></video>
+        </div>
+        <div class="card-foot">
+          <span class="meta">1080&times;1920 &middot; 30fps &middot; H.264</span>
+          <a class="btn primary" href="./videos/comic_halftone.mp4" download>Download MP4</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <div class="badge-row">
+            <span class="badge">Editorial Etching</span>
+            <span class="badge tech">Pen Cross-Hatching &middot; Cotton Paper</span>
+          </div>
+          <h2>05 &middot; Botanical Ink &amp; Watercolor Wash</h2>
+          <p>Warm grained Riviera cotton paper with muted watercolor wash, shadow-depth diagonal cross-hatching strokes &amp; deep espresso fountain-pen 3D contours.</p>
+        </div>
+        <div class="video-wrap">
+          <video class="filter-vid" src="./videos/ink_botanical.mp4" controls muted loop playsinline preload="metadata"></video>
+        </div>
+        <div class="card-foot">
+          <span class="meta">1080&times;1920 &middot; 30fps &middot; H.264</span>
+          <a class="btn primary" href="./videos/ink_botanical.mp4" download>Download MP4</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <div class="badge-row">
+            <span class="badge">Miami Twilight</span>
+            <span class="badge tech">Cyan/Sunset Neon Bloom &middot; 3D Depth+Normal</span>
+          </div>
+          <h2>06 &middot; Miami Neon Contour Rim</h2>
+          <p>Deep twilight indigo contrast grading paired with glowing 16-bit 3D Depth + Normal Sobel edge bloom shifting from Tropical Cyan canopy to Sunset Gold.</p>
+        </div>
+        <div class="video-wrap">
+          <video class="filter-vid" src="./videos/miami_neon.mp4" controls muted loop playsinline preload="metadata"></video>
+        </div>
+        <div class="card-foot">
+          <span class="meta">1080&times;1920 &middot; 30fps &middot; H.264</span>
+          <a class="btn primary" href="./videos/miami_neon.mp4" download>Download MP4</a>
+        </div>
+      </article>
+    </section>
+
+    <section class="sheet">
+      <h2>Side-by-Side Frame Comparison (Bore Macro f110 &amp; Ball&reg; Jar Pour f384)</h2>
+      <p>Direct still captures from the 64-sample RTX 6000 Ada OptiX render passes comparing every NPR look at exact hero beats.</p>
+      <a href="./v5_6looks_compare.png" target="_blank" rel="noopener">
+        <img src="./v5_6looks_compare.png" alt="Source Coco 6 Render Looks Side-by-Side Comparison" />
+      </a>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const vids = Array.from(document.querySelectorAll('.filter-vid'));
+      document.getElementById('btn-play-all').addEventListener('click', () => {
+        vids.forEach((v) => {
+          v.play().catch(() => {});
+        });
+      });
+      document.getElementById('btn-pause-all').addEventListener('click', () => {
+        vids.forEach((v) => v.pause());
+      });
+      document.querySelectorAll('[data-seek]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const t = parseFloat(btn.dataset.seek || '0');
+          vids.forEach((v) => {
+            v.pause();
+            if (isFinite(v.duration) && v.duration > 0) {
+              v.currentTime = Math.min(t, Math.max(0, v.duration - 0.05));
+            } else {
+              v.currentTime = t;
+            }
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
