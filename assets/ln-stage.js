@@ -4,6 +4,8 @@
 const FRAME0_URL = './assets/ln_hero_frame0.json';
 const SEQ_URL = './assets/ln_sequence.json';
 const SVG_URL = './assets/ln_hero_still.svg';
+const PLAY_FPS = 5.0;
+const REWIND_FPS = 9.0;
 const PARALLAX = [0.35, 1.0, 1.85];
 const LAYER_ALPHA = [0.84, 1.0, 1.0];
 const WEIGHTS = [[0.55, 0.38], [0.95, 0.78], [1.45, 0.98]];
@@ -24,10 +26,10 @@ const stepPips = document.querySelectorAll('[data-plate-step]');
 const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || false;
 
 const st = {
-  w: 900, h: 1125, fps: 18, beats: [0, 15, 27, 35],
+  w: 900, h: 1125, fps: PLAY_FPS, beats: [0, 15, 27, 35],
   frames: [], cache: new WeakMap(),
   f0: false, seq: false, fb: false,
-  step: 0, cur: 0, tgt: 0, acc: 0, ts: 0,
+  step: 0, cur: 0, tgt: 0, prev: -1, blend: 1, acc: 0, ts: 0,
   cw: 0, ch: 0, dpr: 1,
   tx: 0, ty: 0, px: 0, py: 0,
   plate: DEF_PLATES[0][0], caption: DEF_PLATES[0][1],
@@ -87,6 +89,27 @@ function syncPips(s) {
   });
 }
 
+function drawCompiled(ctx, compiled, alphaScale, ox, oy, scale, ws, bx, by) {
+  for (let l = 0; l < 3; l++) {
+    const lx = ox + bx * PARALLAX[l];
+    const ly = oy + by * PARALLAX[l];
+    const am = LAYER_ALPHA[l] * alphaScale;
+    for (let wc = 0; wc < 3; wc++) {
+      const list = compiled.layers[l][wc];
+      if (!list.length) continue;
+      ctx.lineWidth = +(WEIGHTS[wc][0] * ws).toFixed(3);
+      ctx.strokeStyle = `rgba(244,241,234,${+(WEIGHTS[wc][1] * am).toFixed(3)})`;
+      ctx.beginPath();
+      for (let i = 0; i < list.length; i++) {
+        const p = list[i];
+        ctx.moveTo(lx + p[1] * scale, ly + p[2] * scale);
+        for (let k = 3; k < p.length - 1; k += 2) ctx.lineTo(lx + p[k] * scale, ly + p[k + 1] * scale);
+      }
+      ctx.stroke();
+    }
+  }
+}
+
 function drawFrame(now) {
   const ctx = st.ctx;
   if (!ctx || st.cw < 2 || st.ch < 2) return;
@@ -126,23 +149,12 @@ function drawFrame(now) {
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
-  for (let l = 0; l < 3; l++) {
-    const lx = ox + bx * PARALLAX[l];
-    const ly = oy + by * PARALLAX[l];
-    const am = LAYER_ALPHA[l];
-    for (let wc = 0; wc < 3; wc++) {
-      const list = compiled.layers[l][wc];
-      if (!list.length) continue;
-      ctx.lineWidth = +(WEIGHTS[wc][0] * ws).toFixed(3);
-      ctx.strokeStyle = `rgba(244,241,234,${+(WEIGHTS[wc][1] * am).toFixed(3)})`;
-      ctx.beginPath();
-      for (let i = 0; i < list.length; i++) {
-        const p = list[i];
-        ctx.moveTo(lx + p[1] * scale, ly + p[2] * scale);
-        for (let k = 3; k < p.length - 1; k += 2) ctx.lineTo(lx + p[k] * scale, ly + p[k + 1] * scale);
-      }
-      ctx.stroke();
-    }
+  if (st.blend < 1 && st.prev >= 0 && st.frames[st.prev]) {
+    const ease = st.blend * st.blend * (3 - 2 * st.blend);
+    drawCompiled(ctx, getBuckets(st.frames[st.prev]), (1 - ease) * 0.55, ox, oy, scale, ws, bx, by);
+    drawCompiled(ctx, compiled, 0.45 + 0.55 * ease, ox, oy, scale, ws, bx, by);
+  } else {
+    drawCompiled(ctx, compiled, 1.0, ox, oy, scale, ws, bx, by);
   }
 }
 
@@ -168,16 +180,25 @@ function tick(now) {
   st.py += (st.ty - st.py) * damp;
 
   if (st.seq && st.frames.length > 1 && st.cur !== st.tgt) {
-    const stepMs = 1000 / Math.max(1, st.fps);
+    const activeFps = st.cur < st.tgt ? PLAY_FPS : REWIND_FPS;
+    const stepMs = 1000 / Math.max(1, activeFps);
     st.acc += dt;
     while (st.acc >= stepMs && st.cur !== st.tgt) {
       st.acc -= stepMs;
+      const oldCur = st.cur;
       st.cur += st.cur < st.tgt ? 1 : -1;
+      st.prev = oldCur;
+      st.blend = reducedMotion ? 1 : 0;
       if (st.frames[st.cur]) syncCaption(st.frames[st.cur], st.step);
     }
     if (st.cur === st.tgt) st.acc = 0;
   } else {
     st.acc = 0;
+  }
+
+  if (st.blend < 1) {
+    const fadeDur = (1000 / (st.cur <= st.prev ? REWIND_FPS : PLAY_FPS)) * 0.55;
+    st.blend = reducedMotion ? 1 : Math.min(1, st.blend + dt / fadeDur);
   }
 
   if (!document.hidden) drawFrame(now);
@@ -238,7 +259,7 @@ async function hydrate() {
     const seq = await r.json();
     if (seq.w) st.w = seq.w;
     if (seq.h) st.h = seq.h;
-    if (seq.fps) st.fps = Number(seq.fps) || 18;
+    st.fps = PLAY_FPS;
     if (Array.isArray(seq.beats) && seq.beats.length >= 4) {
       st.beats = seq.beats.slice(0, 4).map((b) => Math.max(0, parseInt(b, 10) || 0));
     }
@@ -248,6 +269,8 @@ async function hydrate() {
       if (!st.f0 && st.seq) { st.f0 = true; st.fb = false; fallbackImg?.classList.remove('visible'); }
       const mx = Math.max(0, st.frames.length - 1);
       st.cur = Math.min(st.cur, mx);
+      st.prev = -1;
+      st.blend = 1;
       st.tgt = Math.min(st.beats[st.step] ?? 0, mx);
       if (st.cur === st.tgt) syncCaption(st.frames[st.cur], st.step);
       drawFrame(performance.now());
