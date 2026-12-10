@@ -20,13 +20,17 @@ const PLATES = [
   ['PLATE IV · SEALED 36°F', '64 OZ GLASS · READY TO DISPATCH'],
 ];
 
+const INTRO_DURATION = 1.80;
+const PLATE2_DURATION = 4.95;
+const PLATE3_DURATION = 4.25;
+const PLATE4_DURATION = 1.85;
+
 const $ = (id) => document.getElementById(id);
 const canvas = $('ln-stage-canvas');
 const stageEl = $('ln-stage-frame') || canvas?.parentElement;
 const plateNumEl = $('ln-plate-num');
 const plateCapEl = $('ln-plate-caption');
 const fallbackImg = $('ln-stage-fallback');
-const polarityBtn = $('plate-polarity-btn');
 const stepPips = Array.from(document.querySelectorAll('[data-plate-step]'));
 const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || false;
 
@@ -46,39 +50,39 @@ const easeInOutCubic = (t) => {
 };
 
 // ---------------------------------------------------------------------------
-// Camera Choreography Beats (4:5 Portrait Magazine Framing)
+// Camera Choreography Beats (4:5 Portrait Magazine Framing + Responsive Aspect)
 // ---------------------------------------------------------------------------
 function getCameraBeat(step) {
   const beats = [
-    // Plate I: Dramatic wide 3D coastal tableau — arching palms overhead, full studio ensemble cleanly framed below
+    // Plate I: Wide 3D coastal tableau — arching palms overhead, full studio ensemble cleanly framed
     {
-      pos: new THREE.Vector3(0.004, 0.272, 0.875),
+      pos: new THREE.Vector3(0.004, 0.278, 0.905),
       target: new THREE.Vector3(0.002, 0.122, -0.015),
       fov: 39,
-      parX: 0.028,
-      parY: 0.015,
+      parX: 0.026,
+      parY: 0.014,
     },
-    // Plate II: Dramatic macro push-in on hero young coconut + live 304 steel furador bore & calyx pry
+    // Plate II: Macro framing on young coconut + calyx pry + 304 steel bore + cork extraction
     {
-      pos: new THREE.Vector3(-0.095, 0.258, 0.455),
-      target: new THREE.Vector3(-0.155, 0.106, 0.015),
-      fov: 36,
+      pos: new THREE.Vector3(-0.066, 0.304, 0.665),
+      target: new THREE.Vector3(-0.132, 0.148, 0.022),
+      fov: 38,
       parX: 0.016,
       parY: 0.010,
     },
-    // Plate III: Intimate studio glide framing full tilted pitcher pouring gleaming stream into embossed Ball® jar
+    // Plate III: Studio glide framing tilted pitcher pouring prominent stream into embossed Ball® jar
     {
-      pos: new THREE.Vector3(0.072, 0.256, 0.525),
-      target: new THREE.Vector3(0.096, 0.128, 0.006),
-      fov: 36,
+      pos: new THREE.Vector3(0.045, 0.274, 0.680),
+      target: new THREE.Vector3(0.066, 0.126, 0.004),
+      fov: 38,
       parX: 0.018,
       parY: 0.010,
     },
-    // Plate IV: Collector's hero still-life — sealed brim-full Ball® jar flanked by pitcher, bored coconut & furador
+    // Plate IV: Collector's hero still-life — sealed brim-full Ball® jar flanked by pitcher, coconut & furador
     {
-      pos: new THREE.Vector3(0.002, 0.236, 0.785),
-      target: new THREE.Vector3(0.002, 0.094, 0.006),
-      fov: 37,
+      pos: new THREE.Vector3(-0.015, 0.264, 0.970),
+      target: new THREE.Vector3(-0.026, 0.108, 0.004),
+      fov: 38,
       parX: 0.022,
       parY: 0.012,
     },
@@ -155,6 +159,8 @@ function createNormalDepthMaterial(normalMap = null, normalScale = 1.0) {
 
 // ---------------------------------------------------------------------------
 // Museum Copperplate Intaglio Engraving Composite Shader (Pass 3)
+// Warm Beige Cotton Paper + Deep Botanical Charcoal-Forest Ink
+// + Brushed Aluminum Specular + Champagne Gold Accents
 // ---------------------------------------------------------------------------
 const ENGRAVING_VERT = /* glsl */ `
   varying vec2 vUv;
@@ -172,7 +178,7 @@ const ENGRAVING_FRAG = /* glsl */ `
   uniform vec2 uResolution;
   uniform float uTime;
   uniform float uIntro;
-  uniform float uPaperMode; // 0.0 = Obsidian Nocturne Plate, 1.0 = Archival Ivory Paper
+  uniform float uPaperMode; // Always 1.0: Warm Archival Beige Copperplate
   uniform float uCamYaw;
   uniform float uCamPitch;
 
@@ -202,7 +208,7 @@ const ENGRAVING_FRAG = /* glsl */ `
   // Analytically anti-aliased burin line grating (zero moire, razor-crisp on retina!)
   float burinGrating(float coord, float duty) {
     float phase = fract(coord);
-    float dist = abs(phase - 0.5) * 2.0; // 0 at line center, 1 at trough
+    float dist = abs(phase - 0.5) * 2.0;
     float fw = max(fwidth(coord) * 1.45, 0.015);
     return 1.0 - smoothstep(duty - fw, duty + fw, dist);
   }
@@ -215,15 +221,14 @@ const ENGRAVING_FRAG = /* glsl */ `
     d = min(d, length((q - vec2(-0.03, 0.04)) * vec2(0.76, 1.18)) - 0.088);
     d = min(d, length((q - vec2( 0.06, 0.03)) * vec2(0.78, 1.24)) - 0.078);
     d = min(d, length((q - vec2( 0.13, 0.005)) * vec2(0.85, 1.35)) - 0.056);
-    // Flat cumulus base cut
     float baseCut = -0.028 - q.y;
     return max(d, baseCut);
   }
 
-  // Procedural Copperplate Ruled Sky, Sun, Drifting Clouds & Shimmering Biscayne Bay
-  float evalBackdropInk(vec2 uv, vec2 px) {
+  // Procedural Copperplate Ruled Sky, Gilded Sun Corona, Clouds & Biscayne Bay
+  // Returns vec2(inkDensity, goldWeight)
+  vec2 evalBackdrop(vec2 uv, vec2 px) {
     float aspect = uResolution.x / max(1.0, uResolution.y);
-    // Subtle sky pan response to 3D camera yaw/pitch
     vec2 skyUv = uv + vec2(uCamYaw * 0.14, uCamPitch * 0.08);
     float horizon = 0.485;
 
@@ -236,67 +241,68 @@ const ENGRAVING_FRAG = /* glsl */ `
                    + cos(skyUv.x * 52.0 + uTime * 0.95) * 0.18;
       float waveLine = burinGrating(waveY + ripple, mix(0.24, 0.38, depthFrac));
 
-      // Broken horizontal shimmer segments
       float segMask = smoothstep(0.22, 0.72, vnoise(vec2(skyUv.x * mix(16.0, 7.0, depthFrac) + uTime * 0.28, floor(waveY) * 1.37)));
 
-      // Sun-glint reflection column directly under the sun (x ~ 0.73)
       float sunX = 0.735;
       float dxSun = abs(skyUv.x - sunX);
       float glintEnv = exp(-(dxSun * dxSun) / (2.0 * pow(mix(0.038, 0.135, depthFrac), 2.0)));
       float glintFlicker = 0.55 + 0.45 * sin(uTime * 2.8 + floor(waveY) * 2.7 + skyUv.x * 38.0);
 
-      // Horizon crisp line
       float hLine = 1.0 - smoothstep(0.0, 1.4 / uResolution.y, abs(skyUv.y - horizon));
 
-      // In ink density (0 = paper/light, 1 = dense ink): ocean has darker waves, bright sun glint
-      float oceanInk = waveLine * segMask * mix(0.42, 0.58, depthFrac);
-      oceanInk = mix(oceanInk, 0.06, glintEnv * glintFlicker * 0.85);
-      return clamp(max(oceanInk, hLine * 0.68), 0.0, 0.85);
+      float oceanInk = waveLine * segMask * mix(0.40, 0.56, depthFrac);
+      oceanInk = mix(oceanInk, 0.05, glintEnv * glintFlicker * 0.85);
+      float bayGold = glintEnv * glintFlicker * waveLine * 0.32;
+      return vec2(clamp(max(oceanInk, hLine * 0.68), 0.0, 0.85), bayGold);
     }
 
-    // 2. Upper Sky: Classic copperplate horizontal ruled lines parting cleanly around Sun & Clouds!
+    // 2. Upper Sky: Copperplate horizontal ruled lines parting cleanly around Sun & Clouds
     vec2 pAsp = vec2(skyUv.x * aspect, skyUv.y);
     vec2 sunC = vec2(0.735 * aspect, 0.805);
     float dSun = length(pAsp - sunC);
     float sunR = 0.068;
     float haloR = 0.135;
 
-    // Two drifting sculpted cumulus clouds
     float c1x = fract(0.22 + uTime * 0.0045) * 1.35 - 0.18;
     float c2x = fract(0.78 + uTime * 0.0032) * 1.35 - 0.18;
     float dC1 = cloudMask(pAsp, vec2(c1x * aspect, 0.855), 0.82);
     float dC2 = cloudMask(pAsp, vec2(c2x * aspect, 0.675), 0.68);
     float dCloud = min(dC1, dC2);
 
-    // Ruled horizontal burin lines across sky (gentle atmospheric density gradient)
     float skyGrad = smoothstep(horizon, 0.98, skyUv.y);
     float ruleFreq = uResolution.y * 0.145;
     float ruleDuty = mix(0.14, 0.27, skyGrad);
     float skyRules = burinGrating(skyUv.y * ruleFreq, ruleDuty);
 
-    // Part horizontal lines cleanly around sun corona and cloud silhouettes
     float partMask = smoothstep(haloR - 0.008, haloR + 0.008, dSun)
                    * smoothstep(-0.004, 0.006, dCloud);
-    float inkVal = skyRules * partMask * mix(0.26, 0.44, skyGrad);
+    float inkVal = skyRules * partMask * mix(0.24, 0.42, skyGrad);
 
-    // Radiant copperplate sun disk + alternating sunbeams
+    // Radiant copperplate sun disk + champagne-gold sunbeams
     float ang = atan(pAsp.y - sunC.y, pAsp.x - sunC.x) + uTime * 0.035;
-    float rayWave = burinGrating(ang * (28.0 / TAU), 0.18);
+    float rayWave = burinGrating(ang * (28.0 / TAU), 0.20);
     float rayOuter = mix(sunR + 0.026, haloR - 0.008, step(0.5, fract(ang * (14.0 / TAU))));
     float inRays = smoothstep(sunR + 0.008, sunR + 0.014, dSun)
                  * (1.0 - smoothstep(rayOuter - 0.006, rayOuter + 0.006, dSun));
     float sunRim1 = 1.0 - smoothstep(0.0018, 0.0042, abs(dSun - sunR));
     float sunRim2 = 1.0 - smoothstep(0.0012, 0.0032, abs(dSun - (sunR - 0.010)));
-    inkVal = max(inkVal, rayWave * inRays * 0.56);
-    inkVal = max(inkVal, sunRim1 * 0.82);
-    inkVal = max(inkVal, sunRim2 * 0.42);
+
+    float raysVal = rayWave * inRays * 0.62;
+    float rimVal = max(sunRim1 * 0.80, sunRim2 * 0.55);
+    float sunGoldWeight = clamp((raysVal * 0.95 + sunRim2 * 0.85 + sunRim1 * 0.48), 0.0, 1.0);
+
+    inkVal = max(inkVal, max(raysVal, rimVal));
 
     // Crisp engraved cloud contour + delicate underside horizontal shadow hatching
     float cloudContour = 1.0 - smoothstep(0.0014, 0.0038, abs(dCloud));
     float cloudUnder = (1.0 - smoothstep(-0.002, 0.002, dCloud))
                      * smoothstep(-0.032, -0.004, dCloud)
                      * burinGrating(skyUv.y * ruleFreq * 1.15, 0.24) * 0.34;
-    inkVal = max(inkVal, max(cloudContour * 0.64, cloudUnder));
+    float cloudInk = max(cloudContour * 0.62, cloudUnder);
+    if (cloudInk > raysVal && cloudInk > rimVal) {
+      sunGoldWeight *= 0.2;
+    }
+    inkVal = max(inkVal, cloudInk);
 
     // 4 tiny gliding distant gulls across upper sky
     for (int i = 0; i < 4; i++) {
@@ -307,10 +313,11 @@ const ENGRAVING_FRAG = /* glsl */ `
       float flap = sin(uTime * 4.5 + fi * 1.9) * 0.35;
       float wing = abs(gp.y - (abs(gp.x) * (0.28 + flap) - gp.x * gp.x * 0.35));
       float bird = (1.0 - smoothstep(0.06, 0.14, wing)) * (1.0 - smoothstep(0.85, 1.05, abs(gp.x)));
+      if (bird > 0.1) sunGoldWeight = 0.0;
       inkVal = max(inkVal, bird * 0.76);
     }
 
-    return clamp(inkVal, 0.0, 0.92);
+    return vec2(clamp(inkVal, 0.0, 0.92), sunGoldWeight);
   }
 
   void main() {
@@ -334,17 +341,14 @@ const ENGRAVING_FRAG = /* glsl */ `
     vec4 ndBC = texture2D(uNormalDepthTex, vUv + texel * vec2( 0.0, -1.0));
     vec4 ndBR = texture2D(uNormalDepthTex, vUv + texel * vec2( 1.0, -1.0));
 
-    // Depth discontinuity -> primary silhouette contour
     float gxD = -ndTL.a - 2.0 * ndML.a - ndBL.a + ndTR.a + 2.0 * ndMR.a + ndBR.a;
     float gyD = -ndTL.a - 2.0 * ndTC.a - ndTR.a + ndBL.a + 2.0 * ndBC.a + ndBR.a;
     float dEdge = length(vec2(gxD, gyD));
 
-    // Normal discontinuity -> internal sculptural creases, Ball® emboss relief, jar threads, flutes!
     vec3 gxN = -ndTL.rgb - 2.0 * ndML.rgb - ndBL.rgb + ndTR.rgb + 2.0 * ndMR.rgb + ndBR.rgb;
     vec3 gyN = -ndTL.rgb - 2.0 * ndTC.rgb - ndTR.rgb + ndBL.rgb + 2.0 * ndBC.rgb + ndBR.rgb;
     float nEdge = length(gxN) + length(gyN);
 
-    // Directional upper-left burin weight modulation (thinner on sunlit rim, fuller on shadow edge)
     vec3 lightDir = normalize(vec3(-0.62, 0.65, 0.44));
     float ndl = dot(N, lightDir);
     float burinWeight = mix(1.22, 0.72, clamp(ndl * 0.5 + 0.5, 0.0, 1.0));
@@ -354,27 +358,34 @@ const ENGRAVING_FRAG = /* glsl */ `
     float contourInk = clamp(max(silInk, creaseInk), 0.0, 1.0);
 
     // ------------------------------------------------------------------
-    // 2. Tonal Copperplate Burin Hatching vs Ruled Sky Backdrop
+    // 2. Copperplate Burin Hatching + Material Surface Classification
     // ------------------------------------------------------------------
     float inkDensity = 0.0;
+    float goldWeight = 0.0;
+    float metalMix = 0.0;
+    float specGlow = 0.0;
 
     if (depth >= 0.992) {
-      // Sky & Biscayne Bay copperplate backdrop
-      inkDensity = evalBackdropInk(vUv, px);
-      // Allow crisp foreground silhouettes to overlap cleanly
-      inkDensity = max(inkDensity, silInk * 0.92);
+      vec2 bg = evalBackdrop(vUv, px);
+      inkDensity = bg.x;
+      goldWeight = bg.y;
+      if (silInk > 0.25) {
+        inkDensity = max(inkDensity, silInk * 0.92);
+        goldWeight *= (1.0 - silInk);
+      }
     } else {
-      // Real 3D Lit Luminance from Pass 1 (toneS.r = diffuse+shadow, toneS.g = crisp specular)
       float lum = clamp(toneS.r, 0.0, 1.0);
       float spec = clamp(toneS.g, 0.0, 1.0);
-      float isTable = toneS.b; // 1.0 on teak planks for horizontal ruled grain hatching
+      float matClass = toneS.b;
+      float isTable = smoothstep(0.75, 0.95, matClass);
+      float isMetal = smoothstep(0.22, 0.44, matClass) * (1.0 - smoothstep(0.56, 0.78, matClass));
+      metalMix = isMetal;
+      specGlow = smoothstep(0.26, 0.82, spec);
 
-      // Curvature-warped coordinates so burin lines hug real 3D coconut, jar & steel roundness!
-      vec2 warp = N.xy * 18.0;
-      float organicWobble = (vnoise(px * 0.025) - 0.5) * 1.4;
+      vec2 warp = N.xy * mix(18.0, 5.5, isMetal);
+      float organicWobble = (vnoise(px * 0.025) - 0.5) * 1.4 * (1.0 - isMetal * 0.55);
       vec2 hp = px + warp + organicWobble;
 
-      // Primary burin angle (horizontal woodgrain along teak planks: PI/2, sculptural 40-deg curves on 3D vessels!)
       float ang1 = mix(0.68, 1.5708, isTable);
       float ang2 = mix(-0.64, 1.18, isTable);
       float ang3 = 0.16;
@@ -383,109 +394,81 @@ const ENGRAVING_FRAG = /* glsl */ `
       float c2 = (hp.x * cos(ang2) + hp.y * sin(ang2)) * 0.235;
       float c3 = (hp.x * cos(ang3) + hp.y * sin(ang3)) * 0.305;
 
-      // Progressive copperplate tonal value stack with luminous sunlit negative space
       float dark = pow(clamp(1.0 - lum, 0.0, 1.0), 1.22);
 
-      // Layer 1: Fine sunlit mid-tone parallel engraving lines
       float duty1 = smoothstep(0.18, 0.76, dark) * 0.50;
       float h1 = burinGrating(c1, duty1) * smoothstep(0.14, 0.28, dark);
 
-      // Layer 2: Sculpted crosshatching emerging smoothly in shadow hemisphere
       float duty2 = smoothstep(0.46, 0.90, dark) * 0.46;
       float h2 = burinGrating(c2, duty2) * smoothstep(0.42, 0.56, dark);
 
-      // Layer 3: Deep velvet core-shadow third-angle etching
       float duty3 = smoothstep(0.72, 0.96, dark) * 0.44;
       float h3 = burinGrating(c3, duty3) * smoothstep(0.68, 0.80, dark);
 
-      // Subtle micro-stipple transition right along the terminator edge
       float stippleGrid = burinGrating(hp.x * 0.34, 0.26) * burinGrating(hp.y * 0.34, 0.26);
       float stippleBand = smoothstep(0.08, 0.20, dark) * (1.0 - smoothstep(0.26, 0.44, dark));
 
       float hatch = max(max(h1 * 0.80, h2 * 0.86), h3 * 0.92);
       hatch = max(hatch, stippleGrid * stippleBand * 0.36);
 
-      // Deepest core ambient occlusion fill so shadows have velvety copperplate richness
+      // Subtle brushed-aluminum horizontal hairline gleam on 304 INOX steel & Ball® glass
+      float brushedHairline = burinGrating((px.y + N.y * 10.0) * 0.44, 0.16) * 0.12 * isMetal * (1.0 - specGlow);
+      hatch = max(hatch, brushedHairline);
+
       float deepCore = smoothstep(0.86, 0.99, dark) * 0.72;
       inkDensity = max(hatch, deepCore);
 
-      // Keep teak table subtly airy on Ivory Paper so hero vessels pop with museum contrast
-      inkDensity *= mix(1.0, 0.68, isTable * (1.0 - contourInk * 0.6));
+      // Keep teak planks airy so foreground props pop with museum contrast
+      inkDensity *= mix(1.0, 0.65, isTable * (1.0 - contourInk * 0.6));
 
-      // Crisp luminous specular highlights carve clean negative space (gleaming Ball® glass & 304 steel!)
-      inkDensity *= (1.0 - smoothstep(0.32, 0.78, spec) * 0.90);
+      // Luminous sunlit negative space & cool-silver specular highlight
+      inkDensity *= (1.0 - smoothstep(0.30, 0.76, spec) * 0.92);
 
-      // Combine with razor-sharp depth + normal contours
+      // Razor-sharp depth + normal contours
       inkDensity = clamp(max(inkDensity, contourInk * 0.96), 0.0, 1.0);
     }
 
     // ------------------------------------------------------------------
-    // 3. Printmaker Proof-Pull Intro Sweep (2.1s smooth etching reveal on load)
+    // 3. Printmaker Proof-Pull Intro Sweep (1.8s smooth etching reveal)
     // ------------------------------------------------------------------
     float introNoise = vnoise(px * 0.018) * 0.14;
     float introFront = uIntro * 1.28 - (vUv.x * 0.45 + (1.0 - vUv.y) * 0.35 + introNoise);
     float introMask = smoothstep(-0.08, 0.16, introFront);
     inkDensity *= mix(1.0, introMask, step(uIntro, 0.999));
 
-    // Subtle etching plate frame border + fine paper/metal tooth grain
-    float tooth = (vnoise(px * 0.65) - 0.5) * 0.025;
+    // Delicate copperplate border rule (champagne gold plate mark)
+    float tooth = (vnoise(px * 0.65) - 0.5) * 0.022;
     float edgeM = min(min(px.x, uResolution.x - px.x), min(px.y, uResolution.y - px.y));
-    float frameRule = (1.0 - smoothstep(0.0, 1.1, abs(edgeM - 10.0))) * 0.28;
+    float frameOuter = (1.0 - smoothstep(0.0, 1.15, abs(edgeM - 10.0))) * 0.46;
+    float frameInner = (1.0 - smoothstep(0.0, 0.95, abs(edgeM - 15.0))) * 0.24;
+    float frameRule = max(frameOuter, frameInner);
+    if (frameRule > inkDensity) {
+      goldWeight = max(goldWeight, 0.85);
+    }
     inkDensity = clamp(max(inkDensity, frameRule), 0.0, 1.0);
 
     // ------------------------------------------------------------------
-    // 4. Dual Polarity: Nocturne Obsidian Plate (Dark Mode) vs Archival Ivory Paper
+    // 4. Warm Archival Beige + Brushed Aluminum + Champagne Gold + Forest Ink
     // ------------------------------------------------------------------
-    vec3 ivoryPaper = vec3(0.969, 0.961, 0.941) + tooth;
-    vec3 jetInk     = vec3(0.043, 0.043, 0.041);
-    vec3 paperCol   = mix(ivoryPaper, jetInk, inkDensity);
+    vec3 warmBeigePaper = vec3(0.953, 0.929, 0.886) + tooth;
+    vec3 aluminumBase   = vec3(0.905, 0.918, 0.935) + tooth * 0.45;
+    vec3 silverGleam    = vec3(0.976, 0.982, 0.992);
+    vec3 forestInk      = vec3(0.095, 0.125, 0.105);
+    vec3 champagneGold  = vec3(0.70, 0.57, 0.34);
 
-    float darkPlateLum = 0.0;
-    if (depth >= 0.992) {
-      darkPlateLum = clamp(inkDensity * 0.78 + silInk * 0.92, 0.0, 1.0);
-    } else {
-      float lum = clamp(toneS.r, 0.0, 1.0);
-      float spec = clamp(toneS.g, 0.0, 1.0);
-      float isTable = toneS.b;
+    vec3 metalPaper = mix(aluminumBase, silverGleam, specGlow);
+    vec3 basePaper  = mix(warmBeigePaper, metalPaper, metalMix * 0.88);
+    vec3 activeInk  = mix(forestInk, champagneGold, clamp(goldWeight, 0.0, 1.0));
 
-      vec2 warp = N.xy * 18.0;
-      float wobble = (vnoise(px * 0.025) - 0.5) * 1.3;
-      vec2 hp = px + warp + wobble;
-
-      float ang1 = mix(0.68, 1.5708, isTable);
-      float ang2 = mix(-0.64, 1.18, isTable);
-      float c1 = (hp.x * cos(ang1) + hp.y * sin(ang1)) * mix(0.245, 0.235, isTable);
-      float c2 = (hp.x * cos(ang2) + hp.y * sin(ang2)) * 0.235;
-
-      float lightDuty1 = smoothstep(0.14, 0.88, lum) * 0.60;
-      float lh1 = burinGrating(c1, lightDuty1) * smoothstep(0.12, 0.26, lum);
-      float lightDuty2 = smoothstep(0.56, 0.96, lum) * 0.44;
-      float lh2 = burinGrating(c2, lightDuty2) * smoothstep(0.52, 0.68, lum);
-
-      float carved = max(lh1 * 0.84, lh2 * 0.70);
-      carved = max(carved, smoothstep(0.36, 0.78, spec) * 0.94);
-      float rim = pow(1.0 - abs(N.z), 3.0) * 0.42;
-      carved = max(carved, rim);
-
-      darkPlateLum = clamp(max(carved, contourInk * 0.95), 0.0, 1.0);
-      darkPlateLum *= mix(1.0, 0.52, isTable * (1.0 - contourInk * 0.72));
-    }
-
-    darkPlateLum *= mix(1.0, introMask, step(uIntro, 0.999));
-    darkPlateLum = clamp(max(darkPlateLum, frameRule), 0.0, 1.0);
-
-    vec3 obsidianBg = vec3(0.031, 0.031, 0.031) + tooth * 0.4;
-    vec3 ivoryInk   = vec3(0.957, 0.945, 0.918);
-    vec3 darkCol    = mix(obsidianBg, ivoryInk, darkPlateLum);
-
-    vec3 finalCol = mix(darkCol, paperCol, uPaperMode);
+    vec3 finalCol = mix(basePaper, activeInk, inkDensity);
     gl_FragColor = vec4(finalCol, 1.0);
   }
 `;
 
 // ---------------------------------------------------------------------------
 // Engraving-Optimized 3D Lighting Material Factory (Pass 1)
-// Outputs R = lit luminance (with shadows), G = crisp specular highlight, B = isTable flag
+// Outputs R = lit luminance (with shadows), G = crisp specular highlight, B = matClass
+// (0.0 = botanical/organic, 0.5 = 304 INOX / brushed metal / Ball® glass, 1.0 = teak plinth)
 // ---------------------------------------------------------------------------
 function makeToneMaterial(opts = {}) {
   const mat = new THREE.MeshStandardMaterial({
@@ -499,18 +482,19 @@ function makeToneMaterial(opts = {}) {
     side: opts.doubleSide ? THREE.DoubleSide : THREE.FrontSide,
     transparent: opts.transparent ?? false,
     opacity: opts.opacity ?? 1.0,
+    depthWrite: opts.depthWrite ?? !(opts.transparent ?? false),
   });
 
-  const isTable = opts.isTable ? 1.0 : 0.0;
+  const matClass = opts.isTable ? 1.0 : (opts.isMetal ? 0.5 : 0.0);
   const specBoost = opts.specBoost ?? 1.0;
   const fresnelBoost = opts.fresnelBoost ?? 0.0;
 
   mat.onBeforeCompile = (shader) => {
-    shader.uniforms.uIsTable = { value: isTable };
+    shader.uniforms.uMatClass = { value: matClass };
     shader.uniforms.uSpecBoost = { value: specBoost };
     shader.uniforms.uFresnelBoost = { value: fresnelBoost };
     shader.fragmentShader =
-      `uniform float uIsTable;\nuniform float uSpecBoost;\nuniform float uFresnelBoost;\n` +
+      `uniform float uMatClass;\nuniform float uSpecBoost;\nuniform float uFresnelBoost;\n` +
       shader.fragmentShader.replace(
         '#include <dithering_fragment>',
         `
@@ -522,7 +506,7 @@ function makeToneMaterial(opts = {}) {
           litLum = clamp(litLum * 0.65 + fr * 0.85, 0.0, 1.0);
           specEst = clamp(max(specEst, fr * 0.92), 0.0, 1.0);
         }
-        gl_FragColor = vec4(clamp(litLum, 0.0, 1.0), specEst, uIsTable, gl_FragColor.a);
+        gl_FragColor = vec4(clamp(litLum, 0.0, 1.0), specEst, uMatClass, gl_FragColor.a);
         `
       );
   };
@@ -551,7 +535,6 @@ function buildLivingPalmEnvironment(toneMatDark, toneMatMid, ndMat) {
     frondGroup.userData.phase = phase;
     frondGroup.userData.baseRot = new THREE.Euler();
 
-    // Arched central rachis rib
     const rachisPts = [];
     for (let i = 0; i <= 10; i++) {
       const s = i / 10;
@@ -561,7 +544,6 @@ function buildLivingPalmEnvironment(toneMatDark, toneMatMid, ndMat) {
     const rachisGeo = new THREE.TubeGeometry(rachisCurve, 12, 0.0042, 5, false);
     frondGroup.add(registerMesh(new THREE.Mesh(rachisGeo, toneMatMid), toneMatMid));
 
-    // Merged tapered 3D botanical pinnae (leaflets) along both sides of the rachis!
     const positions = [];
     const normals = [];
     const uvs = [];
@@ -585,7 +567,6 @@ function buildLivingPalmEnvironment(toneMatDark, toneMatMid, ndMat) {
         const tipY = base.y - lLen * 0.48;
         const tipZ = base.z + sweepZ;
 
-        // 5-vertex folded V-leaflet blade catching authentic 3D light!
         const verts = [
           [base.x, base.y, base.z - lHalfW * 0.6],
           [base.x, base.y, base.z + lHalfW * 0.6],
@@ -620,7 +601,7 @@ function buildLivingPalmEnvironment(toneMatDark, toneMatMid, ndMat) {
     return frondGroup;
   }
 
-  // --- 1. Sweeping Left Coastal Coconut Palm rising behind the left edge of the teak table ---
+  // 1. Sweeping Left Coastal Coconut Palm rising behind left edge of teak table
   const trunkPts = [
     new THREE.Vector3(-0.43, -0.06, -0.44),
     new THREE.Vector3(-0.37,  0.14, -0.42),
@@ -629,7 +610,6 @@ function buildLivingPalmEnvironment(toneMatDark, toneMatMid, ndMat) {
   ];
   const trunkCurve = new THREE.CatmullRomCurve3(trunkPts);
   const trunkGeo = new THREE.TubeGeometry(trunkCurve, 22, 0.025, 10, false);
-  // Gently taper trunk radius + add organic annular bark ring ridges
   const tp = trunkGeo.attributes.position;
   for (let i = 0; i < tp.count; i++) {
     const v = new THREE.Vector3().fromBufferAttribute(tp, i);
@@ -643,7 +623,6 @@ function buildLivingPalmEnvironment(toneMatDark, toneMatMid, ndMat) {
   trunkGeo.computeVertexNormals();
   palmRoot.add(registerMesh(new THREE.Mesh(trunkGeo, toneMatDark), toneMatDark));
 
-  // Palm Crown Pivot at top of trunk
   const crown = new THREE.Group();
   crown.position.copy(trunkPts[3]);
   palmRoot.add(crown);
@@ -666,7 +645,6 @@ function buildLivingPalmEnvironment(toneMatDark, toneMatMid, ndMat) {
     crown.add(f);
   }
 
-  // Hanging cluster of 5 young 3D coconuts nestled under the palm crown!
   const cluster = new THREE.Group();
   cluster.position.set(0.015, -0.025, 0.018);
   const nutGeo = new THREE.SphereGeometry(0.026, 16, 14);
@@ -686,7 +664,7 @@ function buildLivingPalmEnvironment(toneMatDark, toneMatMid, ndMat) {
   crown.add(cluster);
   hangingClusters.push(cluster);
 
-  // --- 2. Right Framing Overhead Canopy Fronds (casting subtle living shadows onto the Ball® jar!) ---
+  // 2. Right Framing Overhead Canopy Fronds
   const rightCrown = new THREE.Group();
   rightCrown.position.set(0.46, 0.44, -0.32);
   palmRoot.add(rightCrown);
@@ -710,6 +688,8 @@ function buildLivingPalmEnvironment(toneMatDark, toneMatMid, ndMat) {
 // ---------------------------------------------------------------------------
 if (canvas) {
   const isMobile = window.matchMedia?.('(max-width: 768px)').matches || false;
+  canvas.style.cursor = 'pointer';
+
   const renderer = new THREE.WebGLRenderer({
     canvas,
     antialias: false,
@@ -733,14 +713,13 @@ if (canvas) {
   camera.position.copy(camCur.pos);
   camera.lookAt(camCur.target);
 
-  // --- Studio Lighting Optimized for Dramatic Copperplate Tonal Chiaroscuro ---
+  // --- Studio Lighting Optimized for Copperplate Tonal Chiaroscuro ---
   scene.add(new THREE.HemisphereLight(0xf6f4ee, 0x262420, 0.62));
 
-  // Upper-left sculpted directional key sun (matches engraved light direction!)
   const keyLight = new THREE.DirectionalLight(0xffffff, 2.75);
   keyLight.position.set(-0.95, 1.35, 0.88);
   keyLight.castShadow = true;
-  keyLight.shadow.mapSize.set(isMobile ? 1024 : 2048, isMobile ? 1024 : 2048);
+  keyLight.shadow.mapSize.set(1024, 1024);
   keyLight.shadow.camera.near = 0.25;
   keyLight.shadow.camera.far = 3.8;
   keyLight.shadow.camera.left = -0.68;
@@ -752,13 +731,11 @@ if (canvas) {
   keyLight.shadow.radius = 2.6;
   scene.add(keyLight);
 
-  // Back-right rim kicker (carves crisp silver highlights on Ball® glass & brushed steel)
-  const rimLight = new THREE.DirectionalLight(0xf5f5f5, 1.45);
+  const rimLight = new THREE.DirectionalLight(0xf5f5f5, 1.48);
   rimLight.position.set(0.85, 0.72, -1.05);
   scene.add(rimLight);
 
-  // Subtle front-right bounce so dark shadow hemispheres retain legible crosshatch detail
-  const fillLight = new THREE.DirectionalLight(0xeaeaea, 0.42);
+  const fillLight = new THREE.DirectionalLight(0xeaeaea, 0.44);
   fillLight.position.set(0.95, 0.42, 0.95);
   scene.add(fillLight);
 
@@ -770,10 +747,9 @@ if (canvas) {
     type: THREE.UnsignedByteType,
     depthBuffer: true,
   };
-  let toneRT = new THREE.WebGLRenderTarget(512, 640, rtOpts);
-  let ndRT = new THREE.WebGLRenderTarget(512, 640, rtOpts);
+  const toneRT = new THREE.WebGLRenderTarget(512, 640, rtOpts);
+  const ndRT = new THREE.WebGLRenderTarget(512, 640, rtOpts);
 
-  // Post-processing composite quad
   const postScene = new THREE.Scene();
   const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const postMat = new THREE.ShaderMaterial({
@@ -783,7 +759,7 @@ if (canvas) {
       uResolution: { value: new THREE.Vector2(512, 640) },
       uTime: { value: 0 },
       uIntro: { value: reducedMotion ? 1.0 : 0.0 },
-      uPaperMode: { value: 0.0 }, // 0 = Obsidian Nocturne Plate, 1 = Archival Ivory Paper
+      uPaperMode: { value: 1.0 },
       uCamYaw: { value: 0.0 },
       uCamPitch: { value: 0.0 },
     },
@@ -807,11 +783,11 @@ if (canvas) {
   ballEmbossBump.flipY = false;
 
   const defaultNDMat = createNormalDepthMaterial(null, 1.0);
-  const ballNDMat = createNormalDepthMaterial(ballEmbossNor, 2.35);
+  const ballNDMat = createNormalDepthMaterial(ballEmbossNor, 2.45);
 
   // --- Sculpted Multi-Plank Teak Studio Plinth ---
   const teakMat = makeToneMaterial({ albedo: 0x9b9b9b, roughness: 0.78, isTable: true, specBoost: 0.25 });
-  const plankGeo = new THREE.BoxGeometry(1.75, 0.042, 0.116);
+  const plankGeo = new THREE.BoxGeometry(1.75, 0.042, 0.1178);
   for (let i = 0; i < 9; i++) {
     const plank = new THREE.Mesh(plankGeo, teakMat);
     plank.position.set(0, -0.021, -0.34 + 0.058 + i * 0.119);
@@ -828,10 +804,11 @@ if (canvas) {
   scene.add(palmEnv.palmRoot);
 
   // --- Dynamic 3D Parabolic Coconut Water Pour Stream (Plate III) ---
-  const streamMat = makeToneMaterial({ albedo: 0xf8f8f8, roughness: 0.10, specBoost: 1.75, fresnelBoost: 0.65 });
+  const streamMat = makeToneMaterial({ albedo: 0xfbfbfb, roughness: 0.08, specBoost: 1.85, fresnelBoost: 0.70 });
   const streamMesh = new THREE.Mesh(new THREE.BufferGeometry(), streamMat);
   streamMesh.visible = false;
   streamMesh.frustumCulled = false;
+  streamMesh.renderOrder = 1;
   streamMesh.userData.toneMat = streamMat;
   streamMesh.userData.ndMat = defaultNDMat;
   scene.add(streamMesh);
@@ -843,20 +820,20 @@ if (canvas) {
     }
     const pts = [];
     const ctrl = new THREE.Vector3(
-      lerp(startW.x, endW.x, 0.62),
-      startW.y + 0.003,
-      lerp(startW.z, endW.z, 0.62)
+      lerp(startW.x, endW.x, 0.45),
+      startW.y - 0.008,
+      lerp(startW.z, endW.z, 0.45)
     );
     for (let i = 0; i <= 16; i++) {
       const u = i / 16;
       const mu = 1 - u;
-      const x = mu * mu * startW.x + 2 * mu * u * ctrl.x + u * u * endW.x + Math.sin(u * 14 - t * 14) * 0.0014 * u;
+      const x = mu * mu * startW.x + 2 * mu * u * ctrl.x + u * u * endW.x + Math.sin(u * 14 - t * 14) * 0.0012 * u;
       const y = mu * mu * startW.y + 2 * mu * u * ctrl.y + u * u * endW.y;
-      const z = mu * mu * startW.z + 2 * mu * u * ctrl.z + u * u * endW.z + Math.cos(u * 12 - t * 12) * 0.0011 * u;
+      const z = mu * mu * startW.z + 2 * mu * u * ctrl.z + u * u * endW.z + Math.cos(u * 12 - t * 12) * 0.0010 * u;
       pts.push(new THREE.Vector3(x, y, z));
     }
     const curve = new THREE.CatmullRomCurve3(pts);
-    const radius = 0.0056 * clamp(intensity, 0.25, 1.15);
+    const radius = 0.0066 * clamp(intensity, 0.28, 1.15);
     const newGeo = new THREE.TubeGeometry(curve, 16, radius, 8, false);
     newGeo.computeVertexNormals();
     newGeo.computeBoundingSphere();
@@ -869,6 +846,8 @@ if (canvas) {
   const rigs = {
     loaded: false,
     coco: null,
+    cocoRestPos: new THREE.Vector3(-0.155, 0, 0.015),
+    cocoRestQuat: new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0.25, 0)),
     boreRim: null,
     boreCavity: null,
     calyx: null,
@@ -877,6 +856,8 @@ if (canvas) {
     furadorRestPos: new THREE.Vector3(),
     furadorRestQuat: new THREE.Quaternion(),
     pitcher: null,
+    pitcherLiquid: null,
+    pitcherLiquidRestScale: new THREE.Vector3(0.92, 0.45, 0.92),
     pitcherRestPos: new THREE.Vector3(),
     pitcherRestQuat: new THREE.Quaternion(),
     jar: null,
@@ -888,7 +869,6 @@ if (canvas) {
 
   // --- Load Sculpted 3D Assets (Studio Hero + Botanical Calyx + Conical Cork) ---
   const loader = new GLTFLoader();
-  const trackedMeshes = [];
 
   function registerLoadedMesh(obj, toneMat, ndMat = defaultNDMat) {
     obj.castShadow = true;
@@ -896,40 +876,43 @@ if (canvas) {
     obj.userData.toneMat = toneMat;
     obj.userData.ndMat = ndMat;
     obj.material = toneMat;
-    trackedMeshes.push(obj);
   }
 
   const cocoMat = makeToneMaterial({ albedo: 0xcacaca, roughness: 0.62, specBoost: 0.72 });
-  const coirMat = makeToneMaterial({ albedo: 0x8e8e8e, roughness: 0.88, specBoost: 0.25 });
-  const cavityMat = makeToneMaterial({ albedo: 0x181818, roughness: 0.96, specBoost: 0.05 });
-  const inoxMat = makeToneMaterial({ albedo: 0xe6e6e6, roughness: 0.20, metalness: 0.25, specBoost: 1.55, fresnelBoost: 0.35 });
-  const pitcherMat = makeToneMaterial({ albedo: 0xd4d4d4, roughness: 0.28, metalness: 0.22, specBoost: 1.35, fresnelBoost: 0.28 });
-  const tinplateMat = makeToneMaterial({ albedo: 0xd8d8d8, roughness: 0.26, metalness: 0.20, specBoost: 1.32 });
+  const whiteMeatMat = makeToneMaterial({ albedo: 0xf4f2ec, roughness: 0.44, specBoost: 0.95 });
+  const calyxMat = makeToneMaterial({ albedo: 0x90948e, roughness: 0.76, specBoost: 0.32 });
+  const corkMat = makeToneMaterial({ albedo: 0xf7f4ec, roughness: 0.42, specBoost: 1.05 });
+  const cavityMat = makeToneMaterial({ albedo: 0x161616, roughness: 0.96, specBoost: 0.04 });
+  const inoxMat = makeToneMaterial({ albedo: 0xe8edf2, roughness: 0.18, metalness: 0.26, isMetal: true, specBoost: 1.65, fresnelBoost: 0.38 });
+  const pitcherMat = makeToneMaterial({ albedo: 0xd8dee4, roughness: 0.26, metalness: 0.24, isMetal: true, specBoost: 1.45, fresnelBoost: 0.32 });
+  const tinplateMat = makeToneMaterial({ albedo: 0xdbe0e5, roughness: 0.24, metalness: 0.22, isMetal: true, specBoost: 1.40, fresnelBoost: 0.28 });
   const ballGlassMat = makeToneMaterial({
-    albedo: 0xe8e8e8,
-    roughness: 0.14,
+    albedo: 0xeef3f6,
+    roughness: 0.12,
     normalMap: ballEmbossNor,
-    normalScale: 2.1,
+    normalScale: 2.2,
     bumpMap: ballEmbossBump,
-    bumpScale: 0.0025,
-    specBoost: 1.65,
-    fresnelBoost: 0.92,
+    bumpScale: 0.0026,
+    isMetal: true,
+    specBoost: 1.75,
+    fresnelBoost: 0.95,
     transparent: true,
-    opacity: 0.88,
+    opacity: 0.52,
+    depthWrite: false,
   });
   const glassTrimMat = makeToneMaterial({
-    albedo: 0xf0f0f0,
+    albedo: 0xf2f6f8,
     roughness: 0.12,
-    specBoost: 1.5,
+    isMetal: true,
+    specBoost: 1.55,
     fresnelBoost: 0.85,
   });
   const liquidMat = makeToneMaterial({
-    albedo: 0xe2e2e2,
-    roughness: 0.24,
-    specBoost: 1.15,
-    fresnelBoost: 0.30,
+    albedo: 0xe6e8e2,
+    roughness: 0.22,
+    specBoost: 1.20,
+    fresnelBoost: 0.35,
   });
-  const dewMat = makeToneMaterial({ albedo: 0xffffff, roughness: 0.08, specBoost: 1.8 });
 
   Promise.all([
     loader.loadAsync(HERO_GLB),
@@ -940,7 +923,11 @@ if (canvas) {
     scene.add(root);
 
     root.traverse((obj) => {
-      if (obj.name === 'Hero_Coconut_Rig') rigs.coco = obj;
+      if (obj.name === 'Hero_Coconut_Rig') {
+        rigs.coco = obj;
+        rigs.cocoRestPos.copy(obj.position);
+        rigs.cocoRestQuat.copy(obj.quaternion);
+      }
       if (obj.name === 'Hero_Coconut_Bore_WhiteMeatRim') rigs.boreRim = obj;
       if (obj.name === 'Hero_Coconut_Bore_BoreCavity') rigs.boreCavity = obj;
       if (obj.name === 'Furador_Rig') {
@@ -952,6 +939,10 @@ if (canvas) {
         rigs.pitcher = obj;
         rigs.pitcherRestPos.copy(obj.position);
         rigs.pitcherRestQuat.copy(obj.quaternion);
+      }
+      if (obj.name === 'Pitcher_Liquid') {
+        rigs.pitcherLiquid = obj;
+        rigs.pitcherLiquidRestScale.copy(obj.scale);
       }
       if (obj.name === 'Ball_Jar_Rig') rigs.jar = obj;
       if (obj.name === 'Ball_Jar_Liquid') rigs.jarLiquid = obj;
@@ -973,20 +964,22 @@ if (canvas) {
         });
         registerLoadedMesh(obj, cm);
       } else if (n.includes('Bore_WhiteMeatRim')) {
-        registerLoadedMesh(obj, coirMat);
+        registerLoadedMesh(obj, whiteMeatMat);
       } else if (n.includes('Bore_BoreCavity')) {
         registerLoadedMesh(obj, cavityMat);
       } else if (n.includes('BallJar_jar_glass')) {
         registerLoadedMesh(obj, ballGlassMat, ballNDMat);
         obj.castShadow = false;
+        obj.renderOrder = 3;
       } else if (n.includes('BallJar_neck_thread') || n.includes('BallJar_flank_ticks')) {
         registerLoadedMesh(obj, glassTrimMat);
         obj.castShadow = false;
+        obj.renderOrder = 3;
       } else if (n.includes('Ball_Jar_Liquid') || n.includes('Pitcher_Liquid')) {
         registerLoadedMesh(obj, liquidMat);
         obj.castShadow = false;
+        obj.renderOrder = 1;
       } else if (n.includes('Condensation_Dew')) {
-        // Keep engraved brushed steel & embossed Ball® glass razor-clean without speckled white noise dots
         obj.visible = false;
       } else if (n.includes('Pitcher_pitcher')) {
         registerLoadedMesh(obj, pitcherMat);
@@ -999,20 +992,23 @@ if (canvas) {
       }
     });
 
-    // Attach sculpted 3D botanical calyx crown
     if (calyxGltf) {
       rigs.calyx = calyxGltf.scene;
       rigs.calyx.traverse((o) => {
-        if (o.isMesh) registerLoadedMesh(o, coirMat);
+        if (!o.isMesh) return;
+        if (o.name.includes('CutUnderside')) registerLoadedMesh(o, whiteMeatMat);
+        else registerLoadedMesh(o, calyxMat);
       });
       scene.add(rigs.calyx);
     }
 
-    // Attach sculpted 3D conical coconut cork plug
     if (corkGltf) {
       rigs.cork = corkGltf.scene;
       rigs.cork.traverse((o) => {
-        if (o.isMesh) registerLoadedMesh(o, coirMat);
+        if (o.isMesh) {
+          registerLoadedMesh(o, corkMat);
+          o.receiveShadow = false;
+        }
       });
       scene.add(rigs.cork);
     }
@@ -1025,15 +1021,19 @@ if (canvas) {
   });
 
   // ---------------------------------------------------------------------------
-  // Live 60fps 3D Ritual Kinematics (Plates I, II, III, IV)
+  // Live 60fps 3D Ritual Kinematics (Plates I, II, III, IV — Non-Looping)
   // ---------------------------------------------------------------------------
   const st = {
     step: 0,
     stepTime: 0,
     totalTime: 0,
     intro: reducedMotion ? 1.0 : 0.0,
-    paperMode: 0.0,
-    paperTarget: 0.0,
+    paperMode: 1.0,
+    phase: reducedMotion ? 'holding' : 'intro',
+    animComplete: reducedMotion,
+    cameraAzimuth: 0,
+    corkAttached: false,
+    calyxPried: false,
     cw: 0,
     ch: 0,
     dpr: 1,
@@ -1049,10 +1049,48 @@ if (canvas) {
     caption: PLATES[0][1],
   };
 
+  const Y_AXIS = new THREE.Vector3(0, 1, 0);
   const tmpQuatA = new THREE.Quaternion();
   const tmpQuatB = new THREE.Quaternion();
+  const tmpQuatC = new THREE.Quaternion();
   const tmpEuler = new THREE.Euler();
   const tmpVec = new THREE.Vector3();
+  const tmpVec2 = new THREE.Vector3();
+  const tmpOffset = new THREE.Vector3();
+
+  // Verified GLB coordinates & local scoop offsets
+  const CROWN_Y = 0.1358;
+  const CALYX_SEAT_Y = 0.134;
+  // Conical cork seated cleanly inside U-gouge channel with crisp rim definition and zero back-wall clipping
+  const CORK_LOCAL_POS = new THREE.Vector3(0.0, 0.0038, 0.0030);
+  const CORK_LOCAL_QUAT = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.055, 0, 0));
+
+  const WEDGE_POS = new THREE.Vector3();
+  const WEDGE_PRE_POS = new THREE.Vector3();
+  const WEDGE_QUAT = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.18, -0.22, -1.28));
+  const PRY_LOAD_POS = new THREE.Vector3();
+  const PRY_LOAD_QUAT = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.18, -0.22, -1.50));
+  const PRY_SNAP_POS = new THREE.Vector3();
+  const PRY_SNAP_QUAT = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.18, -0.22, -1.86));
+  const ABOVE_CROWN_POS = new THREE.Vector3();
+  const TOUCH_CROWN_POS = new THREE.Vector3();
+  const UPRIGHT_QUAT = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, 0));
+  const EXTRACT_END_POS = new THREE.Vector3();
+  const EXTRACT_END_QUAT = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.35, 0, 0.16));
+
+  // Grounded cork & calyx resting poses on teak plinth (zero overlap with Furador or Coconut)
+  const CALYX_REST_QUAT = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI, 0.72, 0.04));
+  const CORK_REST_ROT = new THREE.Euler(1.40, 0.72, 0, 'YXZ');
+  const CORK_REST_QUAT = new THREE.Quaternion().setFromEuler(CORK_REST_ROT);
+
+  // Lid open resting pose beside jar
+  const LID_OPEN_POS = new THREE.Vector3(0.236, 0.016, -0.044);
+  const LID_OPEN_QUAT = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI, 0.25, 0));
+
+  // Reusable world-matrix snapshot for clean handoff from extraction to teak placement
+  const tmpMatrix = new THREE.Matrix4();
+  const corkReleasePos = new THREE.Vector3();
+  const corkReleaseQuat = new THREE.Quaternion();
 
   function updateChoreography(step, stepT, totalT) {
     // 1. Continuous 60fps Miami trade-wind palm sway + gentle hanging coconut bob
@@ -1070,17 +1108,21 @@ if (canvas) {
       palmEnv.hangingClusters[i].rotation.z = Math.sin(totalT * 1.4 + i) * 0.06 * gust;
     }
 
-    if (!rigs.loaded) return;
+    if (!rigs.loaded) {
+      st.phase = reducedMotion ? 'holding' : 'intro';
+      st.animComplete = reducedMotion;
+      st.corkAttached = false;
+      st.calyxPried = false;
+      return;
+    }
 
-    // Default clean studio rest positions
-    const cocoPos = rigs.coco ? rigs.coco.position : new THREE.Vector3(-0.155, 0, 0.015);
-    const crownWorldY = 0.135;
+    const cocoPos = rigs.cocoRestPos;
 
-    // Default resting lid neatly beside the jar (flipped open on teak table) for Plates I–III
-    const lidOpenPos = new THREE.Vector3(0.242, 0.016, -0.042);
-    const lidOpenQuat = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI, 0.25, 0));
-
-    // Reset defaults
+    // Reset all rigs to clean rest baselines
+    if (rigs.coco) {
+      rigs.coco.position.copy(rigs.cocoRestPos);
+      rigs.coco.quaternion.copy(rigs.cocoRestQuat);
+    }
     if (rigs.furador) {
       rigs.furador.position.copy(rigs.furadorRestPos);
       rigs.furador.quaternion.copy(rigs.furadorRestQuat);
@@ -1089,197 +1131,376 @@ if (canvas) {
       rigs.pitcher.position.copy(rigs.pitcherRestPos);
       rigs.pitcher.quaternion.copy(rigs.pitcherRestQuat);
     }
+    if (rigs.pitcherLiquid) {
+      rigs.pitcherLiquid.scale.copy(rigs.pitcherLiquidRestScale);
+    }
     if (rigs.lid) {
-      rigs.lid.position.copy(lidOpenPos);
-      rigs.lid.quaternion.copy(lidOpenQuat);
+      rigs.lid.position.copy(LID_OPEN_POS);
+      rigs.lid.quaternion.copy(LID_OPEN_QUAT);
     }
     if (rigs.jarLiquid) {
       rigs.jarLiquid.visible = true;
-      rigs.jarLiquid.scale.set(1, 0.32, 1);
+      rigs.jarLiquid.scale.set(1, 0.30, 1);
     }
     if (rigs.boreRim) rigs.boreRim.visible = false;
     if (rigs.boreCavity) rigs.boreCavity.visible = false;
     if (rigs.cork) rigs.cork.visible = false;
     if (rigs.calyx) {
       rigs.calyx.visible = true;
-      rigs.calyx.position.set(cocoPos.x, crownWorldY, cocoPos.z);
-      rigs.calyx.rotation.set(0, 0.25, 0);
+      rigs.calyx.position.set(cocoPos.x, CALYX_SEAT_Y, cocoPos.z);
+      rigs.calyx.quaternion.setFromEuler(tmpEuler.set(0, 0.25, 0));
     }
     streamMesh.visible = false;
+    st.corkAttached = false;
+    st.calyxPried = false;
 
-    // --- PLATE I (Step 0): Living Coastal Harvest Tableau ---
+    const calyxRestPos = tmpVec2.set(cocoPos.x - 0.098, 0.011, cocoPos.z + 0.044);
+    const corkLandPos = tmpVec.set(cocoPos.x + 0.099, 0.0022, cocoPos.z + 0.003);
+
+    // -----------------------------------------------------------------------
+    // PLATE I (Step 0): Intro reveal (1.8s), then holds/pauses
+    // -----------------------------------------------------------------------
     if (step === 0) {
       if (rigs.jarLiquid) {
-        rigs.jarLiquid.scale.set(1, 0.34 + 0.025 * Math.sin(totalT * 0.9), 1);
+        rigs.jarLiquid.scale.set(1, 0.30 + 0.018 * Math.sin(totalT * 0.9), 1);
       }
+      const done = reducedMotion || stepT >= INTRO_DURATION;
+      st.phase = done ? 'holding' : 'intro';
+      st.animComplete = done;
       return;
     }
 
-    // --- PLATE II (Step 1): Live 60fps 304 INOX Calyx Pry -> Bore Twist -> Conical Cork Lift ---
+    // -----------------------------------------------------------------------
+    // PLATE II (Step 1): ONE-SHOT Calyx Pry -> Bore Twist -> Cork Extraction (0.0s - 4.95s)
+    // -----------------------------------------------------------------------
     if (step === 1) {
-      const cycle = reducedMotion ? 0.80 : (stepT % 7.4) / 7.4;
-      const uprightQuat = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0.2, 0));
-      const pryStartQuat = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.15, 0.2, -0.52));
-      const pryEndQuat = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.08, 0.2, 0.24));
+      const t = reducedMotion ? PLATE2_DURATION : stepT;
 
-      if (cycle < 0.16) {
-        // Furador lifts smoothly off teak table to calyx crown edge
-        const u = easeInOutCubic(cycle / 0.16);
-        rigs.furador.position.lerpVectors(rigs.furadorRestPos, new THREE.Vector3(cocoPos.x - 0.018, crownWorldY + 0.010, cocoPos.z + 0.008), u);
-        rigs.furador.quaternion.slerpQuaternions(rigs.furadorRestQuat, pryStartQuat, u);
-      } else if (cycle < 0.30) {
-        // Crisp sideways pry pops botanical calyx cleanly off onto teak!
-        const u = easeInOutCubic((cycle - 0.16) / 0.14);
-        rigs.furador.position.lerpVectors(
-          new THREE.Vector3(cocoPos.x - 0.018, crownWorldY + 0.010, cocoPos.z + 0.008),
-          new THREE.Vector3(cocoPos.x + 0.016, crownWorldY + 0.022, cocoPos.z + 0.004),
-          u
-        );
-        rigs.furador.quaternion.slerpQuaternions(pryStartQuat, pryEndQuat, u);
+      WEDGE_POS.set(cocoPos.x + 0.034, CROWN_Y + 0.001, cocoPos.z + 0.006);
+      WEDGE_PRE_POS.set(cocoPos.x + 0.092, CROWN_Y + 0.014, cocoPos.z + 0.018);
+      PRY_LOAD_POS.set(cocoPos.x + 0.016, CROWN_Y + 0.005, cocoPos.z + 0.005);
+      PRY_SNAP_POS.set(cocoPos.x - 0.002, CROWN_Y + 0.018, cocoPos.z + 0.003);
+      ABOVE_CROWN_POS.set(cocoPos.x, CROWN_Y + 0.052, cocoPos.z);
+      TOUCH_CROWN_POS.set(cocoPos.x, CROWN_Y + 0.001, cocoPos.z);
+      EXTRACT_END_POS.set(cocoPos.x, CROWN_Y + 0.068, cocoPos.z);
+
+      if (t < 0.65) {
+        // 0.00s - 0.65s: Camera Arrival Lead-in (furador near rest / gentle preload lift)
+        const u = smoothstep(0.35, 0.65, t);
+        rigs.furador.position.copy(rigs.furadorRestPos);
+        rigs.furador.position.y += 0.005 * u;
+        rigs.furador.quaternion.copy(rigs.furadorRestQuat);
+        st.calyxPried = false;
+        st.corkAttached = false;
+        st.phase = 'playing';
+        st.animComplete = false;
+      } else if (t < 1.35) {
+        // 0.65s - 1.35s: Horizontal Wedge Approach from right under calyx sepal edge
+        const u = (t - 0.65) / 0.70;
+        if (u < 0.48) {
+          const ua = easeInOutCubic(u / 0.48);
+          rigs.furador.position.lerpVectors(rigs.furadorRestPos, WEDGE_PRE_POS, ua);
+          rigs.furador.position.y += 0.022 * Math.sin(ua * Math.PI);
+          rigs.furador.quaternion.slerpQuaternions(rigs.furadorRestQuat, WEDGE_QUAT, ua);
+        } else {
+          const ub = easeInOutCubic((u - 0.48) / 0.52);
+          rigs.furador.position.lerpVectors(WEDGE_PRE_POS, WEDGE_POS, ub);
+          rigs.furador.quaternion.copy(WEDGE_QUAT);
+        }
+        st.calyxPried = false;
+        st.corkAttached = false;
+        st.phase = 'playing';
+        st.animComplete = false;
+      } else if (t < 1.85) {
+        // 1.35s - 1.85s: Pry Load — Visible Resistance, ~3.2 deg coco rock & ~28 deg calyx hinge!
+        const u = easeInOutCubic((t - 1.35) / 0.50);
+        rigs.furador.position.lerpVectors(WEDGE_POS, PRY_LOAD_POS, u);
+        rigs.furador.quaternion.slerpQuaternions(WEDGE_QUAT, PRY_LOAD_QUAT, u);
+
+        // Rock hero coconut ~3.2 deg (0.056 rad) on Z under leverage
+        tmpQuatA.setFromEuler(tmpEuler.set(0, 0, 0.056 * u));
+        rigs.coco.quaternion.copy(tmpQuatA).multiply(rigs.cocoRestQuat);
+
+        // Hinge calyx upward ~28 deg (0.49 rad) lifting right edge off crown
         if (rigs.calyx) {
           rigs.calyx.position.set(
-            lerp(cocoPos.x, cocoPos.x - 0.095, u),
-            lerp(crownWorldY, 0.012, u * u) + Math.sin(u * Math.PI) * 0.048,
-            lerp(cocoPos.z, cocoPos.z + 0.045, u)
+            cocoPos.x - 0.006 * u,
+            CALYX_SEAT_Y + 0.011 * u,
+            cocoPos.z
           );
-          rigs.calyx.rotation.set(u * 2.6, 0.25 + u * 1.4, u * 2.9);
+          tmpQuatA.setFromEuler(tmpEuler.set(0, 0, 0.49 * u));
+          tmpQuatB.setFromEuler(tmpEuler.set(0, 0.25, 0));
+          rigs.calyx.quaternion.copy(tmpQuatA).multiply(tmpQuatB);
         }
-      } else if (cycle < 0.56) {
-        // Center vertically over bare crown & twist smoothly downward boring in!
-        const u = (cycle - 0.30) / 0.26;
-        const align = smoothstep(0.0, 0.28, u);
-        const press = easeInOutCubic(clamp((u - 0.22) / 0.78, 0, 1));
+        st.calyxPried = false;
+        st.corkAttached = false;
+        st.phase = 'playing';
+        st.animComplete = false;
+      } else if (t < 2.30) {
+        // 1.85s - 2.30s: Pry Snap-Through & Ballistic Pop to left teak plinth
+        const u = clamp((t - 1.85) / 0.45, 0, 1);
+        const uSnap = easeOutCubic(u);
+        rigs.furador.position.lerpVectors(PRY_LOAD_POS, PRY_SNAP_POS, uSnap);
+        rigs.furador.quaternion.slerpQuaternions(PRY_LOAD_QUAT, PRY_SNAP_QUAT, uSnap);
+
+        // Coconut rebounds upright cleanly with tiny damped snap
+        const cocoRebound = 0.056 * (1 - uSnap) * Math.cos(u * Math.PI * 1.4);
+        tmpQuatA.setFromEuler(tmpEuler.set(0, 0, cocoRebound));
+        rigs.coco.quaternion.copy(tmpQuatA).multiply(rigs.cocoRestQuat);
+
+        // Calyx flips cleanly off in parabolic arc and lands upside-down on teak
         if (rigs.calyx) {
-          rigs.calyx.position.set(cocoPos.x - 0.095, 0.012, cocoPos.z + 0.045);
-          rigs.calyx.rotation.set(2.6, 1.65, 2.9);
+          const arcY = lerp(CALYX_SEAT_Y + 0.011, calyxRestPos.y, u * u) + Math.sin(u * Math.PI) * 0.054;
+          rigs.calyx.position.set(
+            lerp(cocoPos.x - 0.006, calyxRestPos.x, u),
+            arcY,
+            lerp(cocoPos.z, calyxRestPos.z, u)
+          );
+          tmpQuatA.setFromEuler(tmpEuler.set(0, 0, 0.49));
+          tmpQuatB.setFromEuler(tmpEuler.set(0, 0.25, 0));
+          tmpQuatC.copy(tmpQuatA).multiply(tmpQuatB);
+          rigs.calyx.quaternion.slerpQuaternions(tmpQuatC, CALYX_REST_QUAT, easeInOutCubic(u));
+        }
+        st.calyxPried = true;
+        st.corkAttached = false;
+        st.phase = 'playing';
+        st.animComplete = false;
+      } else if (t < 2.85) {
+        // 2.30s - 2.85s: Align Upright Over Crown, then descend to touch
+        const tLoc = t - 2.30;
+        if (rigs.calyx) {
+          rigs.calyx.position.copy(calyxRestPos);
+          rigs.calyx.quaternion.copy(CALYX_REST_QUAT);
+        }
+        if (tLoc < 0.35) {
+          const ua = easeInOutCubic(tLoc / 0.35);
+          rigs.furador.position.lerpVectors(PRY_SNAP_POS, ABOVE_CROWN_POS, ua);
+          rigs.furador.position.y += 0.014 * Math.sin(ua * Math.PI);
+          rigs.furador.quaternion.slerpQuaternions(PRY_SNAP_QUAT, UPRIGHT_QUAT, ua);
+        } else {
+          const ub = easeInOutCubic((tLoc - 0.35) / 0.20);
+          rigs.furador.position.lerpVectors(ABOVE_CROWN_POS, TOUCH_CROWN_POS, ub);
+          rigs.furador.quaternion.copy(UPRIGHT_QUAT);
+        }
+        st.calyxPried = true;
+        st.corkAttached = false;
+        st.phase = 'playing';
+        st.animComplete = false;
+      } else if (t < 3.65) {
+        // 2.85s - 3.65s: Plunge 48mm + Ergonomic 360-deg Twist
+        const u = clamp((t - 2.85) / 0.80, 0, 1);
+        const plungeFrac = easeInOutCubic(clamp(u / 0.56, 0, 1));
+        const twistFrac = easeInOutCubic(u);
+
+        if (rigs.calyx) {
+          rigs.calyx.position.copy(calyxRestPos);
+          rigs.calyx.quaternion.copy(CALYX_REST_QUAT);
         }
         rigs.furador.position.set(
-          lerp(cocoPos.x + 0.016, cocoPos.x, align),
-          lerp(crownWorldY + 0.022, crownWorldY - 0.042, press),
-          lerp(cocoPos.z + 0.004, cocoPos.z, align)
+          cocoPos.x,
+          lerp(CROWN_Y + 0.001, CROWN_Y - 0.048, plungeFrac),
+          cocoPos.z
         );
-        tmpQuatA.slerpQuaternions(pryEndQuat, uprightQuat, align);
-        tmpQuatB.setFromEuler(tmpEuler.set(0, press * Math.PI * 2.5, 0));
-        rigs.furador.quaternion.copy(tmpQuatA).multiply(tmpQuatB);
-        if (press > 0.25) {
+        rigs.furador.quaternion.setFromEuler(tmpEuler.set(0, twistFrac * Math.PI * 2.0, 0));
+
+        // Subtle torque reaction on coconut while twisting
+        const torqueYaw = Math.sin(u * Math.PI) * 0.035;
+        tmpQuatA.setFromEuler(tmpEuler.set(0, torqueYaw, 0));
+        rigs.coco.quaternion.copy(tmpQuatA).multiply(rigs.cocoRestQuat);
+
+        if (plungeFrac > 0.35) {
           if (rigs.boreRim) rigs.boreRim.visible = true;
           if (rigs.boreCavity) rigs.boreCavity.visible = true;
         }
-      } else if (cycle < 0.78) {
-        // Withdraw smoothly upward carrying the conical coconut cork plug!
-        const u = easeInOutCubic((cycle - 0.56) / 0.22);
+        st.calyxPried = true;
+        st.corkAttached = false;
+        st.phase = 'playing';
+        st.animComplete = false;
+      } else if (t < 4.35) {
+        // 3.65s - 4.35s: Conical Cork Extraction — Rigidly Locked Inside Blade via matrixWorld
+        const u = easeInOutCubic(clamp((t - 3.65) / 0.70, 0, 1));
         if (rigs.calyx) {
-          rigs.calyx.position.set(cocoPos.x - 0.095, 0.012, cocoPos.z + 0.045);
-          rigs.calyx.rotation.set(2.6, 1.65, 2.9);
+          rigs.calyx.position.copy(calyxRestPos);
+          rigs.calyx.quaternion.copy(CALYX_REST_QUAT);
         }
         if (rigs.boreRim) rigs.boreRim.visible = true;
         if (rigs.boreCavity) rigs.boreCavity.visible = true;
-        const tipY = lerp(crownWorldY - 0.042, crownWorldY + 0.068, u);
-        rigs.furador.position.set(cocoPos.x + u * 0.025, tipY, cocoPos.z);
-        rigs.furador.quaternion.setFromEuler(tmpEuler.set(0, 0.2 + (1 - u) * 0.8, -u * 0.18));
-        if (rigs.cork) {
-          rigs.cork.visible = true;
-          rigs.cork.position.set(rigs.furador.position.x, tipY - 0.004, cocoPos.z);
-          rigs.cork.quaternion.copy(rigs.furador.quaternion);
-        }
-      } else {
-        // Hold crisp showcase on freshly bored coconut + resting furador & conical cork
-        const u = easeInOutCubic(clamp((cycle - 0.78) / 0.14, 0, 1));
-        if (rigs.calyx) {
-          rigs.calyx.position.set(cocoPos.x - 0.095, 0.012, cocoPos.z + 0.045);
-          rigs.calyx.rotation.set(2.6, 1.65, 2.9);
-        }
-        if (rigs.boreRim) rigs.boreRim.visible = true;
-        if (rigs.boreCavity) rigs.boreCavity.visible = true;
-        rigs.furador.position.lerpVectors(new THREE.Vector3(cocoPos.x + 0.025, crownWorldY + 0.068, cocoPos.z), rigs.furadorRestPos, u);
-        rigs.furador.quaternion.slerpQuaternions(
-          new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0.2, -0.18)),
-          rigs.furadorRestQuat,
-          u
+
+        rigs.furador.position.set(
+          cocoPos.x,
+          lerp(CROWN_Y - 0.048, CROWN_Y + 0.068, u),
+          cocoPos.z
         );
+        const tiltU = smoothstep(0.16, 0.62, u);
+        rigs.furador.quaternion.slerpQuaternions(UPRIGHT_QUAT, EXTRACT_END_QUAT, tiltU);
+        rigs.furador.updateMatrixWorld(true);
+
         if (rigs.cork) {
           rigs.cork.visible = true;
-          rigs.cork.position.set(
-            lerp(cocoPos.x + 0.025, cocoPos.x + 0.078, u),
-            lerp(crownWorldY + 0.064, 0.010, u),
-            lerp(cocoPos.z, cocoPos.z + 0.042, u)
-          );
-          rigs.cork.rotation.set(u * 1.48, 0.4, u * 0.35);
+          rigs.cork.position.copy(CORK_LOCAL_POS).applyMatrix4(rigs.furador.matrixWorld);
+          rigs.cork.quaternion.copy(rigs.furador.quaternion).multiply(CORK_LOCAL_QUAT);
         }
+        st.calyxPried = true;
+        st.corkAttached = true;
+        st.phase = 'playing';
+        st.animComplete = false;
+      } else if (t < PLATE2_DURATION) {
+        // 4.35s - 4.95s: Place Cork Grounded on Teak + Return Furador to Rest
+        const u = easeInOutCubic(clamp((t - 4.35) / (PLATE2_DURATION - 4.35), 0, 1));
+        if (rigs.calyx) {
+          rigs.calyx.position.copy(calyxRestPos);
+          rigs.calyx.quaternion.copy(CALYX_REST_QUAT);
+        }
+        if (rigs.boreRim) rigs.boreRim.visible = true;
+        if (rigs.boreCavity) rigs.boreCavity.visible = true;
+
+        // Compute exact release matrix at end of extraction for seamless cork handoff
+        tmpMatrix.compose(EXTRACT_END_POS, EXTRACT_END_QUAT, new THREE.Vector3(1, 1, 1));
+        corkReleasePos.copy(CORK_LOCAL_POS).applyMatrix4(tmpMatrix);
+        corkReleaseQuat.copy(EXTRACT_END_QUAT).multiply(CORK_LOCAL_QUAT);
+
+        if (rigs.cork) {
+          rigs.cork.visible = true;
+          rigs.cork.position.lerpVectors(corkReleasePos, corkLandPos, u);
+          rigs.cork.position.y += 0.012 * Math.sin(u * Math.PI);
+          rigs.cork.quaternion.slerpQuaternions(corkReleaseQuat, CORK_REST_QUAT, u);
+        }
+
+        rigs.furador.position.lerpVectors(EXTRACT_END_POS, rigs.furadorRestPos, u);
+        rigs.furador.position.y += 0.032 * Math.sin(u * Math.PI);
+        rigs.furador.quaternion.slerpQuaternions(EXTRACT_END_QUAT, rigs.furadorRestQuat, u);
+
+        st.calyxPried = true;
+        st.corkAttached = false;
+        st.phase = 'playing';
+        st.animComplete = false;
+      } else {
+        // >= 4.95s: HOLD / PAUSE in completed bored pose
+        if (rigs.calyx) {
+          rigs.calyx.position.copy(calyxRestPos);
+          rigs.calyx.quaternion.copy(CALYX_REST_QUAT);
+        }
+        if (rigs.boreRim) rigs.boreRim.visible = true;
+        if (rigs.boreCavity) rigs.boreCavity.visible = true;
+        if (rigs.cork) {
+          rigs.cork.visible = true;
+          rigs.cork.position.copy(corkLandPos);
+          rigs.cork.quaternion.copy(CORK_REST_QUAT);
+        }
+        rigs.furador.position.copy(rigs.furadorRestPos);
+        rigs.furador.quaternion.copy(rigs.furadorRestQuat);
+
+        st.calyxPried = true;
+        st.corkAttached = false;
+        st.phase = 'holding';
+        st.animComplete = true;
       }
       return;
     }
 
-    // --- PLATE III (Step 2): Live 60fps Cold Gravity Pour into Embossed Ball® Glass Jar ---
-    if (step === 2) {
-      if (rigs.calyx) {
-        rigs.calyx.position.set(cocoPos.x - 0.095, 0.012, cocoPos.z + 0.045);
-        rigs.calyx.rotation.set(2.6, 1.65, 2.9);
-      }
-      if (rigs.boreRim) rigs.boreRim.visible = true;
-      if (rigs.boreCavity) rigs.boreCavity.visible = true;
-      if (rigs.cork) {
-        rigs.cork.visible = true;
-        rigs.cork.position.set(cocoPos.x + 0.078, 0.010, cocoPos.z + 0.042);
-        rigs.cork.rotation.set(1.48, 0.4, 0.35);
-      }
-
-      const cycle = reducedMotion ? 0.52 : (stepT % 6.6) / 6.6;
-      const lift = smoothstep(0.0, 0.14, cycle) * (1 - smoothstep(0.86, 0.98, cycle));
-      const pouring = smoothstep(0.10, 0.18, cycle) * (1 - smoothstep(0.82, 0.89, cycle));
-      const fillRamp = smoothstep(0.12, 0.84, cycle);
-      const resetDip = smoothstep(0.92, 1.0, cycle);
-      const fillLevel = lerp(0.18, 0.96, fillRamp) * (1 - resetDip * 0.80) + 0.18 * resetDip;
-
-      if (rigs.pitcher) {
-        const pourPos = new THREE.Vector3(0.036, 0.194, 0.010);
-        rigs.pitcher.position.lerpVectors(rigs.pitcherRestPos, pourPos, lift);
-        const tiltQuat = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0.0, -0.74));
-        rigs.pitcher.quaternion.slerpQuaternions(rigs.pitcherRestQuat, tiltQuat, lift);
-        rigs.pitcher.updateMatrixWorld(true);
-
-        // Compute exact world spout tip -> center of Ball® jar rising liquid meniscus!
-        const spoutWorld = tmpVec.set(0.058, 0.144, 0).applyMatrix4(rigs.pitcher.matrixWorld);
-        const meniscusY = lerp(0.025, 0.116, fillLevel);
-        const jarCenter = new THREE.Vector3(0.155, meniscusY, 0.010);
-        updatePourStream(spoutWorld, jarCenter, totalT, pouring * 1.35);
-      }
-
-      if (rigs.jarLiquid) {
-        rigs.jarLiquid.scale.set(1, fillLevel, 1);
-      }
-      return;
-    }
-
-    // --- PLATE IV (Step 3): Sealed 36°F Ball® Glass Hero — Lid Threads & Locks Flush! ---
+    // Completed bore state carries cleanly into Plate III & Plate IV
     if (rigs.calyx) {
-      rigs.calyx.position.set(cocoPos.x - 0.095, 0.012, cocoPos.z + 0.045);
-      rigs.calyx.rotation.set(2.6, 1.65, 2.9);
+      rigs.calyx.position.copy(calyxRestPos);
+      rigs.calyx.quaternion.copy(CALYX_REST_QUAT);
     }
     if (rigs.boreRim) rigs.boreRim.visible = true;
     if (rigs.boreCavity) rigs.boreCavity.visible = true;
     if (rigs.cork) {
       rigs.cork.visible = true;
-      rigs.cork.position.set(cocoPos.x + 0.078, 0.010, cocoPos.z + 0.042);
-      rigs.cork.rotation.set(1.48, 0.4, 0.35);
+      rigs.cork.position.copy(corkLandPos);
+      rigs.cork.quaternion.copy(CORK_REST_QUAT);
     }
+    st.calyxPried = true;
+    st.corkAttached = false;
+
+    // -----------------------------------------------------------------------
+    // PLATE III (Step 2): ONE-SHOT Cold Gravity Pour into Ball® Jar (0.0s - 4.25s)
+    // -----------------------------------------------------------------------
+    if (step === 2) {
+      const t = reducedMotion ? PLATE3_DURATION : stepT;
+      const pourPos = tmpVec2.set(0.002, 0.186, 0.010);
+      const liftPhase = smoothstep(0.45, 1.15, t);
+      const returnPhase = smoothstep(3.50, 4.25, t);
+      const activeLift = liftPhase * (1 - returnPhase);
+
+      const pourFrac = clamp((t - 1.05) / (3.45 - 1.05), 0, 1);
+      const tiltAngle = lerp(-0.68, -0.82, easeInOutCubic(pourFrac));
+      const pourQuat = tmpQuatA.setFromEuler(tmpEuler.set(0, 0, tiltAngle));
+
+      const fillLevel = lerp(0.14, 0.96, easeInOutCubic(pourFrac));
+      const streamIntensity = smoothstep(1.05, 1.25, t) * (1 - smoothstep(3.38, 3.65, t));
+
+      if (rigs.pitcher) {
+        rigs.pitcher.position.lerpVectors(rigs.pitcherRestPos, pourPos, activeLift);
+        rigs.pitcher.quaternion.slerpQuaternions(rigs.pitcherRestQuat, pourQuat, activeLift);
+        rigs.pitcher.updateMatrixWorld(true);
+
+        if (rigs.pitcherLiquid) {
+          const pitDrain = lerp(0.56, 0.10, easeInOutCubic(pourFrac));
+          rigs.pitcherLiquid.scale.set(
+            rigs.pitcherLiquidRestScale.x,
+            pitDrain,
+            rigs.pitcherLiquidRestScale.z
+          );
+        }
+
+        if (streamIntensity >= 0.03) {
+          const spoutWorld = tmpVec.set(0.055, 0.141, 0).applyMatrix4(rigs.pitcher.matrixWorld);
+          const meniscusY = Math.max(0.016, 0.1165 * fillLevel - 0.002);
+          const jarCenter = new THREE.Vector3(0.155, meniscusY, 0.010);
+          updatePourStream(spoutWorld, jarCenter, totalT, streamIntensity * 1.15);
+        } else {
+          streamMesh.visible = false;
+        }
+      }
+
+      if (rigs.jarLiquid) {
+        rigs.jarLiquid.scale.set(1, fillLevel, 1);
+      }
+
+      const done = reducedMotion || t >= PLATE3_DURATION;
+      st.phase = done ? 'holding' : 'playing';
+      st.animComplete = done;
+      return;
+    }
+
+    // -----------------------------------------------------------------------
+    // PLATE IV (Step 3): ONE-SHOT Sealed 36°F Ball® Glass Hero (0.0s - 1.85s)
+    // -----------------------------------------------------------------------
     if (rigs.jarLiquid) {
       rigs.jarLiquid.scale.set(1, 0.96, 1);
     }
+    if (rigs.pitcherLiquid) {
+      rigs.pitcherLiquid.scale.set(rigs.pitcherLiquidRestScale.x, 0.10, rigs.pitcherLiquidRestScale.z);
+    }
+
+    const t4 = reducedMotion ? PLATE4_DURATION : stepT;
     if (rigs.lid) {
-      const p = reducedMotion ? 1.0 : easeOutCubic(clamp(stepT / 1.05, 0, 1));
-      const hoverPos = new THREE.Vector3(rigs.lidRestPos.x, rigs.lidRestPos.y + 0.048, rigs.lidRestPos.z);
-      if (p < 0.40) {
-        const u = easeInOutCubic(p / 0.40);
-        rigs.lid.position.lerpVectors(lidOpenPos, hoverPos, u);
-        rigs.lid.quaternion.slerpQuaternions(lidOpenQuat, rigs.lidRestQuat, u);
-      } else {
-        const u = easeInOutCubic((p - 0.40) / 0.60);
+      const hoverPos = tmpVec2.set(rigs.lidRestPos.x, rigs.lidRestPos.y + 0.034, rigs.lidRestPos.z);
+      if (t4 < 0.25) {
+        const u = easeInOutCubic(t4 / 0.25);
+        rigs.lid.position.copy(LID_OPEN_POS);
+        rigs.lid.position.y += 0.006 * u;
+        rigs.lid.quaternion.copy(LID_OPEN_QUAT);
+      } else if (t4 < 0.95) {
+        const u = easeInOutCubic((t4 - 0.25) / 0.70);
+        rigs.lid.position.lerpVectors(LID_OPEN_POS, hoverPos, u);
+        rigs.lid.position.y += 0.022 * Math.sin(u * Math.PI);
+        rigs.lid.quaternion.slerpQuaternions(LID_OPEN_QUAT, rigs.lidRestQuat, u);
+      } else if (t4 < PLATE4_DURATION) {
+        const u = easeInOutCubic((t4 - 0.95) / (PLATE4_DURATION - 0.95));
         rigs.lid.position.lerpVectors(hoverPos, rigs.lidRestPos, u);
-        tmpQuatA.setFromEuler(tmpEuler.set(0, (1 - u) * Math.PI * 1.4, 0));
+        tmpQuatA.setFromEuler(tmpEuler.set(0, (1 - u) * Math.PI * 2.0, 0));
         rigs.lid.quaternion.copy(rigs.lidRestQuat).multiply(tmpQuatA);
+      } else {
+        rigs.lid.position.copy(rigs.lidRestPos);
+        rigs.lid.quaternion.copy(rigs.lidRestQuat);
       }
     }
+
+    const done4 = reducedMotion || t4 >= PLATE4_DURATION;
+    st.phase = done4 ? 'holding' : 'playing';
+    st.animComplete = done4;
   }
 
   // ---------------------------------------------------------------------------
@@ -1298,12 +1519,14 @@ if (canvas) {
     // Pass 1: Shaded Lit Luminance + Shadow Map -> toneRT
     setPassMaterials(false);
     scene.background = new THREE.Color(0x000000);
+    renderer.setClearColor(0x000000, 1.0);
     renderer.setRenderTarget(toneRT);
     renderer.clear();
     renderer.render(scene, camera);
 
     // Pass 2: View-Space Normal + Linear Depth -> ndRT (sky cleared to alpha = 1.0)
     setPassMaterials(true);
+    scene.background = null;
     renderer.setClearColor(0x8080ff, 1.0);
     renderer.setRenderTarget(ndRT);
     renderer.clear();
@@ -1311,11 +1534,12 @@ if (canvas) {
 
     // Pass 3: Museum Copperplate Intaglio Engraving Composite -> Screen
     renderer.setRenderTarget(null);
+    renderer.setClearColor(0xf3ede2, 1.0);
     postMat.uniforms.uToneTex.value = toneRT.texture;
     postMat.uniforms.uNormalDepthTex.value = ndRT.texture;
     postMat.uniforms.uTime.value = st.totalTime;
     postMat.uniforms.uIntro.value = st.intro;
-    postMat.uniforms.uPaperMode.value = st.paperMode;
+    postMat.uniforms.uPaperMode.value = 1.0;
     postMat.uniforms.uCamYaw.value = Math.atan2(camera.position.x - camCur.target.x, camera.position.z - camCur.target.z);
     postMat.uniforms.uCamPitch.value = camera.position.y - camCur.target.y;
     renderer.render(postScene, postCam);
@@ -1323,10 +1547,34 @@ if (canvas) {
     st.framesRendered++;
   }
 
+  function applyCameraPose() {
+    const beat = getCameraBeat(st.step);
+    const azimuth = reducedMotion ? 0 : Math.sin(st.totalTime * 0.52) * 0.11;
+    const elev = reducedMotion ? 0 : Math.cos(st.totalTime * 0.36) * 0.012;
+    st.cameraAzimuth = azimuth;
+
+    const distScale = camera.aspect > 0.92
+      ? 1.0 + clamp((camera.aspect - 0.92) * 0.34, 0, 0.30)
+      : 1.0;
+
+    tmpOffset.copy(camCur.pos).sub(camCur.target).multiplyScalar(distScale);
+    tmpOffset.applyAxisAngle(Y_AXIS, azimuth);
+    tmpOffset.y += elev;
+    tmpOffset.x += st.px * beat.parX;
+    tmpOffset.y -= st.py * beat.parY;
+
+    camera.position.copy(camCur.target).add(tmpOffset);
+    if (Math.abs(camera.fov - camCur.fov) > 0.01) {
+      camera.fov = camCur.fov;
+      camera.updateProjectionMatrix();
+    }
+    camera.lookAt(camCur.target);
+  }
+
   function tick(now) {
     if (!st.ts) st.ts = now;
     const rawDt = Math.max(0, now - st.ts);
-    const dt = Math.min(0.05, rawDt * 0.001);
+    const dt = Math.min(0.10, rawDt * 0.001);
     st.ts = now;
 
     if (rawDt > 0 && rawDt < 140) {
@@ -1336,45 +1584,27 @@ if (canvas) {
     if (!document.hidden && st.visible) {
       if (!reducedMotion) {
         st.totalTime += dt;
-        st.stepTime += dt;
-        if (rigs.loaded && st.intro < 1.0) {
-          st.intro = Math.min(1.0, st.intro + dt / 2.15);
+        if (rigs.loaded) {
+          st.stepTime += dt;
+          if (st.intro < 1.0) {
+            st.intro = Math.min(1.0, st.intro + dt / INTRO_DURATION);
+          }
         }
       } else if (rigs.loaded) {
         st.intro = 1.0;
       }
 
-      // Smooth plate polarity transition (Obsidian <-> Archival Ivory Paper)
-      const polDamp = 1 - Math.exp(-8.5 * dt);
-      st.paperMode += (st.paperTarget - st.paperMode) * polDamp;
-
-      // Critically damped pointer parallax
       const pDamp = 1 - Math.exp(-6.2 * dt);
       st.px += (st.tx - st.px) * pDamp;
       st.py += (st.ty - st.py) * pDamp;
 
-      // Silky critically damped 3D camera glide between checkout plates
       const beat = getCameraBeat(st.step);
-      const cDamp = 1 - Math.exp(-3.4 * dt);
+      const cDamp = 1 - Math.exp(-3.6 * dt);
       camCur.pos.lerp(beat.pos, cDamp);
       camCur.target.lerp(beat.target, cDamp);
       camCur.fov = lerp(camCur.fov, beat.fov, cDamp);
 
-      const breathX = reducedMotion ? 0 : Math.sin(st.totalTime * 0.45) * 0.007;
-      const breathY = reducedMotion ? 0 : Math.cos(st.totalTime * 0.32) * 0.004;
-      const orbitDrift = (!reducedMotion && st.step === 3) ? Math.sin(st.totalTime * 0.35) * 0.032 : 0;
-
-      camera.position.set(
-        camCur.pos.x + st.px * beat.parX + breathX + orbitDrift,
-        camCur.pos.y - st.py * beat.parY + breathY,
-        camCur.pos.z
-      );
-      if (Math.abs(camera.fov - camCur.fov) > 0.01) {
-        camera.fov = camCur.fov;
-        camera.updateProjectionMatrix();
-      }
-      camera.lookAt(camCur.target);
-
+      applyCameraPose();
       updateChoreography(st.step, st.stepTime, st.totalTime);
       renderFrame();
     }
@@ -1426,26 +1656,20 @@ if (canvas) {
     if (changed) st.stepTime = 0;
     syncPips(s);
     syncCaption(s);
+    updateChoreography(s, st.stepTime, st.totalTime);
     if (reducedMotion) {
       const b = getCameraBeat(s);
       camCur.pos.copy(b.pos);
       camCur.target.copy(b.target);
       camCur.fov = b.fov;
-      camera.position.copy(b.pos);
-      camera.fov = b.fov;
-      camera.updateProjectionMatrix();
-      camera.lookAt(b.target);
-      updateChoreography(s, 0, st.totalTime);
+      applyCameraPose();
       renderFrame();
     }
   }
 
-  function setPaperMode(isPaper) {
-    st.paperTarget = isPaper ? 1.0 : 0.0;
-    if (polarityBtn) {
-      polarityBtn.setAttribute('aria-pressed', String(Boolean(isPaper)));
-      polarityBtn.textContent = isPaper ? 'OBSIDIAN' : 'IVORY PLATE';
-    }
+  function setPaperMode() {
+    st.paperMode = 1.0;
+    postMat.uniforms.uPaperMode.value = 1.0;
   }
 
   if (typeof ResizeObserver !== 'undefined' && (stageEl || canvas)) {
@@ -1469,6 +1693,10 @@ if (canvas) {
     stageEl.addEventListener('pointerleave', () => { st.tx = 0; st.ty = 0; }, { passive: true });
   }
 
+  canvas.addEventListener('click', () => {
+    goToStep((st.step + 1) % 4);
+  });
+
   stepPips.forEach((pip) => {
     pip.style.cursor = 'pointer';
     pip.setAttribute('role', 'button');
@@ -1480,18 +1708,20 @@ if (canvas) {
     });
   });
 
-  if (polarityBtn) {
-    polarityBtn.addEventListener('click', () => setPaperMode(st.paperTarget < 0.5));
-  }
-
   const getState = () => ({
     engine: 'threejs-webgl2-copperplate-engraving',
     ready: rigs.loaded,
     frame0Loaded: rigs.loaded,
     sequenceLoaded: rigs.loaded,
     currentStep: st.step,
+    stepTime: +st.stepTime.toFixed(3),
+    phase: st.phase,
+    animComplete: st.animComplete,
+    cameraAzimuth: +st.cameraAzimuth.toFixed(4),
+    corkAttached: st.corkAttached,
+    calyxPried: st.calyxPried,
+    paperMode: 1.0,
     introProgress: +st.intro.toFixed(3),
-    paperMode: +(st.paperMode).toFixed(2),
     fps: Math.round(st.fpsEst),
     framesRendered: st.framesRendered,
     plate: st.plate,
