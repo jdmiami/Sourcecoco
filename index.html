@@ -4,48 +4,64 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Source Coco — Raw Young Coconut Water in Glass · Miami</title>
-  <link id="dynamic-favicon" rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23fdf9f2' stroke='%2326231a' stroke-width='1.8'/><text x='16' y='21' font-family='Georgia,serif' font-style='italic' font-size='14' font-weight='600' text-anchor='middle' fill='%2314120c'>SC</text></svg>" />
+  <meta name="description" content="Source Coco — Raw, unpasteurized young green coconut water harvested to order in Miami and sealed at 36°F in 64 oz Ball® glass jars. Complimentary Miami cold-chain courier." />
+  <link id="dynamic-favicon" rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23080808'/><rect x='1.5' y='1.5' width='29' height='29' fill='none' stroke='%23f4f1ea' stroke-opacity='0.45' stroke-width='1'/><text x='16' y='21' font-family='Georgia,serif' font-style='italic' font-size='14' font-weight='500' text-anchor='middle' fill='%23f4f1ea'>SC</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;0,6..96,700;1,6..96,400;1,6..96,500;1,6..96,600&family=Manrope:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" />
   <style>
     :root {
-      --bg-page: #f7f3eb;
-      --bg-card: #fefbf6;
-      --ink: #26231a;
-      --ink-strong: #14120c;
-      --ink-muted: #66604f;
-      --accent: #3d4d2c;
-      --accent-hover: #29361d;
-      --accent-soft: rgba(61, 77, 44, 0.09);
-      --divider: rgba(38, 35, 26, 0.14);
-      --border: rgba(38, 35, 26, 0.22);
-      --btn-ink: #fdf9f2;
-      --font-display: 'Bodoni Moda', Georgia, serif;
-      --font-ui: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      --header-h: clamp(66px, 8.8vh, 80px);
+      --bg: #080808;
+      --bg-card: #101010;
+      --bg-surface: #141414;
+      --bg-hover: #1c1c1c;
+      --ink: #f4f1ea;
+      --ink-bright: #ffffff;
+      --ink-muted: #a6a39a;
+      --ink-dim: #848179;
+      --hairline: rgba(244, 241, 234, 0.16);
+      --hairline-strong: rgba(244, 241, 234, 0.36);
+      --hairline-faint: rgba(244, 241, 234, 0.08);
+      --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --header-h: 62px;
       --spring: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     *, *::before, *::after { box-sizing: border-box; }
+
     html {
-      background: var(--bg-page);
+      background: var(--bg);
       color: var(--ink);
       scroll-behavior: smooth;
       scroll-padding-top: calc(var(--header-h) + 74px);
     }
+
     body {
       margin: 0;
       padding: 0;
-      background: var(--bg-page);
+      background: var(--bg);
       color: var(--ink);
-      font-family: var(--font-ui);
+      font-family: var(--font-sans);
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Ultra-subtle darkroom editorial grain overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.028;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)' opacity='1'/%3E%3C/svg%3E");
     }
 
     /* =====================================================================
-       FIXED RIVIERA HEADER + SCROLL-AWARE CREST
+       FIXED EDITORIAL MAGAZINE MASTHEAD HEADER
        ===================================================================== */
     .site-header {
       position: fixed;
@@ -54,85 +70,115 @@
       right: 0;
       height: var(--header-h);
       z-index: 40;
-      background: linear-gradient(180deg, rgba(254, 251, 246, 0.96) 0%, rgba(252, 248, 240, 0.88) 100%);
-      border-bottom: 1px solid var(--divider);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      box-shadow: 0 2px 18px rgba(20, 18, 12, 0.08);
+      background: rgba(8, 8, 8, 0.92);
+      border-bottom: 1px solid var(--hairline);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
     }
+
     .header-inner {
-      max-width: 1120px;
+      max-width: 1320px;
       height: 100%;
       margin: 0 auto;
-      padding: 0 clamp(14px, 3vw, 32px);
+      padding: 0 clamp(16px, 3vw, 44px);
       display: grid;
       grid-template-columns: 1fr auto 1fr;
       align-items: center;
+      gap: 12px;
     }
-    .brand-word {
-      font-family: var(--font-display);
-      font-style: italic;
+
+    .header-issue {
+      font-family: var(--font-mono);
+      font-size: 10px;
       font-weight: 500;
-      font-size: clamp(24px, 4.2vw, 38px);
-      letter-spacing: 0.02em;
-      color: var(--ink-strong);
-      text-decoration: none;
-      line-height: 1;
-      transition: opacity 0.2s ease;
-    }
-    .brand-word:hover { opacity: 0.72; }
-    .brand-left {
-      justify-self: end;
-      padding-right: clamp(12px, 2.5vw, 24px);
-    }
-    .header-right-group {
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      white-space: nowrap;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      padding-left: clamp(12px, 2.5vw, 24px);
+      gap: 10px;
     }
-    .brand-crest {
-      width: clamp(72px, 10vw, 94px);
-      height: clamp(72px, 10vw, 94px);
-      border-radius: 50%;
-      transform: translateY(15%);
-      transform-origin: center center;
-      transition: transform 0.38s var(--spring), box-shadow 0.38s var(--spring);
-      box-shadow: 0 8px 22px rgba(18, 14, 10, 0.20);
-      z-index: 42;
+    .header-issue::before {
+      content: '';
+      width: 18px;
+      height: 1px;
+      background: var(--hairline-strong);
       flex-shrink: 0;
     }
-    body.is-scrolled .brand-crest {
-      transform: translateY(0) scale(0.68);
-      box-shadow: 0 3px 10px rgba(18, 14, 10, 0.14);
+    .issue-short { display: none; }
+
+    .masthead-wordmark {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(22px, 2.5vw, 31px);
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--ink);
+      text-decoration: none;
+      line-height: 1;
+      text-align: center;
+      white-space: nowrap;
+      padding-left: 0.22em; /* optical center for tracking */
+      transition: opacity 0.2s ease;
     }
-    .crest-svg { width: 100%; height: 100%; display: block; }
+    .masthead-wordmark:hover { opacity: 0.72; }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: clamp(12px, 1.8vw, 22px);
+    }
+
+    .header-order-link {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink);
+      text-decoration: none;
+      padding: 7px 14px;
+      border: 1px solid var(--hairline-strong);
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+    }
+    .header-order-link:hover {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
 
     .hamburger-btn {
-      width: 40px;
-      height: 40px;
-      border: none;
+      width: 38px;
+      height: 38px;
+      border: 1px solid transparent;
       background: transparent;
-      padding: 8px;
+      padding: 8px 6px;
       display: flex;
       flex-direction: column;
       justify-content: center;
       gap: 6px;
       cursor: pointer;
-      border-radius: 8px;
-      transition: background 0.2s ease;
+      transition: border-color 0.18s ease, background 0.18s ease;
     }
-    .hamburger-btn:hover { background: var(--accent-soft); }
+    .hamburger-btn:hover {
+      border-color: var(--hairline);
+      background: var(--bg-surface);
+    }
     .hamburger-btn span {
       display: block;
       width: 100%;
-      height: 2px;
-      border-radius: 2px;
-      background: var(--ink-strong);
+      height: 1px;
+      background: var(--ink);
+    }
+    .hamburger-btn span:last-child {
+      width: 72%;
+      align-self: flex-end;
     }
 
     /* =====================================================================
-       SPRING-ANIMATED COMPACT STICKY CHECKOUT BAR (UNDER HEADER)
+       SPRING-ANIMATED COMPACT STICKY CHECKOUT BAR (UNDER MASTHEAD)
        ===================================================================== */
     .compact-order-bar {
       position: fixed;
@@ -140,11 +186,11 @@
       left: 0;
       right: 0;
       z-index: 34;
-      background: rgba(254, 251, 246, 0.96);
-      border-bottom: 1px solid var(--border);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
-      box-shadow: 0 12px 32px rgba(20, 18, 12, 0.12);
+      background: rgba(16, 16, 16, 0.96);
+      border-bottom: 1px solid var(--hairline-strong);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
       transform: translate3d(0, -115%, 0);
       opacity: 0;
       pointer-events: none;
@@ -156,938 +202,1441 @@
       opacity: 1;
       pointer-events: auto;
     }
+
     .compact-bar-inner {
-      max-width: 1120px;
+      max-width: 1320px;
       margin: 0 auto;
-      padding: 8px clamp(14px, 3vw, 32px);
+      padding: 8px clamp(16px, 3vw, 44px);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 14px;
       min-height: 52px;
     }
+
     .compact-left {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 14px;
       min-width: 0;
       flex: 1;
     }
+
     .compact-plan-switch {
       display: inline-flex;
-      border: 1px solid var(--border);
-      background: rgba(38, 35, 26, 0.04);
+      border: 1px solid var(--hairline);
+      background: var(--bg);
       padding: 2px;
       gap: 2px;
+      flex-shrink: 0;
     }
+
     .compact-plan-pill {
       appearance: none;
       border: none;
       background: transparent;
-      color: var(--ink);
-      font-family: var(--font-ui);
-      font-size: 11px;
-      font-weight: 600;
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
       padding: 5px 10px;
       cursor: pointer;
       white-space: nowrap;
-      transition: background 0.18s ease, color 0.18s ease;
+      font-variant-numeric: tabular-nums;
+      transition: background 0.16s ease, color 0.16s ease;
     }
+    .compact-plan-pill:hover { color: var(--ink); }
     .compact-plan-pill.active {
-      background: var(--ink-strong);
-      color: var(--btn-ink);
-    }
-    .compact-status {
-      font-size: 12px;
+      background: var(--ink);
+      color: var(--bg);
       font-weight: 600;
-      color: var(--ink-strong);
+    }
+
+    .compact-status {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      color: var(--ink);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      font-variant-numeric: tabular-nums;
     }
+
     .compact-sub {
-      font-size: 11px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
       color: var(--ink-muted);
-      font-weight: 500;
+      white-space: nowrap;
     }
+
     .compact-actions {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
       flex-shrink: 0;
     }
+
     .compact-edit-btn {
       appearance: none;
-      border: 1px solid var(--border);
+      border: 1px solid var(--hairline-strong);
       background: transparent;
-      color: var(--ink-strong);
-      font-family: var(--font-ui);
-      font-size: 11px;
-      font-weight: 600;
-      padding: 7px 10px;
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 8px 12px;
       cursor: pointer;
       white-space: nowrap;
+      transition: background 0.16s ease, border-color 0.16s ease;
     }
-    .compact-edit-btn:hover { background: var(--accent-soft); }
+    .compact-edit-btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--ink);
+    }
+
     .compact-cta-btn {
       appearance: none;
-      border: 1px solid var(--accent);
-      background: var(--accent);
-      color: var(--btn-ink);
-      font-family: var(--font-ui);
-      font-size: 11.5px;
-      font-weight: 700;
-      letter-spacing: 0.03em;
-      padding: 8px 14px;
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: var(--bg);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 8px 16px;
       cursor: pointer;
       white-space: nowrap;
-      transition: background 0.18s ease;
+      font-variant-numeric: tabular-nums;
+      transition: background 0.16s ease, color 0.16s ease;
     }
-    .compact-cta-btn:hover { background: var(--accent-hover); }
+    .compact-cta-btn:hover { background: var(--ink-bright); }
+
     .compact-progress-track {
-      height: 2px;
+      height: 1px;
       width: 100%;
-      background: rgba(38, 35, 26, 0.08);
+      background: var(--hairline-faint);
     }
     .compact-progress-fill {
       height: 100%;
       width: 25%;
-      background: var(--accent);
-      transition: width 0.35s var(--spring);
+      background: var(--ink);
+      transition: width 0.38s var(--spring);
     }
 
-    /* COMPACT INLINE CHECKOUT DRAWER (BELOW STICKY BAR WHEN SCROLLING) */
+    /* INLINE CHECKOUT DRAWER UNDER STICKY BAR */
     .compact-drawer {
       display: grid;
       grid-template-rows: 0fr;
       transition: grid-template-rows 0.36s var(--spring);
-      background: rgba(254, 251, 246, 0.99);
+      background: var(--bg-card);
     }
     .compact-order-bar.drawer-open .compact-drawer {
       grid-template-rows: 1fr;
-      border-top: 1px solid var(--divider);
+      border-top: 1px solid var(--hairline);
     }
-    .compact-drawer-clip {
-      overflow: hidden;
-    }
+    .compact-drawer-clip { overflow: hidden; }
     .compact-drawer-body {
-      max-width: 540px;
+      max-width: 520px;
       max-height: calc(100svh - var(--header-h) - 66px);
       overflow-y: auto;
       margin: 0 auto;
-      padding: 12px clamp(14px, 3vw, 24px) 14px;
+      padding: 14px clamp(16px, 3vw, 24px) 18px;
     }
     .compact-drawer-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 8px;
-      padding-bottom: 6px;
-      border-bottom: 1px solid var(--divider);
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--hairline);
     }
     .compact-drawer-controls {
       display: inline-flex;
-      gap: 10px;
+      gap: 12px;
       align-items: center;
     }
     .text-link-btn {
       appearance: none;
       border: none;
       background: transparent;
-      font-family: var(--font-ui);
-      font-size: 11px;
-      font-weight: 600;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
       color: var(--ink-muted);
       cursor: pointer;
       padding: 2px 4px;
+      transition: color 0.15s ease;
     }
-    .text-link-btn:hover { color: var(--ink-strong); }
+    .text-link-btn:hover { color: var(--ink); }
 
     /* =====================================================================
-       SECTION 1 — CLEAN HERO WITH REELS VIDEO DRIVING PURCHASE FLOW
+       SECTION 1 — ASYMMETRIC MAGAZINE COVER HERO + 3D LINE-ART STAGE
        ===================================================================== */
     .hero-section {
       position: relative;
+      z-index: 2;
       min-height: 100svh;
       display: flex;
       align-items: center;
-      overflow: hidden;
+      border-bottom: 1px solid var(--hairline);
     }
-    .hero-ambient-bg {
-      position: absolute;
-      inset: -20px;
-      background: url('assets/hero_wide_bg_v4.jpg') center center / cover no-repeat;
-      filter: blur(13px) brightness(0.84) saturate(1.06);
-      transform: scale(1.04);
-      pointer-events: none;
-      z-index: 0;
-    }
-    .hero-ambient-bg::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        180deg,
-        rgba(22, 18, 13, 0.24) 0%,
-        rgba(22, 18, 13, 0.14) 58%,
-        var(--bg-page) 98%
-      );
-    }
+
     .hero-container {
-      position: relative;
-      z-index: 2;
-      max-width: 1080px;
+      max-width: 1320px;
       width: 100%;
       margin: 0 auto;
-      padding: calc(var(--header-h) + 34px) clamp(16px, 3vw, 32px) 28px;
+      padding: calc(var(--header-h) + 22px) clamp(16px, 3vw, 44px) 24px;
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 368px;
-      gap: clamp(22px, 3.5vw, 48px);
+      grid-template-columns: minmax(0, 1.12fr) minmax(370px, 438px);
+      gap: clamp(24px, 3.8vw, 56px);
       align-items: center;
     }
-    .hero-video-wrap {
-      width: auto;
+
+    /* LEFT / PRIMARY: FRAMED 4:5 VECTOR ART PLATE */
+    .plate-column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      min-width: 0;
       max-width: 100%;
-      height: min(740px, calc(100svh - var(--header-h) - 66px));
-      aspect-ratio: 3 / 4;
-      justify-self: center;
-      border-radius: 18px;
-      overflow: hidden;
-      border: 1px solid rgba(254, 251, 246, 0.42);
-      box-shadow: 0 26px 70px rgba(18, 12, 6, 0.36);
-      background: #14100b;
     }
-    #hero-driving-video {
+
+    .plate-frame-outer {
+      width: 100%;
+      min-width: 0;
+      max-width: min(580px, calc((100svh - var(--header-h) - 108px) * 0.8));
+      display: flex;
+      flex-direction: column;
+    }
+
+    .plate-folio-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 0 8px;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 500;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      min-width: 0;
+    }
+
+    .plate-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      background: var(--bg);
+      border: 1px solid var(--hairline);
+      overflow: hidden;
+    }
+
+    /* Subtle architectural corner registration ticks */
+    .plate-tick {
+      position: absolute;
+      width: 11px;
+      height: 11px;
+      pointer-events: none;
+      z-index: 4;
+    }
+    .plate-tick.tl { top: 8px; left: 8px; border-top: 1px solid var(--hairline-strong); border-left: 1px solid var(--hairline-strong); }
+    .plate-tick.tr { top: 8px; right: 8px; border-top: 1px solid var(--hairline-strong); border-right: 1px solid var(--hairline-strong); }
+    .plate-tick.bl { bottom: 8px; left: 8px; border-bottom: 1px solid var(--hairline-strong); border-left: 1px solid var(--hairline-strong); }
+    .plate-tick.br { bottom: 8px; right: 8px; border-bottom: 1px solid var(--hairline-strong); border-right: 1px solid var(--hairline-strong); }
+
+    #ln-stage-canvas {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       display: block;
-      object-fit: cover;
-      object-position: 50% 50%;
-      background: #14100b;
+      z-index: 2;
+      background: var(--bg);
     }
 
+    .plate-fallback-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      z-index: 3;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .plate-fallback-img.visible { opacity: 1; }
+
+    /* Fine darkroom plate grain */
+    .plate-grain {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      opacity: 0.04;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Live editorial plate caption strip below canvas */
+    .plate-caption-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 12px;
+      border: 1px solid var(--hairline);
+      border-top: none;
+      background: var(--bg-card);
+      min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
+    }
+
+    .plate-caption-text {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      min-width: 0;
+      flex: 1 1 auto;
+      overflow: hidden;
+    }
+
+    #ln-plate-num {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      color: var(--ink);
+      white-space: nowrap;
+      flex-shrink: 0;
+      min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .plate-sep {
+      color: var(--ink-dim);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      flex-shrink: 0;
+    }
+
+    #ln-plate-caption {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      min-width: 0;
+      flex: 1 1 auto;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .plate-steps {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .plate-step-pip {
+      font-family: var(--font-serif);
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      color: var(--ink-dim);
+      padding: 1px 4px;
+      border-bottom: 1px solid transparent;
+      transition: color 0.22s ease, border-color 0.22s ease;
+    }
+    .plate-step-pip.done { color: var(--ink-muted); }
+    .plate-step-pip.active {
+      color: var(--ink);
+      border-bottom-color: var(--ink);
+    }
+
+    /* RIGHT COLUMN: EDITORIAL COVER DECK + CHECKOUT FOLIO CARD */
     .hero-card-column {
       display: flex;
       flex-direction: column;
       align-items: stretch;
-      gap: 10px;
+      gap: 14px;
+      min-width: 0;
+      max-width: 100%;
     }
+
+    .cover-editorial-head {
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .cover-kicker {
+      margin: 0 0 8px;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .cover-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(32px, 3.2vw, 44px);
+      line-height: 0.98;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+    .cover-title em {
+      font-style: italic;
+      font-weight: 300;
+    }
+
+    .cover-deck {
+      margin: 10px 0 0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--ink-muted);
+    }
+
     .hero-order-card {
-      background: linear-gradient(175deg, rgba(254, 251, 246, 0.96) 0%, rgba(248, 242, 231, 0.93) 100%);
-      border: 1px solid var(--border);
-      box-shadow: 0 20px 44px rgba(20, 18, 12, 0.22);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      padding: clamp(16px, 2vw, 22px);
+      background: var(--bg-card);
+      border: 1px solid var(--hairline);
+      padding: clamp(18px, 2vw, 24px);
+      min-width: 0;
+      max-width: 100%;
       transition: transform 0.42s var(--spring), opacity 0.26s ease;
       transform-origin: top center;
       will-change: transform, opacity;
     }
     body.is-scrolled .hero-order-card {
-      transform: translate3d(0, -28px, 0) scale(0.95);
+      transform: translate3d(0, -24px, 0) scale(0.97);
       opacity: 0;
       pointer-events: none;
     }
+
     .explore-link {
-      align-self: center;
-      font-size: 11.5px;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      color: #fdf9f2;
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
       text-decoration: none;
-      text-shadow: 0 1px 8px rgba(18, 14, 10, 0.6);
-      padding: 4px 10px;
-      opacity: 0.92;
-      transition: opacity 0.2s ease, transform 0.2s ease;
+      padding: 4px 0;
+      transition: color 0.18s ease, transform 0.18s ease;
     }
-    .explore-link:hover { opacity: 1; transform: translateY(2px); }
+    .explore-link:hover {
+      color: var(--ink);
+      transform: translateY(2px);
+    }
 
     /* =====================================================================
-       SHARED CHECKOUT UI (USED IN BOTH HERO CARD & COMPACT DRAWER)
+       SHARED MONOCHROME CHECKOUT FOLIO UI (HERO CARD & COMPACT DRAWER)
        ===================================================================== */
     .order-eyebrow {
-      margin: 0 0 12px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--divider);
-      font-size: 9.5px;
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--accent);
-      text-align: center;
-    }
-    .plan-grid { display: block; }
-    .plan-card + .plan-card {
-      margin-top: 16px;
-      padding-top: 14px;
-      border-top: 1px solid var(--divider);
-    }
-    .plan-head {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      margin-bottom: 7px;
-    }
-    .plan-name {
-      margin: 0;
-      font-family: var(--font-display);
-      font-weight: 400;
-      font-size: clamp(21px, 2.4vw, 27px);
-      line-height: 1.1;
-      color: var(--ink-strong);
-      text-align: center;
-    }
-    .save-tag {
-      font-size: 9px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      padding: 2px 6px;
-      background: var(--accent);
-      color: var(--btn-ink);
-    }
-    .plan-action-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-    }
-    .order-btn {
-      appearance: none;
-      border: 1.5px solid var(--ink-strong);
-      background: transparent;
-      color: var(--ink-strong);
-      font-family: var(--font-display);
-      font-weight: 600;
-      font-size: 16px;
-      letter-spacing: 0.06em;
-      min-width: 88px;
-      height: 42px;
-      padding: 0 14px;
-      cursor: pointer;
-      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
-    }
-    .order-btn:hover {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: var(--btn-ink);
-      transform: translateY(-1px);
-    }
-    .plan-price {
-      font-family: var(--font-display);
-      color: var(--ink-strong);
-      line-height: 1;
-      display: inline-flex;
-      align-items: flex-start;
-      letter-spacing: -0.02em;
-    }
-    .plan-price .cur, .plan-price .dol { font-size: clamp(28px, 3.2vw, 37px); }
-    .plan-price .cnt { font-size: clamp(13px, 1.5vw, 17px); margin-top: 3px; margin-left: 1px; }
-    .plan-meta {
-      margin: 6px 0 0;
-      font-size: 10.5px;
-      line-height: 1.38;
-      color: var(--ink-muted);
-      text-align: center;
-    }
-    .order-trust {
-      margin-top: 14px;
-      padding-top: 9px;
-      border-top: 1px solid var(--divider);
-      font-size: 9px;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--ink-muted);
-      text-align: center;
-    }
-
-    .wf-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 8px;
-      padding-bottom: 6px;
-      border-bottom: 1px solid var(--divider);
-    }
-    .wf-badge {
-      font-size: 9.5px;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--accent);
-    }
-    .wf-bars { display: flex; gap: 5px; }
-    .wf-bar { width: 22px; height: 2px; background: var(--divider); }
-    .wf-bar.done { background: var(--accent); }
-    .wf-title {
-      margin: 0 0 8px;
-      font-family: var(--font-display);
-      font-size: 19px;
-      font-weight: 600;
-      color: var(--ink-strong);
-      line-height: 1.15;
-    }
-    .wf-plan-bar {
+      margin: 0 0 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--hairline);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 6px 8px;
-      background: rgba(38, 35, 26, 0.045);
-      margin-bottom: 8px;
-      font-size: 11px;
-      color: var(--ink-strong);
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
     }
+    .order-eyebrow strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .plan-grid { display: flex; flex-direction: column; }
+
+    .plan-card + .plan-card {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .plan-top-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .plan-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .plan-name {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(22px, 2vw, 26px);
+      line-height: 1.05;
+      color: var(--ink);
+    }
+
+    .save-tag {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border: 1px solid var(--hairline-strong);
+      color: var(--ink);
+      background: transparent;
+    }
+
+    .plan-action-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .plan-price {
+      font-family: var(--font-serif);
+      color: var(--ink);
+      line-height: 1;
+      display: inline-flex;
+      align-items: flex-start;
+      letter-spacing: -0.015em;
+      font-variant-numeric: lining-nums tabular-nums;
+      font-feature-settings: "lnum" 1, "tnum" 1;
+    }
+    .plan-price .cur { font-size: 18px; margin-top: 3px; margin-right: 2px; color: var(--ink-muted); }
+    .plan-price .dol { font-size: clamp(32px, 2.8vw, 38px); font-weight: 400; }
+    .plan-price .cnt { font-size: 14px; margin-top: 3px; margin-left: 1px; color: var(--ink-muted); }
+
+    .order-btn {
+      appearance: none;
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: var(--bg);
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      min-width: 112px;
+      height: 40px;
+      padding: 0 18px;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+    }
+    .order-btn:hover {
+      background: var(--ink-bright);
+      transform: translateY(-1px);
+    }
+    .order-btn:active { transform: translateY(0); }
+
+    .plan-meta {
+      margin: 8px 0 0;
+      font-size: 11.5px;
+      line-height: 1.4;
+      color: var(--ink-muted);
+    }
+
+    .order-trust {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--hairline);
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      text-align: center;
+    }
+
+    /* CHECKOUT STEPS 1 / 2 / 3 */
+    .wf-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .wf-badge {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .wf-bars { display: flex; gap: 6px; }
+    .wf-bar { width: 24px; height: 2px; background: var(--hairline); }
+    .wf-bar.done { background: var(--ink); }
+
+    .wf-title {
+      margin: 0 0 10px;
+      font-family: var(--font-serif);
+      font-size: 23px;
+      font-weight: 400;
+      color: var(--ink);
+      line-height: 1.1;
+    }
+
+    .wf-plan-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--hairline);
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
     .wf-toggle-mini {
       display: inline-flex;
       gap: 2px;
-      border: 1px solid var(--border);
-      background: #fff;
-      padding: 1px;
+      border: 1px solid var(--hairline);
+      background: var(--bg);
+      padding: 2px;
     }
     .wf-toggle-mini button {
       appearance: none;
       border: none;
       background: transparent;
-      font-family: var(--font-ui);
-      font-size: 10px;
-      font-weight: 600;
-      padding: 3px 7px;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 8px;
       cursor: pointer;
-      color: var(--ink);
+      color: var(--ink-muted);
+      transition: background 0.15s ease, color 0.15s ease;
     }
     .wf-toggle-mini button.active {
-      background: var(--ink-strong);
-      color: var(--btn-ink);
+      background: var(--ink);
+      color: var(--bg);
+      font-weight: 600;
     }
+
     .wf-stepper {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
     }
     .wf-stepper button {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--ink-strong);
+      width: 24px;
+      height: 24px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--bg);
+      color: var(--ink);
       font-size: 13px;
       line-height: 1;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, color 0.15s ease;
     }
-    .wf-stepper span { font-weight: 700; min-width: 14px; text-align: center; }
+    .wf-stepper button:hover { background: var(--ink); color: var(--bg); }
+    .wf-stepper span {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      min-width: 14px;
+      text-align: center;
+    }
 
     .wf-label {
-      margin: 6px 0 4px;
-      font-size: 8.5px;
-      font-weight: 700;
-      letter-spacing: 0.1em;
+      margin: 8px 0 5px;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--ink-muted);
     }
-    .pills-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 6px; }
-    .pills-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 6px; }
-    .pills-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+
+    .pills-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; margin-bottom: 8px; }
+    .pills-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 8px; }
+    .pills-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+
     .pill-btn {
       appearance: none;
-      border: 1px solid var(--border);
-      background: transparent;
-      color: var(--ink);
-      font-family: var(--font-ui);
-      font-size: 9.5px;
-      font-weight: 600;
-      padding: 5px 4px;
+      border: 1px solid var(--hairline);
+      background: var(--bg);
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 7px 6px;
       cursor: pointer;
       text-align: center;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
+    }
+    .pill-btn:hover {
+      border-color: var(--hairline-strong);
+      color: var(--ink);
     }
     .pill-btn.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: var(--btn-ink);
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--bg);
+      font-weight: 600;
     }
 
-    .field-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .field { display: flex; flex-direction: column; gap: 2px; margin-bottom: 6px; }
-    .field label { font-size: 9px; font-weight: 600; color: var(--ink-muted); }
+    .field-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .field { display: flex; flex-direction: column; gap: 3px; margin-bottom: 7px; }
+    .field label {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
     .field input {
       width: 100%;
-      padding: 5px 7px;
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.92);
-      color: var(--ink-strong);
-      font-family: var(--font-ui);
-      font-size: 11px;
+      padding: 7px 9px;
+      border: 1px solid var(--hairline);
+      background: var(--bg-surface);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 12px;
       outline: none;
+      border-radius: 0;
+      transition: border-color 0.16s ease, background 0.16s ease;
     }
-    .field input:focus { border-color: var(--accent); }
+    .field input:focus {
+      border-color: var(--ink);
+      background: var(--bg);
+    }
 
     .sum-line {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      font-size: 11px;
-      padding: 3px 0;
+      font-size: 12px;
+      padding: 4px 0;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .sum-line strong { color: var(--ink); font-weight: 500; }
+    .sum-line.total {
+      margin-top: 6px;
+      padding-top: 8px;
+      border-top: 1px solid var(--hairline);
+      font-size: 14px;
+      font-weight: 600;
       color: var(--ink);
     }
-    .sum-line strong { color: var(--ink-strong); }
-    .sum-line.total {
-      margin-top: 4px;
-      padding-top: 6px;
-      border-top: 1px solid var(--divider);
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--ink-strong);
-    }
+
     .addon-chip {
       width: 100%;
-      margin: 8px 0;
-      padding: 7px 10px;
-      border: 1px dashed var(--border);
-      background: rgba(255, 255, 255, 0.65);
+      margin: 10px 0;
+      padding: 9px 12px;
+      border: 1px dashed var(--hairline-strong);
+      background: var(--bg-surface);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-family: var(--font-ui);
-      font-size: 10.5px;
-      font-weight: 600;
-      color: var(--ink-strong);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink);
       cursor: pointer;
+      transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
     }
+    .addon-chip:hover { border-color: var(--ink); }
     .addon-chip.active {
       border-style: solid;
-      border-color: var(--accent);
-      background: var(--accent-soft);
+      border-color: var(--ink);
+      background: rgba(244, 241, 234, 0.1);
     }
-    .wf-actions { display: flex; gap: 8px; margin-top: 10px; }
-    .btn-back {
-      appearance: none;
-      border: 1px solid var(--border);
-      background: transparent;
-      color: var(--ink);
-      font-family: var(--font-ui);
+    .addon-price {
+      font-family: var(--font-mono);
       font-size: 11px;
       font-weight: 600;
-      padding: 8px 12px;
-      cursor: pointer;
     }
-    .btn-back:hover { background: rgba(38, 35, 26, 0.05); }
+
+    .wf-actions { display: flex; gap: 8px; margin-top: 12px; }
+
+    .btn-back {
+      appearance: none;
+      border: 1px solid var(--hairline-strong);
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 10px 14px;
+      cursor: pointer;
+      transition: color 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+    .btn-back:hover {
+      color: var(--ink);
+      border-color: var(--ink);
+      background: var(--bg-hover);
+    }
+
     .btn-primary {
       flex: 1;
       appearance: none;
-      border: none;
-      background: var(--accent);
-      color: var(--btn-ink);
-      font-family: var(--font-ui);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.03em;
-      padding: 9px 14px;
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: var(--bg);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      padding: 11px 16px;
       cursor: pointer;
-      transition: background 0.18s ease;
+      font-variant-numeric: tabular-nums;
+      transition: background 0.16s ease, transform 0.16s ease;
     }
-    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:hover {
+      background: var(--ink-bright);
+      transform: translateY(-1px);
+    }
 
-    .confirm-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .confirm-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--hairline);
+    }
     .confirm-check {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background: var(--accent);
-      color: var(--btn-ink);
+      width: 32px;
+      height: 32px;
+      background: var(--ink);
+      color: var(--bg);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 13px;
+      font-size: 15px;
       font-weight: 700;
       flex-shrink: 0;
     }
     .batch-pill {
       display: inline-block;
-      margin-top: 2px;
-      font-size: 9px;
-      font-weight: 700;
-      letter-spacing: 0.1em;
+      margin-top: 3px;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
-      padding: 2px 6px;
-      border: 1px solid var(--divider);
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-    .confirm-copy {
-      margin: 0 0 12px;
-      font-size: 12px;
-      line-height: 1.5;
+      padding: 2px 7px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--bg-surface);
       color: var(--ink);
     }
-
-    /* =====================================================================
-       BELOW-THE-FOLD EDITORIAL PRODUCT SECTIONS
-       ===================================================================== */
-    .editorial-main {
-      max-width: 1020px;
-      margin: 0 auto;
-      padding: 24px clamp(16px, 4vw, 32px) 84px;
-    }
-    .editorial-section {
-      padding: 56px 0;
-      border-top: 1px solid var(--divider);
-    }
-    .editorial-section:first-child { border-top: none; padding-top: 36px; }
-    .sec-kicker {
-      margin: 0 0 8px;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--accent);
-    }
-    .sec-title {
+    .confirm-copy {
       margin: 0 0 14px;
-      font-family: var(--font-display);
-      font-size: clamp(28px, 3.8vw, 38px);
-      font-weight: 400;
-      color: var(--ink-strong);
-      line-height: 1.12;
-    }
-    .sec-lead {
-      margin: 0 0 28px;
-      max-width: 62ch;
-      font-size: 14.5px;
-      line-height: 1.65;
+      font-size: 12.5px;
+      line-height: 1.6;
       color: var(--ink-muted);
     }
+    .confirm-copy strong { color: var(--ink); font-weight: 500; }
+
+    /* =====================================================================
+       BELOW-THE-FOLD MONOGRAPH EDITORIAL SECTIONS
+       ===================================================================== */
+    .editorial-main {
+      position: relative;
+      z-index: 2;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 64px clamp(16px, 4vw, 44px) 96px;
+    }
+
+    .editorial-section {
+      padding: clamp(56px, 7vw, 88px) 0;
+      border-top: 1px solid var(--hairline);
+    }
+    .editorial-section:first-child { border-top: none; padding-top: 112px; }
+
+    .sec-header-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+      gap: clamp(20px, 4vw, 56px);
+      align-items: end;
+      margin-bottom: clamp(32px, 4vw, 48px);
+    }
+
+    .sec-kicker {
+      margin: 0 0 12px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .sec-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(32px, 4vw, 50px);
+      font-weight: 400;
+      color: var(--ink);
+      line-height: 1.04;
+      letter-spacing: -0.01em;
+    }
+    .sec-title em {
+      font-style: italic;
+      font-weight: 300;
+    }
+
+    .sec-lead {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.7;
+      color: var(--ink-muted);
+      max-width: 54ch;
+    }
+
+    /* 01 · THE HARVEST PROTOCOL (ARCHITECTURAL HAIRLINE GRID) */
     .pillars-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 16px;
+      border-top: 1px solid var(--hairline);
+      border-left: 1px solid var(--hairline);
     }
+
     .pillar {
-      padding: 20px 18px;
+      padding: 26px 22px 28px;
       background: var(--bg-card);
-      border: 1px solid var(--divider);
+      border-right: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 210px;
     }
+
     .pillar-num {
       display: block;
-      font-family: var(--font-display);
-      font-style: italic;
-      font-size: 18px;
-      color: var(--accent);
-      margin-bottom: 10px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      color: var(--ink-dim);
+      margin-bottom: 24px;
     }
+
     .pillar h3 {
-      margin: 0 0 6px;
-      font-family: var(--font-display);
-      font-size: 18px;
-      font-weight: 500;
-      color: var(--ink-strong);
+      margin: 0 0 10px;
+      font-family: var(--font-serif);
+      font-size: 23px;
+      font-weight: 400;
+      color: var(--ink);
+      line-height: 1.15;
     }
+
     .pillar p {
       margin: 0;
-      font-size: 12.5px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--ink-muted);
+    }
+
+    .editorial-quote {
+      margin: 40px 0 0;
+      padding: 28px 0 0;
+      border-top: 1px solid var(--hairline-faint);
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 24px;
+      align-items: baseline;
+    }
+    .editorial-quote-mark {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink-dim);
+      white-space: nowrap;
+    }
+    .editorial-quote blockquote {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 300;
+      font-size: clamp(22px, 2.4vw, 30px);
+      line-height: 1.32;
+      color: var(--ink);
+      max-width: 48ch;
+    }
+
+    /* 02 · SWISS TYPOGRAPHIC CHEMISTRY DATA TABLE */
+    .swiss-table {
+      width: 100%;
+      border-top: 1px solid var(--hairline-strong);
+      border-bottom: 1px solid var(--hairline-strong);
+    }
+
+    .swiss-row {
+      display: grid;
+      grid-template-columns: 220px 180px 1fr;
+      gap: 20px;
+      align-items: baseline;
+      padding: 18px 4px;
+      border-bottom: 1px solid var(--hairline);
+    }
+    .swiss-row:last-child { border-bottom: none; }
+
+    .swiss-key {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .swiss-val {
+      font-family: var(--font-serif);
+      font-size: clamp(26px, 2.5vw, 34px);
+      font-weight: 400;
+      line-height: 1;
+      color: var(--ink);
+      font-variant-numeric: lining-nums tabular-nums;
+      font-feature-settings: "lnum" 1, "tnum" 1;
+    }
+
+    .swiss-note {
+      font-size: 13.5px;
       line-height: 1.55;
       color: var(--ink-muted);
     }
 
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 16px;
-    }
-    .stat-card {
-      padding: 22px 18px;
-      background: var(--bg-card);
-      border: 1px solid var(--divider);
-      text-align: center;
-    }
-    .stat-val {
-      display: block;
-      font-family: var(--font-display);
-      font-size: clamp(28px, 3vw, 36px);
-      color: var(--ink-strong);
-      line-height: 1.05;
-      margin-bottom: 6px;
-    }
-    .stat-label {
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--ink-muted);
-    }
-
+    /* 03 · GLASS VESSEL & COURIER DISPATCH */
     .delivery-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 20px;
+      border-top: 1px solid var(--hairline);
+      border-left: 1px solid var(--hairline);
     }
+
     .delivery-box {
-      padding: 22px 20px;
+      padding: 30px 28px;
       background: var(--bg-card);
-      border: 1px solid var(--divider);
+      border-right: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline);
     }
+
+    .delivery-tag {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink-dim);
+      margin-bottom: 12px;
+    }
+
     .delivery-box h3 {
-      margin: 0 0 8px;
-      font-family: var(--font-display);
-      font-size: 20px;
-      font-weight: 500;
-      color: var(--ink-strong);
+      margin: 0 0 12px;
+      font-family: var(--font-serif);
+      font-size: 26px;
+      font-weight: 400;
+      color: var(--ink);
+      line-height: 1.12;
     }
+
     .delivery-box p {
-      margin: 0;
-      font-size: 13px;
-      line-height: 1.6;
+      margin: 0 0 18px;
+      font-size: 13.5px;
+      line-height: 1.65;
       color: var(--ink-muted);
     }
 
-    .faq-list { display: flex; flex-direction: column; gap: 10px; }
-    .faq-item {
-      background: var(--bg-card);
-      border: 1px solid var(--divider);
-      padding: 14px 18px;
+    .zone-spec-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      border-top: 1px solid var(--hairline);
     }
+    .zone-spec-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--hairline-faint);
+      font-size: 12.5px;
+      color: var(--ink);
+    }
+    .zone-spec-list li span:last-child {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+    }
+
+    /* 04 · CONCIERGE INDEX / MONOCHROME HAIRLINE ACCORDIONS */
+    .faq-list {
+      border-top: 1px solid var(--hairline-strong);
+    }
+
+    .faq-item {
+      border-bottom: 1px solid var(--hairline);
+      padding: 0;
+    }
+
     .faq-item summary {
       cursor: pointer;
-      font-weight: 600;
-      font-size: 13.5px;
-      color: var(--ink-strong);
+      padding: 20px 4px;
+      font-family: var(--font-serif);
+      font-size: clamp(20px, 2vw, 24px);
+      font-weight: 400;
+      color: var(--ink);
       list-style: none;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 16px;
+      transition: opacity 0.18s ease;
     }
+    .faq-item summary:hover { opacity: 0.8; }
     .faq-item summary::-webkit-details-marker { display: none; }
-    .faq-item summary::after { content: '+'; font-size: 18px; color: var(--accent); font-weight: 400; }
-    .faq-item[open] summary::after { content: '−'; }
+    .faq-item summary::after {
+      content: '+';
+      font-family: var(--font-mono);
+      font-size: 16px;
+      color: var(--ink-muted);
+      font-weight: 400;
+      flex-shrink: 0;
+    }
+    .faq-item[open] summary::after { content: '−'; color: var(--ink); }
+
     .faq-item p {
-      margin: 10px 0 0;
-      font-size: 13px;
-      line-height: 1.6;
+      margin: 0;
+      padding: 0 4px 22px;
+      max-width: 68ch;
+      font-size: 13.5px;
+      line-height: 1.7;
       color: var(--ink-muted);
     }
+
     .concierge-bar {
-      margin-top: 24px;
-      padding: 18px 20px;
+      margin-top: 32px;
+      padding: 20px 24px;
       background: var(--bg-card);
-      border: 1px solid var(--divider);
+      border: 1px solid var(--hairline);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       font-size: 13px;
+      color: var(--ink-muted);
     }
-    .concierge-bar strong { color: var(--ink-strong); }
-    .concierge-bar a { color: var(--accent); font-weight: 600; text-decoration: none; }
+    .concierge-bar strong {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink);
+      margin-right: 8px;
+    }
+    .concierge-bar a {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink);
+      text-decoration: none;
+      border-bottom: 1px solid var(--hairline-strong);
+      padding-bottom: 1px;
+      transition: border-color 0.16s ease;
+    }
+    .concierge-bar a:hover { border-color: var(--ink); }
+
+    /* COLOPHON FOOTER */
     .site-footer {
-      max-width: 1020px;
+      position: relative;
+      z-index: 2;
+      max-width: 1220px;
       margin: 0 auto;
-      padding: 20px clamp(16px, 4vw, 32px) 48px;
-      border-top: 1px solid var(--divider);
+      padding: 22px clamp(16px, 4vw, 44px) 52px;
+      border-top: 1px solid var(--hairline);
       display: flex;
       justify-content: space-between;
+      align-items: center;
       flex-wrap: wrap;
-      gap: 8px;
-      font-size: 11.5px;
-      color: var(--ink-muted);
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-dim);
     }
 
     /* =====================================================================
-       SLIDE-OVER MENU DRAWER (PURE SALES NAVIGATION)
+       SLIDE-OVER CONTENTS DRAWER (PURE SALES STOREFRONT)
        ===================================================================== */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
       z-index: 50;
-      background: rgba(16, 12, 8, 0.42);
-      backdrop-filter: blur(4px);
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(5px);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.3s ease;
+      transition: opacity 0.28s ease;
     }
     .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+
     .menu-drawer {
       position: fixed;
       top: 0;
       right: 0;
       bottom: 0;
-      width: min(320px, 86vw);
+      width: min(340px, 88vw);
       z-index: 55;
-      background: #fbf8f1;
+      background: var(--bg-card);
+      border-left: 1px solid var(--hairline-strong);
       color: var(--ink);
-      box-shadow: -12px 0 36px rgba(18, 12, 6, 0.32);
-      padding: 22px 20px;
+      padding: 22px 24px;
       display: flex;
       flex-direction: column;
       transform: translateX(104%);
       transition: transform 0.36s var(--spring);
     }
     .menu-drawer.open { transform: translateX(0); }
+
     .drawer-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--divider);
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--hairline);
     }
     .drawer-brand {
-      font-family: var(--font-display);
-      font-style: italic;
-      font-size: 22px;
-      font-weight: 500;
-      color: var(--ink-strong);
+      font-family: var(--font-serif);
+      font-size: 20px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--ink);
     }
     .drawer-close {
       appearance: none;
-      border: none;
+      border: 1px solid var(--hairline);
       background: transparent;
-      font-size: 28px;
+      width: 34px;
+      height: 34px;
+      font-size: 20px;
       line-height: 1;
       color: var(--ink);
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
+    .drawer-close:hover { background: var(--ink); color: var(--bg); }
+
     .drawer-links {
       display: flex;
       flex-direction: column;
-      gap: 4px;
-      margin-top: 14px;
+      margin-top: 16px;
       flex: 1;
     }
     .drawer-link {
-      font-family: var(--font-display);
-      font-size: 17px;
-      color: var(--ink-strong);
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      font-family: var(--font-serif);
+      font-size: 22px;
+      color: var(--ink);
       text-decoration: none;
-      padding: 10px;
-      transition: background 0.18s ease;
+      padding: 13px 6px;
+      border-bottom: 1px solid var(--hairline-faint);
+      transition: padding-left 0.2s var(--spring), color 0.16s ease;
     }
-    .drawer-link:hover { background: var(--accent-soft); }
+    .drawer-link span {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      color: var(--ink-dim);
+    }
+    .drawer-link:hover {
+      padding-left: 12px;
+      color: var(--ink-bright);
+    }
+
     .drawer-footer {
-      padding-top: 14px;
-      border-top: 1px solid var(--divider);
-      font-size: 11.5px;
-      line-height: 1.5;
+      padding-top: 16px;
+      border-top: 1px solid var(--hairline);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      line-height: 1.7;
       color: var(--ink-muted);
     }
+    .drawer-footer strong { color: var(--ink); }
 
     /* =====================================================================
-       RESPONSIVE BREAKPOINTS (MOBILE PORTRAIT & TABLET)
+       RESPONSIVE BREAKPOINTS (TABLET & MOBILE 390x844)
        ===================================================================== */
-    @media (max-width: 900px) {
-      .pillars-grid, .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    @media (max-width: 1020px) {
+      .hero-container {
+        grid-template-columns: minmax(0, 1fr) minmax(340px, 400px);
+        gap: 28px;
+      }
+      .pillars-grid { grid-template-columns: repeat(2, 1fr); }
+      .sec-header-grid { grid-template-columns: 1fr; gap: 16px; }
+      .swiss-row { grid-template-columns: 180px 140px 1fr; gap: 14px; }
     }
 
-    @media (max-width: 740px) {
-      :root { --header-h: 56px; }
-      .brand-crest {
-        width: 62px;
-        height: 62px;
-        transform: translateY(8%);
-      }
-      body.is-scrolled .brand-crest { transform: translateY(0) scale(0.76); }
-      .brand-word { font-size: 24px; }
+    @media (max-width: 780px) {
+      :root { --header-h: 52px; }
 
-      .hero-section { align-items: stretch; }
+      .header-inner { padding: 0 12px; gap: 6px; }
+      .header-issue::before { display: none; }
+      .issue-full { display: none; }
+      .issue-short { display: inline; }
+      .header-issue { font-size: 8.5px; letter-spacing: 0.1em; }
+      .masthead-wordmark { font-size: 17.5px; letter-spacing: 0.15em; padding-left: 0.15em; }
+      .header-right { gap: 6px; }
+      .header-order-link { font-size: 8.5px; padding: 5px 8px; letter-spacing: 0.11em; }
+      .hamburger-btn { width: 30px; height: 30px; padding: 6px 4px; }
+
+      .hero-section {
+        min-height: 100svh;
+        align-items: flex-start;
+      }
       .hero-container {
-        padding: var(--header-h) 0 18px;
-        display: flex;
-        flex-direction: column;
-        justify-content: flex-start;
-        gap: 0;
-      }
-      .hero-video-wrap {
-        width: 100%;
-        max-width: none;
-        height: clamp(260px, 50svh, 460px);
-        aspect-ratio: auto;
-        border-radius: 0;
-        border: none;
-        border-bottom: 1px solid rgba(254, 251, 246, 0.25);
-        box-shadow: 0 10px 26px rgba(18, 12, 6, 0.24);
-      }
-      #hero-driving-video { object-position: 50% 52%; }
-
-      .hero-card-column { padding: 10px 12px 0; gap: 6px; }
-      .hero-order-card { padding: 11px 12px; }
-      .order-eyebrow { font-size: 8.5px; margin-bottom: 8px; padding-bottom: 6px; }
-      .plan-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
+        padding: calc(var(--header-h) + 10px) 12px 18px;
+        grid-template-columns: minmax(0, 1fr);
         gap: 10px;
-        align-items: stretch;
       }
-      .plan-card + .plan-card {
-        margin-top: 0;
-        padding-top: 0;
-        border-top: none;
-        padding-left: 10px;
-        border-left: 1px solid var(--divider);
+
+      .plate-frame-outer {
+        max-width: 100%;
+        min-width: 0;
       }
-      .plan-head { margin-bottom: 4px; gap: 4px; }
-      .plan-name { font-size: 14.5px; }
-      .save-tag { font-size: 7.5px; padding: 1.5px 4px; }
-      .plan-action-row { gap: 6px; }
-      .order-btn { min-width: 56px; height: 30px; font-size: 12px; padding: 0 8px; }
-      .plan-price .cur, .plan-price .dol { font-size: 20px; }
-      .plan-price .cnt { font-size: 10px; margin-top: 2px; }
-      .plan-meta { font-size: 9px; line-height: 1.25; margin-top: 5px; }
-      .order-trust { margin-top: 8px; padding-top: 6px; font-size: 8px; }
-      .explore-link { color: var(--ink-strong); text-shadow: none; font-size: 11px; }
+      .plate-folio-bar {
+        padding-bottom: 5px;
+        font-size: 8.5px;
+        letter-spacing: 0.12em;
+      }
+      .plate-frame {
+        aspect-ratio: auto;
+        height: clamp(276px, 40.5svh, 354px);
+      }
+      .plate-caption-bar { padding: 7px 10px; gap: 8px; }
+      #ln-plate-num { font-size: 12.5px; }
+      .plate-sep, #ln-plate-caption { display: none; }
+      .plate-step-pip { font-size: 10px; padding: 1px 3px; }
+
+      .hero-card-column { gap: 8px; }
+      .cover-editorial-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 10px;
+        padding-bottom: 8px;
+      }
+      .cover-kicker, .cover-deck { display: none; }
+      .cover-title { font-size: 24px; line-height: 1.05; }
+      .cover-title br { display: none; }
+      .cover-title em { margin-left: 5px; }
+
+      .hero-order-card { padding: 13px 14px; }
+      .order-eyebrow { margin-bottom: 11px; padding-bottom: 7px; font-size: 8.5px; }
+      .plan-card + .plan-card { margin-top: 11px; padding-top: 11px; }
+      .plan-top-row { margin-bottom: 6px; }
+      .plan-name { font-size: 20px; }
+      .plan-price .cur { font-size: 15px; margin-top: 2px; }
+      .plan-price .dol { font-size: 27px; }
+      .plan-price .cnt { font-size: 12px; margin-top: 3px; }
+      .order-btn { min-width: 96px; height: 35px; font-size: 10px; padding: 0 14px; }
+      .plan-meta { margin-top: 5px; font-size: 10.5px; }
+      .order-trust { margin-top: 11px; padding-top: 8px; font-size: 8.5px; letter-spacing: 0.1em; }
+      .explore-link { align-self: center; font-size: 9px; padding-top: 2px; }
 
       .compact-bar-inner { padding: 7px 12px; gap: 8px; min-height: 46px; }
-      .compact-plan-pill { font-size: 10px; padding: 4px 7px; }
-      .compact-status { font-size: 11px; }
+      .compact-plan-pill { font-size: 9px; padding: 4px 7px; }
+      .compact-status { font-size: 10px; }
       .compact-sub { display: none; }
-      .compact-edit-btn { font-size: 10.5px; padding: 6px 8px; }
-      .compact-cta-btn { font-size: 10.5px; padding: 7px 10px; }
+      .compact-edit-btn { font-size: 9.5px; padding: 6px 9px; }
+      .compact-cta-btn { font-size: 9.5px; padding: 7px 11px; }
 
+      .editorial-main { padding-top: 24px; }
+      .editorial-section:first-child { padding-top: 44px; }
+      .swiss-row { grid-template-columns: 1fr 1fr; gap: 6px 12px; padding: 14px 2px; }
+      .swiss-note { grid-column: 1 / -1; font-size: 12.5px; }
       .delivery-grid { grid-template-columns: 1fr; }
-      .editorial-section { padding: 40px 0; }
-    }
-
-    @media (max-width: 740px) and (max-height: 700px) {
-      :root { --header-h: 50px; }
-      .brand-crest { width: 56px; height: 56px; transform: translateY(6%); }
-      body.is-scrolled .brand-crest { transform: translateY(0) scale(0.74); }
-      .hero-video-wrap { height: clamp(230px, 46svh, 330px); }
-      .hero-order-card { padding: 9px 10px; }
-      .plan-name { font-size: 13.5px; }
-      .order-btn { min-width: 50px; height: 27px; font-size: 11px; }
-      .plan-price .cur, .plan-price .dol { font-size: 18px; }
+      .pillars-grid { grid-template-columns: 1fr; }
+      .pillar { min-height: auto; padding: 20px 18px; }
+      .editorial-quote { grid-template-columns: 1fr; gap: 10px; }
     }
   </style>
 </head>
 <body>
-  <!-- Fixed Header -->
+  <!-- Fixed Editorial Magazine Masthead -->
   <header class="site-header" id="site-header">
     <div class="header-inner">
-      <a href="#top" class="brand-word brand-left">Source</a>
-      <div class="brand-crest" id="brand-crest" role="img" aria-label="Source Coco Emblem">
-        <svg viewBox="0 0 180 180" class="crest-svg">
-          <circle cx="90" cy="90" r="86" fill="#fefbf6" stroke="#26231a" stroke-width="1.2" />
-          <circle cx="90" cy="90" r="78" fill="none" stroke="#3d4d2c" stroke-width="0.8" opacity="0.6" />
-          <path d="M 80,46 Q 90,34 100,46 Q 90,54 80,46 Z" fill="none" stroke="#3d4d2c" stroke-width="1.2" />
-          <text x="90" y="114" text-anchor="middle" font-family="'Bodoni Moda',serif" font-style="italic" font-weight="500" font-size="56" letter-spacing="2" fill="#14120c">SC</text>
-          <text x="90" y="144" text-anchor="middle" font-family="'Manrope',sans-serif" font-weight="600" font-size="9.5" letter-spacing="3.8" fill="#3d4d2c">ATELIER COCO</text>
-        </svg>
+      <div class="header-issue" aria-label="Issue 04 Miami">
+        <span class="issue-full">Issue 04 &middot; Miami</span>
+        <span class="issue-short">No. 04 &middot; MIA</span>
       </div>
-      <div class="header-right-group">
-        <a href="#top" class="brand-word brand-right">Coco</a>
-        <button class="hamburger-btn" id="menu-toggle" aria-label="Open menu" aria-expanded="false">
-          <span></span><span></span><span></span>
+      <a href="#top" class="masthead-wordmark">Source Coco</a>
+      <div class="header-right">
+        <a href="#hero-order-card" class="header-order-link" id="header-order-link">Order</a>
+        <button class="hamburger-btn" id="menu-toggle" type="button" aria-label="Open contents menu" aria-expanded="false">
+          <span></span><span></span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Compact Sticky Checkout Bar (Slides under header when scrolling) -->
+  <!-- Compact Sticky Checkout Bar (Slides down smoothly under masthead on scroll) -->
   <div class="compact-order-bar" id="compact-order-bar" aria-label="Quick checkout bar">
     <div class="compact-bar-inner" id="compact-bar-inner"></div>
     <div class="compact-progress-track"><div class="compact-progress-fill" id="compact-progress-fill"></div></div>
@@ -1098,144 +1647,246 @@
     </div>
   </div>
 
-  <!-- Section 1: Hero & Uncluttered Checkout -->
+  <!-- Section 1: Asymmetric Magazine Cover Hero -->
   <section class="hero-section" id="top">
-    <div class="hero-ambient-bg" aria-hidden="true"></div>
     <div class="hero-container">
-      <div class="hero-video-wrap">
-        <video
-          id="hero-driving-video"
-          src="assets/hero_reels_bg.mp4"
-          poster="assets/hero_reels_poster.jpg"
-          muted
-          playsinline
-          preload="auto"
-          aria-label="Source Coco harvest and glass pouring process"
-        ></video>
+      <!-- Primary: Framed 4:5 fogleman/ln Real-Time Vector Plate -->
+      <div class="plate-column">
+        <div class="plate-frame-outer">
+          <div class="plate-folio-bar">
+            <span>Issue 04 &middot; Miami Harvest</span>
+            <span>64 oz Ball&reg; Glass &middot; 36&deg;F</span>
+          </div>
+          <div class="plate-frame" id="ln-stage-frame">
+            <span class="plate-tick tl" aria-hidden="true"></span>
+            <span class="plate-tick tr" aria-hidden="true"></span>
+            <span class="plate-tick bl" aria-hidden="true"></span>
+            <span class="plate-tick br" aria-hidden="true"></span>
+            <canvas
+              id="ln-stage-canvas"
+              role="img"
+              aria-label="Source Coco 3D botanical harvest and Ball glass pour line engraving"
+            ></canvas>
+            <img
+              id="ln-stage-fallback"
+              class="plate-fallback-img"
+              alt="Source Coco Miami coconut harvest architectural line plate"
+            />
+            <div class="plate-grain" aria-hidden="true"></div>
+          </div>
+          <div class="plate-caption-bar">
+            <div class="plate-caption-text">
+              <span id="ln-plate-num">PLATE I</span>
+              <span class="plate-sep">&mdash;</span>
+              <span id="ln-plate-caption">PALM GROVE &middot; MIAMI HARVEST</span>
+            </div>
+            <div class="plate-steps" aria-label="Harvest plate sequence">
+              <span class="plate-step-pip active" data-plate-step="0">I</span>
+              <span class="plate-step-pip" data-plate-step="1">II</span>
+              <span class="plate-step-pip" data-plate-step="2">III</span>
+              <span class="plate-step-pip" data-plate-step="3">IV</span>
+            </div>
+          </div>
+        </div>
       </div>
 
+      <!-- Right Column: Cover Masthead Title + Stark Monochrome Checkout Folio -->
       <div class="hero-card-column">
+        <div class="cover-editorial-head">
+          <p class="cover-kicker">Raw Unpasteurized &middot; Harvested to Order</p>
+          <h1 class="cover-title">Raw Young Coconut<br /><em>in Chilled Glass</em></h1>
+          <p class="cover-deck">Bored with 304 steel from green Miami palms, never heated, sealed at 36&deg;F inside reusable Ball&reg; glass.</p>
+        </div>
         <aside class="hero-order-card" id="hero-order-card" aria-label="Order Source Coco"></aside>
-        <a href="#process" class="explore-link">Explore harvest, nutrition &amp; delivery &darr;</a>
+        <a href="#process" class="explore-link">Read the Monograph &darr;</a>
       </div>
     </div>
   </section>
 
-  <!-- Below-the-Fold Product Information -->
+  <!-- Below-the-Fold Monograph Editorial Spreads -->
   <main class="editorial-main">
+    <!-- 01 · The Harvest Protocol -->
     <section class="editorial-section" id="process">
-      <p class="sec-kicker">Grove to Glass</p>
-      <h2 class="sec-title">Harvested to order, never heated.</h2>
-      <p class="sec-lead">
-        Every half-gallon begins with young green coconuts picked at peak mineral clarity, opened exclusively with
-        surgical-grade 304 stainless steel, and poured straight into cold glass with zero pasteurization or plastic contact.
-      </p>
+      <div class="sec-header-grid">
+        <div>
+          <p class="sec-kicker">01 &middot; The Harvest Protocol</p>
+          <h2 class="sec-title">Harvested to order,<br /><em>never heated.</em></h2>
+        </div>
+        <p class="sec-lead">
+          Every half-gallon begins with young green coconuts picked at peak mineral clarity, opened exclusively with
+          surgical-grade 304 stainless steel, and poured straight into cold glass with zero pasteurization or plastic contact.
+        </p>
+      </div>
       <div class="pillars-grid">
         <article class="pillar">
-          <span class="pillar-num">01</span>
-          <h3>Hand-Picked Green</h3>
-          <p>Harvested young for clean, crisp hydration before natural sugars darken into mature kernel.</p>
+          <span class="pillar-num">SPEC / 01</span>
+          <div>
+            <h3>Hand-Picked Green</h3>
+            <p>Harvested young for clean, crisp hydration before natural sugars darken into mature kernel.</p>
+          </div>
         </article>
         <article class="pillar">
-          <span class="pillar-num">02</span>
-          <h3>304 Steel Opened</h3>
-          <p>Cleanly bored using food-grade stainless steel so husk oils never tinge the water.</p>
+          <span class="pillar-num">SPEC / 02</span>
+          <div>
+            <h3>304 Steel Opened</h3>
+            <p>Cleanly bored using food-grade stainless steel so husk oils never tinge the water.</p>
+          </div>
         </article>
         <article class="pillar">
-          <span class="pillar-num">03</span>
-          <h3>Zero Thermal Shock</h3>
-          <p>Never heat pasteurized and never high-pressure processed — naturally alive flavor intact.</p>
+          <span class="pillar-num">SPEC / 03</span>
+          <div>
+            <h3>Zero Thermal Shock</h3>
+            <p>Never heat pasteurized and never high-pressure processed &mdash; living flavor and native enzymes intact.</p>
+          </div>
         </article>
         <article class="pillar">
-          <span class="pillar-num">04</span>
-          <h3>Ball&reg; Glass Sealed</h3>
-          <p>Filled and chilled immediately at 36&deg;F inside reusable 32 oz Ball&reg; wide-mouth jars.</p>
+          <span class="pillar-num">SPEC / 04</span>
+          <div>
+            <h3>Ball&reg; Glass Sealed</h3>
+            <p>Filled and chilled immediately at 36&deg;F inside reusable 32 oz Ball&reg; wide-mouth jars.</p>
+          </div>
         </article>
+      </div>
+      <div class="editorial-quote">
+        <span class="editorial-quote-mark">FIELD NOTE &middot; MIA</span>
+        <blockquote>
+          &ldquo;What leaves the palm enters chilled glass within minutes &mdash; unheated, unpressurized, and completely untouched by plastic.&rdquo;
+        </blockquote>
       </div>
     </section>
 
+    <!-- 02 · Nutrition & Raw Chemistry -->
     <section class="editorial-section" id="purity">
-      <p class="sec-kicker">Nutrition &amp; Purity</p>
-      <h2 class="sec-title">Built for serious Miami hydration.</h2>
-      <p class="sec-lead">
-        Trusted by athletes, recovery clubs, and private kitchens across South Florida for naturally balanced electrolytes
-        without preservatives, citric acid, or plastic leaching.
-      </p>
-      <div class="stats-grid">
-        <div class="stat-card">
-          <span class="stat-val">64 oz</span>
-          <span class="stat-label">2 &times; 32 oz Glass Jars</span>
+      <div class="sec-header-grid">
+        <div>
+          <p class="sec-kicker">02 &middot; Nutrition &amp; Raw Chemistry</p>
+          <h2 class="sec-title">Built for serious<br /><em>Miami hydration.</em></h2>
         </div>
-        <div class="stat-card">
-          <span class="stat-val">~1,900 mg</span>
-          <span class="stat-label">Natural Potassium</span>
+        <p class="sec-lead">
+          Trusted by athletes, recovery clubs, and private kitchens across South Florida for naturally isotonic electrolytes
+          without preservatives, ascorbic acid, or plastic leaching.
+        </p>
+      </div>
+      <div class="swiss-table" role="table" aria-label="Source Coco nutrition and raw chemistry specifications">
+        <div class="swiss-row" role="row">
+          <div class="swiss-key" role="cell">Allocation Volume</div>
+          <div class="swiss-val" role="cell">64 fl oz</div>
+          <div class="swiss-note" role="cell">Two 32 oz Ball&reg; wide-mouth glass jars per half-gallon drop.</div>
         </div>
-        <div class="stat-card">
-          <span class="stat-val">36&deg;F</span>
-          <span class="stat-label">Cold-Chain Arrival</span>
+        <div class="swiss-row" role="row">
+          <div class="swiss-key" role="cell">Potassium (K&plus;)</div>
+          <div class="swiss-val" role="cell">~1,900 mg</div>
+          <div class="swiss-note" role="cell">Naturally occurring bioavailable potassium per half-gallon for Miami heat recovery.</div>
         </div>
-        <div class="stat-card">
-          <span class="stat-val">0%</span>
-          <span class="stat-label">Heat, HPP or Plastic</span>
+        <div class="swiss-row" role="row">
+          <div class="swiss-key" role="cell">Magnesium (Mg&sup2;&plus;)</div>
+          <div class="swiss-val" role="cell">~160 mg</div>
+          <div class="swiss-note" role="cell">Native mineral magnesium supporting neuromuscular recovery post-session.</div>
+        </div>
+        <div class="swiss-row" role="row">
+          <div class="swiss-key" role="cell">High-Pressure (HPP)</div>
+          <div class="swiss-val" role="cell">0%</div>
+          <div class="swiss-note" role="cell">Zero high-pressure processing; delicate tropical aromatics remain alive.</div>
+        </div>
+        <div class="swiss-row" role="row">
+          <div class="swiss-key" role="cell">Heat Pasteurization</div>
+          <div class="swiss-val" role="cell">0%</div>
+          <div class="swiss-note" role="cell">Never boiled, flash-heated, or blended from concentrate.</div>
+        </div>
+        <div class="swiss-row" role="row">
+          <div class="swiss-key" role="cell">Cold-Chain Arrival</div>
+          <div class="swiss-val" role="cell">36&deg;F</div>
+          <div class="swiss-note" role="cell">Immediate chill upon cracking with temperature-controlled local courier dispatch.</div>
         </div>
       </div>
     </section>
 
+    <!-- 03 · Glass Vessel & Courier Dispatch -->
     <section class="editorial-section" id="delivery">
-      <p class="sec-kicker">Miami Cold-Chain</p>
-      <h2 class="sec-title">Complimentary courier across Miami.</h2>
-      <p class="sec-lead">
-        Every order includes temperature-controlled courier dispatch and direct SMS notice on arrival.
-      </p>
+      <div class="sec-header-grid">
+        <div>
+          <p class="sec-kicker">03 &middot; Glass Vessel &amp; Courier Dispatch</p>
+          <h2 class="sec-title">Closed-loop glass,<br /><em>dispatched across Miami.</em></h2>
+        </div>
+        <p class="sec-lead">
+          Every order includes complimentary temperature-controlled courier delivery and direct SMS notice upon arrival at
+          your residence, condo valet, private gym, or marina.
+        </p>
+      </div>
       <div class="delivery-grid">
         <div class="delivery-box">
-          <h3>Service Zones &amp; Windows</h3>
+          <span class="delivery-tag">LOGISTICS / ZONES &amp; WINDOWS</span>
+          <h3>Miami Cold-Chain Coverage</h3>
           <p>
-            Brickell, Miami Beach, Coconut Grove, Coral Gables, and Wynwood. Choose from Pre-Train (6&ndash;9 AM),
-            Midday (12&ndash;3 PM), or Evening (5&ndash;8 PM) arrival windows for residences, valets, and private gyms.
+            Dispatched fresh daily across Brickell, Miami Beach, Coconut Grove, Coral Gables, and Wynwood with live driver SMS pings.
           </p>
+          <ul class="zone-spec-list">
+            <li><span>Pre-Train Morning Drop</span><span>6&ndash;9 AM</span></li>
+            <li><span>Midday Recovery Window</span><span>12&ndash;3 PM</span></li>
+            <li><span>Evening Concierge Window</span><span>5&ndash;8 PM</span></li>
+            <li><span>Courier Fee</span><span>COMPLIMENTARY</span></li>
+          </ul>
         </div>
         <div class="delivery-box">
-          <h3>Closed-Loop Glass Exchange</h3>
+          <span class="delivery-tag">VESSEL / BALL&reg; GLASS SWAP</span>
+          <h3>Zero Single-Use Plastic</h3>
           <p>
-            Leave rinsed Ball&reg; mason jars at your valet or concierge on your next weekly drop — we sanitize and rotate
-            glassware so zero single-use plastic enters your kitchen.
+            Leave rinsed 32 oz Ball&reg; wide-mouth jars in the insulated courier bag at your valet or doorstep on your next
+            drop. We sanitize and rotate every vessel in a closed Miami loop.
           </p>
+          <ul class="zone-spec-list">
+            <li><span>Primary Vessel</span><span>2 &times; 32 OZ BALL&reg;</span></li>
+            <li><span>Extraction Contact</span><span>304 STAINLESS</span></li>
+            <li><span>Optimal Shelf Window</span><span>5&ndash;7 DAYS @ 36&deg;F</span></li>
+            <li><span>Glass Deposit</span><span>INCLUDED</span></li>
+          </ul>
         </div>
       </div>
     </section>
 
+    <!-- 04 · Concierge Index / FAQ -->
     <section class="editorial-section" id="support">
-      <p class="sec-kicker">Questions &amp; Concierge</p>
-      <h2 class="sec-title">Frequently asked.</h2>
+      <div class="sec-header-grid">
+        <div>
+          <p class="sec-kicker">04 &middot; Concierge Index</p>
+          <h2 class="sec-title">Frequently <em>asked.</em></h2>
+        </div>
+        <p class="sec-lead">
+          Direct private concierge support for household standing allocations, condo valets, training facilities, and yacht provisioning.
+        </p>
+      </div>
       <div class="faq-list">
         <details class="faq-item">
           <summary>How long does raw unpasteurized coconut water stay fresh?</summary>
-          <p>Keep sealed in the coldest part of your refrigerator (36&ndash;38&deg;F) and enjoy within 5 to 7 days of cracking.</p>
+          <p>Keep sealed in the coldest part of your refrigerator (36&ndash;38&deg;F) and enjoy within 5 to 7 days of cracking for peak mineral crispness.</p>
         </details>
         <details class="faq-item">
           <summary>How does the Ball&reg; glass jar exchange work?</summary>
-          <p>Simply leave your rinsed jars in the insulated courier bag at your valet or doorstep and we swap them on your next delivery.</p>
+          <p>Simply leave your rinsed Ball&reg; jars in the insulated courier bag at your valet or doorstep and our courier swaps them seamlessly on your next delivery.</p>
         </details>
         <details class="faq-item">
           <summary>Can deliveries go to a condo valet, training facility, or marina?</summary>
-          <p>Yes — add your building, trainer, or dock instructions during delivery checkout and our driver sends a direct SMS upon handoff.</p>
+          <p>Yes &mdash; add your tower valet, trainer, or dock instructions during delivery checkout and our driver sends a direct SMS upon handoff.</p>
         </details>
         <details class="faq-item">
           <summary>Can I pause or skip a week on the Weekly Allocation?</summary>
-          <p>Yes. Reply to any delivery SMS or email our concierge anytime to pause, reschedule your arrival window, or update your drop address.</p>
+          <p>Yes. Reply to any delivery SMS or contact our concierge anytime to pause, reschedule your arrival window, or update your Miami drop address.</p>
         </details>
       </div>
       <div class="concierge-bar">
-        <div><strong>Miami Private Concierge</strong> &middot; Daily cold-chain support</div>
-        <div><a href="mailto:concierge@sourcecoco.com">concierge@sourcecoco.com</a> &middot; <a href="tel:+13055550194">(305) 555-0194</a></div>
+        <div><strong>Miami Private Concierge</strong> Daily cold-chain dispatch &amp; standing orders</div>
+        <div>
+          <a href="mailto:concierge@sourcecoco.com">concierge@sourcecoco.com</a>
+          &nbsp;&middot;&nbsp;
+          <a href="tel:+13055550194">(305) 555-0194</a>
+        </div>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
     <span>Source Coco &middot; Miami</span>
-    <span>64 oz Raw Harvest &middot; Chilled 36&deg;F in Ball&reg; Glass</span>
+    <span>Issue 04 &middot; 64 oz Raw Harvest &middot; Chilled 36&deg;F in Ball&reg; Glass</span>
   </footer>
 
   <!-- Pure Sales Navigation Drawer -->
@@ -1243,18 +1894,18 @@
   <nav class="menu-drawer" id="menu-drawer" aria-label="Site navigation">
     <div class="drawer-header">
       <span class="drawer-brand">Source Coco</span>
-      <button class="drawer-close" id="drawer-close" aria-label="Close menu">&times;</button>
+      <button class="drawer-close" id="drawer-close" type="button" aria-label="Close menu">&times;</button>
     </div>
     <div class="drawer-links">
-      <a class="drawer-link" href="#top">Order Fresh Harvest</a>
-      <a class="drawer-link" href="#process">How It&rsquo;s Harvested</a>
-      <a class="drawer-link" href="#purity">Nutrition &amp; Purity</a>
-      <a class="drawer-link" href="#delivery">Miami Delivery</a>
-      <a class="drawer-link" href="#support">Questions &amp; Concierge</a>
+      <a class="drawer-link" href="#top"><span>00</span>Order Allocation</a>
+      <a class="drawer-link" href="#process"><span>01</span>The Harvest Protocol</a>
+      <a class="drawer-link" href="#purity"><span>02</span>Nutrition &amp; Chemistry</a>
+      <a class="drawer-link" href="#delivery"><span>03</span>Glass &amp; Miami Courier</a>
+      <a class="drawer-link" href="#support"><span>04</span>Concierge Index</a>
     </div>
     <div class="drawer-footer">
       <div><strong>concierge@sourcecoco.com</strong> &middot; (305) 555-0194</div>
-      <div>Chilled 36&deg;F &middot; Ball&reg; Glass &middot; Miami</div>
+      <div>Chilled 36&deg;F &middot; Ball&reg; Glass &middot; Miami Cold-Chain</div>
     </div>
   </nav>
 
@@ -1268,7 +1919,6 @@
     };
     const ZONES = ['Brickell', 'Miami Beach', 'Grove / Gables', 'Wynwood'];
     const WINDOWS = ['6–9 AM', '12–3 PM', '5–8 PM'];
-    const VIDEO_STEP_TIMES = [0.00, 4.48, 12.80, 14.30];
 
     const state = {
       step: 0,
@@ -1285,55 +1935,17 @@
       compactOpen: false,
     };
 
-    const video = document.getElementById('hero-driving-video');
     const heroCard = document.getElementById('hero-order-card');
     const compactBar = document.getElementById('compact-order-bar');
     const compactInner = document.getElementById('compact-bar-inner');
     const compactDrawerBody = document.getElementById('compact-drawer-body');
     const compactProgress = document.getElementById('compact-progress-fill');
+    const headerOrderLink = document.getElementById('header-order-link');
 
-    let targetVideoTime = 0.0;
-    function syncVideoToStep(stepIdx) {
-      if (!video) return;
-      targetVideoTime = VIDEO_STEP_TIMES[stepIdx] ?? 0.0;
-      const run = () => {
-        if (stepIdx === 0) {
-          video.pause();
-          try { video.currentTime = 0.0; } catch (_) {}
-          return;
-        }
-        const cur = video.currentTime || 0;
-        if (targetVideoTime > cur + 0.05) {
-          video.playbackRate = 1.0;
-          video.play().catch(() => {});
-        } else {
-          video.pause();
-          if (Math.abs(cur - targetVideoTime) > 0.05) {
-            try { video.currentTime = targetVideoTime; } catch (_) {}
-          }
-        }
-      };
-      if (video.readyState >= 1) run();
-      else video.addEventListener('loadedmetadata', run, { once: true });
+    function syncStageToStep(stepIdx) {
+      window.__sourceCocoStep = stepIdx;
+      window.SourceCocoStage?.goToStep(stepIdx);
     }
-
-    function enforceStop() {
-      if (!video || video.paused) return;
-      const cur = video.currentTime || 0;
-      if (cur >= targetVideoTime - 0.016) {
-        video.pause();
-        if (cur > targetVideoTime + 0.06 && video.readyState >= 1) {
-          try { video.currentTime = targetVideoTime; } catch (_) {}
-        }
-      }
-    }
-
-    function videoTick() {
-      enforceStop();
-      requestAnimationFrame(videoTick);
-    }
-    video?.addEventListener('timeupdate', enforceStop);
-    requestAnimationFrame(videoTick);
 
     function calcTotals() {
       const plan = PLANS[state.planKey];
@@ -1357,23 +1969,30 @@
       const { plan, baseStr, totalStr } = calcTotals();
       if (state.step === 0) {
         return `
-          <p class="order-eyebrow">Raw Young Coconut Water &middot; 64 oz Ball&reg; Glass</p>
+          <div class="order-eyebrow">
+            <strong>Allocation</strong>
+            <span>64 oz Ball&reg; Glass</span>
+          </div>
           <div class="plan-grid">
             <div class="plan-card">
-              <div class="plan-head"><h2 class="plan-name">Single Half-Gallon</h2></div>
-              <div class="plan-action-row">
-                <button type="button" class="order-btn" data-action="start-plan" data-plan="single">Order</button>
-                <div class="plan-price"><span class="cur">$</span><span class="dol">99</span><sup class="cnt">.99</sup></div>
+              <div class="plan-top-row">
+                <div class="plan-head"><h2 class="plan-name">Single Half-Gallon</h2></div>
               </div>
-              <p class="plan-meta">2 &times; 32 oz glass &middot; Free Miami delivery</p>
+              <div class="plan-action-row">
+                <div class="plan-price"><span class="cur">$</span><span class="dol">99</span><sup class="cnt">.99</sup></div>
+                <button type="button" class="order-btn" data-action="start-plan" data-plan="single">Order</button>
+              </div>
+              <p class="plan-meta">2 &times; 32 oz Ball&reg; glass &middot; Free Miami delivery</p>
             </div>
             <div class="plan-card">
-              <div class="plan-head"><h2 class="plan-name">Weekly (4 Drops)</h2><span class="save-tag">Save 25%</span></div>
-              <div class="plan-action-row">
-                <button type="button" class="order-btn" data-action="start-plan" data-plan="weekly">Order</button>
-                <div class="plan-price"><span class="cur">$</span><span class="dol">299</span><sup class="cnt">.99</sup></div>
+              <div class="plan-top-row">
+                <div class="plan-head"><h2 class="plan-name">Weekly (4 Drops)</h2><span class="save-tag">Save 25%</span></div>
               </div>
-              <p class="plan-meta">$74.99 / drop &middot; Priority 6&ndash;9 AM</p>
+              <div class="plan-action-row">
+                <div class="plan-price"><span class="cur">$</span><span class="dol">299</span><sup class="cnt">.99</sup></div>
+                <button type="button" class="order-btn" data-action="start-plan" data-plan="weekly">Order</button>
+              </div>
+              <p class="plan-meta">Save 25% &middot; $74.99 / drop &middot; Priority 6&ndash;9 AM</p>
             </div>
           </div>
           <div class="order-trust">Never Heated &middot; Never HPP &middot; Chilled 36&deg;F</div>
@@ -1383,7 +2002,7 @@
       if (state.step === 1) {
         return `
           <div class="wf-head">
-            <span class="wf-badge">Step 1 of 2 &middot; Delivery</span>
+            <span class="wf-badge">Step 01 / 02 &middot; Delivery</span>
             <div class="wf-bars"><span class="wf-bar done"></span><span class="wf-bar"></span></div>
           </div>
           <div class="wf-plan-bar">
@@ -1421,7 +2040,7 @@
       if (state.step === 2) {
         return `
           <div class="wf-head">
-            <span class="wf-badge">Step 2 of 2 &middot; Payment</span>
+            <span class="wf-badge">Step 02 / 02 &middot; Payment</span>
             <div class="wf-bars"><span class="wf-bar done"></span><span class="wf-bar done"></span></div>
           </div>
           <h3 class="wf-title">Express Checkout</h3>
@@ -1429,13 +2048,13 @@
           <div class="sum-line"><span>${esc(state.zone)} &middot; ${esc(state.win)}</span><strong>Courier Free</strong></div>
           ${state.meatAddon ? '<div class="sum-line"><span>Fresh Coconut Meat (8 oz)</span><strong>+$18.00</strong></div>' : ''}
           <div class="sum-line total"><span>Total</span><span>${totalStr}</span></div>
-          <p class="wf-label" style="margin-top:8px;">Payment Method</p>
+          <p class="wf-label" style="margin-top:10px;">Payment Method</p>
           <div class="pills-2">
             ${['Apple Pay', 'Card'].map((p) => `<button type="button" class="pill-btn ${state.pay === p ? 'active' : ''}" data-action="set-pay" data-pay="${p}">${p}</button>`).join('')}
           </div>
           <button type="button" class="addon-chip ${state.meatAddon ? 'active' : ''}" data-action="toggle-meat">
-            <span>+ Fresh Coconut Meat (8 oz)</span>
-            <span>+$18</span>
+            <span>${state.meatAddon ? '&#10003; Fresh Coconut Meat (8 oz)' : '+ Fresh Coconut Meat (8 oz)'}</span>
+            <span class="addon-price">+$18</span>
           </button>
           <div class="wf-actions">
             <button type="button" class="btn-back" data-action="go-step" data-step="1">&larr; Back</button>
@@ -1456,7 +2075,7 @@
           </div>
         </div>
         <p class="confirm-copy">
-          ${esc(nameTrim)}, your ${state.qty} &times; ${esc(plan.label)} is chilled for ${esc(addrTrim)} (${esc(state.win)}).
+          <strong>${esc(nameTrim)}</strong>, your ${state.qty} &times; ${esc(plan.label)} is chilled for ${esc(addrTrim)} (${esc(state.win)}).
           Courier SMS sent to ${esc(phoneTrim)} &middot; ${esc(state.pay)} ${totalStr}.
         </p>
         <div class="wf-actions">
@@ -1542,7 +2161,7 @@
       if (state.step === 0) state.compactOpen = false;
       else if (openCompact) state.compactOpen = true;
       renderUi();
-      syncVideoToStep(state.step);
+      syncStageToStep(state.step);
     }
 
     function handleInteraction(e) {
@@ -1577,7 +2196,7 @@
         state.meatAddon = !state.meatAddon;
         renderUi();
       } else if (action === 'go-step') {
-        setStep(parseInt(btn.dataset.step || '0', 10), false);
+        setStep(parseInt(btn.dataset.step || '0', 10), document.body.classList.contains('is-scrolled'));
       } else if (action === 'compact-next') {
         setStep(parseInt(btn.dataset.step || '2', 10), true);
       } else if (action === 'place-order') {
@@ -1614,13 +2233,34 @@
     compactBar.addEventListener('click', handleInteraction);
     compactBar.addEventListener('input', handleInput);
 
-    // Scroll-morphing listener with crisp hysteresis
+    headerOrderLink?.addEventListener('click', (e) => {
+      if (document.body.classList.contains('is-scrolled')) {
+        e.preventDefault();
+        if (state.step === 0) setStep(1, true);
+        else {
+          state.compactOpen = true;
+          renderUi();
+        }
+      }
+    });
+
+    // Scroll-morphing listener with crisp viewport-aware hysteresis
+    function getScrollThresholds() {
+      if (window.innerWidth <= 780) {
+        const cardBottom = heroCard ? heroCard.offsetTop + heroCard.offsetHeight : 780;
+        const enter = Math.max(540, Math.min(820, cardBottom - 140));
+        return { enter, exit: Math.max(440, enter - 80) };
+      }
+      return { enter: 110, exit: 55 };
+    }
+
     function updateScrollState() {
       const y = window.scrollY || window.pageYOffset || 0;
       const wasScrolled = document.body.classList.contains('is-scrolled');
-      if (!wasScrolled && y > 110) {
+      const { enter, exit } = getScrollThresholds();
+      if (!wasScrolled && y > enter) {
         document.body.classList.add('is-scrolled');
-      } else if (wasScrolled && y < 55) {
+      } else if (wasScrolled && y < exit) {
         document.body.classList.remove('is-scrolled');
         if (state.compactOpen) {
           state.compactOpen = false;
@@ -1629,9 +2269,10 @@
       }
     }
     window.addEventListener('scroll', updateScrollState, { passive: true });
+    window.addEventListener('resize', updateScrollState, { passive: true });
     updateScrollState();
 
-    // Slide-over drawer wiring
+    // Slide-over contents drawer wiring
     const menuToggle = document.getElementById('menu-toggle');
     const menuDrawer = document.getElementById('menu-drawer');
     const drawerBg = document.getElementById('drawer-backdrop');
@@ -1648,8 +2289,9 @@
     });
 
     renderUi();
-    syncVideoToStep(0);
+    syncStageToStep(0);
   })();
   </script>
+  <script type="module" src="./assets/ln-stage.js"></script>
 </body>
 </html>
