@@ -1,4 +1,4 @@
-"""Export standalone, PBR-packed 3D .glb hero assets for Source of Coco into assets_glb/."""
+"""Export standalone, PBR-packed 3D .glb hero assets for Source Coco into assets_glb/."""
 import os
 import shutil
 import sys

@@ -1,5 +1,5 @@
 """
-Source of Coco v4 — Newtonian Rigid-Body Physics, Ergonomic Human Kinematics & Fluid Dynamics Engine
+Source Coco v4 — Newtonian Rigid-Body Physics, Ergonomic Human Kinematics & Fluid Dynamics Engine
 ====================================================================================================
 Blender 4.0.2 Python module owned by @physics-architect.
 
@@ -2642,7 +2642,7 @@ def _linear_r2(xs, ys):
 def verify_v4_physics(scene, props_info, palm_info=None, verbose=True):
     """
     Programmatically inspect EVERY SINGLE FRAME (1..scene.frame_end) in Blender to verify
-    all Source of Coco v4 physical invariants:
+    all Source Coco v4 physical invariants:
       1. Ground non-penetration: no hero prop penetrates below z = -0.002 m on any active frame,
          and resting props sit flush on wood planks (|min_z| <= 0.0025 m, zero hovering!).
       2. True Earth gravity: measured d2z/dt2 across airborne freefall frames of Hero_Coconut,
@@ -2991,7 +2991,7 @@ def verify_v4_physics(scene, props_info, palm_info=None, verbose=True):
     scene.frame_set(f_start)
 
     if verbose:
-        print("\n=== SOURCE OF COCO V4 PHYSICS VERIFICATION REPORT ===")
+        print("\n=== SOURCE COCO V4 PHYSICS VERIFICATION REPORT ===")
         for k, ok in checks.items():
             print(f"  [{'PASS' if ok else 'FAIL'}] {k}")
         print("--- Telemetry Metrics ---")

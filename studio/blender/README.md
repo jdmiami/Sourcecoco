@@ -1,6 +1,6 @@
-# Source of Coco v4 — Blender 4.0.2 Production Pipeline
+# Source Coco v4 — Blender 4.0.2 Production Pipeline
 
-This directory contains the complete procedural Python source code for the **Source of Coco v4** commercial 3D production (*From Palm to Ball® Jar*), built in **Blender 4.0.2** with 100% genuine 3D coastal Miami palapa architecture, botanical *Cocos nucifera* modeling, Newtonian rigid-body & hydrodynamic physics, and an 8-camera multi-angle commercial ad rig.
+This directory contains the complete procedural Python source code for the **Source Coco v4** commercial 3D production (*From Palm to Ball® Jar*), built in **Blender 4.0.2** with 100% genuine 3D coastal Miami palapa architecture, botanical *Cocos nucifera* modeling, Newtonian rigid-body & hydrodynamic physics, and an 8-camera multi-angle commercial ad rig.
 
 ## Pipeline Architecture
 
@@ -37,7 +37,7 @@ blender -b --python v4_physics.py -- --test-real-meshes
 
 ### 3. Full Scene Assembly, Web GLB & Manifest Export, and 8-Camera Cycles Stills
 ```bash
-# Build & pack source_of_coco_v4.blend + run 15/15 physics verification
+# Build & pack source_coco_v4.blend + run 15/15 physics verification
 blender -b --python v4_scene.py -- --build
 
 # Export web-ready instanced full-scene GLB (<= 14 MB) + glTF Y-up scene_manifest.json
@@ -53,8 +53,8 @@ blender -b --python v4_scene.py -- --render-stills --samples 24 --cams cam_01,ca
 ### 4. 15-Second Workbench FXAA Physics Playblast (`30 fps`, `450` frames)
 ```bash
 # Parallel two-part local render + lossless concat via ffmpeg
-blender -b source_of_coco_v4.blend --python v4_scene.py -- --playblast-part 1 225 outputs/v4_part1.mp4 &
-blender -b source_of_coco_v4.blend --python v4_scene.py -- --playblast-part 226 450 outputs/v4_part2.mp4 &
+blender -b source_coco_v4.blend --python v4_scene.py -- --playblast-part 1 225 outputs/v4_part1.mp4 &
+blender -b source_coco_v4.blend --python v4_scene.py -- --playblast-part 226 450 outputs/v4_part2.mp4 &
 wait
 ffmpeg -y -f concat -safe 0 -i <(printf "file '%s'\n" outputs/v4_part1.mp4 outputs/v4_part2.mp4) \
   -c copy outputs/v4_physics_preview_15s.mp4

@@ -1,8 +1,8 @@
-# Source of Coco v4 — Multi-Angle Commercial Ad Shot Plan & Director's Treatment
+# Source Coco v4 — Multi-Angle Commercial Ad Shot Plan & Director's Treatment
 
-**Production Title:** *Source of Coco — From Palm to Ball® Jar* (v4 AAA Commercial Master)  
+**Production Title:** *Source Coco — From Palm to Ball® Jar* (v4 AAA Commercial Master)  
 **Brand Positioning:** Ultra-luxury Miami artisanal cold-harvested green coconut water — direct from coastal grove to embossed 32 oz `Ball® Wide Mouth` glass, zero heat, zero plastic, pure ritual craft.  
-**Scene Master File:** `/home/antigravity/sourcecoco_studio/source_of_coco_v4.blend`  
+**Scene Master File:** `/home/antigravity/sourcecoco_studio/source_coco_v4.blend`  
 **Interactive 3D Viewer Manifest:** `/home/antigravity/sourcecoco_studio/v4_exports/scene_manifest.json`  
 **Target Channels:** Meta Reels / Instagram Stories (`9:16`), TikTok Spark & Paid Social (`9:16`), Meta Feed (`4:5`), YouTube Shorts (`9:16`), YouTube Pre-Roll / CTV / Website Hero (`16:9`)  
 **Master Timeline:** `450 frames @ 30 fps` (`15.0 seconds` continuous ritual master; slow-motion macro takes designed for `60 fps` / `0.5×` optical time-remapping in edit)  
@@ -38,7 +38,7 @@ Every single camera angle — from low-angle upward palm shots to 95mm macro clo
 
 ## 3. Complete 8-Camera Technical & Creative Breakdown
 
-All 8 cameras are rigged inside `source_of_coco_v4.blend` (Collection `06_Cameras_And_Lights`), exported in glTF Y-up coordinates inside `v4_exports/scene_manifest.json`, and pre-rendered at their signature hero frames in `previews/v4_cam01.png`–`v4_cam08.png`.
+All 8 cameras are rigged inside `source_coco_v4.blend` (Collection `06_Cameras_And_Lights`), exported in glTF Y-up coordinates inside `v4_exports/scene_manifest.json`, and pre-rendered at their signature hero frames in `previews/v4_cam01.png`–`v4_cam08.png`.
 
 ### Camera 1 — `Cam_01_Hero_9x16` (Master Continuous Vertical Ritual Cut)
 - **Lens & Sensor:** `40 mm` Full-Frame (`36 mm` vertical sensor fit) · `f/4.0` · Focus Distance: `1.28 m` (sharp across all tabletop hero props, creamy golden bokeh across coastal palm grove & Atlantic surf)
@@ -132,7 +132,7 @@ All 8 cameras are rigged inside `source_of_coco_v4.blend` (Collection `06_Camera
 | `0.0–1.2s` | `Cam_02_LowHero_PalmDrop` | `f0009–f0030` | `100%` | *(Clean visual — zero text clutter)* | Crisp woody *SNAP!* -> heavy plank *THUD!* |
 | `1.2–2.4s` | `Cam_04_Macro_CorkExtract` | `f0088–f0112` | `120% -> 60%` | **HAND-BORED IN MIAMI.** | Moist twist -> hollow *THWOP!* cork pop |
 | `2.4–4.2s` | `Cam_05_Backlit_CocoPour` | `f0168–f0208` | `75%` | **ZERO HEAT. ZERO PLASTIC.** | Sparkling sunlit pour splash into steel |
-| `4.2–6.0s` | `Cam_07_Dolly_BallJarSeal` | `f0378–f0446` | `125% -> 80%` | **SOURCE OF COCO** · *Sealed in 32 oz Glass* | Lid spin -> *CLICK!* seal + logo chime |
+| `4.2–6.0s` | `Cam_07_Dolly_BallJarSeal` | `f0378–f0446` | `125% -> 80%` | **SOURCE COCO** · *Sealed in 32 oz Glass* | Lid spin -> *CLICK!* seal + logo chime |
 
 ---
 
@@ -147,7 +147,7 @@ All 8 cameras are rigged inside `source_of_coco_v4.blend` (Collection `06_Camera
 | `5.6–8.4s` | `Cam_05_Backlit_CocoPour` | `f0158–f0212` | `70%` | Sun-drenched backlit water arc pouring into brushed stainless pitcher with specular droplets. | **100% Living Electrolytes.** | Rich resonant stainless steel pour swell |
 | `8.4–10.1s` | `Cam_06_TopDown_Editorial` | `f0262–f0296` | `85%` | 82° overhead flat-lay of tasting cup pour framed by cork, flower cap & wood grain. | **Taste-tested every batch.** | Delicate crystalline cup trickle |
 | `10.1–13.4s` | `Cam_07_Dolly_BallJarSeal` | `f0324–f0444` | `120% -> 75%` | Helical lid unscrew -> golden-hour Ball® jar pour w/ rising micro-bubbles -> decisive 540° seal lock. | **Sealed cold in 32 oz Ball® Glass.** | Glass fill shimmer -> metallic *ziiip-CLICK!* |
-| `13.4–15.0s` | `Cam_08_Wide_Grove_16x9` *(9:16 center crop)* | `f0436–f0450` | `60%` | Sweeping golden-hour Miami beachfront palapa pull-back with glowing lantern & Atlantic surf. | **SOURCE OF COCO** · *Same-Day Miami Delivery ->* | Ocean surf swell + warm acoustic resolve |
+| `13.4–15.0s` | `Cam_08_Wide_Grove_16x9` *(9:16 center crop)* | `f0436–f0450` | `60%` | Sweeping golden-hour Miami beachfront palapa pull-back with glowing lantern & Atlantic surf. | **SOURCE COCO** · *Same-Day Miami Delivery ->* | Ocean surf swell + warm acoustic resolve |
 
 ---
 
@@ -163,7 +163,7 @@ All 8 cameras are rigged inside `source_of_coco_v4.blend` (Collection `06_Camera
 | `15.2–20.0s` | `Cam_05_Backlit_CocoPour` | `f0154–f0218` | `50%` | Hypnotic slow-motion backlit liquid crystal ribbon arcing into brushed 304 steel with splash droplets. | *"Raw coastal hydration — exactly as nature sealed it."* |
 | `20.0–23.0s` | `Cam_06_TopDown_Editorial` | `f0256–f0300` | `65%` | Crisp overhead editorial portrait of the craft tableau & tasting pour. | *(Silent musical breath — pure liquid ASMR)* |
 | `23.0–27.5s` | `Cam_07_Dolly_BallJarSeal` | `f0344–f0444` | `75%` | Heroic dolly-in onto the embossed 32 oz `Ball® Wide Mouth` jar filling, micro-bubbles sparkling, lid spinning shut with authority. | *"Cold-bottled in reusable Ball® glass."* |
-| `27.5–30.0s` | `Cam_08_Wide_Grove_16x9` | `f0442–f0450` *(hold)* | `40%` | Golden-hour coastal farmstand lockup with Atlantic surf shimmering behind the sealed jar. | **SOURCE OF COCO** · `sourceofcoco.com` |
+| `27.5–30.0s` | `Cam_08_Wide_Grove_16x9` | `f0442–f0450` *(hold)* | `40%` | Golden-hour coastal farmstand lockup with Atlantic surf shimmering behind the sealed jar. | **SOURCE COCO** · `sourcecoco.com` |
 
 ---
 
@@ -172,4 +172,4 @@ All 8 cameras are rigged inside `source_of_coco_v4.blend` (Collection `06_Camera
 - **TikTok / IG Reels (`9:16`, `1080×1920`):** Keep primary focal action (coconut crown, pour stream, `Ball®` embossing) inside vertical `18%–74%` height and horizontal `10%–82%` width to clear right-side engagement icons and bottom caption overlays. All `Cam_01`–`Cam_07` framings obey this exact safe envelope.
 - **Meta Feed (`4:5`, `1080×1350`):** Direct center-crop from `Cam_01`, `Cam_03`, `Cam_04`, `Cam_05`, `Cam_06`, `Cam_07` preserves 100% of tabletop hero props and the overhanging palm silhouette without cutting the `Ball®` jar lid or coconut base.
 - **Web Hero / YouTube (`16:9`, `1920×1080` / `4K`):** Native `Cam_08_Wide_Grove_16x9` plus 16:9-reframed macro plates from `Cam_03`, `Cam_04`, `Cam_05`, and `Cam_07`.
-- **Interactive 3D Review:** Every camera above is directly inspectable live inside the **Source of Coco 3D Blender Scene Viewer** (`http://localhost:8765/viewer/`) using exact glTF Y-up camera transforms synchronized via `v4_exports/scene_manifest.json`.
+- **Interactive 3D Review:** Every camera above is directly inspectable live inside the **Source Coco 3D Blender Scene Viewer** (`http://localhost:8765/viewer/`) using exact glTF Y-up camera transforms synchronized via `v4_exports/scene_manifest.json`.

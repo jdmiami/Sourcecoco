@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Source of Coco v4 — Interactive Blender Scene Viewer &amp; Ad Director Suite</title>
+  <title>Source Coco v4 — Interactive Blender Scene Viewer &amp; Ad Director Suite</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%2316171a' stroke='%23e5b869' stroke-width='1.8'/><text x='16' y='21' font-family='Georgia,serif' font-style='italic' font-size='14' font-weight='700' text-anchor='middle' fill='%23e5b869'>SC</text></svg>" />
   <style>
     :root {
@@ -1464,7 +1464,7 @@
         <div class="brand-chip">
           <div class="monogram">SC</div>
           <div class="brand-text">
-            <strong>Source of Coco v4</strong>
+            <strong>Source Coco v4</strong>
             <span>Blender 4.x WebGL2 Scene Viewer</span>
           </div>
         </div>
@@ -1536,7 +1536,7 @@
         <div class="insp-actions">
           <button type="button" class="insp-btn" id="inspFocusBtn">Focus [F]</button>
           <button type="button" class="insp-btn" id="inspIsolateBtn">Isolate</button>
-          <a class="insp-btn" id="inspDownloadBtn" href="source_of_coco_scene_v4.glb" download="source_of_coco_scene_v4.glb">Download</a>
+          <a class="insp-btn" id="inspDownloadBtn" href="source_coco_scene_v4.glb" download="source_coco_scene_v4.glb">Download</a>
         </div>
       </div>
     </aside>
@@ -1579,7 +1579,7 @@
       <div class="vp-hud-tl">
         <div class="vp-badge">
           <span class="status-dot loading" id="statusDot"></span>
-          <strong id="vpTitle">source_of_coco_scene_v4.glb</strong>
+          <strong id="vpTitle">source_coco_scene_v4.glb</strong>
         </div>
         <div class="vp-badge mono" id="vpTelemetry">Initializing WebGL2 PBR engine...</div>
       </div>
@@ -1605,7 +1605,7 @@
       <!-- Viewport Loader -->
       <div class="vp-loader" id="vpLoader">
         <div class="spinner"></div>
-        <div id="loaderMsg" style="font-size:12.5px;color:var(--ink-dim);">Loading Source of Coco v4 3D Scene...</div>
+        <div id="loaderMsg" style="font-size:12.5px;color:var(--ink-dim);">Loading Source Coco v4 3D Scene...</div>
       </div>
     </main>
 
@@ -1687,7 +1687,7 @@
       // =======================================================================
       // 1. CATALOG, FALLBACK MANIFEST & STATE
       // =======================================================================
-      const SCENE_FILE = "source_of_coco_scene_v4.glb";
+      const SCENE_FILE = "source_coco_scene_v4.glb";
       const MANIFEST_FILE = "scene_manifest.json";
       const SHOT_PLAN_FILE = "../AD_SHOT_PLAN.md";
 
@@ -4036,7 +4036,7 @@
           }
         }
         if (activeScene) {
-          inspName.textContent = state.mode === "scene" ? "Source of Coco v4 Full Scene" : (HERO_ASSETS.find((a) => a.file === state.soloFile)?.title || state.soloFile);
+          inspName.textContent = state.mode === "scene" ? "Source Coco v4 Full Scene" : (HERO_ASSETS.find((a) => a.file === state.soloFile)?.title || state.soloFile);
           inspTag.textContent = state.mode === "scene" ? "Scene" : "Solo GLB";
           const sz = bufferSizes.get(activeScene.file);
           inspMeta.textContent = `${activeScene.verts.toLocaleString()} verts \u00b7 ${activeScene.tris.toLocaleString()} tris${sz ? " \u00b7 " + formatBytes(sz) : ""}`;
@@ -4317,7 +4317,7 @@
       }
 
       async function loadFullScene() {
-        showLoader("Loading source_of_coco_scene_v4.glb...");
+        showLoader("Loading source_coco_scene_v4.glb...");
         vpTitle.textContent = SCENE_FILE;
         try {
           const sceneObj = await parseGLBScene(SCENE_FILE, false);

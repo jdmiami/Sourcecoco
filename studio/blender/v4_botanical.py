@@ -1,5 +1,5 @@
 """
-Source of Coco v4 — Museum-Grade Botanical *Cocos nucifera* Palm & Hero Prop Modeler
+Source Coco v4 — Museum-Grade Botanical *Cocos nucifera* Palm & Hero Prop Modeler
 Blender 4.0.2 Python — Zero GPU.ai spend (100% local CPU Cycles / bmesh).
 
 Exports:

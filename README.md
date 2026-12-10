@@ -1,6 +1,6 @@
-# Source of Coco — Interactive 3D WebGL2 Experience
+# Source Coco — Interactive 3D WebGL2 Experience
 
-A zero-dependency, real-time 3D WebGL2 landing page and interactive harvest-to-jar ordering experience for **Source of Coco** (`SC` Organic Raw Young Coconut Water).
+A zero-dependency, real-time 3D WebGL2 landing page and interactive harvest-to-jar ordering experience for **Source Coco** (`SC` Organic Raw Young Coconut Water).
 
 ## Interactive 4-Step Harvest & Ordering Ritual
 

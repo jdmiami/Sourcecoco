@@ -1,5 +1,5 @@
 """
-Source of Coco v4 — Master 3D Commercial Scene Assembler, Multi-Angle Camera Rig,
+Source Coco v4 — Master 3D Commercial Scene Assembler, Multi-Angle Camera Rig,
 Web-Ready GLB Exporter & Local CPU Look-Dev / Playblast Pipeline (Blender 4.0.2).
 
 100% REAL 3D MIAMI COASTAL PALAPA FARMSTAND — ZERO FLAT PHOTO BACKDROP CARDS!
@@ -35,7 +35,7 @@ Collections / Outliner Hierarchy:
 
 Usage (local CPU, $0.00 GPU spend):
   blender -b -P v4_scene.py -- --build --export-glb --render-stills
-  blender -b source_of_coco_v4.blend -P v4_scene.py -- --playblast-part 1 225 /tmp/p1.mp4
+  blender -b source_coco_v4.blend -P v4_scene.py -- --playblast-part 1 225 /tmp/p1.mp4
 """
 
 import json
@@ -60,9 +60,9 @@ TEX_DIR = os.path.join(STUDIO_DIR, "textures")
 V4_ASSETS_DIR = os.path.join(STUDIO_DIR, "v4_assets")
 V4_MANIFEST_PATH = os.path.join(V4_ASSETS_DIR, "manifest.json")
 
-OUT_BLEND = os.path.join(STUDIO_DIR, "source_of_coco_v4.blend")
+OUT_BLEND = os.path.join(STUDIO_DIR, "source_coco_v4.blend")
 OUT_EXPORTS_DIR = os.path.join(STUDIO_DIR, "v4_exports")
-OUT_GLB = os.path.join(OUT_EXPORTS_DIR, "source_of_coco_scene_v4.glb")
+OUT_GLB = os.path.join(OUT_EXPORTS_DIR, "source_coco_scene_v4.glb")
 OUT_SCENE_MANIFEST = os.path.join(OUT_EXPORTS_DIR, "scene_manifest.json")
 OUT_PREVIEWS_DIR = os.path.join(STUDIO_DIR, "previews")
 OUT_OUTPUTS_DIR = os.path.join(STUDIO_DIR, "outputs")
@@ -2283,13 +2283,13 @@ def write_scene_manifest(scene, cam_objs, out_path=OUT_SCENE_MANIFEST, glb_size_
 
     manifest_data = {
         "schema_version": "4.0",
-        "title": "Source of Coco v4 — 3D Coastal Miami Palapa Commercial Scene",
+        "title": "Source Coco v4 — 3D Coastal Miami Palapa Commercial Scene",
         "coordinate_space": "gltf_yup_meters",
         "blender_version": bpy.app.version_string,
         "fps": FPS,
         "total_frames": TOTAL_FRAMES,
         "duration_s": round(TOTAL_FRAMES / float(FPS), 2),
-        "glb_file": "source_of_coco_scene_v4.glb",
+        "glb_file": "source_coco_scene_v4.glb",
         "glb_pose_frame": 446,
         "glb_size_bytes": glb_size_bytes,
         "preview_video": "v4_physics_preview_15s.mp4",
@@ -2483,7 +2483,7 @@ def export_web_scene_glb(scene, out_glb=OUT_GLB, pose_frame=446, max_mb=14.0):
 # 8. MASTER SCENE BUILDER (INTEGRATES v4_assets + v4_botanical + v4_physics)
 # ---------------------------------------------------------------------------
 def build_v4_scene(save_blend=True, run_verify=True):
-    """Assemble the complete Source of Coco v4 scene from all peer modules."""
+    """Assemble the complete Source Coco v4 scene from all peer modules."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
 
