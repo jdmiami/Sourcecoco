@@ -1268,7 +1268,7 @@
     };
     const ZONES = ['Brickell', 'Miami Beach', 'Grove / Gables', 'Wynwood'];
     const WINDOWS = ['6–9 AM', '12–3 PM', '5–8 PM'];
-    const VIDEO_STEP_TIMES = [0.00, 6.50, 11.50, 14.33];
+    const VIDEO_STEP_TIMES = [0.00, 4.48, 12.80, 14.30];
 
     const state = {
       step: 0,
@@ -1317,17 +1317,22 @@
       else video.addEventListener('loadedmetadata', run, { once: true });
     }
 
-    function videoTick() {
-      requestAnimationFrame(videoTick);
+    function enforceStop() {
       if (!video || video.paused) return;
       const cur = video.currentTime || 0;
-      if (cur >= targetVideoTime - 0.025) {
+      if (cur >= targetVideoTime - 0.016) {
         video.pause();
-        if (Math.abs(cur - targetVideoTime) > 0.04 && video.readyState >= 1) {
+        if (cur > targetVideoTime + 0.06 && video.readyState >= 1) {
           try { video.currentTime = targetVideoTime; } catch (_) {}
         }
       }
     }
+
+    function videoTick() {
+      enforceStop();
+      requestAnimationFrame(videoTick);
+    }
+    video?.addEventListener('timeupdate', enforceStop);
     requestAnimationFrame(videoTick);
 
     function calcTotals() {
