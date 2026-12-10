@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Source Coco — Live 3D Studio Preview (Milestone 1)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ivory: #f6f2ea;
+      --ink: #1a211c;
+      --olive: #3d5234;
+      --gold: #c9975b;
+      --glass-bg: rgba(246, 242, 234, 0.72);
+      --glass-border: rgba(255, 255, 255, 0.55);
+      --shadow: 0 18px 48px rgba(20, 26, 20, 0.16);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #e9dfd1;
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #stage-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    /* Subtle editorial vignette to frame bright golden-hour highlights */
+    .stage-vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 88% 78% at 50% 48%, rgba(255, 245, 230, 0) 58%, rgba(22, 18, 14, 0.22) 100%);
+    }
+
+    /* Top Minimal Header */
+    .hud-top {
+      position: fixed;
+      top: max(16px, env(safe-area-inset-top));
+      left: 20px;
+      right: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .brand-pill {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px) saturate(135%);
+      -webkit-backdrop-filter: blur(16px) saturate(135%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow);
+    }
+
+    .brand-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+      line-height: 1;
+    }
+
+    .brand-badge {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--olive);
+      background: rgba(61, 82, 52, 0.11);
+      padding: 4px 8px;
+      border-radius: 999px;
+    }
+
+    .hud-right {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .perf-pill {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: #2f3831;
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px) saturate(135%);
+      -webkit-backdrop-filter: blur(16px) saturate(135%);
+      border: 1px solid var(--glass-border);
+      padding: 8px 13px;
+      border-radius: 999px;
+      box-shadow: var(--shadow);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mode-btn {
+      cursor: pointer;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px) saturate(135%);
+      -webkit-backdrop-filter: blur(16px) saturate(135%);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 8px 14px;
+      border-radius: 999px;
+      box-shadow: var(--shadow);
+      transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
+    }
+
+    .mode-btn:hover { transform: translateY(-1px); }
+    .mode-btn.active {
+      background: var(--olive);
+      color: #fff;
+      border-color: var(--olive);
+    }
+
+    /* Bottom Step-Glide Dock */
+    .hud-bottom {
+      position: fixed;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(760px, calc(100vw - 28px));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .beat-caption {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(24, 29, 25, 0.54);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: rgba(249, 245, 238, 0.94);
+      font-size: 12px;
+      letter-spacing: 0.02em;
+    }
+
+    .beat-caption strong {
+      font-weight: 600;
+      color: #f3d29e;
+    }
+
+    .step-dock {
+      pointer-events: auto;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      width: 100%;
+      padding: 6px;
+      border-radius: 18px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow);
+    }
+
+    .step-btn {
+      cursor: pointer;
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: 13px;
+      padding: 10px 10px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      color: var(--ink);
+      font-family: inherit;
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .step-btn:hover {
+      background: rgba(255, 255, 255, 0.5);
+    }
+
+    .step-btn.active {
+      background: var(--olive);
+      color: #f9f6f0;
+      box-shadow: 0 6px 18px rgba(45, 62, 37, 0.28);
+    }
+
+    .step-num {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      opacity: 0.72;
+    }
+
+    .step-label {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Loading Overlay */
+    #loader {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: radial-gradient(circle at 50% 42%, #f7f1e6 0%, #e4d7c3 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      transition: opacity 0.55s ease, visibility 0.55s ease;
+    }
+
+    #loader.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .loader-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 30px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--ink);
+    }
+
+    .loader-bar-wrap {
+      width: 210px;
+      height: 3px;
+      border-radius: 99px;
+      background: rgba(26, 33, 28, 0.12);
+      overflow: hidden;
+    }
+
+    #loader-bar {
+      width: 12%;
+      height: 100%;
+      background: var(--olive);
+      transition: width 0.25s ease;
+    }
+
+    #loader-status {
+      font-size: 12px;
+      color: #556056;
+      letter-spacing: 0.04em;
+    }
+
+    @media (max-width: 680px) {
+      .hud-top { left: 12px; right: 12px; }
+      .perf-pill { display: none; }
+      .brand-badge { display: none; }
+      .step-dock { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .step-btn { padding: 8px 10px; }
+      .step-label { font-size: 12px; }
+      .beat-caption { font-size: 11px; text-align: center; }
+    }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="stage-canvas" aria-label="Source Coco Interactive 3D Product Studio"></canvas>
+  <div class="stage-vignette"></div>
+
+  <div id="loader">
+    <div class="loader-title">Source Coco</div>
+    <div class="loader-bar-wrap"><div id="loader-bar"></div></div>
+    <div id="loader-status">Loading 3D studio assets (1.9 MB)…</div>
+  </div>
+
+  <header class="hud-top">
+    <div class="brand-pill">
+      <span class="brand-title">Source Coco</span>
+      <span class="brand-badge">Live 3D · Milestone 1</span>
+    </div>
+    <div class="hud-right">
+      <div class="perf-pill" id="perf-pill">-- FPS · 39.6K tris · 1.9 MB</div>
+      <button type="button" class="mode-btn" id="orbit-toggle">Free Orbit: Off</button>
+    </div>
+  </header>
+
+  <section class="hud-bottom" aria-label="Camera step controls">
+    <div class="beat-caption" id="beat-caption">
+      <strong>Step 01 · Studio Hero</strong>
+      <span>Move pointer or tilt for subtle parallax · Click steps to camera-glide</span>
+    </div>
+    <div class="step-dock" role="tablist">
+      <button type="button" class="step-btn active" data-beat="0">
+        <span class="step-num">Step 01</span>
+        <span class="step-label">Studio Hero</span>
+      </button>
+      <button type="button" class="step-btn" data-beat="1">
+        <span class="step-num">Step 02</span>
+        <span class="step-label">Coconut &amp; Opener</span>
+      </button>
+      <button type="button" class="step-btn" data-beat="2">
+        <span class="step-num">Step 03</span>
+        <span class="step-label">Steel Pitcher</span>
+      </button>
+      <button type="button" class="step-btn" data-beat="3">
+        <span class="step-num">Step 04</span>
+        <span class="step-label">Ball&reg; Glass Jar</span>
+      </button>
+    </div>
+  </section>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const canvas = document.getElementById('stage-canvas');
+    const loaderEl = document.getElementById('loader');
+    const loaderBar = document.getElementById('loader-bar');
+    const loaderStatus = document.getElementById('loader-status');
+    const perfPill = document.getElementById('perf-pill');
+    const orbitToggle = document.getElementById('orbit-toggle');
+    const beatCaption = document.getElementById('beat-caption');
+    const stepBtns = Array.from(document.querySelectorAll('.step-btn'));
+
+    // --- 1. WebGL2 Renderer (Luxury Studio Tone Mapping & Crisp Shadows) ---
+    const isMobile = window.matchMedia('(max-width: 768px)').matches;
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      alpha: false,
+      powerPreference: 'high-performance',
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.75 : 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.06;
+    renderer.transmissionResolutionScale = isMobile ? 0.5 : 0.75;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#e9dfd0');
+
+    const camera = new THREE.PerspectiveCamera(34, window.innerWidth / window.innerHeight, 0.02, 25);
+
+    const controls = new OrbitControls(camera, canvas);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 0.22;
+    controls.maxDistance = 1.35;
+    controls.maxPolarAngle = Math.PI * 0.492;
+    controls.minPolarAngle = 0.14;
+    controls.enabled = false;
+
+    // --- 2. Checkout Step Camera Beats (Responsive for Portrait Mobile + Landscape Desktop) ---
+    function getBeats() {
+      const portrait = window.innerHeight > window.innerWidth;
+      const distMult = portrait ? 2.08 : 1.0;
+      return [
+        {
+          title: 'Step 01 · Studio Hero',
+          desc: 'Full Miami golden-hour studio ensemble — Coconut, Furador, Pitcher & Ball® Jar',
+          pos: new THREE.Vector3(0.008, portrait ? 0.30 : 0.255, 0.72 * distMult),
+          target: new THREE.Vector3(0.004, portrait ? 0.052 : 0.066, 0.012),
+          fov: portrait ? 40 : 32,
+          parallax: { x: 0.026, y: 0.013 },
+        },
+        {
+          title: 'Step 02 · Coconut & Opener',
+          desc: 'Young green Miami coconut crown, toasted coir bore hole & surgical INOX furador',
+          pos: new THREE.Vector3(-0.085, 0.275, 0.495 * (portrait ? 1.45 : 1.0)),
+          target: new THREE.Vector3(-0.112, 0.048, 0.036),
+          fov: portrait ? 38 : 31,
+          parallax: { x: 0.016, y: 0.009 },
+        },
+        {
+          title: 'Step 03 · Brushed Steel Pitcher',
+          desc: '304 brushed stainless steel decanting pitcher with chilled dew condensation',
+          pos: new THREE.Vector3(-0.068, 0.195, 0.415 * (portrait ? 1.45 : 1.0)),
+          target: new THREE.Vector3(0.022, 0.068, -0.048),
+          fov: portrait ? 37 : 30,
+          parallax: { x: 0.018, y: 0.010 },
+        },
+        {
+          title: 'Step 04 · Ball® Glass Jar',
+          desc: 'Refractive wide-mouth Ball® glass with real-time embossed relief & chilled coconut water',
+          pos: new THREE.Vector3(0.118, 0.165, 0.455 * (portrait ? 1.45 : 1.0)),
+          target: new THREE.Vector3(0.155, 0.070, 0.010),
+          fov: portrait ? 37 : 30,
+          parallax: { x: 0.017, y: 0.009 },
+        },
+      ];
+    }
+
+    let beats = getBeats();
+    let activeBeat = 0;
+    let freeOrbit = false;
+
+    const currentCamPos = beats[0].pos.clone();
+    const currentTarget = beats[0].target.clone();
+    let currentFov = beats[0].fov;
+
+    camera.position.copy(currentCamPos);
+    camera.fov = currentFov;
+    camera.updateProjectionMatrix();
+    camera.lookAt(currentTarget);
+
+    // Subtle pointer / touch parallax
+    const pointerTarget = { x: 0, y: 0 };
+    const pointerSmooth = { x: 0, y: 0 };
+
+    window.addEventListener('pointermove', (e) => {
+      if (freeOrbit) return;
+      const nx = (e.clientX / window.innerWidth) * 2 - 1;
+      const ny = (e.clientY / window.innerHeight) * 2 - 1;
+      pointerTarget.x = Math.max(-1, Math.min(1, nx));
+      pointerTarget.y = Math.max(-1, Math.min(1, ny));
+    }, { passive: true });
+
+    window.addEventListener('pointerleave', () => {
+      pointerTarget.x = 0;
+      pointerTarget.y = 0;
+    });
+
+    function setBeat(idx) {
+      activeBeat = idx;
+      stepBtns.forEach((b, i) => b.classList.toggle('active', i === idx));
+      const b = beats[idx];
+      beatCaption.innerHTML = `<strong>${b.title}</strong><span>${b.desc}</span>`;
+      if (freeOrbit) {
+        freeOrbit = false;
+        controls.enabled = false;
+        orbitToggle.classList.remove('active');
+        orbitToggle.textContent = 'Free Orbit: Off';
+      }
+    }
+
+    stepBtns.forEach((btn) => {
+      btn.addEventListener('click', () => setBeat(Number(btn.dataset.beat)));
+    });
+
+    orbitToggle.addEventListener('click', () => {
+      freeOrbit = !freeOrbit;
+      controls.enabled = freeOrbit;
+      orbitToggle.classList.toggle('active', freeOrbit);
+      orbitToggle.textContent = freeOrbit ? 'Free Orbit: On' : 'Free Orbit: Off';
+      if (freeOrbit) {
+        controls.target.copy(currentTarget);
+        controls.update();
+        beatCaption.innerHTML = `<strong>Free Orbit Inspect</strong><span>Drag to rotate · Pinch or scroll to zoom · Tap any step to resume glide</span>`;
+      } else {
+        setBeat(activeBeat);
+      }
+    });
+
+    // --- 3. Procedural Brushed Steel Micro-Grain & Soft Contact AO Helpers ---
+    function createBrushedMetalMaps() {
+      const size = 256;
+      const cv = document.createElement('canvas');
+      cv.width = size;
+      cv.height = size;
+      const ctx = cv.getContext('2d');
+      ctx.fillStyle = '#505050';
+      ctx.fillRect(0, 0, size, size);
+      for (let y = 0; y < size; y++) {
+        const base = 70 + Math.floor(Math.random() * 44);
+        ctx.fillStyle = `rgb(${base},${base},${base})`;
+        ctx.fillRect(0, y, size, 1);
+      }
+      const tex = new THREE.CanvasTexture(cv);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(3, 5);
+      return tex;
+    }
+
+    function createContactShadowTexture() {
+      const s = 256;
+      const cv = document.createElement('canvas');
+      cv.width = s;
+      cv.height = s;
+      const ctx = cv.getContext('2d');
+      const g = ctx.createRadialGradient(s / 2, s / 2, s * 0.06, s / 2, s / 2, s * 0.48);
+      g.addColorStop(0.0, 'rgba(18, 12, 7, 0.56)');
+      g.addColorStop(0.45, 'rgba(18, 12, 7, 0.26)');
+      g.addColorStop(0.78, 'rgba(18, 12, 7, 0.06)');
+      g.addColorStop(1.0, 'rgba(18, 12, 7, 0.0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, s, s);
+      return new THREE.CanvasTexture(cv);
+    }
+
+    const brushedTex = createBrushedMetalMaps();
+    const contactShadowTex = createContactShadowTexture();
+
+    // --- 4. Golden-Hour Miami Studio Lighting Rig ---
+    const hemiLight = new THREE.HemisphereLight('#d6e8f8', '#7d5738', 0.72);
+    scene.add(hemiLight);
+
+    // Warm low-angle Miami golden-hour key sunlight
+    const keyLight = new THREE.DirectionalLight('#ffe0bc', 3.15);
+    keyLight.position.set(1.15, 1.05, 0.95);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(isMobile ? 1024 : 2048, isMobile ? 1024 : 2048);
+    keyLight.shadow.camera.near = 0.2;
+    keyLight.shadow.camera.far = 3.6;
+    keyLight.shadow.camera.left = -0.52;
+    keyLight.shadow.camera.right = 0.52;
+    keyLight.shadow.camera.top = 0.45;
+    keyLight.shadow.camera.bottom = -0.35;
+    keyLight.shadow.bias = -0.0004;
+    keyLight.shadow.normalBias = 0.0025;
+    keyLight.shadow.radius = 3.5;
+    scene.add(keyLight);
+
+    // Sunset golden rim light from behind-right (makes Ball® glass & coconut water glow)
+    const rimLight = new THREE.DirectionalLight('#ffbe7d', 1.75);
+    rimLight.position.set(-0.45, 0.65, -1.25);
+    scene.add(rimLight);
+
+    // Soft cool coastal sky side fill
+    const fillLight = new THREE.DirectionalLight('#cce3f7', 0.58);
+    fillLight.position.set(-1.05, 0.72, 0.65);
+    scene.add(fillLight);
+
+    // --- 5. Luxury Warm Teak Studio Plinth ---
+    const texLoader = new THREE.TextureLoader();
+    const teakDiff = texLoader.load('./assets/teak_diff.webp');
+    teakDiff.colorSpace = THREE.SRGBColorSpace;
+    const teakNor = texLoader.load('./assets/teak_nor.webp');
+    const teakRough = texLoader.load('./assets/teak_rough.webp');
+    [teakDiff, teakNor, teakRough].forEach((t) => {
+      t.wrapS = THREE.RepeatWrapping;
+      t.wrapT = THREE.RepeatWrapping;
+      t.repeat.set(2.2, 1.4);
+      t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    });
+
+    const tableGroup = new THREE.Group();
+    const teakMat = new THREE.MeshPhysicalMaterial({
+      map: teakDiff,
+      normalMap: teakNor,
+      normalScale: new THREE.Vector2(0.75, 0.75),
+      roughnessMap: teakRough,
+      roughness: 0.68,
+      metalness: 0.0,
+      clearcoat: 0.14,
+      clearcoatRoughness: 0.48,
+      envMapIntensity: 0.85,
+    });
+
+    // Multi-plank beveled teak studio tabletop resting right at y = 0 (extended forward so mobile portrait stays grounded)
+    const plankCount = 9;
+    const plankDepth = 0.118;
+    const plankGap = 0.003;
+    const totalDepth = plankCount * (plankDepth + plankGap);
+    const plankGeo = new THREE.BoxGeometry(1.75, 0.042, plankDepth);
+    for (let i = 0; i < plankCount; i++) {
+      const plank = new THREE.Mesh(plankGeo, teakMat);
+      const zPos = -0.34 + (plankDepth / 2) + i * (plankDepth + plankGap);
+      plank.position.set(0, -0.021, zPos);
+      plank.receiveShadow = true;
+      tableGroup.add(plank);
+    }
+
+    // Subtle dark shadow-liner beneath plank seams
+    const liner = new THREE.Mesh(
+      new THREE.BoxGeometry(1.72, 0.015, totalDepth - 0.01),
+      new THREE.MeshStandardMaterial({ color: '#1b120b', roughness: 0.95 })
+    );
+    liner.position.set(0, -0.046, -0.34 + totalDepth / 2);
+    tableGroup.add(liner);
+
+    scene.add(tableGroup);
+
+    // Grounded ambient-occlusion contact shadows under each hero prop
+    function addContactShadow(x, z, rx, rz, opacity = 0.78, y = 0.0006) {
+      const m = new THREE.Mesh(
+        new THREE.PlaneGeometry(rx, rz),
+        new THREE.MeshBasicMaterial({
+          map: contactShadowTex,
+          transparent: true,
+          opacity,
+          depthWrite: false,
+        })
+      );
+      m.rotation.x = -Math.PI / 2;
+      m.position.set(x, y, z);
+      scene.add(m);
+    }
+    addContactShadow(-0.155, 0.015, 0.175, 0.175, 0.88);
+    addContactShadow(0.022, -0.052, 0.145, 0.145, 0.78);
+    addContactShadow(0.155, 0.010, 0.135, 0.135, 0.74);
+    addContactShadow(-0.056, 0.068, 0.115, 0.052, 0.56);
+
+    // --- 6. Load Golden-Hour Miami HDRI, Blurred Coastal Backdrop & Hero GLB ---
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    pmrem.compileEquirectangularShader();
+
+    const ballEmbossNor = texLoader.load('./assets/ball_emboss_nor.png');
+    ballEmbossNor.wrapS = THREE.ClampToEdgeWrapping;
+    ballEmbossNor.wrapT = THREE.ClampToEdgeWrapping;
+    ballEmbossNor.flipY = false;
+
+    const ballEmbossBump = texLoader.load('./assets/ball_emboss_bump.png');
+    ballEmbossBump.wrapS = THREE.ClampToEdgeWrapping;
+    ballEmbossBump.wrapT = THREE.ClampToEdgeWrapping;
+    ballEmbossBump.flipY = false;
+
+    let loadedSteps = 0;
+    const totalLoadSteps = 3;
+    function markStep(label) {
+      loadedSteps++;
+      const pct = Math.round((loadedSteps / totalLoadSteps) * 100);
+      loaderBar.style.width = `${pct}%`;
+      loaderStatus.textContent = label;
+      if (loadedSteps >= totalLoadSteps) {
+        setTimeout(() => loaderEl.classList.add('hidden'), 220);
+      }
+    }
+
+    // 6a. Coastal Golden-Hour Lens-Bokeh Backdrop
+    texLoader.load('./assets/miami_coastal_bokeh.jpg', (bgTex) => {
+      bgTex.mapping = THREE.EquirectangularReflectionMapping;
+      bgTex.colorSpace = THREE.SRGBColorSpace;
+      scene.background = bgTex;
+      scene.backgroundRotation.set(0, Math.PI * 0.62, 0);
+      scene.backgroundIntensity = 1.06;
+      markStep('Coastal bokeh backdrop ready…');
+    });
+
+    // 6b. High-Contrast Luxury Studio Softbox + Golden-Hour Coastal PMREM (crisp silver metal & gleaming embossed glass!)
+    function buildLuxuryStudioEnv() {
+      const envScene = new THREE.Scene();
+      // Deep studio charcoal-amber shell gives stainless steel genuine dark negative-fill contrast!
+      const shell = new THREE.Mesh(
+        new THREE.SphereGeometry(12, 32, 16),
+        new THREE.MeshBasicMaterial({ color: '#2b241e', side: THREE.BackSide })
+      );
+      envScene.add(shell);
+
+      const addPanel = (w, h, color, pos, rotY = 0, rotX = 0) => {
+        const panel = new THREE.Mesh(
+          new THREE.PlaneGeometry(w, h),
+          new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide })
+        );
+        panel.position.set(pos[0], pos[1], pos[2]);
+        panel.rotation.set(rotX, rotY, 0);
+        envScene.add(panel);
+      };
+
+      // Warm Miami golden-hour overhead softbox
+      addPanel(10, 6, new THREE.Color(3.6, 3.1, 2.55), [0, 6.2, 0.5], 0, Math.PI / 2);
+      // Tall right-side golden sunset window strip (creates iconic vertical specular gleam on Pitcher & Ball® Jar!)
+      addPanel(2.4, 7.5, new THREE.Color(5.2, 4.1, 2.95), [5.8, 2.2, 1.8], -Math.PI * 0.42, 0);
+      // Soft cool coastal sky left fill strip
+      addPanel(3.0, 6.5, new THREE.Color(2.4, 2.85, 3.3), [-6.2, 2.5, 2.2], Math.PI * 0.40, 0);
+      // Warm backlit sunset horizon glow behind the glass jar
+      addPanel(9.0, 3.2, new THREE.Color(3.8, 2.75, 1.85), [0, 1.6, -7.2], 0, 0);
+      // Dark negative-fill gobos on front-left & front-right so brushed 304 steel reads unmistakably metallic!
+      addPanel(2.6, 8.0, new THREE.Color(0.08, 0.07, 0.07), [-3.6, 1.8, 5.2], Math.PI * 0.18, 0);
+      addPanel(2.4, 8.0, new THREE.Color(0.09, 0.08, 0.08), [3.8, 1.8, 5.2], -Math.PI * 0.18, 0);
+      // Warm teak table bounce underneath
+      addPanel(14, 14, new THREE.Color(0.55, 0.36, 0.22), [0, -4.0, 0], 0, -Math.PI / 2);
+
+      const envRT = pmrem.fromScene(envScene, 0.035);
+      return envRT.texture;
+    }
+
+    scene.environment = buildLuxuryStudioEnv();
+    scene.environmentIntensity = 1.05;
+    pmrem.dispose();
+    markStep('Luxury studio IBL ready…');
+
+    // 6c. Optimized Hero Studio Props GLB (39.6k tris, 1.19 MB)
+    let heroRoot = null;
+    new GLTFLoader().load(
+      './assets/studio_hero_m1.glb',
+      (gltf) => {
+        heroRoot = gltf.scene;
+
+        // Upgrade hero materials for true WebGL2 luxury photorealism
+        const glassMat = new THREE.MeshPhysicalMaterial({
+          color: new THREE.Color('#f7fcf9'),
+          metalness: 0.0,
+          roughness: 0.04,
+          transmission: 0.96,
+          ior: 1.52,
+          thickness: 0.022,
+          attenuationColor: new THREE.Color('#d8efe2'),
+          attenuationDistance: 0.32,
+          clearcoat: 1.0,
+          clearcoatRoughness: 0.025,
+          envMapIntensity: 1.55,
+          transparent: true,
+        });
+
+        const embossedGlassMat = glassMat.clone();
+        embossedGlassMat.normalMap = ballEmbossNor;
+        embossedGlassMat.normalScale = new THREE.Vector2(1.15, 1.15);
+        embossedGlassMat.bumpMap = ballEmbossBump;
+        embossedGlassMat.bumpScale = 0.0018;
+
+        // Translucent opalescent raw young coconut water (soft milky-clear meniscus layered inside refractive Ball® glass!)
+        const cocoWaterMat = new THREE.MeshPhysicalMaterial({
+          color: new THREE.Color('#f2f6eb'),
+          emissive: new THREE.Color('#dce5d1'),
+          emissiveIntensity: 0.14,
+          metalness: 0.0,
+          roughness: 0.08,
+          transparent: true,
+          opacity: 0.32,
+          clearcoat: 0.95,
+          clearcoatRoughness: 0.05,
+          sheen: 0.35,
+          sheenColor: new THREE.Color('#ffffff'),
+          envMapIntensity: 1.15,
+          depthWrite: false,
+        });
+
+        const brushedSteelMat = new THREE.MeshPhysicalMaterial({
+          color: new THREE.Color('#d9e0e7'),
+          metalness: 0.96,
+          roughness: 0.22,
+          clearcoat: 0.15,
+          clearcoatRoughness: 0.22,
+          envMapIntensity: 1.25,
+        });
+
+        const inoxSteelMat = new THREE.MeshPhysicalMaterial({
+          color: new THREE.Color('#e2e8ee'),
+          metalness: 0.98,
+          roughness: 0.13,
+          envMapIntensity: 1.38,
+        });
+
+        const tinplateMat = new THREE.MeshPhysicalMaterial({
+          color: new THREE.Color('#cfd6de'),
+          metalness: 0.94,
+          roughness: 0.22,
+          envMapIntensity: 1.22,
+        });
+
+        const dewMat = new THREE.MeshPhysicalMaterial({
+          color: new THREE.Color('#ffffff'),
+          metalness: 0.0,
+          roughness: 0.02,
+          transmission: 0.92,
+          ior: 1.333,
+          thickness: 0.004,
+          clearcoat: 1.0,
+          clearcoatRoughness: 0.02,
+          envMapIntensity: 1.85,
+          transparent: true,
+        });
+
+        let triTotal = 0;
+        heroRoot.traverse((obj) => {
+          if (!obj.isMesh) return;
+          const idx = obj.geometry.index;
+          triTotal += idx ? idx.count / 3 : obj.geometry.attributes.position.count / 3;
+
+          const name = obj.name;
+          obj.castShadow = true;
+          obj.receiveShadow = true;
+
+          if (name.includes('Hero_Coconut_Body')) {
+            const old = obj.material;
+            obj.material = new THREE.MeshPhysicalMaterial({
+              map: old.map,
+              roughnessMap: old.roughnessMap,
+              normalMap: old.normalMap,
+              normalScale: new THREE.Vector2(0.85, 0.85),
+              roughness: 0.74,
+              metalness: 0.0,
+              clearcoat: 0.18,
+              clearcoatRoughness: 0.46,
+              sheen: 0.16,
+              sheenColor: new THREE.Color('#d7e69b'),
+              envMapIntensity: 0.9,
+            });
+          } else if (name.includes('BallJar_jar_glass')) {
+            obj.material = embossedGlassMat;
+            obj.castShadow = false;
+            obj.renderOrder = 3;
+          } else if (name.includes('BallJar_neck_thread') || name.includes('BallJar_flank_ticks')) {
+            obj.material = glassMat;
+            obj.castShadow = false;
+            obj.renderOrder = 3;
+          } else if (name.includes('Ball_Jar_Liquid') || name.includes('Pitcher_Liquid')) {
+            obj.material = cocoWaterMat;
+            obj.castShadow = false;
+            obj.renderOrder = 4;
+          } else if (name.includes('Condensation_Dew')) {
+            obj.material = dewMat;
+            obj.castShadow = false;
+            obj.renderOrder = 5;
+          } else if (name.includes('Pitcher_pitcher')) {
+            obj.material = brushedSteelMat;
+          } else if (name.includes('Furador_Rig')) {
+            obj.material = inoxSteelMat;
+          } else if (name.includes('BallJar_lid') || name.includes('BallJar_knurl')) {
+            obj.material = tinplateMat;
+          } else if (name.includes('Bore_WhiteMeatRim')) {
+            obj.material = new THREE.MeshStandardMaterial({
+              color: '#6e4926',
+              roughness: 0.90,
+              metalness: 0.0,
+            });
+          } else if (name.includes('Bore_BoreCavity')) {
+            obj.material = new THREE.MeshStandardMaterial({
+              color: '#1f140b',
+              roughness: 0.95,
+              metalness: 0.0,
+            });
+          }
+        });
+
+        scene.add(heroRoot);
+        perfPill.dataset.tris = `${(triTotal / 1000).toFixed(1)}K`;
+        markStep('Hero studio assets loaded!');
+      },
+      (xhr) => {
+        if (xhr.total) {
+          const frac = Math.min(0.9, xhr.loaded / xhr.total);
+          loaderBar.style.width = `${Math.round(20 + frac * 65)}%`;
+        }
+      },
+      (err) => {
+        console.error('GLB load error:', err);
+        loaderStatus.textContent = 'Error loading 3D scene.';
+      }
+    );
+
+    // --- 7. Responsive Resize & 60 FPS Damped Render Loop ---
+    window.addEventListener('resize', () => {
+      beats = getBeats();
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    let loopPaused = false;
+    window.__pauseLoop = (v) => { loopPaused = !!v; };
+
+    // Expose programmatic test hook for visual verification
+    window.__setStudioBeat = (idx) => {
+      setBeat(idx);
+      const b = beats[idx];
+      currentCamPos.copy(b.pos);
+      currentTarget.copy(b.target);
+      currentFov = b.fov;
+      camera.position.copy(b.pos);
+      camera.fov = b.fov;
+      camera.updateProjectionMatrix();
+      camera.lookAt(b.target);
+      renderer.render(scene, camera);
+    };
+    window.__studioReady = () => loadedSteps >= totalLoadSteps;
+
+    const clock = new THREE.Clock();
+    let fpsFrames = 0;
+    let fpsLast = performance.now();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (loopPaused) return;
+      const dt = Math.min(clock.getDelta(), 0.05);
+
+      if (freeOrbit) {
+        controls.update();
+        currentCamPos.copy(camera.position);
+        currentTarget.copy(controls.target);
+      } else {
+        const b = beats[activeBeat];
+        const damp = 1 - Math.exp(-5.2 * dt);
+        const pDamp = 1 - Math.exp(-6.5 * dt);
+
+        pointerSmooth.x += (pointerTarget.x - pointerSmooth.x) * pDamp;
+        pointerSmooth.y += (pointerTarget.y - pointerSmooth.y) * pDamp;
+
+        const desiredPos = b.pos.clone();
+        desiredPos.x += pointerSmooth.x * b.parallax.x;
+        desiredPos.y -= pointerSmooth.y * b.parallax.y;
+
+        currentCamPos.lerp(desiredPos, damp);
+        currentTarget.lerp(b.target, damp);
+        currentFov += (b.fov - currentFov) * damp;
+
+        camera.position.copy(currentCamPos);
+        if (Math.abs(camera.fov - currentFov) > 0.01) {
+          camera.fov = currentFov;
+          camera.updateProjectionMatrix();
+        }
+        camera.lookAt(currentTarget);
+      }
+
+      renderer.render(scene, camera);
+
+      fpsFrames++;
+      const now = performance.now();
+      if (now - fpsLast >= 600) {
+        const fps = Math.round((fpsFrames * 1000) / (now - fpsLast));
+        const tris = perfPill.dataset.tris || '39.6K';
+        perfPill.textContent = `${fps} FPS · ${tris} tris · 1.9 MB`;
+        fpsFrames = 0;
+        fpsLast = now;
+      }
+    }
+
+    animate();
+  </script>
+</body>
+</html>
