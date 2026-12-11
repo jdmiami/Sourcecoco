@@ -181,6 +181,7 @@ const ENGRAVING_FRAG = /* glsl */ `
   uniform float uPaperMode; // Always 1.0: Warm Archival Beige Copperplate
   uniform float uCamYaw;
   uniform float uCamPitch;
+  uniform float uStyle;
 
   varying vec2 vUv;
 
@@ -330,49 +331,43 @@ const ENGRAVING_FRAG = /* glsl */ `
     float depth = ndC.a;
 
     // ------------------------------------------------------------------
-    // 1. Scharr / Sobel 3x3 Silhouette & Sculptural Crease Edge Detection
+    // 1. Razor-Fine Sub-Pixel Roberts Cross Silhouette & Crease Contours
+    //    (0.48-texel tight diagonal kernel -> delicate ~0.9px etching nib)
     // ------------------------------------------------------------------
-    vec4 ndTL = texture2D(uNormalDepthTex, vUv + texel * vec2(-1.0,  1.0));
-    vec4 ndTC = texture2D(uNormalDepthTex, vUv + texel * vec2( 0.0,  1.0));
-    vec4 ndTR = texture2D(uNormalDepthTex, vUv + texel * vec2( 1.0,  1.0));
-    vec4 ndML = texture2D(uNormalDepthTex, vUv + texel * vec2(-1.0,  0.0));
-    vec4 ndMR = texture2D(uNormalDepthTex, vUv + texel * vec2( 1.0,  0.0));
-    vec4 ndBL = texture2D(uNormalDepthTex, vUv + texel * vec2(-1.0, -1.0));
-    vec4 ndBC = texture2D(uNormalDepthTex, vUv + texel * vec2( 0.0, -1.0));
-    vec4 ndBR = texture2D(uNormalDepthTex, vUv + texel * vec2( 1.0, -1.0));
+    vec2 off = texel * 0.48;
+    vec4 ndTL = texture2D(uNormalDepthTex, vUv + vec2(-off.x,  off.y));
+    vec4 ndTR = texture2D(uNormalDepthTex, vUv + vec2( off.x,  off.y));
+    vec4 ndBL = texture2D(uNormalDepthTex, vUv + vec2(-off.x, -off.y));
+    vec4 ndBR = texture2D(uNormalDepthTex, vUv + vec2( off.x, -off.y));
 
-    float gxD = -ndTL.a - 2.0 * ndML.a - ndBL.a + ndTR.a + 2.0 * ndMR.a + ndBR.a;
-    float gyD = -ndTL.a - 2.0 * ndTC.a - ndTR.a + ndBL.a + 2.0 * ndBC.a + ndBR.a;
-    float dEdge = length(vec2(gxD, gyD));
-
-    vec3 gxN = -ndTL.rgb - 2.0 * ndML.rgb - ndBL.rgb + ndTR.rgb + 2.0 * ndMR.rgb + ndBR.rgb;
-    vec3 gyN = -ndTL.rgb - 2.0 * ndTC.rgb - ndTR.rgb + ndBL.rgb + 2.0 * ndBC.rgb + ndBR.rgb;
-    float nEdge = length(gxN) + length(gyN);
+    float dEdge = length(vec2(ndTR.a - ndBL.a, ndTL.a - ndBR.a));
+    float nEdge = length(ndTR.rgb - ndBL.rgb) + length(ndTL.rgb - ndBR.rgb);
 
     vec3 lightDir = normalize(vec3(-0.62, 0.65, 0.44));
     float ndl = dot(N, lightDir);
-    float burinWeight = mix(1.22, 0.72, clamp(ndl * 0.5 + 0.5, 0.0, 1.0));
+    float burinWeight = mix(1.08, 0.68, clamp(ndl * 0.5 + 0.5, 0.0, 1.0));
 
-    float silInk = smoothstep(0.018, 0.068, dEdge * burinWeight);
-    float creaseInk = smoothstep(0.36, 1.18, nEdge) * 0.86;
+    // Delicate fine-nib outer contour + crisp subtle internal relief (Ball® emboss, threads, flutes)
+    float silInk = smoothstep(0.015, 0.062, dEdge * burinWeight) * 0.78;
+    float creaseInk = smoothstep(0.24, 0.78, nEdge) * 0.54;
     float contourInk = clamp(max(silInk, creaseInk), 0.0, 1.0);
 
     // ------------------------------------------------------------------
-    // 2. Copperplate Burin Hatching + Material Surface Classification
+    // 2. Style-Driven Surface Line Art + Backdrop
     // ------------------------------------------------------------------
     float inkDensity = 0.0;
     float goldWeight = 0.0;
     float metalMix = 0.0;
     float specGlow = 0.0;
+    vec3 celTint = vec3(0.0);
+    float celMix = 0.0;
 
     if (depth >= 0.992) {
       vec2 bg = evalBackdrop(vUv, px);
-      inkDensity = bg.x;
+      // Keep sky backdrop super clean; no outer dark silhouette halo bleeding onto sky!
+      float skyScale = (uStyle > 1.5 && uStyle < 3.5) ? 0.42 : 0.88;
+      inkDensity = bg.x * skyScale;
       goldWeight = bg.y;
-      if (silInk > 0.25) {
-        inkDensity = max(inkDensity, silInk * 0.92);
-        goldWeight *= (1.0 - silInk);
-      }
     } else {
       float lum = clamp(toneS.r, 0.0, 1.0);
       float spec = clamp(toneS.g, 0.0, 1.0);
@@ -381,51 +376,103 @@ const ENGRAVING_FRAG = /* glsl */ `
       float isMetal = smoothstep(0.22, 0.44, matClass) * (1.0 - smoothstep(0.56, 0.78, matClass));
       metalMix = isMetal;
       specGlow = smoothstep(0.26, 0.82, spec);
+      float dark = pow(clamp(1.0 - lum, 0.0, 1.0), 1.24);
 
-      vec2 warp = N.xy * mix(18.0, 5.5, isMetal);
-      float organicWobble = (vnoise(px * 0.025) - 0.5) * 1.4 * (1.0 - isMetal * 0.55);
-      vec2 hp = px + warp + organicWobble;
+      if (uStyle < 0.5) {
+        // STYLE 0 (DEFAULT): Fine-Nib Copperplate Intaglio Engraving
+        vec2 warp = N.xy * mix(16.0, 5.0, isMetal);
+        float organicWobble = (vnoise(px * 0.025) - 0.5) * 1.25 * (1.0 - isMetal * 0.55);
+        vec2 hp = px + warp + organicWobble;
 
-      float ang1 = mix(0.68, 1.5708, isTable);
-      float ang2 = mix(-0.64, 1.18, isTable);
-      float ang3 = 0.16;
+        float ang1 = mix(0.68, 1.5708, isTable);
+        float ang2 = mix(-0.64, 1.18, isTable);
+        float ang3 = 0.16;
 
-      float c1 = (hp.x * cos(ang1) + hp.y * sin(ang1)) * mix(0.245, 0.235, isTable);
-      float c2 = (hp.x * cos(ang2) + hp.y * sin(ang2)) * 0.235;
-      float c3 = (hp.x * cos(ang3) + hp.y * sin(ang3)) * 0.305;
+        float c1 = (hp.x * cos(ang1) + hp.y * sin(ang1)) * mix(0.265, 0.250, isTable);
+        float c2 = (hp.x * cos(ang2) + hp.y * sin(ang2)) * 0.255;
+        float c3 = (hp.x * cos(ang3) + hp.y * sin(ang3)) * 0.320;
 
-      float dark = pow(clamp(1.0 - lum, 0.0, 1.0), 1.22);
+        float duty1 = smoothstep(0.20, 0.78, dark) * 0.44;
+        float h1 = burinGrating(c1, duty1) * smoothstep(0.15, 0.29, dark);
+        float duty2 = smoothstep(0.48, 0.90, dark) * 0.40;
+        float h2 = burinGrating(c2, duty2) * smoothstep(0.44, 0.58, dark);
+        float duty3 = smoothstep(0.74, 0.97, dark) * 0.38;
+        float h3 = burinGrating(c3, duty3) * smoothstep(0.70, 0.82, dark);
 
-      float duty1 = smoothstep(0.18, 0.76, dark) * 0.50;
-      float h1 = burinGrating(c1, duty1) * smoothstep(0.14, 0.28, dark);
+        float stippleGrid = burinGrating(hp.x * 0.36, 0.24) * burinGrating(hp.y * 0.36, 0.24);
+        float stippleBand = smoothstep(0.08, 0.20, dark) * (1.0 - smoothstep(0.26, 0.44, dark));
 
-      float duty2 = smoothstep(0.46, 0.90, dark) * 0.46;
-      float h2 = burinGrating(c2, duty2) * smoothstep(0.42, 0.56, dark);
+        float hatch = max(max(h1 * 0.76, h2 * 0.82), h3 * 0.88);
+        hatch = max(hatch, stippleGrid * stippleBand * 0.32);
 
-      float duty3 = smoothstep(0.72, 0.96, dark) * 0.44;
-      float h3 = burinGrating(c3, duty3) * smoothstep(0.68, 0.80, dark);
+        float brushedHairline = burinGrating((px.y + N.y * 10.0) * 0.46, 0.14) * 0.11 * isMetal * (1.0 - specGlow);
+        hatch = max(hatch, brushedHairline);
 
-      float stippleGrid = burinGrating(hp.x * 0.34, 0.26) * burinGrating(hp.y * 0.34, 0.26);
-      float stippleBand = smoothstep(0.08, 0.20, dark) * (1.0 - smoothstep(0.26, 0.44, dark));
+        float deepCore = smoothstep(0.88, 0.99, dark) * 0.64;
+        inkDensity = max(hatch, deepCore);
+        inkDensity *= mix(1.0, 0.60, isTable * (1.0 - contourInk * 0.5));
+        inkDensity *= (1.0 - smoothstep(0.30, 0.76, spec) * 0.92);
+        inkDensity = clamp(max(inkDensity, contourInk * 0.86), 0.0, 1.0);
 
-      float hatch = max(max(h1 * 0.80, h2 * 0.86), h3 * 0.92);
-      hatch = max(hatch, stippleGrid * stippleBand * 0.36);
+      } else if (uStyle < 1.5) {
+        // STYLE 1: Botanical Ink Stippling & Pointillism (Aesop / 19th-c. Flora Monograph)
+        vec2 cell = floor(px * 0.42);
+        vec2 f = fract(px * 0.42) - 0.5;
+        vec2 jitter = vec2(hash21(cell) - 0.5, hash21(cell + 71.3) - 0.5) * 0.58;
+        float dDot = length(f - jitter);
+        float dotR = smoothstep(0.12, 0.95, dark) * 0.38;
+        float dot1 = 1.0 - smoothstep(dotR - 0.07, dotR + 0.07, dDot);
 
-      // Subtle brushed-aluminum horizontal hairline gleam on 304 INOX steel & Ball® glass
-      float brushedHairline = burinGrating((px.y + N.y * 10.0) * 0.44, 0.16) * 0.12 * isMetal * (1.0 - specGlow);
-      hatch = max(hatch, brushedHairline);
+        // Secondary finer stipple tier in deeper shadows
+        vec2 cell2 = floor(px * 0.68 + 13.7);
+        vec2 f2 = fract(px * 0.68 + 13.7) - 0.5;
+        vec2 j2 = vec2(hash21(cell2) - 0.5, hash21(cell2 + 37.1) - 0.5) * 0.52;
+        float dotR2 = smoothstep(0.45, 0.98, dark) * 0.34;
+        float dot2 = 1.0 - smoothstep(dotR2 - 0.08, dotR2 + 0.08, length(f2 - j2));
 
-      float deepCore = smoothstep(0.86, 0.99, dark) * 0.72;
-      inkDensity = max(hatch, deepCore);
+        float stipple = max(dot1 * 0.84, dot2 * 0.72) * mix(1.0, 0.52, isTable);
+        stipple *= (1.0 - smoothstep(0.32, 0.75, spec) * 0.92);
+        inkDensity = clamp(max(stipple, contourInk * 0.78), 0.0, 1.0);
 
-      // Keep teak planks airy so foreground props pop with museum contrast
-      inkDensity *= mix(1.0, 0.65, isTable * (1.0 - contourInk * 0.6));
+      } else if (uStyle < 2.5) {
+        // STYLE 2: Architectural Fine-Liner / Minimal Technical Pen (Kinfolk / Rotring 0.25mm)
+        float fineSil = smoothstep(0.018, 0.056, dEdge) * 0.78;
+        float fineCrease = smoothstep(0.20, 0.64, nEdge) * 0.52;
+        float techLine = max(fineSil, fineCrease);
+        // Ultra-airy single cast-shadow indication only where deeply occluded
+        float shadowOnly = burinGrating((px.x + px.y) * 0.22, 0.18) * smoothstep(0.68, 0.92, dark) * 0.34;
+        inkDensity = clamp(max(techLine, shadowOnly), 0.0, 1.0);
 
-      // Luminous sunlit negative space & cool-silver specular highlight
-      inkDensity *= (1.0 - smoothstep(0.30, 0.76, spec) * 0.92);
+      } else if (uStyle < 3.5) {
+        // STYLE 3: French Ligne Claire (Moebius / Hermès Silk Editorial)
+        // Delicate uniform ink outline + sunlit 3-band flat warm architectural washes
+        float lcLine = clamp(max(smoothstep(0.018, 0.055, dEdge) * 0.76, smoothstep(0.26, 0.72, nEdge) * 0.48), 0.0, 1.0);
+        vec3 litBand = mix(vec3(0.96, 0.94, 0.89), vec3(0.92, 0.94, 0.95), isMetal);
+        vec3 midBand = mix(vec3(0.84, 0.85, 0.78), vec3(0.82, 0.78, 0.71), isTable);
+        vec3 shdBand = mix(vec3(0.66, 0.70, 0.63), vec3(0.72, 0.67, 0.59), isTable);
+        celTint = lum > 0.66 ? litBand : (lum > 0.34 ? midBand : shdBand);
+        celTint = mix(celTint, vec3(0.99, 0.98, 0.96), smoothstep(0.55, 0.85, spec) * 0.75);
+        celMix = 0.95;
+        inkDensity = lcLine;
 
-      // Razor-sharp depth + normal contours
-      inkDensity = clamp(max(inkDensity, contourInk * 0.96), 0.0, 1.0);
+      } else if (uStyle < 4.5) {
+        // STYLE 4: Sumi-e Dry-Brush & Soft Ink Wash (Japanese Washi Woodblock)
+        float brushNoise = vnoise(px * 0.085) * 0.55 + vnoise(px * 0.24) * 0.45;
+        float dryContour = smoothstep(0.012, 0.068, dEdge * (0.75 + 0.65 * brushNoise)) * smoothstep(0.22, 0.62, brushNoise);
+        float wash = smoothstep(0.28, 0.96, dark + (brushNoise - 0.5) * 0.22) * 0.56 * mix(1.0, 0.58, isTable);
+        wash *= (1.0 - smoothstep(0.32, 0.78, spec) * 0.90);
+        inkDensity = clamp(max(wash, max(dryContour * 0.88, creaseInk * 0.52)), 0.0, 1.0);
+
+      } else {
+        // STYLE 5: Luxury Banknote Guilloché / Flowing 3D Contour Ribbons
+        float isoPhase = (N.y * 14.0 + N.x * 6.0 + depth * 52.0) + sin(px.x * 0.018) * 1.4;
+        float tablePhase = px.y * 0.22 + sin(px.x * 0.014) * 1.8;
+        float gCoord = mix(isoPhase, tablePhase, isTable);
+        float gDuty = mix(0.14, 0.46, smoothstep(0.14, 0.88, dark));
+        float guilloche = burinGrating(gCoord, gDuty) * smoothstep(0.08, 0.22, dark) * mix(0.84, 0.48, isTable);
+        guilloche *= (1.0 - smoothstep(0.30, 0.74, spec) * 0.92);
+        inkDensity = clamp(max(guilloche, contourInk * 0.76), 0.0, 1.0);
+      }
     }
 
     // ------------------------------------------------------------------
@@ -437,10 +484,10 @@ const ENGRAVING_FRAG = /* glsl */ `
     inkDensity *= mix(1.0, introMask, step(uIntro, 0.999));
 
     // Delicate copperplate border rule (champagne gold plate mark)
-    float tooth = (vnoise(px * 0.65) - 0.5) * 0.022;
+    float tooth = (vnoise(px * 0.65) - 0.5) * 0.020;
     float edgeM = min(min(px.x, uResolution.x - px.x), min(px.y, uResolution.y - px.y));
-    float frameOuter = (1.0 - smoothstep(0.0, 1.15, abs(edgeM - 10.0))) * 0.46;
-    float frameInner = (1.0 - smoothstep(0.0, 0.95, abs(edgeM - 15.0))) * 0.24;
+    float frameOuter = (1.0 - smoothstep(0.0, 1.05, abs(edgeM - 10.0))) * 0.42;
+    float frameInner = (1.0 - smoothstep(0.0, 0.85, abs(edgeM - 15.0))) * 0.22;
     float frameRule = max(frameOuter, frameInner);
     if (frameRule > inkDensity) {
       goldWeight = max(goldWeight, 0.85);
@@ -451,13 +498,14 @@ const ENGRAVING_FRAG = /* glsl */ `
     // 4. Warm Archival Beige + Brushed Aluminum + Champagne Gold + Forest Ink
     // ------------------------------------------------------------------
     vec3 warmBeigePaper = vec3(0.953, 0.929, 0.886) + tooth;
-    vec3 aluminumBase   = vec3(0.905, 0.918, 0.935) + tooth * 0.45;
-    vec3 silverGleam    = vec3(0.976, 0.982, 0.992);
+    vec3 aluminumBase   = vec3(0.910, 0.922, 0.938) + tooth * 0.42;
+    vec3 silverGleam    = vec3(0.978, 0.984, 0.992);
     vec3 forestInk      = vec3(0.095, 0.125, 0.105);
     vec3 champagneGold  = vec3(0.70, 0.57, 0.34);
 
     vec3 metalPaper = mix(aluminumBase, silverGleam, specGlow);
-    vec3 basePaper  = mix(warmBeigePaper, metalPaper, metalMix * 0.88);
+    vec3 basePaper  = mix(warmBeigePaper, metalPaper, metalMix * 0.82);
+    basePaper       = mix(basePaper, celTint + tooth * 0.35, celMix);
     vec3 activeInk  = mix(forestInk, champagneGold, clamp(goldWeight, 0.0, 1.0));
 
     vec3 finalCol = mix(basePaper, activeInk, inkDensity);
@@ -709,7 +757,22 @@ if (canvas) {
     pos: initBeat.pos.clone(),
     target: initBeat.target.clone(),
     fov: initBeat.fov,
+    parX: initBeat.parX,
+    parY: initBeat.parY,
   };
+  const camTrans = {
+    active: false,
+    t: 1,
+    dur: 1.25,
+    fromPos: initBeat.pos.clone(),
+    fromTarget: initBeat.target.clone(),
+    fromFov: initBeat.fov,
+    fromParX: initBeat.parX,
+    fromParY: initBeat.parY,
+    floatTime: 0,
+    floatWeight: 1,
+  };
+  const tmpDestPos = new THREE.Vector3();
   camera.position.copy(camCur.pos);
   camera.lookAt(camCur.target);
 
@@ -762,6 +825,7 @@ if (canvas) {
       uPaperMode: { value: 1.0 },
       uCamYaw: { value: 0.0 },
       uCamPitch: { value: 0.0 },
+      uStyle: { value: 0.0 },
     },
     vertexShader: ENGRAVING_VERT,
     fragmentShader: ENGRAVING_FRAG,
@@ -1547,23 +1611,80 @@ if (canvas) {
     st.framesRendered++;
   }
 
-  function applyCameraPose() {
-    const beat = getCameraBeat(st.step);
-    const azimuth = reducedMotion ? 0 : Math.sin(st.totalTime * 0.52) * 0.11;
-    const elev = reducedMotion ? 0 : Math.cos(st.totalTime * 0.36) * 0.012;
-    st.cameraAzimuth = azimuth;
+  function smootherstep(t) {
+    const x = clamp(t, 0, 1);
+    return x * x * x * (x * (x * 6 - 15) + 10);
+  }
 
-    const distScale = camera.aspect > 0.92
+  function getDistScale() {
+    return camera.aspect > 0.92
       ? 1.0 + clamp((camera.aspect - 0.92) * 0.34, 0, 0.30)
       : 1.0;
+  }
 
-    tmpOffset.copy(camCur.pos).sub(camCur.target).multiplyScalar(distScale);
-    tmpOffset.applyAxisAngle(Y_AXIS, azimuth);
-    tmpOffset.y += elev;
-    tmpOffset.x += st.px * beat.parX;
-    tmpOffset.y -= st.py * beat.parY;
+  function applyCameraPose(dt = 0) {
+    const beat = getCameraBeat(st.step);
+    const distScale = getDistScale();
 
-    camera.position.copy(camCur.target).add(tmpOffset);
+    if (camTrans.active && !reducedMotion) {
+      camTrans.t = Math.min(1, camTrans.t + dt / camTrans.dur);
+      const e = smootherstep(camTrans.t);
+
+      // Exact target destination camera position at ideal hero angle (azimuth = 0, elev = 0)
+      tmpDestPos.copy(beat.pos).sub(beat.target).multiplyScalar(distScale).add(beat.target);
+      tmpDestPos.x += st.px * beat.parX;
+      tmpDestPos.y -= st.py * beat.parY;
+
+      camera.position.lerpVectors(camTrans.fromPos, tmpDestPos, e);
+      // Subtle graceful cinema arc outward/upward so camera sweeps around vessels smoothly
+      const arc = Math.sin(e * Math.PI);
+      camera.position.z += arc * 0.024;
+      camera.position.y += arc * 0.010;
+
+      camCur.target.lerpVectors(camTrans.fromTarget, beat.target, e);
+      camCur.fov = lerp(camTrans.fromFov, beat.fov, e);
+      camCur.parX = lerp(camTrans.fromParX, beat.parX, e);
+      camCur.parY = lerp(camTrans.fromParY, beat.parY, e);
+
+      // Azimuth smoothly converges to 0.0 as camera arrives into the ideal scene angle
+      st.cameraAzimuth = lerp(st.cameraAzimuth, 0, Math.min(1, e * 1.15));
+
+      if (camTrans.t >= 1) {
+        camTrans.active = false;
+        camCur.pos.copy(beat.pos);
+        camCur.target.copy(beat.target);
+        camCur.fov = beat.fov;
+        camCur.parX = beat.parX;
+        camCur.parY = beat.parY;
+        camTrans.floatTime = 0;
+        camTrans.floatWeight = 0;
+      }
+    } else {
+      // Smoothly ramp gentle back-and-forth orbital float back in starting from exact azimuth = 0
+      if (!reducedMotion) {
+        camTrans.floatTime += dt;
+        camTrans.floatWeight = Math.min(1, camTrans.floatWeight + dt / 1.45);
+      }
+      const fw = reducedMotion ? 0 : easeInOutCubic(camTrans.floatWeight);
+      const azimuth = Math.sin(camTrans.floatTime * 0.50) * 0.108 * fw;
+      const elev = (1 - Math.cos(camTrans.floatTime * 0.36)) * 0.008 * fw;
+      st.cameraAzimuth = azimuth;
+
+      camCur.pos.copy(beat.pos);
+      camCur.target.copy(beat.target);
+      camCur.fov = beat.fov;
+      camCur.parX = beat.parX;
+      camCur.parY = beat.parY;
+
+      tmpOffset.copy(camCur.pos).sub(camCur.target).multiplyScalar(distScale);
+      tmpOffset.applyAxisAngle(Y_AXIS, azimuth);
+      tmpOffset.y += elev;
+      tmpOffset.x += st.px * camCur.parX;
+      tmpOffset.y -= st.py * camCur.parY;
+
+      camera.position.copy(camCur.target).add(tmpOffset);
+    }
+
     if (Math.abs(camera.fov - camCur.fov) > 0.01) {
       camera.fov = camCur.fov;
       camera.updateProjectionMatrix();
@@ -1598,13 +1719,7 @@ if (canvas) {
       st.px += (st.tx - st.px) * pDamp;
       st.py += (st.ty - st.py) * pDamp;
 
-      const beat = getCameraBeat(st.step);
-      const cDamp = 1 - Math.exp(-3.6 * dt);
-      camCur.pos.lerp(beat.pos, cDamp);
-      camCur.target.lerp(beat.target, cDamp);
-      camCur.fov = lerp(camCur.fov, beat.fov, cDamp);
-
-      applyCameraPose();
+      applyCameraPose(dt);
       updateChoreography(st.step, st.stepTime, st.totalTime);
       renderFrame();
     }
@@ -1652,6 +1767,18 @@ if (canvas) {
   function goToStep(stepIdx) {
     const s = clamp(Number(stepIdx) || 0, 0, 3);
     const changed = s !== st.step;
+    if (changed && !reducedMotion) {
+      // Snapshot exact live floating camera world pose so transition NEVER snaps!
+      camTrans.fromPos.copy(camera.position);
+      camTrans.fromTarget.copy(camCur.target);
+      camTrans.fromFov = camera.fov;
+      camTrans.fromParX = camCur.parX;
+      camTrans.fromParY = camCur.parY;
+      camTrans.t = 0;
+      camTrans.active = true;
+      camTrans.floatTime = 0;
+      camTrans.floatWeight = 0;
+    }
     st.step = s;
     if (changed) st.stepTime = 0;
     syncPips(s);
@@ -1659,10 +1786,11 @@ if (canvas) {
     updateChoreography(s, st.stepTime, st.totalTime);
     if (reducedMotion) {
       const b = getCameraBeat(s);
+      camTrans.active = false;
       camCur.pos.copy(b.pos);
       camCur.target.copy(b.target);
       camCur.fov = b.fov;
-      applyCameraPose();
+      applyCameraPose(0);
       renderFrame();
     }
   }
@@ -1670,6 +1798,13 @@ if (canvas) {
   function setPaperMode() {
     st.paperMode = 1.0;
     postMat.uniforms.uPaperMode.value = 1.0;
+  }
+
+  function setRenderStyle(styleIndex) {
+    const idx = clamp(Math.round(Number(styleIndex) || 0), 0, 5);
+    postMat.uniforms.uStyle.value = idx;
+    renderFrame();
+    return idx;
   }
 
   if (typeof ResizeObserver !== 'undefined' && (stageEl || canvas)) {
@@ -1717,7 +1852,9 @@ if (canvas) {
     stepTime: +st.stepTime.toFixed(3),
     phase: st.phase,
     animComplete: st.animComplete,
+    cameraTransitioning: camTrans.active,
     cameraAzimuth: +st.cameraAzimuth.toFixed(4),
+    renderStyle: Math.round(postMat.uniforms.uStyle.value),
     corkAttached: st.corkAttached,
     calyxPried: st.calyxPried,
     paperMode: 1.0,
@@ -1731,7 +1868,7 @@ if (canvas) {
     fallbackUsed: false,
   });
 
-  window.SourceCocoStage = { goToStep, setPaperMode, getState };
+  window.SourceCocoStage = { goToStep, setPaperMode, setRenderStyle, getState };
   window.__lnStageReady = false;
   window.__lnStageState = getState;
 
