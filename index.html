@@ -9,7 +9,7 @@
   <link id="dynamic-favicon" rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23F2ECE1'/><rect x='1.5' y='1.5' width='29' height='29' fill='none' stroke='%23B39154' stroke-opacity='0.85' stroke-width='1.2'/><text x='16' y='21' font-family='Georgia,serif' font-style='italic' font-size='14' font-weight='600' text-anchor='middle' fill='%231F4430'>SC</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <script type="importmap">
     {
       "imports": {
@@ -18,9 +18,13 @@
       }
     }
   </script>
+  <link rel="modulepreload" href="./assets/engraving-3d.js" />
+  <link rel="preload" href="./preview-3d/assets/studio_hero_m1.glb" as="fetch" crossorigin fetchpriority="high" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" />
   <style>
     :root {
       color-scheme: light;
+      interpolate-size: allow-keywords;
       /* Warm Beige Editorial Linen Palette */
       --bg: #F2ECE1;
       --bg-card: #FAF6EE;
@@ -63,8 +67,10 @@
     html {
       background: var(--bg);
       color: var(--ink);
-      scroll-behavior: smooth;
       scroll-padding-top: calc(var(--header-h) + 74px);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      html { scroll-behavior: smooth; }
     }
 
     body {
@@ -73,9 +79,43 @@
       background: var(--bg);
       color: var(--ink);
       font-family: var(--font-sans);
-      overflow-x: hidden;
+      overflow-x: clip;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
+    }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    .skip-link {
+      position: fixed;
+      top: 10px;
+      left: 12px;
+      z-index: 90;
+      padding: 8px 14px;
+      background: var(--green);
+      color: #FAF6EE;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border: 1px solid var(--gold);
+    }
+
+    :where(a, button, summary, input, textarea, [tabindex]):focus-visible {
+      outline: 2px solid var(--green);
+      outline-offset: 2px;
     }
 
     /* Ultra-subtle archival cotton-linen editorial paper tooth overlay */
@@ -228,8 +268,11 @@
       transform: translate3d(0, -115%, 0);
       opacity: 0;
       pointer-events: none;
-      transition: transform 0.42s var(--spring), opacity 0.26s ease;
-      will-change: transform, opacity;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .compact-order-bar {
+        transition: transform 0.42s var(--spring), opacity 0.26s ease;
+      }
     }
     body.is-scrolled .compact-order-bar {
       transform: translate3d(0, 0, 0);
@@ -366,15 +409,17 @@
       height: 100%;
       width: 25%;
       background: var(--green);
-      transition: width 0.38s var(--spring);
     }
 
     /* INLINE CHECKOUT DRAWER UNDER STICKY BAR */
     .compact-drawer {
       display: grid;
       grid-template-rows: 0fr;
-      transition: grid-template-rows 0.36s var(--spring);
       background: var(--bg-card);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .compact-progress-fill { transition: width 0.38s var(--spring); }
+      .compact-drawer { transition: grid-template-rows 0.36s var(--spring); }
     }
     .compact-order-bar.drawer-open .compact-drawer {
       grid-template-rows: 1fr;
@@ -497,7 +542,7 @@
       position: relative;
       width: 100%;
       aspect-ratio: 4 / 5;
-      background: #F3EDE2;
+      background: #e9dfd0;
       border: 1px solid var(--hairline-strong);
       box-shadow:
         inset 0 0 0 1px rgba(215, 220, 224, 0.55),
@@ -526,31 +571,8 @@
       height: 100%;
       display: block;
       z-index: 2;
-      background: #F3EDE2;
+      background: #e9dfd0;
       cursor: pointer;
-    }
-
-    .plate-fallback-img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      z-index: 3;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s ease;
-    }
-    .plate-fallback-img.visible { opacity: 1; }
-
-    /* Fine cotton engraving plate tooth */
-    .plate-grain {
-      position: absolute;
-      inset: 0;
-      z-index: 3;
-      pointer-events: none;
-      opacity: 0.025;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
     }
 
     .plate-folio-hint {
@@ -623,18 +645,27 @@
     .plate-steps {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       flex-shrink: 0;
     }
 
     .plate-step-pip {
+      appearance: none;
+      background: transparent;
+      border: none;
+      border-bottom: 1.5px solid transparent;
       font-family: var(--font-serif);
       font-size: 11px;
       font-weight: 500;
       letter-spacing: 0.04em;
       color: var(--ink-dim);
-      padding: 1px 4px;
-      border-bottom: 1.5px solid transparent;
+      min-width: 24px;
+      min-height: 24px;
+      padding: 1px 5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
       transition: color 0.22s ease, border-color 0.22s ease;
     }
     .plate-step-pip.done { color: var(--ink-muted); }
@@ -687,6 +718,7 @@
       line-height: 0.98;
       letter-spacing: -0.01em;
       color: var(--ink-bright);
+      text-wrap: balance;
     }
     .cover-title em {
       font-style: italic;
@@ -699,6 +731,7 @@
       font-size: 12.5px;
       line-height: 1.45;
       color: var(--ink-muted);
+      text-wrap: pretty;
     }
 
     .hero-order-card {
@@ -711,9 +744,13 @@
       padding: clamp(16px, 1.8vw, 22px);
       min-width: 0;
       max-width: 100%;
-      transition: transform 0.42s var(--spring), opacity 0.26s ease;
       transform-origin: top center;
-      will-change: transform, opacity;
+      view-transition-name: checkout-card;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .hero-order-card {
+        transition: transform 0.42s var(--spring), opacity 0.26s ease;
+      }
     }
     .hero-order-card::before {
       content: '';
@@ -731,6 +768,50 @@
       pointer-events: none;
     }
 
+    /* Directional View Transitions for step changes (canvas stays live) */
+    html { view-transition-name: none; }
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation: none;
+    }
+    ::view-transition-group(checkout-card) {
+      animation-duration: 0.28s;
+      animation-timing-function: var(--spring);
+    }
+    @keyframes vt-slide-out-left {
+      to { opacity: 0; transform: translateX(-14px); }
+    }
+    @keyframes vt-slide-in-right {
+      from { opacity: 0; transform: translateX(14px); }
+    }
+    @keyframes vt-slide-out-right {
+      to { opacity: 0; transform: translateX(14px); }
+    }
+    @keyframes vt-slide-in-left {
+      from { opacity: 0; transform: translateX(-14px); }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      html:active-view-transition-type(step-forward)::view-transition-old(checkout-card) {
+        animation: vt-slide-out-left 0.24s var(--spring) both;
+      }
+      html:active-view-transition-type(step-forward)::view-transition-new(checkout-card) {
+        animation: vt-slide-in-right 0.26s var(--spring) both;
+      }
+      html:active-view-transition-type(step-backward)::view-transition-old(checkout-card) {
+        animation: vt-slide-out-right 0.24s var(--spring) both;
+      }
+      html:active-view-transition-type(step-backward)::view-transition-new(checkout-card) {
+        animation: vt-slide-in-left 0.26s var(--spring) both;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      ::view-transition-group(checkout-card),
+      ::view-transition-old(checkout-card),
+      ::view-transition-new(checkout-card) {
+        animation: none !important;
+      }
+    }
+
     .explore-link {
       align-self: flex-start;
       display: inline-flex;
@@ -745,12 +826,15 @@
       text-decoration: none;
       padding: 3px 0;
       border-bottom: 1px solid var(--gold-rule);
-      transition: color 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
+      transition: color 0.18s ease, border-color 0.18s ease;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .explore-link { transition: color 0.18s ease, transform 0.18s ease, border-color 0.18s ease; }
+      .explore-link:hover { transform: translateY(2px); }
     }
     .explore-link:hover {
       color: var(--green);
       border-bottom-color: var(--green);
-      transform: translateY(2px);
     }
 
     /* =====================================================================
@@ -852,17 +936,20 @@
       letter-spacing: 0.16em;
       text-transform: uppercase;
       min-width: 112px;
-      height: 38px;
-      padding: 0 18px;
+      min-block-size: 38px;
+      padding: 6px 18px;
       cursor: pointer;
-      transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .order-btn { transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease; }
+      .order-btn:hover { transform: translateY(-1px); }
+      .order-btn:active { transform: translateY(0); }
     }
     .order-btn:hover {
       background: var(--green-hover);
       border-color: var(--green-hover);
-      transform: translateY(-1px);
     }
-    .order-btn:active { transform: translateY(0); }
 
     .plan-meta {
       margin: 7px 0 0;
@@ -963,8 +1050,9 @@
       gap: 8px;
     }
     .wf-stepper button {
-      width: 24px;
-      height: 24px;
+      min-width: 24px;
+      min-height: 24px;
+      padding: 2px 6px;
       border: 1px solid var(--hairline-strong);
       background: var(--bg-card);
       color: var(--ink);
@@ -1011,7 +1099,7 @@
       font-family: var(--font-sans);
       font-size: 11px;
       font-weight: 500;
-      min-height: 30px;
+      min-block-size: 30px;
       padding: 5px 6px;
       cursor: pointer;
       text-align: center;
@@ -1046,14 +1134,13 @@
     .field-input {
       width: 100%;
       min-width: 0;
-      height: 32px;
-      padding: 0 9px;
+      min-block-size: 32px;
+      padding: 5px 9px;
       border: 1px solid var(--hairline-strong);
       background: var(--bg);
       color: var(--ink);
       font-family: var(--font-sans);
       font-size: 12px;
-      outline: none;
       border-radius: 0;
       transition: border-color 0.16s ease, background 0.16s ease;
     }
@@ -1061,6 +1148,25 @@
     .field-input:focus {
       border-color: var(--green);
       background: #FFFFFF;
+    }
+    .field input:is(:user-invalid, .is-invalid),
+    .field-input:is(:user-invalid, .is-invalid) {
+      border-color: #B42318;
+      background: #FDF3F2;
+    }
+    .field-error {
+      display: none;
+      margin: 2px 0 0;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      line-height: 1.3;
+      color: #B42318;
+      align-items: center;
+      gap: 4px;
+    }
+    .field input:is(:user-invalid, .is-invalid) + .field-error,
+    .field-input:is(:user-invalid, .is-invalid) + .field-error {
+      display: flex;
     }
 
     .sum-line {
@@ -1148,13 +1254,18 @@
       padding: 10px 16px;
       cursor: pointer;
       font-variant-numeric: tabular-nums;
-      transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .btn-primary,
+      .primary-btn { transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease; }
+      .btn-primary:hover,
+      .primary-btn:hover { transform: translateY(-1px); }
     }
     .btn-primary:hover,
     .primary-btn:hover {
       background: var(--green-hover);
       border-color: var(--green-hover);
-      transform: translateY(-1px);
     }
 
     .confirm-row {
@@ -1251,6 +1362,7 @@
       color: var(--ink-bright);
       line-height: 1.04;
       letter-spacing: -0.01em;
+      text-wrap: balance;
     }
     .sec-title em {
       font-style: italic;
@@ -1264,6 +1376,7 @@
       line-height: 1.7;
       color: var(--ink-muted);
       max-width: 54ch;
+      text-wrap: pretty;
     }
 
     /* 01 · THE HARVEST PROTOCOL (ARCHITECTURAL HAIRLINE GRID) */
@@ -1312,6 +1425,7 @@
       font-weight: 500;
       color: var(--ink-bright);
       line-height: 1.15;
+      text-wrap: balance;
     }
 
     .pillar p {
@@ -1319,6 +1433,7 @@
       font-size: 13px;
       line-height: 1.6;
       color: var(--ink-muted);
+      text-wrap: pretty;
     }
 
     .editorial-quote {
@@ -1348,13 +1463,20 @@
       line-height: 1.32;
       color: var(--ink-bright);
       max-width: 48ch;
+      text-wrap: pretty;
     }
 
-    /* 02 · SWISS TYPOGRAPHIC CHEMISTRY DATA TABLE */
+    /* 02 · SWISS TYPOGRAPHIC CHEMISTRY DATA TABLE (NATIVE TABLE + CSS GRID) */
     .swiss-table {
+      display: block;
       width: 100%;
+      border-collapse: collapse;
       border-top: 1.5px solid var(--gold-rule);
       border-bottom: 1.5px solid var(--gold-rule);
+    }
+    .swiss-table tbody {
+      display: block;
+      width: 100%;
     }
 
     .swiss-row {
@@ -1370,6 +1492,7 @@
     .swiss-row:last-child { border-bottom: none; }
 
     .swiss-key {
+      text-align: start;
       font-family: var(--font-mono);
       font-size: 10.5px;
       font-weight: 500;
@@ -1392,6 +1515,7 @@
       font-size: 13.5px;
       line-height: 1.55;
       color: var(--ink-muted);
+      text-wrap: pretty;
     }
 
     /* 03 · GLASS VESSEL & COURIER DISPATCH */
@@ -1437,6 +1561,7 @@
       font-weight: 500;
       color: var(--ink-bright);
       line-height: 1.12;
+      text-wrap: balance;
     }
 
     .delivery-box p {
@@ -1444,6 +1569,7 @@
       font-size: 13.5px;
       line-height: 1.65;
       color: var(--ink-muted);
+      text-wrap: pretty;
     }
 
     .zone-spec-list {
@@ -1498,13 +1624,29 @@
     .faq-item summary::-webkit-details-marker { display: none; }
     .faq-item summary::after {
       content: '+';
+      content: '+' / '';
       font-family: var(--font-mono);
       font-size: 16px;
       color: var(--gold);
       font-weight: 500;
       flex-shrink: 0;
     }
-    .faq-item[open] summary::after { content: '−'; color: var(--green); }
+    .faq-item[open] summary::after {
+      content: '−';
+      content: '−' / '';
+      color: var(--green);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .faq-item::details-content {
+        block-size: 0;
+        overflow: clip;
+        transition: block-size 0.34s var(--spring), content-visibility 0.34s allow-discrete;
+      }
+      .faq-item[open]::details-content {
+        block-size: auto;
+      }
+    }
 
     .faq-item p {
       margin: 0;
@@ -1513,6 +1655,7 @@
       font-size: 13.5px;
       line-height: 1.7;
       color: var(--ink-muted);
+      text-wrap: pretty;
     }
 
     .concierge-bar {
@@ -1541,14 +1684,15 @@
       font-family: var(--font-mono);
       font-size: 11.5px;
       color: var(--green);
-      text-decoration: none;
-      border-bottom: 1px solid var(--gold-rule);
-      padding-bottom: 1px;
-      transition: border-color 0.16s ease, color 0.16s ease;
+      text-decoration: underline;
+      text-decoration-color: var(--gold-rule);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+      transition: text-decoration-color 0.16s ease, color 0.16s ease;
     }
     .concierge-bar a:hover {
       color: var(--green-hover);
-      border-color: var(--green);
+      text-decoration-color: var(--green);
     }
 
     /* COLOPHON FOOTER */
@@ -1572,27 +1716,90 @@
     }
 
     /* =====================================================================
-       SLIDE-OVER CONTENTS DRAWER (PURE SALES STOREFRONT)
+       MODAL CONTENTS DRAWER (NATIVE DIALOG + SCROLL-SNAP SHEET)
        ===================================================================== */
-    .drawer-backdrop {
+    @property --drawer-backdrop {
+      syntax: '<number>';
+      inherits: true;
+      initial-value: 0;
+    }
+
+    dialog.menu-drawer-dialog {
       position: fixed;
       inset: 0;
-      z-index: 50;
-      background: rgba(23, 29, 24, 0.42);
-      backdrop-filter: blur(5px);
-      opacity: 0;
-      pointer-events: none;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      overflow: hidden;
+      z-index: 60;
+      --drawer-width: min(340px, 88vw);
+      --drawer-backdrop: 0;
+    }
+    dialog.menu-drawer-dialog::backdrop {
+      background: rgba(23, 29, 24, 0.36);
+      backdrop-filter: blur(4px);
+      opacity: 1;
       transition: opacity 0.28s ease;
     }
-    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+    dialog.menu-drawer-dialog.closing::backdrop {
+      opacity: 0;
+    }
 
-    .menu-drawer {
-      position: fixed;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      width: min(340px, 88vw);
-      z-index: 55;
+    @keyframes drawer-backdrop-fade {
+      from { --drawer-backdrop: 0; }
+      to { --drawer-backdrop: 1; }
+    }
+
+    @supports (animation-timeline: scroll()) and (timeline-scope: --drawer-scroll) {
+      dialog.menu-drawer-dialog {
+        timeline-scope: --drawer-scroll;
+        animation: drawer-backdrop-fade linear both;
+        animation-timeline: --drawer-scroll;
+        animation-range: 0% 100%;
+      }
+      dialog.menu-drawer-dialog::backdrop {
+        background: rgb(23 29 24 / calc(var(--drawer-backdrop, 0) * 0.42));
+        backdrop-filter: blur(calc(var(--drawer-backdrop, 0) * 5px));
+      }
+    }
+
+    .drawer-scroller {
+      width: 100%;
+      height: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      overscroll-behavior: contain;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      display: grid;
+      grid-template-columns: 100% var(--drawer-width);
+      scroll-timeline-name: --drawer-scroll;
+      scroll-timeline-axis: inline;
+    }
+    .drawer-scroller::-webkit-scrollbar { display: none; }
+    .drawer-scroller::before {
+      content: "";
+      display: block;
+      grid-column: 1;
+      min-width: 100%;
+      height: 100%;
+      scroll-snap-align: start;
+    }
+
+    .drawer-sheet {
+      grid-column: 2;
+      width: var(--drawer-width);
+      height: 100%;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scroll-snap-align: end;
+      scroll-snap-stop: always;
       background: var(--bg-card);
       border-left: 1px solid var(--hairline-strong);
       box-shadow: -18px 0 44px rgba(23, 29, 24, 0.14);
@@ -1600,10 +1807,26 @@
       padding: 22px 24px;
       display: flex;
       flex-direction: column;
-      transform: translateX(104%);
-      transition: transform 0.36s var(--spring);
     }
-    .menu-drawer.open { transform: translateX(0); }
+    @media (prefers-reduced-motion: no-preference) {
+      .drawer-sheet {
+        transition: transform 0.34s var(--spring);
+      }
+      dialog.menu-drawer-dialog[open] .drawer-sheet {
+        transform: translateX(0);
+      }
+      dialog.menu-drawer-dialog.closing .drawer-sheet {
+        transform: translateX(104%);
+      }
+      @starting-style {
+        dialog.menu-drawer-dialog[open] .drawer-sheet {
+          transform: translateX(104%);
+        }
+        dialog.menu-drawer-dialog[open]::backdrop {
+          opacity: 0;
+        }
+      }
+    }
 
     .drawer-header {
       display: flex;
@@ -1624,8 +1847,8 @@
       appearance: none;
       border: 1px solid var(--hairline-strong);
       background: var(--bg);
-      width: 34px;
-      height: 34px;
+      min-inline-size: 36px;
+      min-block-size: 36px;
       font-size: 20px;
       line-height: 1;
       color: var(--ink);
@@ -1685,6 +1908,17 @@
     /* =====================================================================
        RESPONSIVE BREAKPOINTS (LAPTOP <= 780px HEIGHT, TABLET & MOBILE 390x844)
        ===================================================================== */
+    @media (pointer: coarse) {
+      .wf-stepper button,
+      .plate-step-pip {
+        min-inline-size: 36px;
+        min-block-size: 36px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+    }
+
     @media (max-width: 1340px) {
       .plate-folio-hint { display: none; }
     }
@@ -1697,23 +1931,22 @@
       body[data-checkout-step="1"] .pills-4 { margin-bottom: 6px; gap: 5px; }
       body[data-checkout-step="1"] .pills-3 { margin-bottom: 6px; gap: 5px; }
       body[data-checkout-step="1"] .pill-btn {
-        height: 30px;
-        min-height: 30px;
-        padding: 0 6px;
+        min-block-size: 30px;
+        padding: 4px 6px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
       }
       body[data-checkout-step="1"] .field { margin-bottom: 5px; }
       body[data-checkout-step="1"] .field input,
-      body[data-checkout-step="1"] .field-input { height: 32px; }
+      body[data-checkout-step="1"] .field-input { min-block-size: 32px; }
       body[data-checkout-step="1"] .wf-actions { margin-top: 8px; }
       body[data-checkout-step="1"] .btn-back,
       body[data-checkout-step="1"] .btn-primary,
       body[data-checkout-step="1"] .primary-btn {
         padding-top: 8px;
         padding-bottom: 8px;
-        min-height: 35px;
+        min-block-size: 35px;
       }
     }
 
@@ -1732,7 +1965,7 @@
       .plan-card + .plan-card { margin-top: 10px; padding-top: 10px; }
       .plan-top-row { margin-bottom: 6px; }
       .plan-price .dol { font-size: clamp(28px, 2.3vw, 34px); }
-      .order-btn { height: 35px; }
+      .order-btn { min-block-size: 35px; }
       .plan-meta { margin-top: 5px; }
       .order-trust { margin-top: 10px; padding-top: 8px; }
     }
@@ -1786,10 +2019,9 @@
       .plate-frame {
         aspect-ratio: auto;
         height: clamp(220px, 37svh, 320px);
-        transition: height 0.55s var(--spring);
       }
       body[data-checkout-step="1"] .plate-frame {
-        height: clamp(168px, 26svh, 224px);
+        height: clamp(168px, 24svh, 210px);
       }
       .plate-caption-bar { padding: 6px 10px; gap: 8px; }
       #ln-plate-num { font-size: 12px; }
@@ -1804,13 +2036,14 @@
         gap: 10px;
         padding-bottom: 6px;
       }
+      body[data-checkout-step="1"] .cover-editorial-head { padding-bottom: 3px; }
       .cover-kicker, .cover-deck { display: none; }
       .cover-title { font-size: 22px; line-height: 1.05; }
       .cover-title br { display: none; }
       .cover-title em { margin-left: 5px; }
 
       .hero-order-card { padding: 11px 13px; }
-      body[data-checkout-step="1"] .hero-order-card { padding: 10px 12px; }
+      body[data-checkout-step="1"] .hero-order-card { padding: 9px 11px; }
       .order-eyebrow { margin-bottom: 8px; padding-bottom: 6px; font-size: 8.5px; }
       .plan-card + .plan-card { margin-top: 9px; padding-top: 9px; }
       .plan-top-row { margin-bottom: 5px; }
@@ -1818,7 +2051,7 @@
       .plan-price .cur { font-size: 15px; margin-top: 2px; }
       .plan-price .dol { font-size: 26px; }
       .plan-price .cnt { font-size: 12px; margin-top: 3px; }
-      .order-btn { min-width: 96px; height: 34px; font-size: 10px; padding: 0 14px; }
+      .order-btn { min-width: 96px; min-block-size: 34px; font-size: 10px; padding: 4px 14px; }
       .plan-meta { margin-top: 4px; font-size: 10.5px; }
       .order-trust { margin-top: 8px; padding-top: 6px; font-size: 8px; letter-spacing: 0.1em; }
 
@@ -1830,7 +2063,7 @@
       .pills-3 { grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 5px; }
       .pills-2 { gap: 5px; margin-bottom: 6px; }
       .pill-btn {
-        min-height: 32px;
+        min-block-size: 32px;
         padding: 4px 5px;
         font-size: 10.5px;
         display: inline-flex;
@@ -1841,14 +2074,14 @@
       .field { margin-bottom: 5px; gap: 2px; }
       .field label { font-size: 8.5px; }
       .field input,
-      .field-input { height: 32px; font-size: 11.5px; padding: 0 8px; }
+      .field-input { min-block-size: 32px; font-size: 16px; padding: 3px 8px; line-height: 1.25; }
       .sum-line { padding: 3px 0; font-size: 11.5px; }
       .sum-line.total { margin-top: 4px; padding-top: 5px; font-size: 13px; }
       .addon-chip { margin: 6px 0; padding: 7px 10px; font-size: 11px; }
       .wf-actions { margin-top: 7px; gap: 6px; }
       .btn-back,
       .btn-primary,
-      .primary-btn { min-height: 34px; padding: 7px 12px; font-size: 10px; }
+      .primary-btn { min-block-size: 34px; padding: 7px 12px; font-size: 10px; }
       .confirm-row { margin-bottom: 8px; padding-bottom: 8px; }
       .confirm-copy { margin-bottom: 10px; font-size: 12px; line-height: 1.45; }
       .explore-link { align-self: center; font-size: 9px; padding: 2px 0; }
@@ -1878,6 +2111,8 @@
   </style>
 </head>
 <body>
+  <a href="#main-heading" class="skip-link visually-hidden">Skip to order</a>
+
   <!-- Fixed Editorial Magazine Masthead -->
   <header class="site-header" id="site-header">
     <div class="header-inner">
@@ -1888,7 +2123,7 @@
       <a href="#top" class="masthead-wordmark">Source Coco</a>
       <div class="header-right">
         <a href="#hero-order-card" class="header-order-link" id="header-order-link">Order</a>
-        <button class="hamburger-btn" id="menu-toggle" type="button" aria-label="Open contents menu" aria-expanded="false">
+        <button class="hamburger-btn" id="menu-toggle" type="button" aria-label="Open contents menu" aria-expanded="false" aria-controls="menu-drawer">
           <span></span><span></span>
         </button>
       </div>
@@ -1906,65 +2141,60 @@
     </div>
   </div>
 
-  <!-- Section 1: Asymmetric Magazine Cover Hero -->
-  <section class="hero-section" id="top">
-    <div class="hero-container">
-      <!-- Primary: Framed 4:5 Real-Time 3D Copperplate Engraving Plate -->
-      <div class="plate-column">
-        <div class="plate-frame-outer">
-          <div class="plate-folio-bar">
-            <span>Issue 04 &middot; Miami Harvest</span>
-            <span class="plate-folio-hint" aria-hidden="true">Click plate or I&ndash;IV</span>
-            <span class="plate-folio-meta">64 oz Ball&reg; Glass &middot; 36&deg;F</span>
-          </div>
-          <div class="plate-frame" id="ln-stage-frame" title="Click plate or I–IV to advance sequence">
-            <span class="plate-tick tl" aria-hidden="true"></span>
-            <span class="plate-tick tr" aria-hidden="true"></span>
-            <span class="plate-tick bl" aria-hidden="true"></span>
-            <span class="plate-tick br" aria-hidden="true"></span>
-            <canvas
-              id="ln-stage-canvas"
-              role="img"
-              aria-label="Source Coco 3D botanical harvest and Ball glass pour line engraving"
-            ></canvas>
-            <img
-              id="ln-stage-fallback"
-              class="plate-fallback-img"
-              alt="Source Coco Miami coconut harvest architectural line plate"
-            />
-            <div class="plate-grain" aria-hidden="true"></div>
-          </div>
-          <div class="plate-caption-bar">
-            <div class="plate-caption-text">
-              <span id="ln-plate-num">PLATE I</span>
-              <span class="plate-sep">&mdash;</span>
-              <span id="ln-plate-caption">PALM GROVE &middot; MIAMI HARVEST</span>
+  <main>
+    <!-- Section 1: Asymmetric Magazine Cover Hero -->
+    <section class="hero-section" id="top">
+      <div class="hero-container">
+        <!-- Primary: Framed 4:5 Real-Time 3D Photorealistic Studio Stage -->
+        <div class="plate-column">
+          <div class="plate-frame-outer">
+            <div class="plate-folio-bar">
+              <span>Issue 04 &middot; Miami Harvest</span>
+              <span class="plate-folio-hint" aria-hidden="true">Click plate or I&ndash;IV</span>
+              <span class="plate-folio-meta">64 oz Ball&reg; Glass &middot; 36&deg;F</span>
             </div>
-            <div class="plate-steps" aria-label="Harvest plate sequence">
-              <span class="plate-step-pip active" data-plate-step="0">I</span>
-              <span class="plate-step-pip" data-plate-step="1">II</span>
-              <span class="plate-step-pip" data-plate-step="2">III</span>
-              <span class="plate-step-pip" data-plate-step="3">IV</span>
+            <div class="plate-frame" id="ln-stage-frame" title="Click plate or I–IV to advance sequence">
+              <span class="plate-tick tl" aria-hidden="true"></span>
+              <span class="plate-tick tr" aria-hidden="true"></span>
+              <span class="plate-tick bl" aria-hidden="true"></span>
+              <span class="plate-tick br" aria-hidden="true"></span>
+              <canvas
+                id="ln-stage-canvas"
+                role="img"
+                aria-label="Source Coco 3D Miami coconut harvest and Ball glass pour"
+              ></canvas>
+            </div>
+            <div class="plate-caption-bar">
+              <div class="plate-caption-text">
+                <span id="ln-plate-num">PLATE I</span>
+                <span class="plate-sep">&mdash;</span>
+                <span id="ln-plate-caption">MIAMI HARVEST &middot; GOLDEN HOUR</span>
+              </div>
+              <div class="plate-steps" aria-label="Harvest plate sequence">
+                <button type="button" class="plate-step-pip active" data-plate-step="0" aria-current="step" aria-label="Plate I: Harvest and bore">I</button>
+                <button type="button" class="plate-step-pip" data-plate-step="1" aria-label="Plate II: Pour into glass">II</button>
+                <button type="button" class="plate-step-pip" data-plate-step="2" aria-label="Plate III: Express pour">III</button>
+                <button type="button" class="plate-step-pip" data-plate-step="3" aria-label="Plate IV: Sealed in Ball glass">IV</button>
+              </div>
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- Right Column: Cover Masthead Title + Checkout Folio -->
-      <div class="hero-card-column">
-        <div class="cover-editorial-head">
-          <p class="cover-kicker">Raw Unpasteurized &middot; Harvested to Order</p>
-          <h1 class="cover-title">Raw Young Coconut<br /><em>in Chilled Glass</em></h1>
-          <p class="cover-deck">Bored with 304 steel from green Miami palms, never heated, sealed at 36&deg;F inside reusable Ball&reg; glass.</p>
+        <!-- Right Column: Cover Masthead Title + Checkout Folio -->
+        <div class="hero-card-column">
+          <div class="cover-editorial-head">
+            <p class="cover-kicker">Raw Unpasteurized &middot; Harvested to Order</p>
+            <h1 class="cover-title" id="main-heading" tabindex="-1">Raw Young Coconut<br /><em>in Chilled Glass</em></h1>
+            <p class="cover-deck">Bored with 304 steel from green Miami palms, never heated, sealed at 36&deg;F inside reusable Ball&reg; glass.</p>
+          </div>
+          <aside class="hero-order-card" id="hero-order-card" aria-label="Order Source Coco"></aside>
+          <a href="#process" class="explore-link">Read the Monograph &darr;</a>
         </div>
-        <aside class="hero-order-card" id="hero-order-card" aria-label="Order Source Coco"></aside>
-        <a href="#process" class="explore-link">Read the Monograph &darr;</a>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- Below-the-Fold Monograph Editorial Spreads -->
-  <main class="editorial-main">
+    <!-- Below-the-Fold Monograph Editorial Spreads -->
+    <div class="editorial-main">
     <!-- 01 · The Harvest Protocol -->
     <section class="editorial-section" id="process">
       <div class="sec-header-grid">
@@ -2027,38 +2257,41 @@
           without preservatives, ascorbic acid, or plastic leaching.
         </p>
       </div>
-      <div class="swiss-table" role="table" aria-label="Source Coco nutrition and raw chemistry specifications">
-        <div class="swiss-row" role="row">
-          <div class="swiss-key" role="cell">Allocation Volume</div>
-          <div class="swiss-val" role="cell">64 fl oz</div>
-          <div class="swiss-note" role="cell">Two 32 oz Ball&reg; wide-mouth glass jars per half-gallon drop.</div>
-        </div>
-        <div class="swiss-row" role="row">
-          <div class="swiss-key" role="cell">Potassium (K&plus;)</div>
-          <div class="swiss-val" role="cell">~1,900 mg</div>
-          <div class="swiss-note" role="cell">Naturally occurring bioavailable potassium per half-gallon for Miami heat recovery.</div>
-        </div>
-        <div class="swiss-row" role="row">
-          <div class="swiss-key" role="cell">Magnesium (Mg&sup2;&plus;)</div>
-          <div class="swiss-val" role="cell">~160 mg</div>
-          <div class="swiss-note" role="cell">Native mineral magnesium supporting neuromuscular recovery post-session.</div>
-        </div>
-        <div class="swiss-row" role="row">
-          <div class="swiss-key" role="cell">High-Pressure (HPP)</div>
-          <div class="swiss-val" role="cell">0%</div>
-          <div class="swiss-note" role="cell">Zero high-pressure processing; delicate tropical aromatics remain alive.</div>
-        </div>
-        <div class="swiss-row" role="row">
-          <div class="swiss-key" role="cell">Heat Pasteurization</div>
-          <div class="swiss-val" role="cell">0%</div>
-          <div class="swiss-note" role="cell">Never boiled, flash-heated, or blended from concentrate.</div>
-        </div>
-        <div class="swiss-row" role="row">
-          <div class="swiss-key" role="cell">Cold-Chain Arrival</div>
-          <div class="swiss-val" role="cell">36&deg;F</div>
-          <div class="swiss-note" role="cell">Immediate chill upon cracking with temperature-controlled local courier dispatch.</div>
-        </div>
-      </div>
+      <table class="swiss-table">
+        <caption class="visually-hidden">Source Coco nutrition and raw chemistry specifications</caption>
+        <tbody>
+          <tr class="swiss-row">
+            <th scope="row" class="swiss-key">Allocation Volume</th>
+            <td class="swiss-val">64 fl oz</td>
+            <td class="swiss-note">Two 32 oz Ball&reg; wide-mouth glass jars per half-gallon drop.</td>
+          </tr>
+          <tr class="swiss-row">
+            <th scope="row" class="swiss-key">Potassium (K&plus;)</th>
+            <td class="swiss-val">~1,900 mg</td>
+            <td class="swiss-note">Naturally occurring bioavailable potassium per half-gallon for Miami heat recovery.</td>
+          </tr>
+          <tr class="swiss-row">
+            <th scope="row" class="swiss-key">Magnesium (Mg&sup2;&plus;)</th>
+            <td class="swiss-val">~160 mg</td>
+            <td class="swiss-note">Native mineral magnesium supporting neuromuscular recovery post-session.</td>
+          </tr>
+          <tr class="swiss-row">
+            <th scope="row" class="swiss-key">High-Pressure (HPP)</th>
+            <td class="swiss-val">0%</td>
+            <td class="swiss-note">Zero high-pressure processing; delicate tropical aromatics remain alive.</td>
+          </tr>
+          <tr class="swiss-row">
+            <th scope="row" class="swiss-key">Heat Pasteurization</th>
+            <td class="swiss-val">0%</td>
+            <td class="swiss-note">Never boiled, flash-heated, or blended from concentrate.</td>
+          </tr>
+          <tr class="swiss-row">
+            <th scope="row" class="swiss-key">Cold-Chain Arrival</th>
+            <td class="swiss-val">36&deg;F</td>
+            <td class="swiss-note">Immediate chill upon cracking with temperature-controlled local courier dispatch.</td>
+          </tr>
+        </tbody>
+      </table>
     </section>
 
     <!-- 03 · Glass Vessel & Courier Dispatch -->
@@ -2116,19 +2349,19 @@
         </p>
       </div>
       <div class="faq-list">
-        <details class="faq-item">
+        <details class="faq-item" name="source-coco-faq">
           <summary>How long does raw unpasteurized coconut water stay fresh?</summary>
           <p>Keep sealed in the coldest part of your refrigerator (36&ndash;38&deg;F) and enjoy within 5 to 7 days of cracking for peak mineral crispness.</p>
         </details>
-        <details class="faq-item">
+        <details class="faq-item" name="source-coco-faq">
           <summary>How does the Ball&reg; glass jar exchange work?</summary>
           <p>Simply leave your rinsed Ball&reg; jars in the insulated courier bag at your valet or doorstep and our courier swaps them seamlessly on your next delivery.</p>
         </details>
-        <details class="faq-item">
+        <details class="faq-item" name="source-coco-faq">
           <summary>Can deliveries go to a condo valet, training facility, or marina?</summary>
           <p>Yes &mdash; add your tower valet, trainer, or dock instructions during delivery checkout and our driver sends a direct SMS upon handoff.</p>
         </details>
-        <details class="faq-item">
+        <details class="faq-item" name="source-coco-faq">
           <summary>Can I pause or skip a week on the Weekly Allocation?</summary>
           <p>Yes. Reply to any delivery SMS or contact our concierge anytime to pause, reschedule your arrival window, or update your Miami drop address.</p>
         </details>
@@ -2142,6 +2375,7 @@
         </div>
       </div>
     </section>
+    </div>
   </main>
 
   <footer class="site-footer">
@@ -2149,25 +2383,30 @@
     <span>Issue 04 &middot; 64 oz Raw Harvest &middot; Chilled 36&deg;F in Ball&reg; Glass</span>
   </footer>
 
-  <!-- Pure Sales Navigation Drawer -->
-  <div class="drawer-backdrop" id="drawer-backdrop"></div>
-  <nav class="menu-drawer" id="menu-drawer" aria-label="Site navigation">
-    <div class="drawer-header">
-      <span class="drawer-brand">Source Coco</span>
-      <button class="drawer-close" id="drawer-close" type="button" aria-label="Close menu">&times;</button>
+  <!-- Native Modal Contents Drawer -->
+  <dialog class="menu-drawer-dialog" id="menu-drawer" aria-label="Contents menu">
+    <div class="drawer-scroller" id="drawer-scroller">
+      <nav class="drawer-sheet" id="drawer-sheet" aria-label="Primary">
+        <div class="drawer-header">
+          <span class="drawer-brand">Source Coco</span>
+          <button class="drawer-close" id="drawer-close" type="button" aria-label="Close menu" autofocus>&times;</button>
+        </div>
+        <div class="drawer-links">
+          <a class="drawer-link" href="#top"><span>00</span>Order Allocation</a>
+          <a class="drawer-link" href="#process"><span>01</span>The Harvest Protocol</a>
+          <a class="drawer-link" href="#purity"><span>02</span>Nutrition &amp; Chemistry</a>
+          <a class="drawer-link" href="#delivery"><span>03</span>Glass &amp; Miami Courier</a>
+          <a class="drawer-link" href="#support"><span>04</span>Concierge Index</a>
+        </div>
+        <div class="drawer-footer">
+          <div><strong>concierge@sourcecoco.com</strong> &middot; (305) 555-0194</div>
+          <div>Chilled 36&deg;F &middot; Ball&reg; Glass &middot; Miami Cold-Chain</div>
+        </div>
+      </nav>
     </div>
-    <div class="drawer-links">
-      <a class="drawer-link" href="#top"><span>00</span>Order Allocation</a>
-      <a class="drawer-link" href="#process"><span>01</span>The Harvest Protocol</a>
-      <a class="drawer-link" href="#purity"><span>02</span>Nutrition &amp; Chemistry</a>
-      <a class="drawer-link" href="#delivery"><span>03</span>Glass &amp; Miami Courier</a>
-      <a class="drawer-link" href="#support"><span>04</span>Concierge Index</a>
-    </div>
-    <div class="drawer-footer">
-      <div><strong>concierge@sourcecoco.com</strong> &middot; (305) 555-0194</div>
-      <div>Chilled 36&deg;F &middot; Ball&reg; Glass &middot; Miami Cold-Chain</div>
-    </div>
-  </nav>
+  </dialog>
+
+  <div id="form-announcer" class="visually-hidden" aria-live="polite"></div>
 
   <script>
   (() => {
@@ -2198,9 +2437,22 @@
     const heroCard = document.getElementById('hero-order-card');
     const compactBar = document.getElementById('compact-order-bar');
     const compactInner = document.getElementById('compact-bar-inner');
+    const compactDrawer = document.getElementById('compact-drawer');
     const compactDrawerBody = document.getElementById('compact-drawer-body');
     const compactProgress = document.getElementById('compact-progress-fill');
     const headerOrderLink = document.getElementById('header-order-link');
+    const formAnnouncer = document.getElementById('form-announcer');
+    const reducedMotionMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    let announceTimer = 0;
+    function announce(msg) {
+      if (!formAnnouncer) return;
+      window.clearTimeout(announceTimer);
+      formAnnouncer.textContent = '';
+      announceTimer = window.setTimeout(() => {
+        formAnnouncer.textContent = msg;
+      }, 20);
+    }
 
     function syncStageToStep(stepIdx) {
       window.__sourceCocoStep = stepIdx;
@@ -2240,7 +2492,7 @@
               </div>
               <div class="plan-action-row">
                 <div class="plan-price"><span class="cur">$</span><span class="dol">99</span><sup class="cnt">.99</sup></div>
-                <button type="button" class="order-btn" data-action="start-plan" data-plan="single">Order</button>
+                <button type="button" class="order-btn" data-action="start-plan" data-plan="single">Order<span class="visually-hidden"> Single Half-Gallon (64 oz)</span></button>
               </div>
               <p class="plan-meta">2 &times; 32 oz Ball&reg; glass &middot; Free Miami delivery</p>
             </div>
@@ -2250,7 +2502,7 @@
               </div>
               <div class="plan-action-row">
                 <div class="plan-price"><span class="cur">$</span><span class="dol">299</span><sup class="cnt">.99</sup></div>
-                <button type="button" class="order-btn" data-action="start-plan" data-plan="weekly">Order</button>
+                <button type="button" class="order-btn" data-action="start-plan" data-plan="weekly">Order<span class="visually-hidden"> Weekly (4 Drops, Save 25%)</span></button>
               </div>
               <p class="plan-meta">Save 25% &middot; $74.99 / drop &middot; Priority 6&ndash;9 AM</p>
             </div>
@@ -2261,39 +2513,53 @@
 
       if (state.step === 1) {
         return `
-          <div class="wf-head">
-            <span class="wf-badge">Step 01 / 02 &middot; Delivery</span>
-            <div class="wf-bars"><span class="wf-bar done"></span><span class="wf-bar"></span></div>
-          </div>
-          <div class="wf-plan-bar">
-            <div class="wf-toggle-mini">
-              <button type="button" class="${state.planKey === 'single' ? 'active' : ''}" data-action="set-plan" data-plan="single">Single</button>
-              <button type="button" class="${state.planKey === 'weekly' ? 'active' : ''}" data-action="set-plan" data-plan="weekly">Weekly</button>
+          <form class="wf-form" data-form="delivery" novalidate>
+            <div class="wf-head">
+              <span class="wf-badge">Step 01 / 02 &middot; Delivery</span>
+              <div class="wf-bars"><span class="wf-bar done"></span><span class="wf-bar"></span></div>
             </div>
-            <div class="wf-stepper">
-              <button type="button" data-action="qty" data-delta="-1" aria-label="Decrease quantity">&minus;</button>
-              <span>${state.qty}</span>
-              <button type="button" data-action="qty" data-delta="1" aria-label="Increase quantity">+</button>
+            <div class="wf-plan-bar">
+              <div class="wf-toggle-mini">
+                <button type="button" class="${state.planKey === 'single' ? 'active' : ''}" aria-pressed="${state.planKey === 'single'}" data-action="set-plan" data-plan="single">Single</button>
+                <button type="button" class="${state.planKey === 'weekly' ? 'active' : ''}" aria-pressed="${state.planKey === 'weekly'}" data-action="set-plan" data-plan="weekly">Weekly</button>
+              </div>
+              <div class="wf-stepper">
+                <button type="button" data-action="qty" data-delta="-1" aria-label="Decrease quantity">&minus;</button>
+                <span aria-live="polite">${state.qty}</span>
+                <button type="button" data-action="qty" data-delta="1" aria-label="Increase quantity">+</button>
+              </div>
+              <strong>${totalStr}</strong>
             </div>
-            <strong>${totalStr}</strong>
-          </div>
-          <p class="wf-label">Miami Zone</p>
-          <div class="pills-4">
-            ${ZONES.map((z) => `<button type="button" class="pill-btn ${state.zone === z ? 'active' : ''}" data-action="set-zone" data-zone="${esc(z)}">${esc(z)}</button>`).join('')}
-          </div>
-          <p class="wf-label">Delivery Window</p>
-          <div class="pills-3">
-            ${WINDOWS.map((w) => `<button type="button" class="pill-btn ${state.win === w ? 'active' : ''}" data-action="set-win" data-win="${esc(w)}">${esc(w)}</button>`).join('')}
-          </div>
-          <div class="field-grid-2">
-            <div class="field"><label for="${prefix}-name">Name</label><input class="field-input" id="${prefix}-name" data-field="name" type="text" value="${esc(state.name)}" autocomplete="name" /></div>
-            <div class="field"><label for="${prefix}-phone">Mobile SMS</label><input class="field-input" id="${prefix}-phone" data-field="phone" type="tel" value="${esc(state.phone)}" autocomplete="tel" /></div>
-          </div>
-          <div class="field"><label for="${prefix}-addr">Address / Valet</label><input class="field-input" id="${prefix}-addr" data-field="addr" type="text" value="${esc(state.addr)}" autocomplete="street-address" /></div>
-          <div class="wf-actions">
-            <button type="button" class="btn-back" data-action="go-step" data-step="0">&larr; Back</button>
-            <button type="button" class="btn-primary" data-action="go-step" data-step="2">Continue &middot; ${totalStr} &rarr;</button>
-          </div>
+            <p class="wf-label">Miami Zone</p>
+            <div class="pills-4">
+              ${ZONES.map((z) => `<button type="button" class="pill-btn ${state.zone === z ? 'active' : ''}" aria-pressed="${state.zone === z}" data-action="set-zone" data-zone="${esc(z)}">${esc(z)}</button>`).join('')}
+            </div>
+            <p class="wf-label">Delivery Window</p>
+            <div class="pills-3">
+              ${WINDOWS.map((w) => `<button type="button" class="pill-btn ${state.win === w ? 'active' : ''}" aria-pressed="${state.win === w}" data-action="set-win" data-win="${esc(w)}">${esc(w)}</button>`).join('')}
+            </div>
+            <div class="field-grid-2">
+              <div class="field">
+                <label for="${prefix}-name">Name</label>
+                <input class="field-input" id="${prefix}-name" name="name" data-field="name" type="text" required minlength="2" value="${esc(state.name)}" autocomplete="name" enterkeyhint="next" data-error="Enter your full name." />
+                <p class="field-error" id="${prefix}-name-error">Enter your full name.</p>
+              </div>
+              <div class="field">
+                <label for="${prefix}-phone">Mobile SMS</label>
+                <input class="field-input" id="${prefix}-phone" name="phone" data-field="phone" type="tel" required minlength="7" inputmode="tel" value="${esc(state.phone)}" autocomplete="tel" enterkeyhint="next" data-error="Enter a Miami SMS number." />
+                <p class="field-error" id="${prefix}-phone-error">Enter a Miami SMS number.</p>
+              </div>
+            </div>
+            <div class="field">
+              <label for="${prefix}-addr">Address / Valet</label>
+              <input class="field-input" id="${prefix}-addr" name="addr" data-field="addr" type="text" required minlength="4" value="${esc(state.addr)}" autocomplete="street-address" enterkeyhint="done" data-error="Enter street address or valet." />
+              <p class="field-error" id="${prefix}-addr-error">Enter street address or valet.</p>
+            </div>
+            <div class="wf-actions">
+              <button type="button" class="btn-back" data-action="go-step" data-step="0">&larr; Back</button>
+              <button type="submit" class="btn-primary">Proceed to Payment &middot; ${totalStr} &rarr;</button>
+            </div>
+          </form>
         `;
       }
 
@@ -2310,9 +2576,9 @@
           <div class="sum-line total"><span>Total</span><span>${totalStr}</span></div>
           <p class="wf-label" style="margin-top:8px;">Payment Method</p>
           <div class="pills-2">
-            ${['Apple Pay', 'Card'].map((p) => `<button type="button" class="pill-btn ${state.pay === p ? 'active' : ''}" data-action="set-pay" data-pay="${p}">${p}</button>`).join('')}
+            ${['Apple Pay', 'Card'].map((p) => `<button type="button" class="pill-btn ${state.pay === p ? 'active' : ''}" aria-pressed="${state.pay === p}" data-action="set-pay" data-pay="${p}">${p}</button>`).join('')}
           </div>
-          <button type="button" class="addon-chip ${state.meatAddon ? 'active' : ''}" data-action="toggle-meat">
+          <button type="button" class="addon-chip ${state.meatAddon ? 'active' : ''}" aria-pressed="${Boolean(state.meatAddon)}" data-action="toggle-meat">
             <span>${state.meatAddon ? '&#10003; Fresh Coconut Meat (8 oz)' : '+ Fresh Coconut Meat (8 oz)'}</span>
             <span class="addon-price">+$18</span>
           </button>
@@ -2328,7 +2594,7 @@
       const phoneTrim = state.phone.trim() || '(305) 555-0194';
       return `
         <div class="confirm-row">
-          <div class="confirm-check">&#10003;</div>
+          <div class="confirm-check" aria-hidden="true">&#10003;</div>
           <div>
             <h3 class="wf-title" style="margin:0;">Order Confirmed</h3>
             <span class="batch-pill">Batch #${esc(state.batchId)}</span>
@@ -2344,7 +2610,75 @@
       `;
     }
 
-    function renderUi() {
+    function captureFocusKey() {
+      const el = document.activeElement;
+      if (!el || el === document.body) return null;
+      const scope = heroCard.contains(el)
+        ? heroCard
+        : compactDrawerBody.contains(el)
+          ? compactDrawerBody
+          : compactInner.contains(el)
+            ? compactInner
+            : null;
+      if (!scope) return null;
+      if (el.id) return { scope, id: el.id };
+      if (el.dataset?.action) {
+        return {
+          scope,
+          action: el.dataset.action,
+          plan: el.dataset.plan,
+          zone: el.dataset.zone,
+          win: el.dataset.win,
+          pay: el.dataset.pay,
+          delta: el.dataset.delta,
+          step: el.dataset.step,
+        };
+      }
+      return { scope };
+    }
+
+    function restoreFocusKey(key, stepChanged) {
+      if (!key) return;
+      const scope = key.scope;
+      if (!scope || scope.inert) return;
+      if (!stepChanged) {
+        if (key.id) {
+          const matchById = document.getElementById(key.id);
+          if (matchById) {
+            matchById.focus({ preventScroll: true });
+            return;
+          }
+        }
+        if (key.action) {
+          const candidates = Array.from(scope.querySelectorAll('[data-action]'));
+          const match = candidates.find((el) =>
+            el.dataset.action === key.action &&
+            (key.plan === undefined || el.dataset.plan === key.plan) &&
+            (key.zone === undefined || el.dataset.zone === key.zone) &&
+            (key.win === undefined || el.dataset.win === key.win) &&
+            (key.pay === undefined || el.dataset.pay === key.pay) &&
+            (key.delta === undefined || el.dataset.delta === key.delta) &&
+            (key.step === undefined || el.dataset.step === key.step)
+          );
+          if (match) {
+            match.focus({ preventScroll: true });
+            return;
+          }
+        }
+      }
+      const nextTarget = scope.querySelector('.btn-primary, .compact-cta-btn, .order-btn, button, input');
+      nextTarget?.focus({ preventScroll: true });
+    }
+
+    function syncInertState() {
+      const scrolled = document.body.classList.contains('is-scrolled');
+      if (heroCard) heroCard.inert = scrolled;
+      if (compactBar) compactBar.inert = !scrolled;
+      if (compactDrawer) compactDrawer.inert = !(scrolled && state.compactOpen && state.step >= 1);
+    }
+
+    function renderUi(stepChanged = false) {
+      const focusKey = captureFocusKey();
       const { plan, totalStr } = calcTotals();
       document.body.dataset.checkoutStep = String(state.step);
       heroCard.innerHTML = buildStepHtml('hero');
@@ -2355,8 +2689,8 @@
         compactInner.innerHTML = `
           <div class="compact-left">
             <div class="compact-plan-switch">
-              <button type="button" class="compact-plan-pill ${state.planKey === 'single' ? 'active' : ''}" data-action="set-plan" data-plan="single">Single $99.99</button>
-              <button type="button" class="compact-plan-pill ${state.planKey === 'weekly' ? 'active' : ''}" data-action="set-plan" data-plan="weekly">Weekly $299.99</button>
+              <button type="button" class="compact-plan-pill ${state.planKey === 'single' ? 'active' : ''}" aria-pressed="${state.planKey === 'single'}" data-action="set-plan" data-plan="single">Single $99.99</button>
+              <button type="button" class="compact-plan-pill ${state.planKey === 'weekly' ? 'active' : ''}" aria-pressed="${state.planKey === 'weekly'}" data-action="set-plan" data-plan="weekly">Weekly $299.99</button>
             </div>
             <span class="compact-sub">64 oz Ball&reg; Glass &middot; Free Miami Courier</span>
           </div>
@@ -2370,8 +2704,8 @@
             <span class="compact-status">Step 1/2 &middot; ${esc(plan.short)} (&times;${state.qty}) &middot; ${esc(state.zone)} &middot; ${esc(state.win)}</span>
           </div>
           <div class="compact-actions">
-            <button type="button" class="compact-edit-btn" data-action="toggle-compact-drawer">${state.compactOpen ? 'Hide' : 'Edit'}</button>
-            <button type="button" class="compact-cta-btn" data-action="compact-next" data-step="2">Continue &middot; ${totalStr} &rarr;</button>
+            <button type="button" class="compact-edit-btn" aria-expanded="${Boolean(state.compactOpen)}" aria-controls="compact-drawer" data-action="toggle-compact-drawer">${state.compactOpen ? 'Hide' : 'Edit'}</button>
+            <button type="button" class="compact-cta-btn" data-action="compact-next" data-step="2">Proceed to Payment &middot; ${totalStr} &rarr;</button>
           </div>
         `;
       } else if (state.step === 2) {
@@ -2380,7 +2714,7 @@
             <span class="compact-status">Step 2/2 &middot; ${totalStr} &middot; ${esc(state.pay)}</span>
           </div>
           <div class="compact-actions">
-            <button type="button" class="compact-edit-btn" data-action="toggle-compact-drawer">${state.compactOpen ? 'Hide' : 'Edit'}</button>
+            <button type="button" class="compact-edit-btn" aria-expanded="${Boolean(state.compactOpen)}" aria-controls="compact-drawer" data-action="toggle-compact-drawer">${state.compactOpen ? 'Hide' : 'Edit'}</button>
             <button type="button" class="compact-cta-btn" data-action="place-order">Place Order &middot; ${totalStr}</button>
           </div>
         `;
@@ -2397,7 +2731,8 @@
       }
 
       if (state.step >= 1 && state.compactOpen) {
-        compactDrawerBody.innerHTML = `
+        const tpl = document.createElement('template');
+        tpl.innerHTML = `
           <div class="compact-drawer-head">
             <span class="wf-badge">Checkout In Progress</span>
             <div class="compact-drawer-controls">
@@ -2407,21 +2742,104 @@
           </div>
           ${buildStepHtml('bar')}
         `;
+        compactDrawerBody.replaceChildren(tpl.content);
       } else {
-        compactDrawerBody.innerHTML = '';
+        compactDrawerBody.replaceChildren();
       }
 
       compactBar.classList.toggle('drawer-open', state.compactOpen && state.step >= 1);
+      syncInertState();
+      restoreFocusKey(focusKey, stepChanged);
+    }
+
+    function syncFieldValidity(inp, forceInvalid = false) {
+      if (!inp) return true;
+      const trimmed = inp.value.trim();
+      const errMsg = inp.dataset.error || 'Please check this field.';
+      if (inp.hasAttribute('required') && !trimmed) {
+        inp.setCustomValidity(errMsg);
+      } else if (inp.dataset.field === 'phone' && trimmed && !/\d{3,}/.test(trimmed)) {
+        inp.setCustomValidity(errMsg);
+      } else {
+        inp.setCustomValidity('');
+      }
+      const valid = inp.checkValidity();
+      const errId = `${inp.id}-error`;
+      const errEl = document.getElementById(errId);
+      if (!valid && (forceInvalid || inp.matches(':user-invalid') || inp.dataset.touched === '1')) {
+        inp.classList.add('is-invalid');
+        inp.setAttribute('aria-invalid', 'true');
+        inp.setAttribute('aria-describedby', errId);
+        if (errEl) errEl.textContent = errMsg;
+        return false;
+      }
+      if (valid) {
+        inp.classList.remove('is-invalid');
+        inp.removeAttribute('aria-invalid');
+        inp.removeAttribute('aria-describedby');
+      }
+      return valid;
+    }
+
+    function validateStep1Container(container) {
+      if (container) {
+        const inputs = Array.from(container.querySelectorAll('input[data-field]'));
+        let firstBad = null;
+        inputs.forEach((inp) => {
+          inp.dataset.touched = '1';
+          if (!syncFieldValidity(inp, true) && !firstBad) firstBad = inp;
+        });
+        if (firstBad) {
+          firstBad.focus({ preventScroll: true });
+          announce(firstBad.dataset.error || 'Please complete all required delivery fields.');
+          return false;
+        }
+        return true;
+      }
+      const checks = [
+        { field: 'name', ok: state.name.trim().length >= 2, msg: 'Enter your full name.' },
+        { field: 'phone', ok: /\d{3,}/.test(state.phone) && state.phone.trim().length >= 7, msg: 'Enter a Miami SMS number.' },
+        { field: 'addr', ok: state.addr.trim().length >= 4, msg: 'Enter street address or valet.' },
+      ];
+      if (checks.some((c) => !c.ok)) {
+        state.compactOpen = true;
+        renderUi(false);
+        return validateStep1Container(compactDrawerBody.querySelector('form'));
+      }
+      return true;
     }
 
     function setStep(nextStep, openCompact = false) {
-      state.step = Math.max(0, Math.min(3, nextStep));
-      if (state.step === 3) {
+      const prevStep = state.step;
+      const clampedStep = Math.max(0, Math.min(3, nextStep));
+      state.step = clampedStep;
+      if (clampedStep === 3) {
         state.batchId = 'SC-MIA-' + String(Math.floor(4100 + Math.random() * 4800));
       }
-      if (state.step === 0) state.compactOpen = false;
+      if (clampedStep === 0) state.compactOpen = false;
       else if (openCompact) state.compactOpen = true;
-      renderUi();
+
+      const commit = () => {
+        renderUi(prevStep !== clampedStep);
+      };
+      if (
+        prevStep !== clampedStep &&
+        !reducedMotionMQ.matches &&
+        typeof document.startViewTransition === 'function'
+      ) {
+        const dir = clampedStep > prevStep ? 'step-forward' : 'step-backward';
+        try {
+          document.startViewTransition({ update: commit, types: [dir] });
+        } catch {
+          try {
+            document.startViewTransition(commit);
+          } catch {
+            commit();
+          }
+        }
+      } else {
+        commit();
+      }
       syncStageToStep(state.step);
     }
 
@@ -2439,26 +2857,29 @@
         setStep(1, true);
       } else if (action === 'set-plan') {
         state.planKey = btn.dataset.plan || 'single';
-        renderUi();
+        renderUi(false);
       } else if (action === 'qty') {
         const delta = parseInt(btn.dataset.delta || '0', 10);
         state.qty = Math.max(1, Math.min(12, state.qty + delta));
-        renderUi();
+        renderUi(false);
       } else if (action === 'set-zone') {
         state.zone = btn.dataset.zone;
-        renderUi();
+        renderUi(false);
       } else if (action === 'set-win') {
         state.win = btn.dataset.win;
-        renderUi();
+        renderUi(false);
       } else if (action === 'set-pay') {
         state.pay = btn.dataset.pay;
-        renderUi();
+        renderUi(false);
       } else if (action === 'toggle-meat') {
         state.meatAddon = !state.meatAddon;
-        renderUi();
+        renderUi(false);
       } else if (action === 'go-step') {
         setStep(parseInt(btn.dataset.step || '0', 10), document.body.classList.contains('is-scrolled'));
       } else if (action === 'compact-next') {
+        if (state.step === 1 && !validateStep1Container(state.compactOpen ? compactDrawerBody.querySelector('form') : null)) {
+          return;
+        }
         setStep(parseInt(btn.dataset.step || '2', 10), true);
       } else if (action === 'place-order') {
         setStep(3, document.body.classList.contains('is-scrolled'));
@@ -2469,14 +2890,14 @@
         setStep(0, false);
       } else if (action === 'toggle-compact-drawer') {
         state.compactOpen = !state.compactOpen;
-        renderUi();
+        renderUi(false);
       } else if (action === 'close-compact-drawer') {
         state.compactOpen = false;
-        renderUi();
+        renderUi(false);
       } else if (action === 'scroll-top') {
         state.compactOpen = false;
-        renderUi();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        renderUi(false);
+        window.scrollTo({ top: 0, behavior: reducedMotionMQ.matches ? 'auto' : 'smooth' });
       }
     }
 
@@ -2484,6 +2905,9 @@
       const inp = e.target.closest('input[data-field]');
       if (!inp) return;
       state[inp.dataset.field] = inp.value;
+      if (inp.dataset.touched === '1' || inp.classList.contains('is-invalid')) {
+        syncFieldValidity(inp, false);
+      }
       const otherPrefix = inp.id.startsWith('hero-') ? 'bar' : 'hero';
       const sibling = document.getElementById(`${otherPrefix}-${inp.dataset.field}`);
       if (sibling && sibling.value !== inp.value) sibling.value = inp.value;
@@ -2494,22 +2918,53 @@
     compactBar.addEventListener('click', handleInteraction);
     compactBar.addEventListener('input', handleInput);
 
+    [heroCard, compactBar].forEach((root) => {
+      root.addEventListener('blur', (e) => {
+        const inp = e.target.closest('input[data-field]');
+        if (!inp) return;
+        inp.dataset.touched = '1';
+        syncFieldValidity(inp, false);
+      }, true);
+
+      root.addEventListener('submit', (e) => {
+        const form = e.target.closest('form[data-form="delivery"]');
+        if (!form) return;
+        e.preventDefault();
+        if (validateStep1Container(form)) {
+          setStep(2, document.body.classList.contains('is-scrolled'));
+        }
+      });
+    });
+
     headerOrderLink?.addEventListener('click', (e) => {
       if (document.body.classList.contains('is-scrolled')) {
         e.preventDefault();
         if (state.step === 0) setStep(1, true);
         else {
           state.compactOpen = true;
-          renderUi();
+          renderUi(false);
         }
       }
     });
 
-    // Scroll-morphing listener with crisp viewport-aware hysteresis
+    // Cached bounds + rAF-throttled scroll listener with hysteresis & inert toggling
+    let heroCardBottom = 780;
+    let isMobileViewport = window.innerWidth <= 780;
+    function measureHeroBounds() {
+      isMobileViewport = window.innerWidth <= 780;
+      if (heroCard) {
+        heroCardBottom = heroCard.offsetTop + heroCard.offsetHeight;
+      }
+    }
+    if (typeof ResizeObserver === 'function' && heroCard) {
+      const ro = new ResizeObserver(measureHeroBounds);
+      ro.observe(heroCard);
+    }
+    measureHeroBounds();
+
     function getScrollThresholds() {
-      if (window.innerWidth <= 780) {
-        const cardBottom = heroCard ? heroCard.offsetTop + heroCard.offsetHeight : 780;
-        const enter = Math.max(540, Math.min(820, cardBottom - 140));
+      if (isMobileViewport) {
+        const enter = Math.max(540, Math.min(820, heroCardBottom - 140));
         return { enter, exit: Math.max(440, enter - 80) };
       }
       return { enter: 110, exit: 55 };
@@ -2521,38 +2976,130 @@
       const { enter, exit } = getScrollThresholds();
       if (!wasScrolled && y > enter) {
         document.body.classList.add('is-scrolled');
+        syncInertState();
       } else if (wasScrolled && y < exit) {
         document.body.classList.remove('is-scrolled');
         if (state.compactOpen) {
           state.compactOpen = false;
-          renderUi();
+          renderUi(false);
+        } else {
+          syncInertState();
         }
       }
     }
-    window.addEventListener('scroll', updateScrollState, { passive: true });
-    window.addEventListener('resize', updateScrollState, { passive: true });
+
+    let scrollRaf = 0;
+    function scheduleScrollUpdate() {
+      if (scrollRaf) return;
+      scrollRaf = window.requestAnimationFrame(() => {
+        scrollRaf = 0;
+        updateScrollState();
+      });
+    }
+    window.addEventListener('scroll', scheduleScrollUpdate, { passive: true });
+    window.addEventListener('resize', () => {
+      measureHeroBounds();
+      scheduleScrollUpdate();
+    }, { passive: true });
     updateScrollState();
 
-    // Slide-over contents drawer wiring
+    // Native modal <dialog> scroll-snap contents drawer
     const menuToggle = document.getElementById('menu-toggle');
     const menuDrawer = document.getElementById('menu-drawer');
-    const drawerBg = document.getElementById('drawer-backdrop');
-    const setDrawer = (open) => {
-      menuDrawer?.classList.toggle('open', open);
-      drawerBg?.classList.toggle('open', open);
-      menuToggle?.setAttribute('aria-expanded', String(open));
-    };
-    menuToggle?.addEventListener('click', () => setDrawer(true));
-    document.getElementById('drawer-close')?.addEventListener('click', () => setDrawer(false));
-    drawerBg?.addEventListener('click', () => setDrawer(false));
+    const drawerScroller = document.getElementById('drawer-scroller');
+    const drawerSheet = document.getElementById('drawer-sheet');
+    const drawerClose = document.getElementById('drawer-close');
+    const supportsScrollTimeline = typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('animation-timeline: scroll()') && CSS.supports('timeline-scope: --drawer-scroll');
+    let lastDrawerTrigger = null;
+    let drawerSheetWasVisible = false;
+    let drawerClosing = false;
+    let drawerCloseTimer = 0;
+
+    function syncDrawerBackdropFallback() {
+      if (supportsScrollTimeline || !menuDrawer || !drawerScroller) return;
+      if (menuDrawer.classList.contains('closing')) {
+        menuDrawer.style.setProperty('--drawer-backdrop', '0');
+        return;
+      }
+      const maxScroll = Math.max(1, drawerScroller.scrollWidth - drawerScroller.clientWidth);
+      const p = Math.max(0, Math.min(1, drawerScroller.scrollLeft / maxScroll));
+      menuDrawer.style.setProperty('--drawer-backdrop', p.toFixed(3));
+    }
+
+    function openDrawer() {
+      if (!menuDrawer || !drawerScroller || menuDrawer.open) return;
+      window.clearTimeout(drawerCloseTimer);
+      lastDrawerTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : menuToggle;
+      drawerSheetWasVisible = false;
+      drawerClosing = false;
+      menuDrawer.classList.remove('closing');
+      menuDrawer.showModal();
+      const targetLeft = Math.max(0, drawerScroller.scrollWidth - drawerScroller.clientWidth);
+      drawerScroller.scrollTo({ left: targetLeft, behavior: 'instant' });
+      drawerSheetWasVisible = true;
+      syncDrawerBackdropFallback();
+      menuToggle?.setAttribute('aria-expanded', 'true');
+    }
+
+    function closeDrawer(instant = false) {
+      if (!menuDrawer || !menuDrawer.open) return;
+      window.clearTimeout(drawerCloseTimer);
+      drawerClosing = true;
+      if (instant || reducedMotionMQ.matches) {
+        menuDrawer.close();
+        return;
+      }
+      menuDrawer.classList.add('closing');
+      syncDrawerBackdropFallback();
+      drawerCloseTimer = window.setTimeout(() => {
+        if (menuDrawer.open && drawerClosing) {
+          menuDrawer.close();
+        }
+      }, 320);
+    }
+
+    if (typeof IntersectionObserver === 'function' && drawerScroller && drawerSheet && menuDrawer) {
+      const sheetObserver = new IntersectionObserver((entries) => {
+        const entry = entries[0];
+        if (!entry || !menuDrawer.open || drawerClosing) return;
+        if (entry.intersectionRatio >= 0.6) {
+          drawerSheetWasVisible = true;
+        } else if (drawerSheetWasVisible && entry.intersectionRatio < 0.05) {
+          menuDrawer.close();
+        }
+      }, { root: drawerScroller, threshold: [0.02, 0.6] });
+      sheetObserver.observe(drawerSheet);
+    }
+
+    menuToggle?.addEventListener('click', openDrawer);
+    drawerClose?.addEventListener('click', () => closeDrawer(false));
+    drawerScroller?.addEventListener('click', (e) => {
+      if (e.target === drawerScroller) closeDrawer(false);
+    });
+    drawerScroller?.addEventListener('scroll', syncDrawerBackdropFallback, { passive: true });
+    menuDrawer?.addEventListener('cancel', (e) => {
+      e.preventDefault();
+      closeDrawer(false);
+    });
+    menuDrawer?.addEventListener('close', () => {
+      window.clearTimeout(drawerCloseTimer);
+      drawerSheetWasVisible = false;
+      drawerClosing = false;
+      menuDrawer.classList.remove('closing');
+      menuToggle?.setAttribute('aria-expanded', 'false');
+      menuDrawer.style.setProperty('--drawer-backdrop', '0');
+      if (lastDrawerTrigger && typeof lastDrawerTrigger.focus === 'function') {
+        lastDrawerTrigger.focus({ preventScroll: true });
+      }
+    });
     document.querySelectorAll('.drawer-link').forEach((link) => {
-      link.addEventListener('click', () => setDrawer(false));
+      link.addEventListener('click', () => closeDrawer(true));
     });
 
-    renderUi();
+    renderUi(false);
     syncStageToStep(0);
   })();
   </script>
-  <script type="module" src="./assets/engraving-3d.js"></script>
+  <script type="module" src="./assets/engraving-3d.js" fetchpriority="high"></script>
 </body>
 </html>

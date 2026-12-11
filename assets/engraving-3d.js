@@ -1,8 +1,9 @@
 /**
- * Source Coco — Real-Time 60fps 3D Copperplate Intaglio Engraving Stage
- * Combines sculpted high-poly 3D studio assets (coconut, calyx, conical cork, 304 INOX furador,
- * brushed steel pitcher, embossed Ball® Mason jar + knurled lid, living 3D Miami palms)
- * with a custom multi-pass WebGL2 copperplate/woodcut burin engraving & contour shader.
+ * Source Coco — Real-Time 60fps 3D Photorealistic WebGL2 PBR Studio Stage
+ * Renders sculpted high-poly 3D studio assets (young green Miami coconut, botanical calyx,
+ * conical cork, 304 INOX furador, brushed steel pitcher, refractive embossed Ball® Mason jar +
+ * knurled lid, living 3D Miami palms, textured teak plinth & golden-hour coastal bokeh)
+ * on a continuous bidirectional choreography timeline with camera-first forward & rewind glides.
  */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -12,15 +13,20 @@ const CALYX_GLB = './studio/viewer/coco_flower_cap.glb';
 const CORK_GLB = './studio/viewer/coconut_conical_cork.glb';
 const BALL_NOR = './preview-3d/assets/ball_emboss_nor.png';
 const BALL_BUMP = './preview-3d/assets/ball_emboss_bump.png';
+const TEAK_DIFF = './preview-3d/assets/teak_diff.webp';
+const TEAK_NOR = './preview-3d/assets/teak_nor.webp';
+const TEAK_ROUGH = './preview-3d/assets/teak_rough.webp';
+const COASTAL_BOKEH = './preview-3d/assets/miami_coastal_bokeh.jpg';
+const BARK_DIFF = './assets/bark_diff.jpg';
 
 const PLATES = [
-  ['PLATE I · PALM GROVE', 'MIAMI HARVEST · BOTANICAL STIPPLE'],
+  ['PLATE I · PALM GROVE', 'MIAMI HARVEST · GOLDEN HOUR'],
   ['PLATE II · 304 STEEL BORE', 'CALYX PRY & CONICAL CORK'],
   ['PLATE III · BALL® GLASS', 'COLD GRAVITY POUR · 36°F'],
   ['PLATE IV · SEALED 36°F', '64 OZ GLASS · READY TO DISPATCH'],
 ];
 
-const INTRO_DURATION = 1.80;
+const INTRO_DURATION = 1.15;
 const MARKS = [0.0, 4.30, 8.10, 9.95];
 const MASTER_END = 9.95;
 
@@ -29,9 +35,9 @@ const canvas = $('ln-stage-canvas');
 const stageEl = $('ln-stage-frame') || canvas?.parentElement;
 const plateNumEl = $('ln-plate-num');
 const plateCapEl = $('ln-plate-caption');
-const fallbackImg = $('ln-stage-fallback');
 const stepPips = Array.from(document.querySelectorAll('[data-plate-step]'));
-const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || false;
+const reducedMotionMQ = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+let reducedMotion = reducedMotionMQ?.matches || false;
 
 // ---------------------------------------------------------------------------
 // Math & Easing Helpers
@@ -90,490 +96,78 @@ function getCameraBeat(step) {
 }
 
 // ---------------------------------------------------------------------------
-// Custom View-Normal + Linear Depth Shader (Pass 2: Crisp Silhouette & Crease Map)
+// Procedural Studio Softbox IBL & Ground Contact Shadow Helpers
 // ---------------------------------------------------------------------------
-function createNormalDepthMaterial(normalMap = null, normalScale = 1.0) {
-  return new THREE.ShaderMaterial({
-    uniforms: {
-      uCameraNear: { value: 0.05 },
-      uCameraFar: { value: 6.5 },
-      uHasNormalMap: { value: normalMap ? 1.0 : 0.0 },
-      uNormalMap: { value: normalMap },
-      uNormalScale: { value: normalScale },
-    },
-    vertexShader: /* glsl */ `
-      varying vec3 vViewNormal;
-      varying float vViewZ;
-      varying vec2 vUv;
-      varying vec3 vViewPos;
-      void main() {
-        vUv = uv;
-        vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
-        vViewPos = -mvPos.xyz;
-        vViewZ = -mvPos.z;
-        vViewNormal = normalize(normalMatrix * normal);
-        gl_Position = projectionMatrix * mvPos;
-      }
-    `,
-    fragmentShader: /* glsl */ `
-      uniform float uCameraNear;
-      uniform float uCameraFar;
-      uniform float uHasNormalMap;
-      uniform sampler2D uNormalMap;
-      uniform float uNormalScale;
-      varying vec3 vViewNormal;
-      varying float vViewZ;
-      varying vec2 vUv;
-      varying vec3 vViewPos;
-
-      vec3 perturbNormal(vec3 N, vec3 V, vec2 uv) {
-        vec3 dp1 = dFdx(V);
-        vec3 dp2 = dFdy(V);
-        vec2 duv1 = dFdx(uv);
-        vec2 duv2 = dFdy(uv);
-        vec3 dp2perp = cross(dp2, N);
-        vec3 dp1perp = cross(N, dp1);
-        vec3 T = dp2perp * duv1.x + dp1perp * duv2.x;
-        vec3 B = dp2perp * duv1.y + dp1perp * duv2.y;
-        float invmax = inversesqrt(max(dot(T, T), dot(B, B)) + 1e-8);
-        mat3 TBN = mat3(T * invmax, B * invmax, N);
-        vec3 mapN = texture2D(uNormalMap, uv).xyz * 2.0 - 1.0;
-        mapN.xy *= uNormalScale;
-        return normalize(TBN * mapN);
-      }
-
-      void main() {
-        vec3 N = normalize(vViewNormal);
-        if (!gl_FrontFacing) N = -N;
-        if (uHasNormalMap > 0.5) {
-          N = perturbNormal(N, normalize(vViewPos), vUv);
-        }
-        float linDepth = clamp((vViewZ - uCameraNear) / (uCameraFar - uCameraNear), 0.0, 0.995);
-        gl_FragColor = vec4(N * 0.5 + 0.5, linDepth);
-      }
-    `,
-    side: THREE.DoubleSide,
-  });
+function createContactShadowTexture() {
+  const s = 256;
+  const cv = document.createElement('canvas');
+  cv.width = s;
+  cv.height = s;
+  const ctx = cv.getContext('2d');
+  const g = ctx.createRadialGradient(s / 2, s / 2, s * 0.06, s / 2, s / 2, s * 0.48);
+  g.addColorStop(0.0, 'rgba(18, 12, 7, 0.56)');
+  g.addColorStop(0.45, 'rgba(18, 12, 7, 0.26)');
+  g.addColorStop(0.78, 'rgba(18, 12, 7, 0.06)');
+  g.addColorStop(1.0, 'rgba(18, 12, 7, 0.0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, s, s);
+  return new THREE.CanvasTexture(cv);
 }
 
-// ---------------------------------------------------------------------------
-// Museum Copperplate Intaglio Engraving Composite Shader (Pass 3)
-// Warm Beige Cotton Paper + Deep Botanical Charcoal-Forest Ink
-// + Brushed Aluminum Specular + Champagne Gold Accents
-// ---------------------------------------------------------------------------
-const ENGRAVING_VERT = /* glsl */ `
-  varying vec2 vUv;
-  void main() {
-    vUv = uv;
-    gl_Position = vec4(position.xy, 0.0, 1.0);
-  }
-`;
+function buildLuxuryStudioEnv(renderer) {
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  pmrem.compileEquirectangularShader();
 
-const ENGRAVING_FRAG = /* glsl */ `
-  precision highp float;
+  const envScene = new THREE.Scene();
+  // Deep studio charcoal-amber shell gives brushed steel and glass rich specular contrast
+  const shell = new THREE.Mesh(
+    new THREE.SphereGeometry(12, 32, 16),
+    new THREE.MeshBasicMaterial({ color: '#2b241e', side: THREE.BackSide })
+  );
+  envScene.add(shell);
 
-  uniform sampler2D uToneTex;
-  uniform sampler2D uNormalDepthTex;
-  uniform vec2 uResolution;
-  uniform float uTime;
-  uniform float uIntro;
-  uniform float uPaperMode; // Always 1.0: Warm Archival Beige Copperplate
-  uniform float uCamYaw;
-  uniform float uCamPitch;
-  uniform float uStyle;
-
-  varying vec2 vUv;
-
-  const float PI = 3.14159265359;
-  const float TAU = 6.28318530718;
-
-  // Deterministic smooth value noise for subtle hand-engraved copperplate tooth
-  float hash21(vec2 p) {
-    p = fract(p * vec2(123.34, 456.21));
-    p += dot(p, p + 45.32);
-    return fract(p.x * p.y);
-  }
-
-  float vnoise(vec2 p) {
-    vec2 i = floor(p);
-    vec2 f = fract(p);
-    vec2 u = f * f * (3.0 - 2.0 * f);
-    return mix(
-      mix(hash21(i), hash21(i + vec2(1.0, 0.0)), u.x),
-      mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), u.x),
-      u.y
+  const addPanel = (w, h, color, pos, rotY = 0, rotX = 0) => {
+    const panel = new THREE.Mesh(
+      new THREE.PlaneGeometry(w, h),
+      new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide })
     );
-  }
-
-  // Analytically anti-aliased burin line grating (zero moire, razor-crisp on retina!)
-  float burinGrating(float coord, float duty) {
-    float phase = fract(coord);
-    float dist = abs(phase - 0.5) * 2.0;
-    float fw = max(fwidth(coord) * 1.45, 0.015);
-    return 1.0 - smoothstep(duty - fw, duty + fw, dist);
-  }
-
-  // Soft sculpted cumulus cloud signed distance in sky UV
-  float cloudMask(vec2 p, vec2 center, float sc) {
-    vec2 q = (p - center) / sc;
-    float d = 1e5;
-    d = min(d, length((q - vec2(-0.11, 0.01)) * vec2(0.82, 1.32)) - 0.068);
-    d = min(d, length((q - vec2(-0.03, 0.04)) * vec2(0.76, 1.18)) - 0.088);
-    d = min(d, length((q - vec2( 0.06, 0.03)) * vec2(0.78, 1.24)) - 0.078);
-    d = min(d, length((q - vec2( 0.13, 0.005)) * vec2(0.85, 1.35)) - 0.056);
-    float baseCut = -0.028 - q.y;
-    return max(d, baseCut);
-  }
-
-  // Procedural Copperplate Ruled Sky, Gilded Sun Corona, Clouds & Biscayne Bay
-  // Returns vec2(inkDensity, goldWeight)
-  vec2 evalBackdrop(vec2 uv, vec2 px) {
-    float aspect = uResolution.x / max(1.0, uResolution.y);
-    vec2 skyUv = uv + vec2(uCamYaw * 0.14, uCamPitch * 0.08);
-    float horizon = 0.485;
-
-    // 1. Biscayne Bay ocean below horizon (perspective wave engraving + sun glint path)
-    if (skyUv.y < horizon) {
-      float depthFrac = clamp((horizon - skyUv.y) / 0.24, 0.0, 1.0);
-      float invZ = mix(1.0, 0.26, pow(depthFrac, 0.65));
-      float waveY = skyUv.y * uResolution.y * 0.165 / invZ;
-      float ripple = sin(skyUv.x * 26.0 - uTime * 1.35 + floor(waveY) * 1.9) * 0.35
-                   + cos(skyUv.x * 52.0 + uTime * 0.95) * 0.18;
-      float waveLine = burinGrating(waveY + ripple, mix(0.24, 0.38, depthFrac));
-
-      float segMask = smoothstep(0.22, 0.72, vnoise(vec2(skyUv.x * mix(16.0, 7.0, depthFrac) + uTime * 0.28, floor(waveY) * 1.37)));
-
-      float sunX = 0.735;
-      float dxSun = abs(skyUv.x - sunX);
-      float glintEnv = exp(-(dxSun * dxSun) / (2.0 * pow(mix(0.038, 0.135, depthFrac), 2.0)));
-      float glintFlicker = 0.55 + 0.45 * sin(uTime * 2.8 + floor(waveY) * 2.7 + skyUv.x * 38.0);
-
-      float hLine = 1.0 - smoothstep(0.0, 1.4 / uResolution.y, abs(skyUv.y - horizon));
-
-      float oceanInk = waveLine * segMask * mix(0.40, 0.56, depthFrac);
-      oceanInk = mix(oceanInk, 0.05, glintEnv * glintFlicker * 0.85);
-      float bayGold = glintEnv * glintFlicker * waveLine * 0.32;
-      return vec2(clamp(max(oceanInk, hLine * 0.68), 0.0, 0.85), bayGold);
-    }
-
-    // 2. Upper Sky: Copperplate horizontal ruled lines parting cleanly around Sun & Clouds
-    vec2 pAsp = vec2(skyUv.x * aspect, skyUv.y);
-    vec2 sunC = vec2(0.735 * aspect, 0.805);
-    float dSun = length(pAsp - sunC);
-    float sunR = 0.068;
-    float haloR = 0.135;
-
-    float c1x = fract(0.22 + uTime * 0.0045) * 1.35 - 0.18;
-    float c2x = fract(0.78 + uTime * 0.0032) * 1.35 - 0.18;
-    float dC1 = cloudMask(pAsp, vec2(c1x * aspect, 0.855), 0.82);
-    float dC2 = cloudMask(pAsp, vec2(c2x * aspect, 0.675), 0.68);
-    float dCloud = min(dC1, dC2);
-
-    float skyGrad = smoothstep(horizon, 0.98, skyUv.y);
-    float ruleFreq = uResolution.y * 0.145;
-    float ruleDuty = mix(0.14, 0.27, skyGrad);
-    float skyRules = burinGrating(skyUv.y * ruleFreq, ruleDuty);
-
-    float partMask = smoothstep(haloR - 0.008, haloR + 0.008, dSun)
-                   * smoothstep(-0.004, 0.006, dCloud);
-    float inkVal = skyRules * partMask * mix(0.24, 0.42, skyGrad);
-
-    // Radiant copperplate sun disk + champagne-gold sunbeams
-    float ang = atan(pAsp.y - sunC.y, pAsp.x - sunC.x) + uTime * 0.035;
-    float rayWave = burinGrating(ang * (28.0 / TAU), 0.20);
-    float rayOuter = mix(sunR + 0.026, haloR - 0.008, step(0.5, fract(ang * (14.0 / TAU))));
-    float inRays = smoothstep(sunR + 0.008, sunR + 0.014, dSun)
-                 * (1.0 - smoothstep(rayOuter - 0.006, rayOuter + 0.006, dSun));
-    float sunRim1 = 1.0 - smoothstep(0.0018, 0.0042, abs(dSun - sunR));
-    float sunRim2 = 1.0 - smoothstep(0.0012, 0.0032, abs(dSun - (sunR - 0.010)));
-
-    float raysVal = rayWave * inRays * 0.62;
-    float rimVal = max(sunRim1 * 0.80, sunRim2 * 0.55);
-    float sunGoldWeight = clamp((raysVal * 0.95 + sunRim2 * 0.85 + sunRim1 * 0.48), 0.0, 1.0);
-
-    inkVal = max(inkVal, max(raysVal, rimVal));
-
-    // Crisp engraved cloud contour + delicate underside horizontal shadow hatching
-    float cloudContour = 1.0 - smoothstep(0.0014, 0.0038, abs(dCloud));
-    float cloudUnder = (1.0 - smoothstep(-0.002, 0.002, dCloud))
-                     * smoothstep(-0.032, -0.004, dCloud)
-                     * burinGrating(skyUv.y * ruleFreq * 1.15, 0.24) * 0.34;
-    float cloudInk = max(cloudContour * 0.62, cloudUnder);
-    if (cloudInk > raysVal && cloudInk > rimVal) {
-      sunGoldWeight *= 0.2;
-    }
-    inkVal = max(inkVal, cloudInk);
-
-    // 4 tiny gliding distant gulls across upper sky
-    for (int i = 0; i < 4; i++) {
-      float fi = float(i);
-      float gx = fract(0.32 + fi * 0.19 + uTime * (0.016 + fi * 0.003)) * 1.16 - 0.08;
-      float gy = 0.72 + fi * 0.038 + sin(uTime * 1.2 + fi * 2.1) * 0.012;
-      vec2 gp = (pAsp - vec2(gx * aspect, gy)) / (0.019 - fi * 0.002);
-      float flap = sin(uTime * 4.5 + fi * 1.9) * 0.35;
-      float wing = abs(gp.y - (abs(gp.x) * (0.28 + flap) - gp.x * gp.x * 0.35));
-      float bird = (1.0 - smoothstep(0.06, 0.14, wing)) * (1.0 - smoothstep(0.85, 1.05, abs(gp.x)));
-      if (bird > 0.1) sunGoldWeight = 0.0;
-      inkVal = max(inkVal, bird * 0.76);
-    }
-
-    return vec2(clamp(inkVal, 0.0, 0.92), sunGoldWeight);
-  }
-
-  void main() {
-    vec2 px = vUv * uResolution;
-    vec2 texel = 1.0 / uResolution;
-
-    vec4 toneS = texture2D(uToneTex, vUv);
-    vec4 ndC = texture2D(uNormalDepthTex, vUv);
-    vec3 N = normalize(ndC.rgb * 2.0 - 1.0);
-    float depth = ndC.a;
-
-    // ------------------------------------------------------------------
-    // 1. Razor-Fine Sub-Pixel Roberts Cross Silhouette & Crease Contours
-    //    (0.48-texel tight diagonal kernel -> delicate ~0.9px etching nib)
-    // ------------------------------------------------------------------
-    vec2 off = texel * 0.48;
-    vec4 ndTL = texture2D(uNormalDepthTex, vUv + vec2(-off.x,  off.y));
-    vec4 ndTR = texture2D(uNormalDepthTex, vUv + vec2( off.x,  off.y));
-    vec4 ndBL = texture2D(uNormalDepthTex, vUv + vec2(-off.x, -off.y));
-    vec4 ndBR = texture2D(uNormalDepthTex, vUv + vec2( off.x, -off.y));
-
-    float dEdge = length(vec2(ndTR.a - ndBL.a, ndTL.a - ndBR.a));
-    float nEdge = length(ndTR.rgb - ndBL.rgb) + length(ndTL.rgb - ndBR.rgb);
-
-    vec3 lightDir = normalize(vec3(-0.62, 0.65, 0.44));
-    float ndl = dot(N, lightDir);
-    float burinWeight = mix(1.08, 0.68, clamp(ndl * 0.5 + 0.5, 0.0, 1.0));
-
-    // Delicate fine-nib outer contour + crisp subtle internal relief (Ball® emboss, threads, flutes)
-    float silInk = smoothstep(0.015, 0.062, dEdge * burinWeight) * 0.78;
-    float creaseInk = smoothstep(0.24, 0.78, nEdge) * 0.54;
-    float contourInk = clamp(max(silInk, creaseInk), 0.0, 1.0);
-
-    // ------------------------------------------------------------------
-    // 2. Style-Driven Surface Line Art + Backdrop
-    // ------------------------------------------------------------------
-    float inkDensity = 0.0;
-    float goldWeight = 0.0;
-    float metalMix = 0.0;
-    float specGlow = 0.0;
-    vec3 celTint = vec3(0.0);
-    float celMix = 0.0;
-
-    if (depth >= 0.992) {
-      vec2 bg = evalBackdrop(vUv, px);
-      // Keep sky backdrop super clean; no outer dark silhouette halo bleeding onto sky!
-      float skyScale = (uStyle > 1.5 && uStyle < 3.5) ? 0.42 : 0.88;
-      inkDensity = bg.x * skyScale;
-      goldWeight = bg.y;
-    } else {
-      float lum = clamp(toneS.r, 0.0, 1.0);
-      float spec = clamp(toneS.g, 0.0, 1.0);
-      float matClass = toneS.b;
-      float isTable = smoothstep(0.75, 0.95, matClass);
-      float isMetal = smoothstep(0.22, 0.44, matClass) * (1.0 - smoothstep(0.56, 0.78, matClass));
-      metalMix = isMetal;
-      specGlow = smoothstep(0.26, 0.82, spec);
-      float dark = pow(clamp(1.0 - lum, 0.0, 1.0), 1.24);
-
-      if (uStyle < 0.5) {
-        // STYLE 0 (DEFAULT): Fine-Nib Copperplate Intaglio Engraving
-        vec2 warp = N.xy * mix(16.0, 5.0, isMetal);
-        float organicWobble = (vnoise(px * 0.025) - 0.5) * 1.25 * (1.0 - isMetal * 0.55);
-        vec2 hp = px + warp + organicWobble;
-
-        float ang1 = mix(0.68, 1.5708, isTable);
-        float ang2 = mix(-0.64, 1.18, isTable);
-        float ang3 = 0.16;
-
-        float c1 = (hp.x * cos(ang1) + hp.y * sin(ang1)) * mix(0.265, 0.250, isTable);
-        float c2 = (hp.x * cos(ang2) + hp.y * sin(ang2)) * 0.255;
-        float c3 = (hp.x * cos(ang3) + hp.y * sin(ang3)) * 0.320;
-
-        float duty1 = smoothstep(0.20, 0.78, dark) * 0.44;
-        float h1 = burinGrating(c1, duty1) * smoothstep(0.15, 0.29, dark);
-        float duty2 = smoothstep(0.48, 0.90, dark) * 0.40;
-        float h2 = burinGrating(c2, duty2) * smoothstep(0.44, 0.58, dark);
-        float duty3 = smoothstep(0.74, 0.97, dark) * 0.38;
-        float h3 = burinGrating(c3, duty3) * smoothstep(0.70, 0.82, dark);
-
-        float stippleGrid = burinGrating(hp.x * 0.36, 0.24) * burinGrating(hp.y * 0.36, 0.24);
-        float stippleBand = smoothstep(0.08, 0.20, dark) * (1.0 - smoothstep(0.26, 0.44, dark));
-
-        float hatch = max(max(h1 * 0.76, h2 * 0.82), h3 * 0.88);
-        hatch = max(hatch, stippleGrid * stippleBand * 0.32);
-
-        float brushedHairline = burinGrating((px.y + N.y * 10.0) * 0.46, 0.14) * 0.11 * isMetal * (1.0 - specGlow);
-        hatch = max(hatch, brushedHairline);
-
-        float deepCore = smoothstep(0.88, 0.99, dark) * 0.64;
-        inkDensity = max(hatch, deepCore);
-        inkDensity *= mix(1.0, 0.60, isTable * (1.0 - contourInk * 0.5));
-        inkDensity *= (1.0 - smoothstep(0.30, 0.76, spec) * 0.92);
-        inkDensity = clamp(max(inkDensity, contourInk * 0.86), 0.0, 1.0);
-
-      } else if (uStyle < 1.5) {
-        // STYLE 1: Botanical Ink Stippling & Pointillism (Aesop / 19th-c. Flora Monograph)
-        vec2 cell = floor(px * 0.42);
-        vec2 f = fract(px * 0.42) - 0.5;
-        vec2 jitter = vec2(hash21(cell) - 0.5, hash21(cell + 71.3) - 0.5) * 0.58;
-        float dDot = length(f - jitter);
-        float dotR = smoothstep(0.12, 0.95, dark) * 0.38;
-        float dot1 = 1.0 - smoothstep(dotR - 0.07, dotR + 0.07, dDot);
-
-        // Secondary finer stipple tier in deeper shadows
-        vec2 cell2 = floor(px * 0.68 + 13.7);
-        vec2 f2 = fract(px * 0.68 + 13.7) - 0.5;
-        vec2 j2 = vec2(hash21(cell2) - 0.5, hash21(cell2 + 37.1) - 0.5) * 0.52;
-        float dotR2 = smoothstep(0.45, 0.98, dark) * 0.34;
-        float dot2 = 1.0 - smoothstep(dotR2 - 0.08, dotR2 + 0.08, length(f2 - j2));
-
-        float stipple = max(dot1 * 0.84, dot2 * 0.72) * mix(1.0, 0.52, isTable);
-        stipple *= (1.0 - smoothstep(0.32, 0.75, spec) * 0.92);
-        inkDensity = clamp(max(stipple, contourInk * 0.78), 0.0, 1.0);
-
-      } else if (uStyle < 2.5) {
-        // STYLE 2: Architectural Fine-Liner / Minimal Technical Pen (Kinfolk / Rotring 0.25mm)
-        float fineSil = smoothstep(0.018, 0.056, dEdge) * 0.78;
-        float fineCrease = smoothstep(0.20, 0.64, nEdge) * 0.52;
-        float techLine = max(fineSil, fineCrease);
-        // Ultra-airy single cast-shadow indication only where deeply occluded
-        float shadowOnly = burinGrating((px.x + px.y) * 0.22, 0.18) * smoothstep(0.68, 0.92, dark) * 0.34;
-        inkDensity = clamp(max(techLine, shadowOnly), 0.0, 1.0);
-
-      } else if (uStyle < 3.5) {
-        // STYLE 3: French Ligne Claire (Moebius / Hermès Silk Editorial)
-        // Delicate uniform ink outline + sunlit 3-band flat warm architectural washes
-        float lcLine = clamp(max(smoothstep(0.018, 0.055, dEdge) * 0.76, smoothstep(0.26, 0.72, nEdge) * 0.48), 0.0, 1.0);
-        vec3 litBand = mix(vec3(0.96, 0.94, 0.89), vec3(0.92, 0.94, 0.95), isMetal);
-        vec3 midBand = mix(vec3(0.84, 0.85, 0.78), vec3(0.82, 0.78, 0.71), isTable);
-        vec3 shdBand = mix(vec3(0.66, 0.70, 0.63), vec3(0.72, 0.67, 0.59), isTable);
-        celTint = lum > 0.66 ? litBand : (lum > 0.34 ? midBand : shdBand);
-        celTint = mix(celTint, vec3(0.99, 0.98, 0.96), smoothstep(0.55, 0.85, spec) * 0.75);
-        celMix = 0.95;
-        inkDensity = lcLine;
-
-      } else if (uStyle < 4.5) {
-        // STYLE 4: Sumi-e Dry-Brush & Soft Ink Wash (Japanese Washi Woodblock)
-        float brushNoise = vnoise(px * 0.085) * 0.55 + vnoise(px * 0.24) * 0.45;
-        float dryContour = smoothstep(0.012, 0.068, dEdge * (0.75 + 0.65 * brushNoise)) * smoothstep(0.22, 0.62, brushNoise);
-        float wash = smoothstep(0.28, 0.96, dark + (brushNoise - 0.5) * 0.22) * 0.56 * mix(1.0, 0.58, isTable);
-        wash *= (1.0 - smoothstep(0.32, 0.78, spec) * 0.90);
-        inkDensity = clamp(max(wash, max(dryContour * 0.88, creaseInk * 0.52)), 0.0, 1.0);
-
-      } else {
-        // STYLE 5: Luxury Banknote Guilloché / Flowing 3D Contour Ribbons
-        float isoPhase = (N.y * 14.0 + N.x * 6.0 + depth * 52.0) + sin(px.x * 0.018) * 1.4;
-        float tablePhase = px.y * 0.22 + sin(px.x * 0.014) * 1.8;
-        float gCoord = mix(isoPhase, tablePhase, isTable);
-        float gDuty = mix(0.14, 0.46, smoothstep(0.14, 0.88, dark));
-        float guilloche = burinGrating(gCoord, gDuty) * smoothstep(0.08, 0.22, dark) * mix(0.84, 0.48, isTable);
-        guilloche *= (1.0 - smoothstep(0.30, 0.74, spec) * 0.92);
-        inkDensity = clamp(max(guilloche, contourInk * 0.76), 0.0, 1.0);
-      }
-    }
-
-    // ------------------------------------------------------------------
-    // 3. Printmaker Proof-Pull Intro Sweep (1.8s smooth etching reveal)
-    // ------------------------------------------------------------------
-    float introNoise = vnoise(px * 0.018) * 0.14;
-    float introFront = uIntro * 1.28 - (vUv.x * 0.45 + (1.0 - vUv.y) * 0.35 + introNoise);
-    float introMask = smoothstep(-0.08, 0.16, introFront);
-    inkDensity *= mix(1.0, introMask, step(uIntro, 0.999));
-
-    // Delicate copperplate border rule (champagne gold plate mark)
-    float tooth = (vnoise(px * 0.65) - 0.5) * 0.020;
-    float edgeM = min(min(px.x, uResolution.x - px.x), min(px.y, uResolution.y - px.y));
-    float frameOuter = (1.0 - smoothstep(0.0, 1.05, abs(edgeM - 10.0))) * 0.42;
-    float frameInner = (1.0 - smoothstep(0.0, 0.85, abs(edgeM - 15.0))) * 0.22;
-    float frameRule = max(frameOuter, frameInner);
-    if (frameRule > inkDensity) {
-      goldWeight = max(goldWeight, 0.85);
-    }
-    inkDensity = clamp(max(inkDensity, frameRule), 0.0, 1.0);
-
-    // ------------------------------------------------------------------
-    // 4. Warm Archival Beige + Brushed Aluminum + Champagne Gold + Forest Ink
-    // ------------------------------------------------------------------
-    vec3 warmBeigePaper = vec3(0.953, 0.929, 0.886) + tooth;
-    vec3 aluminumBase   = vec3(0.910, 0.922, 0.938) + tooth * 0.42;
-    vec3 silverGleam    = vec3(0.978, 0.984, 0.992);
-    vec3 forestInk      = vec3(0.095, 0.125, 0.105);
-    vec3 champagneGold  = vec3(0.70, 0.57, 0.34);
-
-    vec3 metalPaper = mix(aluminumBase, silverGleam, specGlow);
-    vec3 basePaper  = mix(warmBeigePaper, metalPaper, metalMix * 0.82);
-    basePaper       = mix(basePaper, celTint + tooth * 0.35, celMix);
-    vec3 activeInk  = mix(forestInk, champagneGold, clamp(goldWeight, 0.0, 1.0));
-
-    vec3 finalCol = mix(basePaper, activeInk, inkDensity);
-    gl_FragColor = vec4(finalCol, 1.0);
-  }
-`;
-
-// ---------------------------------------------------------------------------
-// Engraving-Optimized 3D Lighting Material Factory (Pass 1)
-// Outputs R = lit luminance (with shadows), G = crisp specular highlight, B = matClass
-// (0.0 = botanical/organic, 0.5 = 304 INOX / brushed metal / Ball® glass, 1.0 = teak plinth)
-// ---------------------------------------------------------------------------
-function makeToneMaterial(opts = {}) {
-  const mat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(opts.albedo ?? 0xdcdcdc),
-    roughness: opts.roughness ?? 0.52,
-    metalness: opts.metalness ?? 0.0,
-    normalMap: opts.normalMap ?? null,
-    normalScale: new THREE.Vector2(opts.normalScale ?? 1.0, opts.normalScale ?? 1.0),
-    bumpMap: opts.bumpMap ?? null,
-    bumpScale: opts.bumpScale ?? 0.0,
-    side: opts.doubleSide ? THREE.DoubleSide : THREE.FrontSide,
-    transparent: opts.transparent ?? false,
-    opacity: opts.opacity ?? 1.0,
-    depthWrite: opts.depthWrite ?? !(opts.transparent ?? false),
-  });
-
-  const matClass = opts.isTable ? 1.0 : (opts.isMetal ? 0.5 : 0.0);
-  const specBoost = opts.specBoost ?? 1.0;
-  const fresnelBoost = opts.fresnelBoost ?? 0.0;
-
-  mat.onBeforeCompile = (shader) => {
-    shader.uniforms.uMatClass = { value: matClass };
-    shader.uniforms.uSpecBoost = { value: specBoost };
-    shader.uniforms.uFresnelBoost = { value: fresnelBoost };
-    shader.fragmentShader =
-      `uniform float uMatClass;\nuniform float uSpecBoost;\nuniform float uFresnelBoost;\n` +
-      shader.fragmentShader.replace(
-        '#include <dithering_fragment>',
-        `
-        #include <dithering_fragment>
-        float litLum = dot(gl_FragColor.rgb, vec3(0.299, 0.587, 0.114));
-        float specEst = clamp(pow(max(litLum - 0.52, 0.0) * 2.15, 1.8) * uSpecBoost, 0.0, 1.0);
-        if (uFresnelBoost > 0.01) {
-          float fr = pow(1.0 - abs(normalize(vNormal).z), 2.4) * uFresnelBoost;
-          litLum = clamp(litLum * 0.65 + fr * 0.85, 0.0, 1.0);
-          specEst = clamp(max(specEst, fr * 0.92), 0.0, 1.0);
-        }
-        gl_FragColor = vec4(clamp(litLum, 0.0, 1.0), specEst, uMatClass, gl_FragColor.a);
-        `
-      );
+    panel.position.set(pos[0], pos[1], pos[2]);
+    panel.rotation.set(rotX, rotY, 0);
+    envScene.add(panel);
   };
-  return mat;
+
+  // Warm Miami golden-hour overhead softbox
+  addPanel(10, 6, new THREE.Color(3.6, 3.1, 2.55), [0, 6.2, 0.5], 0, Math.PI / 2);
+  // Tall right-side golden sunset window strip for vertical specular gleam on Pitcher & Ball® Jar
+  addPanel(2.4, 7.5, new THREE.Color(5.2, 4.1, 2.95), [5.8, 2.2, 1.8], -Math.PI * 0.42, 0);
+  // Soft cool coastal sky left fill strip
+  addPanel(3.0, 6.5, new THREE.Color(2.4, 2.85, 3.3), [-6.2, 2.5, 2.2], Math.PI * 0.40, 0);
+  // Warm backlit sunset horizon glow behind the glass jar
+  addPanel(9.0, 3.2, new THREE.Color(3.8, 2.75, 1.85), [0, 1.6, -7.2], 0, 0);
+  // Dark negative-fill gobos on front-left & front-right so brushed 304 steel reads unmistakably metallic
+  addPanel(2.6, 8.0, new THREE.Color(0.08, 0.07, 0.07), [-3.6, 1.8, 5.2], Math.PI * 0.18, 0);
+  addPanel(2.4, 8.0, new THREE.Color(0.09, 0.08, 0.08), [3.8, 1.8, 5.2], -Math.PI * 0.18, 0);
+  // Warm teak table bounce underneath
+  addPanel(14, 14, new THREE.Color(0.55, 0.36, 0.22), [0, -4.0, 0], 0, -Math.PI / 2);
+
+  const envRT = pmrem.fromScene(envScene, 0.035);
+  pmrem.dispose();
+  return envRT.texture;
 }
+
 
 // ---------------------------------------------------------------------------
 // Procedural 3D Living Miami Coconut Palm & Hanging Coconut Cluster
 // ---------------------------------------------------------------------------
-function buildLivingPalmEnvironment(toneMatDark, toneMatMid, ndMat) {
+function buildLivingPalmEnvironment(trunkMat, frondMat, nutMat) {
   const palmRoot = new THREE.Group();
   const animatedFronds = [];
   const hangingClusters = [];
 
-  function registerMesh(mesh, toneMat) {
+  function registerMesh(mesh, mat) {
     mesh.castShadow = true;
     mesh.receiveShadow = true;
-    mesh.userData.toneMat = toneMat;
-    mesh.userData.ndMat = ndMat;
-    mesh.material = toneMat;
+    mesh.material = mat;
     return mesh;
   }
 
@@ -589,7 +183,7 @@ function buildLivingPalmEnvironment(toneMatDark, toneMatMid, ndMat) {
     }
     const rachisCurve = new THREE.CatmullRomCurve3(rachisPts);
     const rachisGeo = new THREE.TubeGeometry(rachisCurve, 12, 0.0042, 5, false);
-    frondGroup.add(registerMesh(new THREE.Mesh(rachisGeo, toneMatMid), toneMatMid));
+    frondGroup.add(registerMesh(new THREE.Mesh(rachisGeo, frondMat), frondMat));
 
     const positions = [];
     const normals = [];
@@ -642,7 +236,7 @@ function buildLivingPalmEnvironment(toneMatDark, toneMatMid, ndMat) {
     leafGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
     leafGeo.setIndex(indices);
     leafGeo.computeVertexNormals();
-    frondGroup.add(registerMesh(new THREE.Mesh(leafGeo, toneMatMid), toneMatMid));
+    frondGroup.add(registerMesh(new THREE.Mesh(leafGeo, frondMat), frondMat));
 
     animatedFronds.push(frondGroup);
     return frondGroup;
@@ -656,7 +250,7 @@ function buildLivingPalmEnvironment(toneMatDark, toneMatMid, ndMat) {
     new THREE.Vector3(-0.18,  0.43, -0.35),
   ];
   const trunkCurve = new THREE.CatmullRomCurve3(trunkPts);
-  const trunkGeo = new THREE.TubeGeometry(trunkCurve, 22, 0.025, 10, false);
+  const trunkGeo = new THREE.TubeGeometry(trunkCurve, 30, 0.026, 16, false);
   const tp = trunkGeo.attributes.position;
   for (let i = 0; i < tp.count; i++) {
     const v = new THREE.Vector3().fromBufferAttribute(tp, i);
@@ -668,7 +262,7 @@ function buildLivingPalmEnvironment(toneMatDark, toneMatMid, ndMat) {
     tp.setXYZ(i, v.x, v.y, v.z);
   }
   trunkGeo.computeVertexNormals();
-  palmRoot.add(registerMesh(new THREE.Mesh(trunkGeo, toneMatDark), toneMatDark));
+  palmRoot.add(registerMesh(new THREE.Mesh(trunkGeo, trunkMat), trunkMat));
 
   const crown = new THREE.Group();
   crown.position.copy(trunkPts[3]);
@@ -694,7 +288,7 @@ function buildLivingPalmEnvironment(toneMatDark, toneMatMid, ndMat) {
 
   const cluster = new THREE.Group();
   cluster.position.set(0.015, -0.025, 0.018);
-  const nutGeo = new THREE.SphereGeometry(0.026, 16, 14);
+  const nutGeo = new THREE.SphereGeometry(0.026, 24, 18);
   nutGeo.scale(0.92, 1.12, 0.92);
   const nutOffsets = [
     [-0.022, -0.020,  0.018],
@@ -704,7 +298,7 @@ function buildLivingPalmEnvironment(toneMatDark, toneMatMid, ndMat) {
     [ 0.022, -0.042, -0.006],
   ];
   for (const [nx, ny, nz] of nutOffsets) {
-    const nMesh = registerMesh(new THREE.Mesh(nutGeo, toneMatMid), toneMatMid);
+    const nMesh = registerMesh(new THREE.Mesh(nutGeo, nutMat), nutMat);
     nMesh.position.set(nx, ny, nz);
     cluster.add(nMesh);
   }
@@ -739,18 +333,34 @@ if (canvas) {
 
   const renderer = new THREE.WebGLRenderer({
     canvas,
-    antialias: false,
+    antialias: true,
     alpha: false,
     powerPreference: 'high-performance',
   });
+  const glCtx = renderer.getContext();
+  let glRendererStr = String(glCtx.getParameter(glCtx.RENDERER) || '');
+  let isLowPowerGL = /llvmpipe|swiftshader|softpipe|mesa/i.test(glRendererStr);
+  if (!isLowPowerGL && typeof navigator !== 'undefined' && !/firefox/i.test(navigator.userAgent)) {
+    const dbgInfo = glCtx.getExtension('WEBGL_debug_renderer_info');
+    if (dbgInfo) {
+      glRendererStr = String(glCtx.getParameter(dbgInfo.UNMASKED_RENDERER_WEBGL) || glRendererStr);
+      isLowPowerGL = /llvmpipe|swiftshader|softpipe|mesa/i.test(glRendererStr);
+    }
+  }
+  let slowFrames = 0;
+
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.06;
+  renderer.transmissionResolutionScale = isLowPowerGL ? 0.36 : isMobile ? 0.48 : 0.62;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.autoClear = false;
+  renderer.autoClear = true;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x000000);
+  scene.background = new THREE.Color('#e9dfd0');
 
-  const camera = new THREE.PerspectiveCamera(38, 4 / 5, 0.05, 6.5);
+  const camera = new THREE.PerspectiveCamera(38, 4 / 5, 0.02, 25);
   const initBeat = getCameraBeat(0);
   const camCur = {
     pos: initBeat.pos.clone(),
@@ -784,66 +394,49 @@ if (canvas) {
   camera.position.copy(camCur.pos);
   camera.lookAt(camCur.target);
 
-  // --- Studio Lighting Optimized for Copperplate Tonal Chiaroscuro ---
-  scene.add(new THREE.HemisphereLight(0xf6f4ee, 0x262420, 0.62));
+  // --- Luxury Studio Softbox IBL & Golden-Hour Coastal Bokeh Backdrop ---
+  const texLoader = new THREE.TextureLoader();
 
-  const keyLight = new THREE.DirectionalLight(0xffffff, 2.75);
-  keyLight.position.set(-0.95, 1.35, 0.88);
+  scene.environment = buildLuxuryStudioEnv(renderer);
+  scene.environmentIntensity = 1.05;
+
+  texLoader.load(COASTAL_BOKEH, (bgTex) => {
+    bgTex.mapping = THREE.EquirectangularReflectionMapping;
+    bgTex.colorSpace = THREE.SRGBColorSpace;
+    scene.background = bgTex;
+    scene.backgroundRotation.set(0, Math.PI * 0.62, 0);
+    scene.backgroundIntensity = 1.06;
+    renderFrame();
+  });
+
+  // --- Golden-Hour Miami Studio Lighting Rig ---
+  scene.add(new THREE.HemisphereLight('#d6e8f8', '#7d5738', 0.74));
+
+  const keyLight = new THREE.DirectionalLight('#ffe0bc', 3.10);
+  keyLight.position.set(1.15, 1.05, 0.95);
   keyLight.castShadow = true;
-  keyLight.shadow.mapSize.set(1024, 1024);
-  keyLight.shadow.camera.near = 0.25;
-  keyLight.shadow.camera.far = 3.8;
+  const shadowDim = isLowPowerGL ? 512 : isMobile ? 1024 : 1536;
+  keyLight.shadow.mapSize.set(shadowDim, shadowDim);
+  keyLight.shadow.camera.near = 0.2;
+  keyLight.shadow.camera.far = 4.0;
   keyLight.shadow.camera.left = -0.68;
   keyLight.shadow.camera.right = 0.68;
   keyLight.shadow.camera.top = 0.65;
   keyLight.shadow.camera.bottom = -0.45;
-  keyLight.shadow.bias = -0.00045;
-  keyLight.shadow.normalBias = 0.0022;
-  keyLight.shadow.radius = 2.6;
+  keyLight.shadow.bias = -0.0004;
+  keyLight.shadow.normalBias = 0.0025;
+  keyLight.shadow.radius = 3.2;
   scene.add(keyLight);
 
-  const rimLight = new THREE.DirectionalLight(0xf5f5f5, 1.48);
-  rimLight.position.set(0.85, 0.72, -1.05);
+  const rimLight = new THREE.DirectionalLight('#ffbe7d', 1.75);
+  rimLight.position.set(-0.45, 0.65, -1.25);
   scene.add(rimLight);
 
-  const fillLight = new THREE.DirectionalLight(0xeaeaea, 0.44);
-  fillLight.position.set(0.95, 0.42, 0.95);
+  const fillLight = new THREE.DirectionalLight('#cce3f7', 0.60);
+  fillLight.position.set(-1.05, 0.72, 0.65);
   scene.add(fillLight);
 
-  // --- Offscreen Multi-Pass Render Targets ---
-  const rtOpts = {
-    minFilter: THREE.LinearFilter,
-    magFilter: THREE.LinearFilter,
-    format: THREE.RGBAFormat,
-    type: THREE.UnsignedByteType,
-    depthBuffer: true,
-  };
-  const toneRT = new THREE.WebGLRenderTarget(512, 640, rtOpts);
-  const ndRT = new THREE.WebGLRenderTarget(512, 640, rtOpts);
-
-  const postScene = new THREE.Scene();
-  const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  const postMat = new THREE.ShaderMaterial({
-    uniforms: {
-      uToneTex: { value: toneRT.texture },
-      uNormalDepthTex: { value: ndRT.texture },
-      uResolution: { value: new THREE.Vector2(512, 640) },
-      uTime: { value: 0 },
-      uIntro: { value: reducedMotion ? 1.0 : 0.0 },
-      uPaperMode: { value: 1.0 },
-      uCamYaw: { value: 0.0 },
-      uCamPitch: { value: 0.0 },
-      uStyle: { value: 1.0 },
-    },
-    vertexShader: ENGRAVING_VERT,
-    fragmentShader: ENGRAVING_FRAG,
-    depthTest: false,
-    depthWrite: false,
-  });
-  postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), postMat));
-
-  // --- Shared Normal-Depth Material + Embossed Ball® Normal-Depth Material ---
-  const texLoader = new THREE.TextureLoader();
+  // --- Ball® Glass Relief Maps ---
   const ballEmbossNor = texLoader.load(BALL_NOR);
   ballEmbossNor.wrapS = THREE.ClampToEdgeWrapping;
   ballEmbossNor.wrapT = THREE.ClampToEdgeWrapping;
@@ -854,35 +447,128 @@ if (canvas) {
   ballEmbossBump.wrapT = THREE.ClampToEdgeWrapping;
   ballEmbossBump.flipY = false;
 
-  const defaultNDMat = createNormalDepthMaterial(null, 1.0);
-  const ballNDMat = createNormalDepthMaterial(ballEmbossNor, 2.45);
-
   // --- Sculpted Multi-Plank Teak Studio Plinth ---
-  const teakMat = makeToneMaterial({ albedo: 0x9b9b9b, roughness: 0.78, isTable: true, specBoost: 0.25 });
-  const plankGeo = new THREE.BoxGeometry(1.75, 0.042, 0.1178);
-  for (let i = 0; i < 9; i++) {
+  const maxAniso = renderer.capabilities.getMaxAnisotropy();
+  const teakDiff = texLoader.load(TEAK_DIFF);
+  teakDiff.colorSpace = THREE.SRGBColorSpace;
+  const teakNor = texLoader.load(TEAK_NOR);
+  const teakRough = texLoader.load(TEAK_ROUGH);
+  [teakDiff, teakNor, teakRough].forEach((t) => {
+    t.wrapS = THREE.RepeatWrapping;
+    t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(2.2, 1.4);
+    t.anisotropy = maxAniso;
+  });
+
+  const teakMat = new THREE.MeshPhysicalMaterial({
+    map: teakDiff,
+    normalMap: teakNor,
+    normalScale: new THREE.Vector2(0.75, 0.75),
+    roughnessMap: teakRough,
+    roughness: 0.68,
+    metalness: 0.0,
+    clearcoat: 0.14,
+    clearcoatRoughness: 0.48,
+    envMapIntensity: 0.85,
+  });
+
+  const plankCount = 9;
+  const plankDepth = 0.118;
+  const plankGap = 0.003;
+  const totalDepth = plankCount * (plankDepth + plankGap);
+  const plankGeo = new THREE.BoxGeometry(1.75, 0.042, plankDepth);
+  for (let i = 0; i < plankCount; i++) {
     const plank = new THREE.Mesh(plankGeo, teakMat);
-    plank.position.set(0, -0.021, -0.34 + 0.058 + i * 0.119);
+    plank.position.set(0, -0.021, -0.34 + (plankDepth / 2) + i * (plankDepth + plankGap));
     plank.receiveShadow = true;
-    plank.userData.toneMat = teakMat;
-    plank.userData.ndMat = defaultNDMat;
     scene.add(plank);
   }
 
-  // --- Living 3D Coastal Palms + Hanging Coconut Cluster ---
-  const palmDarkMat = makeToneMaterial({ albedo: 0x8a8a8a, roughness: 0.82, specBoost: 0.35, doubleSide: true });
-  const palmMidMat = makeToneMaterial({ albedo: 0xbcbcbc, roughness: 0.68, specBoost: 0.55, doubleSide: true });
-  const palmEnv = buildLivingPalmEnvironment(palmDarkMat, palmMidMat, defaultNDMat);
+  const liner = new THREE.Mesh(
+    new THREE.BoxGeometry(1.72, 0.015, totalDepth - 0.01),
+    new THREE.MeshStandardMaterial({ color: '#1b120b', roughness: 0.95 })
+  );
+  liner.position.set(0, -0.046, -0.34 + totalDepth / 2);
+  scene.add(liner);
+
+  // Grounded ambient-occlusion contact shadows on teak deck
+  const contactShadowTex = createContactShadowTexture();
+  function addContactShadow(x, z, rx, rz, opacity = 0.78, y = 0.0006) {
+    const m = new THREE.Mesh(
+      new THREE.PlaneGeometry(rx, rz),
+      new THREE.MeshBasicMaterial({
+        map: contactShadowTex,
+        transparent: true,
+        opacity,
+        depthWrite: false,
+      })
+    );
+    m.rotation.x = -Math.PI / 2;
+    m.position.set(x, y, z);
+    scene.add(m);
+    return m;
+  }
+  addContactShadow(-0.155, 0.015, 0.175, 0.175, 0.85);
+  const pitcherShadow = addContactShadow(0.022, -0.052, 0.145, 0.145, 0.76);
+  addContactShadow(0.155, 0.010, 0.135, 0.135, 0.72);
+  const furadorShadow = addContactShadow(-0.056, 0.068, 0.115, 0.052, 0.54);
+
+  // --- Living 3D Coastal Palms + Hanging Green Coconut Cluster ---
+  const barkDiff = texLoader.load(BARK_DIFF);
+  barkDiff.colorSpace = THREE.SRGBColorSpace;
+  barkDiff.wrapS = THREE.RepeatWrapping;
+  barkDiff.wrapT = THREE.RepeatWrapping;
+  barkDiff.repeat.set(1.5, 5.0);
+  barkDiff.anisotropy = maxAniso;
+
+  const palmTrunkMat = new THREE.MeshStandardMaterial({
+    map: barkDiff,
+    color: 0xc2b29b,
+    roughness: 0.90,
+    metalness: 0.0,
+  });
+  const palmFrondMat = new THREE.MeshPhysicalMaterial({
+    color: 0x3b682c,
+    roughness: 0.48,
+    metalness: 0.0,
+    clearcoat: 0.14,
+    clearcoatRoughness: 0.45,
+    sheen: 0.28,
+    sheenColor: new THREE.Color('#a4c95e'),
+    side: THREE.DoubleSide,
+    envMapIntensity: 0.75,
+  });
+  const palmNutMat = new THREE.MeshPhysicalMaterial({
+    color: 0x628e2c,
+    roughness: 0.56,
+    metalness: 0.0,
+    clearcoat: 0.18,
+    clearcoatRoughness: 0.42,
+    sheen: 0.15,
+    sheenColor: new THREE.Color('#cfe08c'),
+    envMapIntensity: 0.85,
+  });
+  const palmEnv = buildLivingPalmEnvironment(palmTrunkMat, palmFrondMat, palmNutMat);
   scene.add(palmEnv.palmRoot);
 
   // --- Dynamic 3D Parabolic Coconut Water Pour Stream (Plate III) ---
-  const streamMat = makeToneMaterial({ albedo: 0xfbfbfb, roughness: 0.08, specBoost: 1.85, fresnelBoost: 0.70 });
+  const streamMat = new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color('#f3f8ef'),
+    metalness: 0.0,
+    roughness: 0.04,
+    transmission: 0.82,
+    ior: 1.333,
+    thickness: 0.012,
+    transparent: true,
+    opacity: 0.72,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.02,
+    envMapIntensity: 1.65,
+  });
   const streamMesh = new THREE.Mesh(new THREE.BufferGeometry(), streamMat);
   streamMesh.visible = false;
   streamMesh.frustumCulled = false;
-  streamMesh.renderOrder = 1;
-  streamMesh.userData.toneMat = streamMat;
-  streamMesh.userData.ndMat = defaultNDMat;
+  streamMesh.renderOrder = 4;
   scene.add(streamMesh);
 
   function updatePourStream(startW, endW, t, intensity) {
@@ -939,51 +625,117 @@ if (canvas) {
     lidRestQuat: new THREE.Quaternion(),
   };
 
-  // --- Load Sculpted 3D Assets (Studio Hero + Botanical Calyx + Conical Cork) ---
+  // --- Load Sculpted 3D Assets with Photorealistic Luxury PBR Materials ---
   const loader = new GLTFLoader();
 
-  function registerLoadedMesh(obj, toneMat, ndMat = defaultNDMat) {
-    obj.castShadow = true;
-    obj.receiveShadow = true;
-    obj.userData.toneMat = toneMat;
-    obj.userData.ndMat = ndMat;
-    obj.material = toneMat;
-  }
-
-  const cocoMat = makeToneMaterial({ albedo: 0xcacaca, roughness: 0.62, specBoost: 0.72 });
-  const whiteMeatMat = makeToneMaterial({ albedo: 0xf4f2ec, roughness: 0.44, specBoost: 0.95 });
-  const calyxMat = makeToneMaterial({ albedo: 0x90948e, roughness: 0.76, specBoost: 0.32 });
-  const corkMat = makeToneMaterial({ albedo: 0xf7f4ec, roughness: 0.42, specBoost: 1.05 });
-  const cavityMat = makeToneMaterial({ albedo: 0x161616, roughness: 0.96, specBoost: 0.04 });
-  const inoxMat = makeToneMaterial({ albedo: 0xe8edf2, roughness: 0.18, metalness: 0.26, isMetal: true, specBoost: 1.65, fresnelBoost: 0.38 });
-  const pitcherMat = makeToneMaterial({ albedo: 0xd8dee4, roughness: 0.26, metalness: 0.24, isMetal: true, specBoost: 1.45, fresnelBoost: 0.32 });
-  const tinplateMat = makeToneMaterial({ albedo: 0xdbe0e5, roughness: 0.24, metalness: 0.22, isMetal: true, specBoost: 1.40, fresnelBoost: 0.28 });
-  const ballGlassMat = makeToneMaterial({
-    albedo: 0xeef3f6,
-    roughness: 0.12,
-    normalMap: ballEmbossNor,
-    normalScale: 2.2,
-    bumpMap: ballEmbossBump,
-    bumpScale: 0.0026,
-    isMetal: true,
-    specBoost: 1.75,
-    fresnelBoost: 0.95,
+  const glassMat = new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color('#f7fcf9'),
+    metalness: 0.0,
+    roughness: 0.04,
+    transmission: 0.96,
+    ior: 1.52,
+    thickness: 0.022,
+    attenuationColor: new THREE.Color('#d8efe2'),
+    attenuationDistance: 0.32,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.025,
+    envMapIntensity: 1.55,
     transparent: true,
-    opacity: 0.52,
+  });
+
+  const embossedGlassMat = glassMat.clone();
+  embossedGlassMat.normalMap = ballEmbossNor;
+  embossedGlassMat.normalScale = new THREE.Vector2(1.15, 1.15);
+  embossedGlassMat.bumpMap = ballEmbossBump;
+  embossedGlassMat.bumpScale = 0.0018;
+
+  const cocoWaterMat = new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color('#f2f6eb'),
+    emissive: new THREE.Color('#dce5d1'),
+    emissiveIntensity: 0.14,
+    metalness: 0.0,
+    roughness: 0.08,
+    transparent: true,
+    opacity: 0.34,
+    clearcoat: 0.95,
+    clearcoatRoughness: 0.05,
+    sheen: 0.35,
+    sheenColor: new THREE.Color('#ffffff'),
+    envMapIntensity: 1.15,
     depthWrite: false,
   });
-  const glassTrimMat = makeToneMaterial({
-    albedo: 0xf2f6f8,
-    roughness: 0.12,
-    isMetal: true,
-    specBoost: 1.55,
-    fresnelBoost: 0.85,
+
+  const dewMat = new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color('#ffffff'),
+    metalness: 0.0,
+    roughness: 0.02,
+    transmission: 0.92,
+    ior: 1.333,
+    thickness: 0.004,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.02,
+    envMapIntensity: 1.85,
+    transparent: true,
   });
-  const liquidMat = makeToneMaterial({
-    albedo: 0xe6e8e2,
+
+  const brushedSteelMat = new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color('#d9e0e7'),
+    metalness: 0.96,
     roughness: 0.22,
-    specBoost: 1.20,
-    fresnelBoost: 0.35,
+    clearcoat: 0.15,
+    clearcoatRoughness: 0.22,
+    envMapIntensity: 1.25,
+  });
+
+  const inoxSteelMat = new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color('#e2e8ee'),
+    metalness: 0.98,
+    roughness: 0.13,
+    envMapIntensity: 1.38,
+  });
+
+  const tinplateMat = new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color('#cfd6de'),
+    metalness: 0.94,
+    roughness: 0.22,
+    envMapIntensity: 1.22,
+  });
+
+  const whiteMeatMat = new THREE.MeshStandardMaterial({
+    color: '#e6d8b5',
+    roughness: 0.68,
+    metalness: 0.0,
+  });
+
+  const boreCoirMat = new THREE.MeshStandardMaterial({
+    color: '#8a5f34',
+    roughness: 0.86,
+    metalness: 0.0,
+  });
+
+  const cavityMat = new THREE.MeshStandardMaterial({
+    color: '#1e140c',
+    roughness: 0.95,
+    metalness: 0.0,
+  });
+
+  const calyxRosetteMat = new THREE.MeshPhysicalMaterial({
+    color: '#5c552c',
+    roughness: 0.72,
+    metalness: 0.0,
+    clearcoat: 0.08,
+    sheen: 0.18,
+    sheenColor: new THREE.Color('#8d874b'),
+    envMapIntensity: 0.75,
+  });
+
+  const corkMat = new THREE.MeshPhysicalMaterial({
+    color: '#efe5c8',
+    roughness: 0.62,
+    metalness: 0.0,
+    sheen: 0.22,
+    sheenColor: new THREE.Color('#fffaf0'),
+    envMapIntensity: 0.75,
   });
 
   Promise.all([
@@ -1025,42 +777,52 @@ if (canvas) {
       }
 
       if (!obj.isMesh) return;
+      obj.castShadow = true;
+      obj.receiveShadow = true;
+
       const n = obj.name;
       if (n.includes('Hero_Coconut_Body')) {
-        const cm = makeToneMaterial({
-          albedo: 0xc8c8c8,
-          roughness: 0.64,
-          normalMap: obj.material?.normalMap || null,
-          normalScale: 1.15,
-          specBoost: 0.78,
+        const old = obj.material;
+        obj.material = new THREE.MeshPhysicalMaterial({
+          map: old?.map || null,
+          roughnessMap: old?.roughnessMap || null,
+          normalMap: old?.normalMap || null,
+          normalScale: new THREE.Vector2(0.85, 0.85),
+          roughness: 0.74,
+          metalness: 0.0,
+          clearcoat: 0.18,
+          clearcoatRoughness: 0.46,
+          sheen: 0.16,
+          sheenColor: new THREE.Color('#d7e69b'),
+          envMapIntensity: 0.9,
         });
-        registerLoadedMesh(obj, cm);
       } else if (n.includes('Bore_WhiteMeatRim')) {
-        registerLoadedMesh(obj, whiteMeatMat);
+        obj.material = boreCoirMat;
       } else if (n.includes('Bore_BoreCavity')) {
-        registerLoadedMesh(obj, cavityMat);
+        obj.material = cavityMat;
       } else if (n.includes('BallJar_jar_glass')) {
-        registerLoadedMesh(obj, ballGlassMat, ballNDMat);
+        obj.material = embossedGlassMat;
         obj.castShadow = false;
         obj.renderOrder = 3;
       } else if (n.includes('BallJar_neck_thread') || n.includes('BallJar_flank_ticks')) {
-        registerLoadedMesh(obj, glassTrimMat);
+        obj.material = glassMat;
         obj.castShadow = false;
         obj.renderOrder = 3;
       } else if (n.includes('Ball_Jar_Liquid') || n.includes('Pitcher_Liquid')) {
-        registerLoadedMesh(obj, liquidMat);
+        obj.material = cocoWaterMat;
         obj.castShadow = false;
-        obj.renderOrder = 1;
+        obj.renderOrder = 4;
       } else if (n.includes('Condensation_Dew')) {
-        obj.visible = false;
+        obj.visible = true;
+        obj.material = dewMat;
+        obj.castShadow = false;
+        obj.renderOrder = 5;
       } else if (n.includes('Pitcher_pitcher')) {
-        registerLoadedMesh(obj, pitcherMat);
+        obj.material = brushedSteelMat;
       } else if (n.includes('Furador_Rig')) {
-        registerLoadedMesh(obj, inoxMat);
+        obj.material = inoxSteelMat;
       } else if (n.includes('BallJar_lid') || n.includes('BallJar_knurl')) {
-        registerLoadedMesh(obj, tinplateMat);
-      } else {
-        registerLoadedMesh(obj, cocoMat);
+        obj.material = tinplateMat;
       }
     });
 
@@ -1068,8 +830,9 @@ if (canvas) {
       rigs.calyx = calyxGltf.scene;
       rigs.calyx.traverse((o) => {
         if (!o.isMesh) return;
-        if (o.name.includes('CutUnderside')) registerLoadedMesh(o, whiteMeatMat);
-        else registerLoadedMesh(o, calyxMat);
+        o.castShadow = true;
+        o.receiveShadow = true;
+        o.material = o.name.includes('CutUnderside') ? whiteMeatMat : calyxRosetteMat;
       });
       scene.add(rigs.calyx);
     }
@@ -1078,19 +841,20 @@ if (canvas) {
       rigs.cork = corkGltf.scene;
       rigs.cork.traverse((o) => {
         if (o.isMesh) {
-          registerLoadedMesh(o, corkMat);
+          o.castShadow = true;
           o.receiveShadow = false;
+          o.material = corkMat;
         }
       });
       scene.add(rigs.cork);
     }
 
     rigs.loaded = true;
-    if (fallbackImg) fallbackImg.classList.remove('visible');
     window.__lnStageReady = true;
     evalSceneAtTime(st.masterTime, st.totalTime);
+    renderFrame();
   }).catch((err) => {
-    console.error('[SourceCoco 3D Engraving] Asset load error:', err);
+    console.error('[SourceCoco 3D Studio] Asset load error:', err);
   });
 
   // ---------------------------------------------------------------------------
@@ -1235,6 +999,8 @@ if (canvas) {
       rigs.calyx.quaternion.setFromEuler(tmpEuler.set(0, 0.25, 0));
     }
     streamMesh.visible = false;
+    pitcherShadow.material.opacity = 0.76;
+    furadorShadow.material.opacity = 0.54;
     st.corkAttached = false;
     st.calyxPried = false;
 
@@ -1405,6 +1171,7 @@ if (canvas) {
         rigs.furador.quaternion.slerpQuaternions(EXTRACT_END_QUAT, rigs.furadorRestQuat, u);
         st.calyxPried = true;
       }
+      furadorShadow.material.opacity = 0.54 * smoothstep(0.035, 0.004, rigs.furador.position.distanceTo(rigs.furadorRestPos));
       return;
     }
 
@@ -1431,6 +1198,7 @@ if (canvas) {
       const liftPhase = smoothstep(0.00, 0.70, t3);
       const returnPhase = smoothstep(3.05, 3.80, t3);
       const activeLift = liftPhase * (1 - returnPhase);
+      pitcherShadow.material.opacity = 0.76 * (1 - activeLift);
 
       const pourFrac = clamp((t3 - 0.60) / (3.00 - 0.60), 0, 1);
       const tiltAngle = lerp(-0.68, -0.82, easeInOutCubic(pourFrac));
@@ -1493,7 +1261,7 @@ if (canvas) {
       } else if (t4 < 0.95) {
         const u = easeInOutCubic((t4 - 0.25) / 0.70);
         rigs.lid.position.lerpVectors(LID_OPEN_POS, hoverPos, u);
-        rigs.lid.position.y += 0.022 * Math.sin(u * Math.PI);
+        rigs.lid.position.y += 0.006 * (1 - u) + 0.022 * Math.sin(u * Math.PI);
         rigs.lid.quaternion.slerpQuaternions(LID_OPEN_QUAT, rigs.lidRestQuat, u);
       } else if (t4 < (MARKS[3] - MARKS[2])) {
         const u = easeInOutCubic((t4 - 0.95) / ((MARKS[3] - MARKS[2]) - 0.95));
@@ -1508,47 +1276,28 @@ if (canvas) {
   }
 
   // ---------------------------------------------------------------------------
-  // Dual-Pass Render Pipeline
+  // Single-Pass Photorealistic PBR Render Pipeline & True Offscreen Pause
   // ---------------------------------------------------------------------------
-  function setPassMaterials(useND) {
-    scene.traverse((obj) => {
-      if (!obj.isMesh || !obj.userData.toneMat) return;
-      obj.material = useND ? obj.userData.ndMat : obj.userData.toneMat;
-    });
-  }
-
   function renderFrame() {
     if (st.cw < 2 || st.ch < 2) return;
-
-    // Pass 1: Shaded Lit Luminance + Shadow Map -> toneRT
-    setPassMaterials(false);
-    scene.background = new THREE.Color(0x000000);
-    renderer.setClearColor(0x000000, 1.0);
-    renderer.setRenderTarget(toneRT);
-    renderer.clear();
     renderer.render(scene, camera);
-
-    // Pass 2: View-Space Normal + Linear Depth -> ndRT (sky cleared to alpha = 1.0)
-    setPassMaterials(true);
-    scene.background = null;
-    renderer.setClearColor(0x8080ff, 1.0);
-    renderer.setRenderTarget(ndRT);
-    renderer.clear();
-    renderer.render(scene, camera);
-
-    // Pass 3: Museum Copperplate Intaglio Engraving Composite -> Screen
-    renderer.setRenderTarget(null);
-    renderer.setClearColor(0xf3ede2, 1.0);
-    postMat.uniforms.uToneTex.value = toneRT.texture;
-    postMat.uniforms.uNormalDepthTex.value = ndRT.texture;
-    postMat.uniforms.uTime.value = st.totalTime;
-    postMat.uniforms.uIntro.value = st.intro;
-    postMat.uniforms.uPaperMode.value = 1.0;
-    postMat.uniforms.uCamYaw.value = Math.atan2(camera.position.x - camCur.target.x, camera.position.z - camCur.target.z);
-    postMat.uniforms.uCamPitch.value = camera.position.y - camCur.target.y;
-    renderer.render(postScene, postCam);
-
     st.framesRendered++;
+  }
+
+  let rafId = null;
+
+  function startLoop() {
+    if (rafId === null && !document.hidden && st.visible) {
+      st.ts = 0;
+      rafId = requestAnimationFrame(tick);
+    }
+  }
+
+  function stopLoop() {
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
   }
 
   function smootherstep(t) {
@@ -1570,7 +1319,7 @@ if (canvas) {
     }
 
     if (camTrans.active && !reducedMotion) {
-      const camDt = Math.min(dt, 0.033);
+      const camDt = Math.min(dt, 0.25);
       camTrans.t = Math.min(1, camTrans.t + camDt / camTrans.dur);
       const e = smootherstep(camTrans.t);
       const destBeat = getCameraBeat(camTrans.beatStep);
@@ -1720,68 +1469,79 @@ if (canvas) {
   }
 
   function tick(now) {
+    rafId = null;
+    if (document.hidden || !st.visible) return;
+
     if (!st.ts) st.ts = now;
     const rawDt = Math.max(0, now - st.ts);
-    const dt = Math.min(0.08, rawDt * 0.001);
+    const dt = Math.min(0.25, rawDt * 0.001);
     st.ts = now;
 
-    if (rawDt > 0 && rawDt < 140) {
-      st.fpsEst = lerp(st.fpsEst, 1000 / rawDt, 0.08);
+    if (rawDt > 0 && rawDt < 2000) {
+      st.fpsEst = lerp(st.fpsEst, 1000 / rawDt, 0.12);
+      if (rawDt > 180 && !isLowPowerGL && st.framesRendered > 2) {
+        slowFrames++;
+        if (slowFrames >= 3) {
+          isLowPowerGL = true;
+          renderer.transmissionResolutionScale = 0.36;
+          resize();
+        }
+      } else if (rawDt < 80) {
+        slowFrames = 0;
+      }
     }
 
-    if (!document.hidden && st.visible) {
-      if (!reducedMotion) {
-        st.totalTime += dt;
-        if (rigs.loaded) {
-          st.stepTime += dt;
-          if (st.intro < 1.0) {
-            st.intro = Math.min(1.0, st.intro + dt / INTRO_DURATION);
-          }
+    if (!reducedMotion) {
+      st.totalTime += dt;
+      if (rigs.loaded) {
+        st.stepTime += dt;
+        if (st.intro < 1.0) {
+          st.intro = Math.min(1.0, st.intro + dt / INTRO_DURATION);
         }
-      } else if (rigs.loaded) {
-        st.intro = 1.0;
       }
+    } else if (rigs.loaded) {
+      st.intro = 1.0;
+    }
 
-      const pDamp = 1 - Math.exp(-6.2 * dt);
-      st.px += (st.tx - st.px) * pDamp;
-      st.py += (st.ty - st.py) * pDamp;
+    const pDamp = 1 - Math.exp(-6.2 * dt);
+    st.px += (st.tx - st.px) * pDamp;
+    st.py += (st.ty - st.py) * pDamp;
 
-      // Advance sequenced director state machine (Position Camera -> Play/Rewind -> Hold/Float)
-      if (!reducedMotion && rigs.loaded) {
-        if (director.current) {
-          if (director.current.kind === 'cam') {
-            applyCameraPose(dt);
-            if (!camTrans.active) {
-              advanceDirector();
-            }
-          } else if (director.current.kind === 'time') {
-            applyCameraPose(dt);
-            const nextT = st.masterTime + director.current.dir * director.current.speed * dt;
-            if ((director.current.dir > 0 && nextT >= director.current.to) ||
-                (director.current.dir < 0 && nextT <= director.current.to)) {
-              st.masterTime = director.current.to;
-              advanceDirector();
-            } else {
-              st.masterTime = nextT;
-            }
-          }
-        } else {
-          // Idle: intro unveiling or gentle floating hold
-          const isIntro = st.intro < 1.0 && st.step === 0;
-          director.mode = isIntro ? 'intro' : 'holding';
-          st.phase = director.mode;
-          st.animComplete = director.mode === 'holding';
+    // Advance sequenced director state machine (Position Camera -> Play/Rewind -> Hold/Float)
+    if (!reducedMotion && rigs.loaded) {
+      if (director.current) {
+        if (director.current.kind === 'cam') {
           applyCameraPose(dt);
+          if (!camTrans.active) {
+            advanceDirector();
+          }
+        } else if (director.current.kind === 'time') {
+          applyCameraPose(dt);
+          const nextT = st.masterTime + director.current.dir * director.current.speed * dt;
+          if ((director.current.dir > 0 && nextT >= director.current.to) ||
+              (director.current.dir < 0 && nextT <= director.current.to)) {
+            st.masterTime = director.current.to;
+            advanceDirector();
+          } else {
+            st.masterTime = nextT;
+          }
         }
       } else {
+        // Idle: intro unveiling or gentle floating hold
+        const isIntro = st.intro < 1.0 && st.step === 0;
+        director.mode = isIntro ? 'intro' : 'holding';
+        st.phase = director.mode;
+        st.animComplete = director.mode === 'holding';
         applyCameraPose(dt);
       }
-
-      evalSceneAtTime(st.masterTime, st.totalTime);
-      renderFrame();
+    } else {
+      applyCameraPose(dt);
     }
 
-    requestAnimationFrame(tick);
+    evalSceneAtTime(st.masterTime, st.totalTime);
+    renderFrame();
+
+    rafId = requestAnimationFrame(tick);
   }
 
   // ---------------------------------------------------------------------------
@@ -1791,18 +1551,13 @@ if (canvas) {
     const rect = (stageEl || canvas).getBoundingClientRect();
     st.cw = Math.max(2, Math.round(rect.width));
     st.ch = Math.max(2, Math.round(rect.height));
-    st.dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2.0);
-    const rw = Math.round(st.cw * st.dpr);
-    const rh = Math.round(st.ch * st.dpr);
+    st.dpr = isLowPowerGL ? 1.0 : Math.min(window.devicePixelRatio || 1, isMobile ? 1.75 : 2.0);
 
-    renderer.setPixelRatio(1);
-    renderer.setSize(rw, rh, false);
+    renderer.setPixelRatio(st.dpr);
+    renderer.setSize(st.cw, st.ch, false);
     camera.aspect = st.cw / st.ch;
     camera.updateProjectionMatrix();
-
-    toneRT.setSize(rw, rh);
-    ndRT.setSize(rw, rh);
-    postMat.uniforms.uResolution.value.set(rw, rh);
+    renderFrame();
   }
 
   function syncCaption(stepIdx) {
@@ -1816,8 +1571,11 @@ if (canvas) {
   function syncPips(stepIdx) {
     stepPips.forEach((el) => {
       const idx = Number(el.dataset.plateStep);
-      el.classList.toggle('active', idx === stepIdx);
+      const isCurrent = idx === stepIdx;
+      el.classList.toggle('active', isCurrent);
       el.classList.toggle('done', idx < stepIdx);
+      if (isCurrent) el.setAttribute('aria-current', 'step');
+      else el.removeAttribute('aria-current');
     });
   }
 
@@ -1894,18 +1652,15 @@ if (canvas) {
 
     advanceDirector();
     evalSceneAtTime(st.masterTime, st.totalTime);
+    startLoop();
   }
 
   function setPaperMode() {
-    st.paperMode = 1.0;
-    postMat.uniforms.uPaperMode.value = 1.0;
+    st.paperMode = 0;
   }
 
-  function setRenderStyle(styleIndex) {
-    const idx = clamp(Math.round(Number(styleIndex) || 0), 0, 5);
-    postMat.uniforms.uStyle.value = idx;
-    renderFrame();
-    return idx;
+  function setRenderStyle() {
+    return 'photoreal-pbr';
   }
 
   if (typeof ResizeObserver !== 'undefined' && (stageEl || canvas)) {
@@ -1913,10 +1668,27 @@ if (canvas) {
   }
   window.addEventListener('resize', resize, { passive: true });
 
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopLoop();
+    else startLoop();
+  });
+
+  reducedMotionMQ?.addEventListener?.('change', (e) => {
+    reducedMotion = e.matches;
+    if (reducedMotion) {
+      goToStep(st.step);
+    } else {
+      startLoop();
+    }
+  });
+
   if (typeof IntersectionObserver !== 'undefined' && (stageEl || canvas)) {
     new IntersectionObserver((entries) => {
-      st.visible = entries.some((e) => e.isIntersecting);
-    }, { threshold: 0.02 }).observe(stageEl || canvas);
+      const nowVisible = entries.some((e) => e.isIntersecting);
+      st.visible = nowVisible;
+      if (nowVisible) startLoop();
+      else stopLoop();
+    }, { rootMargin: '200px', threshold: 0.01 }).observe(stageEl || canvas);
   }
 
   if (stageEl) {
@@ -1934,18 +1706,13 @@ if (canvas) {
   });
 
   stepPips.forEach((pip) => {
-    pip.style.cursor = 'pointer';
-    pip.setAttribute('role', 'button');
-    pip.setAttribute('tabindex', '0');
-    const trigger = () => goToStep(Number(pip.dataset.plateStep));
-    pip.addEventListener('click', trigger);
-    pip.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); trigger(); }
+    pip.addEventListener('click', () => {
+      goToStep(Number(pip.dataset.plateStep));
     });
   });
 
   const getState = () => ({
-    engine: 'threejs-webgl2-copperplate-engraving',
+    engine: 'threejs-webgl2-photoreal-pbr',
     ready: rigs.loaded,
     frame0Loaded: rigs.loaded,
     sequenceLoaded: rigs.loaded,
@@ -1962,10 +1729,10 @@ if (canvas) {
       +camera.position.z.toFixed(4),
     ],
     cameraAzimuth: +st.cameraAzimuth.toFixed(4),
-    renderStyle: Math.round(postMat.uniforms.uStyle.value),
+    renderStyle: 'photoreal-pbr',
     corkAttached: st.corkAttached,
     calyxPried: st.calyxPried,
-    paperMode: 1.0,
+    paperMode: 0,
     introProgress: +st.intro.toFixed(3),
     fps: Math.round(st.fpsEst),
     framesRendered: st.framesRendered,
@@ -1988,5 +1755,6 @@ if (canvas) {
   if (typeof window.__sourceCocoStep === 'number' && window.__sourceCocoStep !== 0) {
     goToStep(window.__sourceCocoStep);
   }
-  requestAnimationFrame(tick);
+  startLoop();
 }
+
