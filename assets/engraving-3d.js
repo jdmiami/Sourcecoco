@@ -21,9 +21,8 @@ const PLATES = [
 ];
 
 const INTRO_DURATION = 1.80;
-const PLATE2_DURATION = 4.95;
-const PLATE3_DURATION = 4.25;
-const PLATE4_DURATION = 1.85;
+const MARKS = [0.0, 4.30, 8.10, 9.95];
+const MASTER_END = 9.95;
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('ln-stage-canvas');
@@ -760,17 +759,26 @@ if (canvas) {
     parX: initBeat.parX,
     parY: initBeat.parY,
   };
+  let distScaleCur = 1.0;
   const camTrans = {
     active: false,
     t: 1,
-    dur: 1.25,
+    dur: 1.15,
+    beatStep: 0,
     fromPos: initBeat.pos.clone(),
     fromTarget: initBeat.target.clone(),
     fromFov: initBeat.fov,
     fromParX: initBeat.parX,
     fromParY: initBeat.parY,
+    fromAzimuth: 0,
     floatTime: 0,
-    floatWeight: 1,
+    floatWeight: 0,
+  };
+  const director = {
+    queue: [],
+    current: null,
+    mode: reducedMotion ? 'holding' : 'intro',
+    activeCamBeat: 0,
   };
   const tmpDestPos = new THREE.Vector3();
   camera.position.copy(camCur.pos);
@@ -1080,15 +1088,17 @@ if (canvas) {
     rigs.loaded = true;
     if (fallbackImg) fallbackImg.classList.remove('visible');
     window.__lnStageReady = true;
+    evalSceneAtTime(st.masterTime, st.totalTime);
   }).catch((err) => {
     console.error('[SourceCoco 3D Engraving] Asset load error:', err);
   });
 
   // ---------------------------------------------------------------------------
-  // Live 60fps 3D Ritual Kinematics (Plates I, II, III, IV — Non-Looping)
+  // Live 60fps 3D Ritual Kinematics (Continuous Bidirectional Master Timeline)
   // ---------------------------------------------------------------------------
   const st = {
     step: 0,
+    masterTime: 0,
     stepTime: 0,
     totalTime: 0,
     intro: reducedMotion ? 1.0 : 0.0,
@@ -1156,7 +1166,14 @@ if (canvas) {
   const corkReleasePos = new THREE.Vector3();
   const corkReleaseQuat = new THREE.Quaternion();
 
-  function updateChoreography(step, stepT, totalT) {
+  /**
+   * Pure continuous evaluation of all 3D scene rigs at master timeline `mt` in [0, 9.95]:
+   *   0.00 -> 4.30 : Calyx Pry -> Bore Twist -> Rigid Cork Extraction -> Resting Props
+   *   4.30 -> 8.10 : Brushed Steel Pitcher Cold Gravity Pour into Ball® Jar (0.14 -> 0.96)
+   *   8.10 -> 9.95 : Knurled Ball® Lid Glides & Threads Flush onto Jar Mouth
+   * Strictly continuous across all boundaries so both forward play and reverse rewind are seamless.
+   */
+  function evalSceneAtTime(mtRaw, totalT) {
     // 1. Continuous 60fps Miami trade-wind palm sway + gentle hanging coconut bob
     const gust = 0.72 + 0.32 * Math.sin(totalT * 0.38 + 0.7);
     const crownSway = (0.022 * Math.sin(totalT * 0.92 + 0.4) + 0.010 * Math.sin(totalT * 2.1)) * gust;
@@ -1173,16 +1190,15 @@ if (canvas) {
     }
 
     if (!rigs.loaded) {
-      st.phase = reducedMotion ? 'holding' : 'intro';
-      st.animComplete = reducedMotion;
       st.corkAttached = false;
       st.calyxPried = false;
       return;
     }
 
+    const mt = clamp(mtRaw, 0, MASTER_END);
     const cocoPos = rigs.cocoRestPos;
 
-    // Reset all rigs to clean rest baselines
+    // Consistent baseline rest state across every boundary
     if (rigs.coco) {
       rigs.coco.position.copy(rigs.cocoRestPos);
       rigs.coco.quaternion.copy(rigs.cocoRestQuat);
@@ -1196,7 +1212,11 @@ if (canvas) {
       rigs.pitcher.quaternion.copy(rigs.pitcherRestQuat);
     }
     if (rigs.pitcherLiquid) {
-      rigs.pitcherLiquid.scale.copy(rigs.pitcherLiquidRestScale);
+      rigs.pitcherLiquid.scale.set(
+        rigs.pitcherLiquidRestScale.x,
+        0.56,
+        rigs.pitcherLiquidRestScale.z
+      );
     }
     if (rigs.lid) {
       rigs.lid.position.copy(LID_OPEN_POS);
@@ -1204,7 +1224,7 @@ if (canvas) {
     }
     if (rigs.jarLiquid) {
       rigs.jarLiquid.visible = true;
-      rigs.jarLiquid.scale.set(1, 0.30, 1);
+      rigs.jarLiquid.scale.set(1, 0.14 + 0.008 * Math.sin(totalT * 0.9) * (mt <= 0.01 ? 1 : 0), 1);
     }
     if (rigs.boreRim) rigs.boreRim.visible = false;
     if (rigs.boreCavity) rigs.boreCavity.visible = false;
@@ -1221,46 +1241,25 @@ if (canvas) {
     const calyxRestPos = tmpVec2.set(cocoPos.x - 0.098, 0.011, cocoPos.z + 0.044);
     const corkLandPos = tmpVec.set(cocoPos.x + 0.099, 0.0022, cocoPos.z + 0.003);
 
+    WEDGE_POS.set(cocoPos.x + 0.034, CROWN_Y + 0.001, cocoPos.z + 0.006);
+    WEDGE_PRE_POS.set(cocoPos.x + 0.092, CROWN_Y + 0.014, cocoPos.z + 0.018);
+    PRY_LOAD_POS.set(cocoPos.x + 0.016, CROWN_Y + 0.005, cocoPos.z + 0.005);
+    PRY_SNAP_POS.set(cocoPos.x - 0.002, CROWN_Y + 0.018, cocoPos.z + 0.003);
+    ABOVE_CROWN_POS.set(cocoPos.x, CROWN_Y + 0.052, cocoPos.z);
+    TOUCH_CROWN_POS.set(cocoPos.x, CROWN_Y + 0.001, cocoPos.z);
+    EXTRACT_END_POS.set(cocoPos.x, CROWN_Y + 0.068, cocoPos.z);
+
     // -----------------------------------------------------------------------
-    // PLATE I (Step 0): Intro reveal (1.8s), then holds/pauses
+    // SEGMENT 1 (mt in [0.00, 4.30]): Calyx Pry -> Bore Twist -> Cork Extraction
     // -----------------------------------------------------------------------
-    if (step === 0) {
-      if (rigs.jarLiquid) {
-        rigs.jarLiquid.scale.set(1, 0.30 + 0.018 * Math.sin(totalT * 0.9), 1);
+    if (mt < MARKS[1]) {
+      if (mt <= 1e-5) {
+        // Exact Plate I resting ensemble
+        return;
       }
-      const done = reducedMotion || stepT >= INTRO_DURATION;
-      st.phase = done ? 'holding' : 'intro';
-      st.animComplete = done;
-      return;
-    }
-
-    // -----------------------------------------------------------------------
-    // PLATE II (Step 1): ONE-SHOT Calyx Pry -> Bore Twist -> Cork Extraction (0.0s - 4.95s)
-    // -----------------------------------------------------------------------
-    if (step === 1) {
-      const t = reducedMotion ? PLATE2_DURATION : stepT;
-
-      WEDGE_POS.set(cocoPos.x + 0.034, CROWN_Y + 0.001, cocoPos.z + 0.006);
-      WEDGE_PRE_POS.set(cocoPos.x + 0.092, CROWN_Y + 0.014, cocoPos.z + 0.018);
-      PRY_LOAD_POS.set(cocoPos.x + 0.016, CROWN_Y + 0.005, cocoPos.z + 0.005);
-      PRY_SNAP_POS.set(cocoPos.x - 0.002, CROWN_Y + 0.018, cocoPos.z + 0.003);
-      ABOVE_CROWN_POS.set(cocoPos.x, CROWN_Y + 0.052, cocoPos.z);
-      TOUCH_CROWN_POS.set(cocoPos.x, CROWN_Y + 0.001, cocoPos.z);
-      EXTRACT_END_POS.set(cocoPos.x, CROWN_Y + 0.068, cocoPos.z);
-
-      if (t < 0.65) {
-        // 0.00s - 0.65s: Camera Arrival Lead-in (furador near rest / gentle preload lift)
-        const u = smoothstep(0.35, 0.65, t);
-        rigs.furador.position.copy(rigs.furadorRestPos);
-        rigs.furador.position.y += 0.005 * u;
-        rigs.furador.quaternion.copy(rigs.furadorRestQuat);
-        st.calyxPried = false;
-        st.corkAttached = false;
-        st.phase = 'playing';
-        st.animComplete = false;
-      } else if (t < 1.35) {
-        // 0.65s - 1.35s: Horizontal Wedge Approach from right under calyx sepal edge
-        const u = (t - 0.65) / 0.70;
+      if (mt < 0.70) {
+        // 0.00s - 0.70s: Horizontal Wedge Approach from right under calyx sepal edge
+        const u = mt / 0.70;
         if (u < 0.48) {
           const ua = easeInOutCubic(u / 0.48);
           rigs.furador.position.lerpVectors(rigs.furadorRestPos, WEDGE_PRE_POS, ua);
@@ -1271,48 +1270,32 @@ if (canvas) {
           rigs.furador.position.lerpVectors(WEDGE_PRE_POS, WEDGE_POS, ub);
           rigs.furador.quaternion.copy(WEDGE_QUAT);
         }
-        st.calyxPried = false;
-        st.corkAttached = false;
-        st.phase = 'playing';
-        st.animComplete = false;
-      } else if (t < 1.85) {
-        // 1.35s - 1.85s: Pry Load — Visible Resistance, ~3.2 deg coco rock & ~28 deg calyx hinge!
-        const u = easeInOutCubic((t - 1.35) / 0.50);
+      } else if (mt < 1.20) {
+        // 0.70s - 1.20s: Pry Load — Visible Resistance, ~3.2 deg coco rock & ~28 deg calyx hinge
+        const u = easeInOutCubic((mt - 0.70) / 0.50);
         rigs.furador.position.lerpVectors(WEDGE_POS, PRY_LOAD_POS, u);
         rigs.furador.quaternion.slerpQuaternions(WEDGE_QUAT, PRY_LOAD_QUAT, u);
 
-        // Rock hero coconut ~3.2 deg (0.056 rad) on Z under leverage
         tmpQuatA.setFromEuler(tmpEuler.set(0, 0, 0.056 * u));
         rigs.coco.quaternion.copy(tmpQuatA).multiply(rigs.cocoRestQuat);
 
-        // Hinge calyx upward ~28 deg (0.49 rad) lifting right edge off crown
         if (rigs.calyx) {
-          rigs.calyx.position.set(
-            cocoPos.x - 0.006 * u,
-            CALYX_SEAT_Y + 0.011 * u,
-            cocoPos.z
-          );
+          rigs.calyx.position.set(cocoPos.x - 0.006 * u, CALYX_SEAT_Y + 0.011 * u, cocoPos.z);
           tmpQuatA.setFromEuler(tmpEuler.set(0, 0, 0.49 * u));
           tmpQuatB.setFromEuler(tmpEuler.set(0, 0.25, 0));
           rigs.calyx.quaternion.copy(tmpQuatA).multiply(tmpQuatB);
         }
-        st.calyxPried = false;
-        st.corkAttached = false;
-        st.phase = 'playing';
-        st.animComplete = false;
-      } else if (t < 2.30) {
-        // 1.85s - 2.30s: Pry Snap-Through & Ballistic Pop to left teak plinth
-        const u = clamp((t - 1.85) / 0.45, 0, 1);
+      } else if (mt < 1.65) {
+        // 1.20s - 1.65s: Pry Snap-Through & Ballistic Pop to left teak plinth
+        const u = clamp((mt - 1.20) / 0.45, 0, 1);
         const uSnap = easeOutCubic(u);
         rigs.furador.position.lerpVectors(PRY_LOAD_POS, PRY_SNAP_POS, uSnap);
         rigs.furador.quaternion.slerpQuaternions(PRY_LOAD_QUAT, PRY_SNAP_QUAT, uSnap);
 
-        // Coconut rebounds upright cleanly with tiny damped snap
         const cocoRebound = 0.056 * (1 - uSnap) * Math.cos(u * Math.PI * 1.4);
         tmpQuatA.setFromEuler(tmpEuler.set(0, 0, cocoRebound));
         rigs.coco.quaternion.copy(tmpQuatA).multiply(rigs.cocoRestQuat);
 
-        // Calyx flips cleanly off in parabolic arc and lands upside-down on teak
         if (rigs.calyx) {
           const arcY = lerp(CALYX_SEAT_Y + 0.011, calyxRestPos.y, u * u) + Math.sin(u * Math.PI) * 0.054;
           rigs.calyx.position.set(
@@ -1326,12 +1309,9 @@ if (canvas) {
           rigs.calyx.quaternion.slerpQuaternions(tmpQuatC, CALYX_REST_QUAT, easeInOutCubic(u));
         }
         st.calyxPried = true;
-        st.corkAttached = false;
-        st.phase = 'playing';
-        st.animComplete = false;
-      } else if (t < 2.85) {
-        // 2.30s - 2.85s: Align Upright Over Crown, then descend to touch
-        const tLoc = t - 2.30;
+      } else if (mt < 2.20) {
+        // 1.65s - 2.20s: Align Upright Over Crown, then descend to touch
+        const tLoc = mt - 1.65;
         if (rigs.calyx) {
           rigs.calyx.position.copy(calyxRestPos);
           rigs.calyx.quaternion.copy(CALYX_REST_QUAT);
@@ -1347,12 +1327,9 @@ if (canvas) {
           rigs.furador.quaternion.copy(UPRIGHT_QUAT);
         }
         st.calyxPried = true;
-        st.corkAttached = false;
-        st.phase = 'playing';
-        st.animComplete = false;
-      } else if (t < 3.65) {
-        // 2.85s - 3.65s: Plunge 48mm + Ergonomic 360-deg Twist
-        const u = clamp((t - 2.85) / 0.80, 0, 1);
+      } else if (mt < 3.00) {
+        // 2.20s - 3.00s: Plunge 48mm + Ergonomic 360-deg Twist
+        const u = clamp((mt - 2.20) / 0.80, 0, 1);
         const plungeFrac = easeInOutCubic(clamp(u / 0.56, 0, 1));
         const twistFrac = easeInOutCubic(u);
 
@@ -1367,7 +1344,6 @@ if (canvas) {
         );
         rigs.furador.quaternion.setFromEuler(tmpEuler.set(0, twistFrac * Math.PI * 2.0, 0));
 
-        // Subtle torque reaction on coconut while twisting
         const torqueYaw = Math.sin(u * Math.PI) * 0.035;
         tmpQuatA.setFromEuler(tmpEuler.set(0, torqueYaw, 0));
         rigs.coco.quaternion.copy(tmpQuatA).multiply(rigs.cocoRestQuat);
@@ -1377,12 +1353,9 @@ if (canvas) {
           if (rigs.boreCavity) rigs.boreCavity.visible = true;
         }
         st.calyxPried = true;
-        st.corkAttached = false;
-        st.phase = 'playing';
-        st.animComplete = false;
-      } else if (t < 4.35) {
-        // 3.65s - 4.35s: Conical Cork Extraction — Rigidly Locked Inside Blade via matrixWorld
-        const u = easeInOutCubic(clamp((t - 3.65) / 0.70, 0, 1));
+      } else if (mt < 3.70) {
+        // 3.00s - 3.70s: Conical Cork Extraction — Rigidly Locked Inside Blade via matrixWorld
+        const u = easeInOutCubic(clamp((mt - 3.00) / 0.70, 0, 1));
         if (rigs.calyx) {
           rigs.calyx.position.copy(calyxRestPos);
           rigs.calyx.quaternion.copy(CALYX_REST_QUAT);
@@ -1406,11 +1379,9 @@ if (canvas) {
         }
         st.calyxPried = true;
         st.corkAttached = true;
-        st.phase = 'playing';
-        st.animComplete = false;
-      } else if (t < PLATE2_DURATION) {
-        // 4.35s - 4.95s: Place Cork Grounded on Teak + Return Furador to Rest
-        const u = easeInOutCubic(clamp((t - 4.35) / (PLATE2_DURATION - 4.35), 0, 1));
+      } else {
+        // 3.70s - 4.30s: Place Cork Grounded on Teak + Return Furador to Rest
+        const u = easeInOutCubic(clamp((mt - 3.70) / (MARKS[1] - 3.70), 0, 1));
         if (rigs.calyx) {
           rigs.calyx.position.copy(calyxRestPos);
           rigs.calyx.quaternion.copy(CALYX_REST_QUAT);
@@ -1418,7 +1389,6 @@ if (canvas) {
         if (rigs.boreRim) rigs.boreRim.visible = true;
         if (rigs.boreCavity) rigs.boreCavity.visible = true;
 
-        // Compute exact release matrix at end of extraction for seamless cork handoff
         tmpMatrix.compose(EXTRACT_END_POS, EXTRACT_END_QUAT, new THREE.Vector3(1, 1, 1));
         corkReleasePos.copy(CORK_LOCAL_POS).applyMatrix4(tmpMatrix);
         corkReleaseQuat.copy(EXTRACT_END_QUAT).multiply(CORK_LOCAL_QUAT);
@@ -1433,36 +1403,12 @@ if (canvas) {
         rigs.furador.position.lerpVectors(EXTRACT_END_POS, rigs.furadorRestPos, u);
         rigs.furador.position.y += 0.032 * Math.sin(u * Math.PI);
         rigs.furador.quaternion.slerpQuaternions(EXTRACT_END_QUAT, rigs.furadorRestQuat, u);
-
         st.calyxPried = true;
-        st.corkAttached = false;
-        st.phase = 'playing';
-        st.animComplete = false;
-      } else {
-        // >= 4.95s: HOLD / PAUSE in completed bored pose
-        if (rigs.calyx) {
-          rigs.calyx.position.copy(calyxRestPos);
-          rigs.calyx.quaternion.copy(CALYX_REST_QUAT);
-        }
-        if (rigs.boreRim) rigs.boreRim.visible = true;
-        if (rigs.boreCavity) rigs.boreCavity.visible = true;
-        if (rigs.cork) {
-          rigs.cork.visible = true;
-          rigs.cork.position.copy(corkLandPos);
-          rigs.cork.quaternion.copy(CORK_REST_QUAT);
-        }
-        rigs.furador.position.copy(rigs.furadorRestPos);
-        rigs.furador.quaternion.copy(rigs.furadorRestQuat);
-
-        st.calyxPried = true;
-        st.corkAttached = false;
-        st.phase = 'holding';
-        st.animComplete = true;
       }
       return;
     }
 
-    // Completed bore state carries cleanly into Plate III & Plate IV
+    // Completed bore state carries seamlessly into Segment 2 & Segment 3
     if (rigs.calyx) {
       rigs.calyx.position.copy(calyxRestPos);
       rigs.calyx.quaternion.copy(CALYX_REST_QUAT);
@@ -1475,24 +1421,23 @@ if (canvas) {
       rigs.cork.quaternion.copy(CORK_REST_QUAT);
     }
     st.calyxPried = true;
-    st.corkAttached = false;
 
     // -----------------------------------------------------------------------
-    // PLATE III (Step 2): ONE-SHOT Cold Gravity Pour into Ball® Jar (0.0s - 4.25s)
+    // SEGMENT 2 (mt in [4.30, 8.10]): Cold Gravity Pour into Ball® Jar
     // -----------------------------------------------------------------------
-    if (step === 2) {
-      const t = reducedMotion ? PLATE3_DURATION : stepT;
+    if (mt < MARKS[2]) {
+      const t3 = mt - MARKS[1]; // [0, 3.80]
       const pourPos = tmpVec2.set(0.002, 0.186, 0.010);
-      const liftPhase = smoothstep(0.45, 1.15, t);
-      const returnPhase = smoothstep(3.50, 4.25, t);
+      const liftPhase = smoothstep(0.00, 0.70, t3);
+      const returnPhase = smoothstep(3.05, 3.80, t3);
       const activeLift = liftPhase * (1 - returnPhase);
 
-      const pourFrac = clamp((t - 1.05) / (3.45 - 1.05), 0, 1);
+      const pourFrac = clamp((t3 - 0.60) / (3.00 - 0.60), 0, 1);
       const tiltAngle = lerp(-0.68, -0.82, easeInOutCubic(pourFrac));
       const pourQuat = tmpQuatA.setFromEuler(tmpEuler.set(0, 0, tiltAngle));
 
       const fillLevel = lerp(0.14, 0.96, easeInOutCubic(pourFrac));
-      const streamIntensity = smoothstep(1.05, 1.25, t) * (1 - smoothstep(3.38, 3.65, t));
+      const streamIntensity = smoothstep(0.60, 0.80, t3) * (1 - smoothstep(2.92, 3.18, t3));
 
       if (rigs.pitcher) {
         rigs.pitcher.position.lerpVectors(rigs.pitcherRestPos, pourPos, activeLift);
@@ -1521,15 +1466,11 @@ if (canvas) {
       if (rigs.jarLiquid) {
         rigs.jarLiquid.scale.set(1, fillLevel, 1);
       }
-
-      const done = reducedMotion || t >= PLATE3_DURATION;
-      st.phase = done ? 'holding' : 'playing';
-      st.animComplete = done;
       return;
     }
 
     // -----------------------------------------------------------------------
-    // PLATE IV (Step 3): ONE-SHOT Sealed 36°F Ball® Glass Hero (0.0s - 1.85s)
+    // SEGMENT 3 (mt in [8.10, 9.95]): Sealed 36°F Ball® Glass Lid Seal
     // -----------------------------------------------------------------------
     if (rigs.jarLiquid) {
       rigs.jarLiquid.scale.set(1, 0.96, 1);
@@ -1538,10 +1479,13 @@ if (canvas) {
       rigs.pitcherLiquid.scale.set(rigs.pitcherLiquidRestScale.x, 0.10, rigs.pitcherLiquidRestScale.z);
     }
 
-    const t4 = reducedMotion ? PLATE4_DURATION : stepT;
+    const t4 = mt - MARKS[2]; // [0, 1.85]
     if (rigs.lid) {
       const hoverPos = tmpVec2.set(rigs.lidRestPos.x, rigs.lidRestPos.y + 0.034, rigs.lidRestPos.z);
-      if (t4 < 0.25) {
+      if (t4 <= 0) {
+        rigs.lid.position.copy(LID_OPEN_POS);
+        rigs.lid.quaternion.copy(LID_OPEN_QUAT);
+      } else if (t4 < 0.25) {
         const u = easeInOutCubic(t4 / 0.25);
         rigs.lid.position.copy(LID_OPEN_POS);
         rigs.lid.position.y += 0.006 * u;
@@ -1551,8 +1495,8 @@ if (canvas) {
         rigs.lid.position.lerpVectors(LID_OPEN_POS, hoverPos, u);
         rigs.lid.position.y += 0.022 * Math.sin(u * Math.PI);
         rigs.lid.quaternion.slerpQuaternions(LID_OPEN_QUAT, rigs.lidRestQuat, u);
-      } else if (t4 < PLATE4_DURATION) {
-        const u = easeInOutCubic((t4 - 0.95) / (PLATE4_DURATION - 0.95));
+      } else if (t4 < (MARKS[3] - MARKS[2])) {
+        const u = easeInOutCubic((t4 - 0.95) / ((MARKS[3] - MARKS[2]) - 0.95));
         rigs.lid.position.lerpVectors(hoverPos, rigs.lidRestPos, u);
         tmpQuatA.setFromEuler(tmpEuler.set(0, (1 - u) * Math.PI * 2.0, 0));
         rigs.lid.quaternion.copy(rigs.lidRestQuat).multiply(tmpQuatA);
@@ -1561,10 +1505,6 @@ if (canvas) {
         rigs.lid.quaternion.copy(rigs.lidRestQuat);
       }
     }
-
-    const done4 = reducedMotion || t4 >= PLATE4_DURATION;
-    st.phase = done4 ? 'holding' : 'playing';
-    st.animComplete = done4;
   }
 
   // ---------------------------------------------------------------------------
@@ -1623,51 +1563,66 @@ if (canvas) {
   }
 
   function applyCameraPose(dt = 0) {
-    const beat = getCameraBeat(st.step);
-    const distScale = getDistScale();
+    const targetDist = getDistScale();
+    if (dt > 0) {
+      const distDamp = 1 - Math.exp(-6.5 * dt);
+      distScaleCur = lerp(distScaleCur, targetDist, distDamp);
+    }
 
     if (camTrans.active && !reducedMotion) {
-      camTrans.t = Math.min(1, camTrans.t + dt / camTrans.dur);
+      const camDt = Math.min(dt, 0.033);
+      camTrans.t = Math.min(1, camTrans.t + camDt / camTrans.dur);
       const e = smootherstep(camTrans.t);
+      const destBeat = getCameraBeat(camTrans.beatStep);
 
       // Exact target destination camera position at ideal hero angle (azimuth = 0, elev = 0)
-      tmpDestPos.copy(beat.pos).sub(beat.target).multiplyScalar(distScale).add(beat.target);
-      tmpDestPos.x += st.px * beat.parX;
-      tmpDestPos.y -= st.py * beat.parY;
+      tmpDestPos.copy(destBeat.pos).sub(destBeat.target).multiplyScalar(distScaleCur).add(destBeat.target);
+      tmpDestPos.x += st.px * destBeat.parX;
+      tmpDestPos.y -= st.py * destBeat.parY;
 
+      const dPos = camTrans.fromPos.distanceTo(tmpDestPos);
       camera.position.lerpVectors(camTrans.fromPos, tmpDestPos, e);
-      // Subtle graceful cinema arc outward/upward so camera sweeps around vessels smoothly
-      const arc = Math.sin(e * Math.PI);
-      camera.position.z += arc * 0.024;
-      camera.position.y += arc * 0.010;
+      // Subtle cinema arc proportional to travel distance
+      const arc = Math.sin(e * Math.PI) * Math.min(0.022, dPos * 0.08);
+      camera.position.z += arc;
+      camera.position.y += arc * 0.45;
 
-      camCur.target.lerpVectors(camTrans.fromTarget, beat.target, e);
-      camCur.fov = lerp(camTrans.fromFov, beat.fov, e);
-      camCur.parX = lerp(camTrans.fromParX, beat.parX, e);
-      camCur.parY = lerp(camTrans.fromParY, beat.parY, e);
+      camCur.target.lerpVectors(camTrans.fromTarget, destBeat.target, e);
+      camCur.fov = lerp(camTrans.fromFov, destBeat.fov, e);
+      camCur.parX = lerp(camTrans.fromParX, destBeat.parX, e);
+      camCur.parY = lerp(camTrans.fromParY, destBeat.parY, e);
 
-      // Azimuth smoothly converges to 0.0 as camera arrives into the ideal scene angle
-      st.cameraAzimuth = lerp(st.cameraAzimuth, 0, Math.min(1, e * 1.15));
+      // Smoothly converge azimuth to 0.0 as camera arrives into the scene's right angle
+      st.cameraAzimuth = lerp(camTrans.fromAzimuth, 0, e);
 
       if (camTrans.t >= 1) {
+        director.activeCamBeat = camTrans.beatStep;
         camTrans.active = false;
-        camCur.pos.copy(beat.pos);
-        camCur.target.copy(beat.target);
-        camCur.fov = beat.fov;
-        camCur.parX = beat.parX;
-        camCur.parY = beat.parY;
+        camCur.pos.copy(destBeat.pos);
+        camCur.target.copy(destBeat.target);
+        camCur.fov = destBeat.fov;
+        camCur.parX = destBeat.parX;
+        camCur.parY = destBeat.parY;
+        st.cameraAzimuth = 0;
         camTrans.floatTime = 0;
         camTrans.floatWeight = 0;
       }
     } else {
-      // Smoothly ramp gentle back-and-forth orbital float back in starting from exact azimuth = 0
-      if (!reducedMotion) {
+      const beat = getCameraBeat(director.activeCamBeat);
+      const isPlayingTimeline = director.current && director.current.kind === 'time';
+
+      let azimuth = 0;
+      let elev = 0;
+      if (isPlayingTimeline || reducedMotion) {
+        camTrans.floatTime = 0;
+        camTrans.floatWeight = 0;
+      } else {
         camTrans.floatTime += dt;
         camTrans.floatWeight = Math.min(1, camTrans.floatWeight + dt / 1.45);
+        const fw = easeInOutCubic(camTrans.floatWeight);
+        azimuth = Math.sin(camTrans.floatTime * 0.50) * 0.108 * fw;
+        elev = (1 - Math.cos(camTrans.floatTime * 0.36)) * 0.008 * fw;
       }
-      const fw = reducedMotion ? 0 : easeInOutCubic(camTrans.floatWeight);
-      const azimuth = Math.sin(camTrans.floatTime * 0.50) * 0.108 * fw;
-      const elev = (1 - Math.cos(camTrans.floatTime * 0.36)) * 0.008 * fw;
       st.cameraAzimuth = azimuth;
 
       camCur.pos.copy(beat.pos);
@@ -1676,7 +1631,7 @@ if (canvas) {
       camCur.parX = beat.parX;
       camCur.parY = beat.parY;
 
-      tmpOffset.copy(camCur.pos).sub(camCur.target).multiplyScalar(distScale);
+      tmpOffset.copy(camCur.pos).sub(camCur.target).multiplyScalar(distScaleCur);
       tmpOffset.applyAxisAngle(Y_AXIS, azimuth);
       tmpOffset.y += elev;
       tmpOffset.x += st.px * camCur.parX;
@@ -1692,10 +1647,82 @@ if (canvas) {
     camera.lookAt(camCur.target);
   }
 
+  function startCameraGlide(beatStep, baseDur) {
+    const beat = getCameraBeat(beatStep);
+    camTrans.fromPos.copy(camera.position);
+    camTrans.fromTarget.copy(camCur.target);
+    camTrans.fromFov = camera.fov;
+    camTrans.fromParX = camCur.parX;
+    camTrans.fromParY = camCur.parY;
+    camTrans.fromAzimuth = st.cameraAzimuth;
+
+    tmpDestPos.copy(beat.pos).sub(beat.target).multiplyScalar(distScaleCur).add(beat.target);
+    tmpDestPos.x += st.px * beat.parX;
+    tmpDestPos.y -= st.py * beat.parY;
+
+    const dPos = camTrans.fromPos.distanceTo(tmpDestPos);
+    const dTgt = camTrans.fromTarget.distanceTo(beat.target);
+    const dFov = Math.abs(camTrans.fromFov - beat.fov);
+
+    if (dPos < 0.004 && dTgt < 0.004 && dFov < 0.15) {
+      director.activeCamBeat = beatStep;
+      camTrans.active = false;
+      camTrans.t = 1;
+      st.cameraAzimuth = 0;
+      camCur.pos.copy(beat.pos);
+      camCur.target.copy(beat.target);
+      camCur.fov = beat.fov;
+      camCur.parX = beat.parX;
+      camCur.parY = beat.parY;
+      camTrans.floatTime = 0;
+      camTrans.floatWeight = 0;
+      return false;
+    }
+
+    camTrans.beatStep = beatStep;
+    camTrans.dur = clamp(baseDur * (0.48 + dPos * 1.45), 0.55, baseDur);
+    camTrans.t = 0;
+    camTrans.active = true;
+    camTrans.floatTime = 0;
+    camTrans.floatWeight = 0;
+    return true;
+  }
+
+  function advanceDirector() {
+    while (director.queue.length > 0) {
+      const next = director.queue.shift();
+      if (next.kind === 'cam') {
+        if (startCameraGlide(next.beatStep, next.dur)) {
+          director.current = next;
+          director.mode = 'camera_glide';
+          st.phase = 'camera_glide';
+          st.animComplete = false;
+          return;
+        }
+      } else if (next.kind === 'time') {
+        if (Math.abs(next.to - st.masterTime) <= 1e-4) {
+          st.masterTime = next.to;
+          continue;
+        }
+        director.current = next;
+        director.mode = next.dir > 0 ? 'playing_forward' : 'rewinding';
+        st.phase = director.mode;
+        st.animComplete = false;
+        return;
+      }
+    }
+    director.current = null;
+    camTrans.active = false;
+    const isIntro = st.intro < 1.0 && st.step === 0;
+    director.mode = isIntro ? 'intro' : 'holding';
+    st.phase = director.mode;
+    st.animComplete = director.mode === 'holding';
+  }
+
   function tick(now) {
     if (!st.ts) st.ts = now;
     const rawDt = Math.max(0, now - st.ts);
-    const dt = Math.min(0.10, rawDt * 0.001);
+    const dt = Math.min(0.08, rawDt * 0.001);
     st.ts = now;
 
     if (rawDt > 0 && rawDt < 140) {
@@ -1719,8 +1746,38 @@ if (canvas) {
       st.px += (st.tx - st.px) * pDamp;
       st.py += (st.ty - st.py) * pDamp;
 
-      applyCameraPose(dt);
-      updateChoreography(st.step, st.stepTime, st.totalTime);
+      // Advance sequenced director state machine (Position Camera -> Play/Rewind -> Hold/Float)
+      if (!reducedMotion && rigs.loaded) {
+        if (director.current) {
+          if (director.current.kind === 'cam') {
+            applyCameraPose(dt);
+            if (!camTrans.active) {
+              advanceDirector();
+            }
+          } else if (director.current.kind === 'time') {
+            applyCameraPose(dt);
+            const nextT = st.masterTime + director.current.dir * director.current.speed * dt;
+            if ((director.current.dir > 0 && nextT >= director.current.to) ||
+                (director.current.dir < 0 && nextT <= director.current.to)) {
+              st.masterTime = director.current.to;
+              advanceDirector();
+            } else {
+              st.masterTime = nextT;
+            }
+          }
+        } else {
+          // Idle: intro unveiling or gentle floating hold
+          const isIntro = st.intro < 1.0 && st.step === 0;
+          director.mode = isIntro ? 'intro' : 'holding';
+          st.phase = director.mode;
+          st.animComplete = director.mode === 'holding';
+          applyCameraPose(dt);
+        }
+      } else {
+        applyCameraPose(dt);
+      }
+
+      evalSceneAtTime(st.masterTime, st.totalTime);
       renderFrame();
     }
 
@@ -1767,32 +1824,76 @@ if (canvas) {
   function goToStep(stepIdx) {
     const s = clamp(Number(stepIdx) || 0, 0, 3);
     const changed = s !== st.step;
-    if (changed && !reducedMotion) {
-      // Snapshot exact live floating camera world pose so transition NEVER snaps!
-      camTrans.fromPos.copy(camera.position);
-      camTrans.fromTarget.copy(camCur.target);
-      camTrans.fromFov = camera.fov;
-      camTrans.fromParX = camCur.parX;
-      camTrans.fromParY = camCur.parY;
-      camTrans.t = 0;
-      camTrans.active = true;
-      camTrans.floatTime = 0;
-      camTrans.floatWeight = 0;
-    }
     st.step = s;
     if (changed) st.stepTime = 0;
     syncPips(s);
     syncCaption(s);
-    updateChoreography(s, st.stepTime, st.totalTime);
+
     if (reducedMotion) {
-      const b = getCameraBeat(s);
+      st.masterTime = MARKS[s];
+      director.queue = [];
+      director.current = null;
+      director.mode = 'holding';
+      director.activeCamBeat = s;
+      st.phase = 'holding';
+      st.animComplete = true;
+      st.cameraAzimuth = 0;
       camTrans.active = false;
+      camTrans.floatTime = 0;
+      camTrans.floatWeight = 0;
+      const b = getCameraBeat(s);
       camCur.pos.copy(b.pos);
       camCur.target.copy(b.target);
       camCur.fov = b.fov;
+      camCur.parX = b.parX;
+      camCur.parY = b.parY;
       applyCameraPose(0);
+      evalSceneAtTime(st.masterTime, st.totalTime);
       renderFrame();
+      return;
     }
+
+    director.queue = [];
+    director.current = null;
+    const targetTime = MARKS[s];
+
+    if (targetTime > st.masterTime + 1e-4) {
+      // Forward: for each segment, position camera to the scene's right angle FIRST, then play forward
+      const spd = (targetTime - st.masterTime) > 5.0 ? 1.65 : 1.0;
+      for (let seg = 1; seg <= 3; seg++) {
+        if (MARKS[seg] > st.masterTime + 1e-4 && MARKS[seg - 1] < targetTime - 1e-4) {
+          director.queue.push({ kind: 'cam', beatStep: seg, dur: 1.15 });
+          director.queue.push({
+            kind: 'time',
+            to: Math.min(MARKS[seg], targetTime),
+            speed: spd,
+            dir: 1,
+            beatStep: seg,
+          });
+        }
+      }
+    } else if (targetTime < st.masterTime - 1e-4) {
+      // Rewind: for each reversed segment, position camera FIRST, rewind props smoothly, then glide to destination beat
+      const spd = (st.masterTime - targetTime) > 5.0 ? 2.15 : 1.45;
+      for (let seg = 3; seg >= 1; seg--) {
+        if (MARKS[seg - 1] < st.masterTime - 1e-4 && MARKS[seg] > targetTime + 1e-4) {
+          director.queue.push({ kind: 'cam', beatStep: seg, dur: 0.95 });
+          director.queue.push({
+            kind: 'time',
+            to: Math.max(MARKS[seg - 1], targetTime),
+            speed: spd,
+            dir: -1,
+            beatStep: seg,
+          });
+        }
+      }
+      director.queue.push({ kind: 'cam', beatStep: s, dur: 1.05 });
+    } else {
+      director.queue.push({ kind: 'cam', beatStep: s, dur: 1.00 });
+    }
+
+    advanceDirector();
+    evalSceneAtTime(st.masterTime, st.totalTime);
   }
 
   function setPaperMode() {
@@ -1849,10 +1950,17 @@ if (canvas) {
     frame0Loaded: rigs.loaded,
     sequenceLoaded: rigs.loaded,
     currentStep: st.step,
+    masterTime: +st.masterTime.toFixed(3),
     stepTime: +st.stepTime.toFixed(3),
+    directorMode: director.mode,
     phase: st.phase,
     animComplete: st.animComplete,
-    cameraTransitioning: camTrans.active,
+    cameraTransitioning: director.mode === 'camera_glide',
+    cameraPos: [
+      +camera.position.x.toFixed(4),
+      +camera.position.y.toFixed(4),
+      +camera.position.z.toFixed(4),
+    ],
     cameraAzimuth: +st.cameraAzimuth.toFixed(4),
     renderStyle: Math.round(postMat.uniforms.uStyle.value),
     corkAttached: st.corkAttached,
@@ -1873,8 +1981,12 @@ if (canvas) {
   window.__lnStageState = getState;
 
   resize();
+  distScaleCur = getDistScale();
+  applyCameraPose(0);
   syncPips(0);
   syncCaption(0);
-  if (typeof window.__sourceCocoStep === 'number') goToStep(window.__sourceCocoStep);
+  if (typeof window.__sourceCocoStep === 'number' && window.__sourceCocoStep !== 0) {
+    goToStep(window.__sourceCocoStep);
+  }
   requestAnimationFrame(tick);
 }
