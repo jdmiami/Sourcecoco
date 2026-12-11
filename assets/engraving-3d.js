@@ -14,7 +14,7 @@ const BALL_NOR = './preview-3d/assets/ball_emboss_nor.png';
 const BALL_BUMP = './preview-3d/assets/ball_emboss_bump.png';
 
 const PLATES = [
-  ['PLATE I · PALM GROVE', 'MIAMI HARVEST · 3D COPPERPLATE'],
+  ['PLATE I · PALM GROVE', 'MIAMI HARVEST · BOTANICAL STIPPLE'],
   ['PLATE II · 304 STEEL BORE', 'CALYX PRY & CONICAL CORK'],
   ['PLATE III · BALL® GLASS', 'COLD GRAVITY POUR · 36°F'],
   ['PLATE IV · SEALED 36°F', '64 OZ GLASS · READY TO DISPATCH'],
@@ -825,7 +825,7 @@ if (canvas) {
       uPaperMode: { value: 1.0 },
       uCamYaw: { value: 0.0 },
       uCamPitch: { value: 0.0 },
-      uStyle: { value: 0.0 },
+      uStyle: { value: 1.0 },
     },
     vertexShader: ENGRAVING_VERT,
     fragmentShader: ENGRAVING_FRAG,
