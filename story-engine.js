@@ -2,9 +2,14 @@
  * Source Coco — From Palm to Hands
  * Complete 360° Photorealistic WebGPU Story Engine (Three.js WebGPU + TSL Node Shaders)
  *
- * Engineered for complete 360° coastal surroundings, photoreal PBR/TSL materials,
- * Flash & Hogan (1985) real-time human wrist kinematics, realistic Furador calyx lever-pry,
- * and mathematically exact Newtonian ballistic pour alignment (0mm error).
+ * Architecture:
+ *   - 100% scroll-scrubbed normalized timeline p ∈ [0.000, 1.000] driven directly by
+ *     GSAP ScrollTrigger (zero autonomous chapter loops, zero jumps, smooth micro-stepping).
+ *   - Mathematical Safe-Rect Optical Framing (camera.setViewOffset + adaptive safe-radius
+ *     distance scaling) so the active 3D hero is ALWAYS 100% visible in the unobstructed
+ *     window around the compact floating Story Folio on desktop AND iPhone 14 Pro Max.
+ *   - Complete 360° coastal cove, shoaling surf ocean, overhanging palm canopy, palapa
+ *     workbench, 3D Biscayne Bay courier map, and sunlit travertine terrace.
  */
 import * as THREE from 'three/webgpu';
 import {
@@ -32,7 +37,6 @@ import {
 } from 'three/tsl';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import {
-  GRAVITY,
   clamp01,
   clampRange,
   lerp,
@@ -60,7 +64,6 @@ const ASSETS = {
   barkDiff: './assets/bark_diff.jpg',
   basketDiff: './assets/basket_diff.jpg',
   bowlDiff: './assets/bowl_diff.jpg',
-  fernDiff: './assets/fern_diff.jpg',
   lanternDiff: './assets/lantern_diff.jpg',
   coastalBokeh: './preview-3d/assets/miami_coastal_bokeh.jpg',
 };
@@ -75,7 +78,7 @@ const COCO_BORE_DIR_LOCAL = new THREE.Vector3(0.0, 1.0, 0.0);
 const PITCHER_SPOUT_LOCAL = new THREE.Vector3(0.0597, 0.1452, 0.0);
 const PITCHER_SPOUT_DIR_LOCAL = new THREE.Vector3(0.94, -0.34, 0.0).normalize();
 
-// Canonical workbench resting coordinates (zero overlap, clean composition)
+// Canonical workbench resting coordinates
 const COCO_HOME = new THREE.Vector3(-0.175, 0.0, 0.012);
 const PITCHER_HOME = new THREE.Vector3(0.015, 0.0, -0.025);
 const JAR_HOME = new THREE.Vector3(0.185, 0.0, 0.015);
@@ -118,18 +121,12 @@ function buildPhotorealCoastalEnv(renderer, bokehTex = null) {
       envScene.add(m);
     };
 
-    // Overhead warm Miami coastal sky softbox
     addPanel(14, 9, new THREE.Color(3.8, 3.4, 2.9), [0, 7.2, 0.5], Math.PI / 2, 0);
-    // Golden sunrise key reflection strip on right (creates crisp specular gleam on steel & Ball® glass)
     addPanel(3.2, 8.5, new THREE.Color(6.2, 4.7, 3.2), [6.4, 2.6, 1.8], 0, -Math.PI * 0.42);
-    // Turquoise Atlantic sky bounce on left
     addPanel(4.2, 7.2, new THREE.Color(1.9, 3.3, 4.1), [-6.6, 2.6, 2.0], 0, Math.PI * 0.40);
-    // Radiant golden backlit horizon strip behind transparent water streams
     addPanel(11.0, 3.8, new THREE.Color(4.8, 3.5, 2.3), [0, 1.6, -8.2], 0, 0);
-    // Subtle dark palm-shade negative-fill strips so 304 INOX steel shows sharp metallic contrast
     addPanel(2.4, 8.2, new THREE.Color(0.05, 0.06, 0.06), [-3.9, 1.8, 5.6], 0, Math.PI * 0.18);
     addPanel(2.4, 8.2, new THREE.Color(0.06, 0.06, 0.07), [3.9, 1.8, 5.6], 0, -Math.PI * 0.18);
-    // Warm sunlit sand/teak ground bounce
     addPanel(18, 18, new THREE.Color(0.72, 0.54, 0.36), [0, -4.5, 0], -Math.PI / 2, 0);
 
     const rt = pmrem.fromScene(envScene, 0.032);
@@ -160,7 +157,7 @@ function makeContactShadowTex() {
 }
 
 // ---------------------------------------------------------------------------
-// TSL Procedural Physical Rayleigh/Mie Sky Dome (Full 360°)
+// TSL Procedural Rayleigh/Mie Sky Dome (Full 360°)
 // ---------------------------------------------------------------------------
 function buildTslSkyDome() {
   const uZenith = uniform(new THREE.Color('#132d46'));
@@ -176,13 +173,11 @@ function buildTslSkyDome() {
   const belowMask = smoothstep(float(-0.14), float(0.02), elev);
   const baseSky = mix(uGround, upperCol, belowMask);
 
-  // Warm Mie atmospheric haze band + realistic solar disc + soft golden clouds
   const horizonGlow = pow(float(1.0).sub(clamp(abs(elev), 0.0, 1.0)), 5.5).mul(0.32);
   const sunAmt = max(dot(dir, normalize(uSunDir)), 0.0);
   const sunHalo = pow(sunAmt, 12.0).mul(0.46);
   const sunCore = pow(sunAmt, 260.0).mul(2.1);
 
-  // Subtle high-altitude coastal cirrus wisps in upper sky
   const cloudWisp = sin(dir.x.mul(7.0).add(dir.z.mul(4.5)).add(time.mul(0.015)))
     .mul(cos(dir.z.mul(6.0).sub(dir.x.mul(3.0))))
     .mul(0.5)
@@ -214,7 +209,7 @@ function buildTslSkyDome() {
 }
 
 // ---------------------------------------------------------------------------
-// Complete 360° TSL Coastal Atlantic Ocean with Shoaling Swells & Shoreline Surf Foam!
+// Complete 360° TSL Coastal Atlantic Ocean with Shoaling Swells & Surf Foam
 // ---------------------------------------------------------------------------
 function buildTsl360Ocean() {
   const uDeepCol = uniform(new THREE.Color('#093247'));
@@ -226,13 +221,11 @@ function buildTsl360Ocean() {
   const wp = positionWorld;
   const t = time.mul(uWaveSpeed);
 
-  // Radial distance from the coastal beach island centers (cove at x=0, terrace island at x=9.4)
   const dCove = wp.x.mul(wp.x).add(wp.z.mul(wp.z)).sqrt();
   const dxT = wp.x.sub(9.4);
   const dTerrace = dxT.mul(dxT).add(wp.z.mul(wp.z)).sqrt();
   const shoreDist = dCove.min(dTerrace);
 
-  // 4 layered directional Gerstner-inspired ocean swells + capillary glint ripples
   const w1 = sin(wp.x.mul(0.48).add(wp.z.mul(0.62)).add(t.mul(1.25)));
   const w2 = cos(wp.x.mul(0.35).sub(wp.z.mul(0.84)).add(t.mul(0.95)));
   const w3 = sin(wp.x.mul(1.42).add(wp.z.mul(1.18)).sub(t.mul(1.75))).mul(0.45);
@@ -248,17 +241,14 @@ function buildTsl360Ocean() {
     )
   );
 
-  // Bathymetric color shift: bright crystal-turquoise shallows near beaches -> deep Atlantic blue further out
   const shallowMask = smoothstep(float(24.0), float(4.2), shoreDist);
   const baseWater = mix(uDeepCol, uShallowCol, clamp(shallowMask.mul(0.75).add(ripple.mul(0.35).add(0.25)), 0.0, 1.0));
 
-  // Fresnel sky reflection + crisp golden solar specular shimmer path
   const fresnel = pow(float(1.0).sub(max(dot(viewDir, pseudoNorm), 0.0)), 3.4);
   const halfVec = normalize(normalize(uSunDir).add(viewDir));
   const specSharp = pow(max(dot(pseudoNorm, halfVec), 0.0), 120.0).mul(1.85);
   const specBroad = pow(max(dot(pseudoNorm, halfVec), 0.0), 18.0).mul(0.32);
 
-  // Animated lacy shoreline surf foam bands lapping the sandy cove & terrace island!
   const surfWave = sin(shoreDist.mul(1.85).sub(t.mul(1.65)).add(w1.mul(0.9))).mul(0.5).add(0.5);
   const foamCell = sin(wp.x.mul(4.2).add(w2.mul(1.8))).mul(cos(wp.z.mul(4.5).sub(w1.mul(1.6)))).mul(0.5).add(0.5);
   const nearShoreBand = smoothstep(float(8.5), float(3.4), shoreDist);
@@ -266,19 +256,15 @@ function buildTsl360Ocean() {
   const whitecapFoam = smoothstep(float(0.76), float(0.96), ripple.mul(0.5).add(0.5).mul(foamCell.mul(0.5).add(0.6))).mul(0.26);
   const totalFoam = clamp(breakerFoam.add(whitecapFoam), 0.0, 0.88);
 
-  // Soft distance horizon atmospheric blend
   const distFade = smoothstep(float(45.0), float(128.0), shoreDist);
   const waterShaded = mix(baseWater, uSunCol.mul(0.72), fresnel.mul(0.58))
     .add(uSunCol.mul(specSharp.add(specBroad)));
   const withFoam = mix(waterShaded, color('#f4f7f5'), totalFoam);
   const finalCol = mix(withFoam, uSunCol.mul(0.68), distFade.mul(0.45));
 
-  const mat = new THREE.MeshBasicNodeMaterial({
-    transparent: false,
-  });
+  const mat = new THREE.MeshBasicNodeMaterial({ transparent: false });
   mat.colorNode = finalCol;
 
-  // Full 360° disc surrounding every single chapter!
   const mesh = new THREE.Mesh(new THREE.CircleGeometry(135, 72), mat);
   mesh.rotation.x = -Math.PI / 2;
   mesh.position.set(4.0, -1.65, 0);
@@ -289,7 +275,7 @@ function buildTsl360Ocean() {
 }
 
 // ---------------------------------------------------------------------------
-// TSL Sunlit Translucent Palm Frond Material (Subsurface Golden Backlighting!)
+// TSL Sunlit Translucent Palm Frond Material (Subsurface Golden Backlighting)
 // ---------------------------------------------------------------------------
 function createTslPalmFrondMaterial(baseHex, sssHex, uSunDir) {
   const mat = new THREE.MeshStandardNodeMaterial({
@@ -299,12 +285,10 @@ function createTslPalmFrondMaterial(baseHex, sssHex, uSunDir) {
   });
 
   const vUv = uv();
-  // Subtle natural frond parallel vein variation + warm sunlit tip graduation
   const veins = sin(vUv.x.mul(36.0)).mul(0.045);
   const tipWarm = smoothstep(float(0.2), float(1.0), vUv.x).mul(0.14);
   const leafCol = mix(color(baseHex), color(sssHex), tipWarm).add(vec3(veins, veins.mul(1.2), float(0.0)));
 
-  // View-dependent golden subsurface scatter when backlit by the coastal sun
   const viewDir = normalize(cameraPosition.sub(positionWorld));
   const backLight = pow(max(dot(viewDir.negate(), normalize(uSunDir)), 0.0), 2.8);
   const rimGlow = pow(float(1.0).sub(abs(dot(viewDir, normalize(normalWorld)))), 2.0).mul(0.22);
@@ -315,7 +299,7 @@ function createTslPalmFrondMaterial(baseHex, sssHex, uSunDir) {
 }
 
 // ---------------------------------------------------------------------------
-// TSL Crystal-Clear Opalescent Raw Coconut Water Material (NOT Opaque White Milk!)
+// TSL Crystal-Clear Opalescent Raw Coconut Water (Refractive & Translucent)
 // ---------------------------------------------------------------------------
 function createTslCrystalCoconutWaterMaterial() {
   const vUv = uv();
@@ -323,29 +307,27 @@ function createTslCrystalCoconutWaterMaterial() {
   const nW = normalize(normalWorld);
   const fresnel = pow(float(1.0).sub(abs(dot(viewDir, nW))), 2.2);
 
-  // Subtle depth absorption: crystal sunlit pale aqua-ivory near meniscus -> deeper cool jade lower down
   const depthGrad = smoothstep(float(0.0), float(1.0), vUv.y);
-  const deepCol = color('#b8d9ce');
-  const topCol = color('#e8f6f0');
+  const deepCol = color('#9ccbc0');
+  const topCol = color('#dcf1e8');
   const baseCol = mix(deepCol, topCol, depthGrad);
 
-  // Soft internal caustic sheen + warm rim refraction highlight
-  const shimmer = sin(vUv.x.mul(14.0).add(time.mul(1.8))).mul(0.5).add(0.5).mul(0.08);
+  const shimmer = sin(vUv.x.mul(14.0).add(time.mul(1.8))).mul(0.5).add(0.5).mul(0.09);
   const finalCol = mix(baseCol, color('#fffcf2'), clamp(fresnel.mul(0.68).add(shimmer), 0.0, 1.0));
 
   const mat = new THREE.MeshStandardNodeMaterial({
-    roughness: 0.06,
+    roughness: 0.05,
     metalness: 0.04,
     transparent: true,
     depthWrite: false,
   });
   mat.colorNode = finalCol;
-  mat.opacityNode = clamp(float(0.46).add(fresnel.mul(0.38)).add(depthGrad.mul(0.08)), 0.36, 0.86);
+  mat.opacityNode = clamp(float(0.28).add(fresnel.mul(0.44)).add(depthGrad.mul(0.06)), 0.24, 0.78);
   return mat;
 }
 
 // ---------------------------------------------------------------------------
-// TSL Animated Crystal Pour Stream Material (Flowing Caustic Highlights)
+// TSL Animated Crystal Pour Stream Material
 // ---------------------------------------------------------------------------
 function createTslWaterStreamMaterial() {
   const uOpacity = uniform(0.0);
@@ -360,7 +342,7 @@ function createTslWaterStreamMaterial() {
   const shimmer = sin(flowPhase).mul(0.5).add(0.5);
   const fineStreaks = sin(vUv.y.mul(22.0).add(flowPhase.mul(1.8))).mul(0.5).add(0.5);
 
-  const coreCol = color('#d9efe8');
+  const coreCol = color('#d4eee6');
   const rimCol = color('#fffbe8');
   const finalCol = mix(coreCol, rimCol, clamp(fresnel.mul(0.76).add(shimmer.mul(0.24)), 0.0, 1.0))
     .add(vec3(0.28, 0.30, 0.25).mul(fineStreaks.mul(0.42)));
@@ -371,7 +353,7 @@ function createTslWaterStreamMaterial() {
     side: THREE.DoubleSide,
   });
   mat.colorNode = finalCol;
-  mat.opacityNode = uOpacity.mul(clamp(float(0.48).add(fresnel.mul(0.46)), 0.0, 0.96));
+  mat.opacityNode = uOpacity.mul(clamp(float(0.44).add(fresnel.mul(0.46)), 0.0, 0.92));
 
   return { mat, uniforms: { uOpacity, uFlowSpeed } };
 }
@@ -404,9 +386,6 @@ function createTslCourierArcMaterial(phaseOffset = 0.0) {
   return { mat, uniforms: { uReveal, uSpeed } };
 }
 
-// ---------------------------------------------------------------------------
-// Procedural Fast Young Green Coconut (Instant Phase-1 Placeholder -> GLB Upgrade)
-// ---------------------------------------------------------------------------
 function createProceduralGreenCoconut() {
   const g = new THREE.Group();
   const body = new THREE.Mesh(
@@ -425,9 +404,6 @@ function createProceduralGreenCoconut() {
   return g;
 }
 
-// ---------------------------------------------------------------------------
-// Pinnate Palm Frond Geometry
-// ---------------------------------------------------------------------------
 function createPinnateFrondGeometry(len = 2.6, arch = 0.72, leafletPairs = 22) {
   const positions = [];
   const normals = [];
@@ -500,12 +476,11 @@ function createPinnateFrondGeometry(len = 2.6, arch = 0.72, leafletPairs = 22) {
 }
 
 // ---------------------------------------------------------------------------
-// Complete 360° Miami Beachfront Cove, Sandy Berm, Surround Palms & Foliage!
+// Complete 360° Miami Beachfront Cove, Sandy Berm & Surround Palms
 // ---------------------------------------------------------------------------
 function build360CoastalSurroundings(frondGeoB, frondMat, frondSunMat) {
   const group = new THREE.Group();
 
-  // Sculpted organic warm Miami coral-sand beach cove clearly rising above the turquoise surf (-1.65m)
   const islandGeo = new THREE.CylinderGeometry(5.8, 11.2, 1.25, 56, 8);
   const ipos = islandGeo.attributes.position;
   for (let i = 0; i < ipos.count; i++) {
@@ -522,17 +497,14 @@ function build360CoastalSurroundings(frondGeoB, frondMat, frondSunMat) {
   }
   islandGeo.computeVertexNormals();
 
-  const sandMat = new THREE.MeshStandardMaterial({
-    color: '#d8bf97',
-    roughness: 0.90,
-    metalness: 0.0,
-  });
-  const island = new THREE.Mesh(islandGeo, sandMat);
+  const island = new THREE.Mesh(
+    islandGeo,
+    new THREE.MeshStandardMaterial({ color: '#d8bf97', roughness: 0.90, metalness: 0.0 })
+  );
   island.position.set(0, -1.78, 0);
   island.receiveShadow = true;
   group.add(island);
 
-  // Coastal limestone boulders & weathered driftwood nestled solidly into the warm beach sand
   const rockMat = new THREE.MeshStandardMaterial({ color: '#9c9282', roughness: 0.92 });
   const driftMat = new THREE.MeshStandardMaterial({ color: '#8f7d67', roughness: 0.88 });
   for (const [rx, ry, rz, sx, sy, sz, rotY] of [
@@ -554,7 +526,6 @@ function build360CoastalSurroundings(frondGeoB, frondMat, frondSunMat) {
   driftwood.rotation.set(0.08, 0.55, Math.PI / 2 - 0.08);
   group.add(driftwood);
 
-  // Full 360° ring of coastal coconut palms planted squarely in the warm golden cove sand (never in deep water)
   const palmTrunkMat = new THREE.MeshStandardMaterial({ color: '#7d6a56', roughness: 0.92 });
   const surroundPalms = [
     { x: -3.4, z: -3.5, h: 6.8, leanX: 0.55, leanZ: 0.35, sc: 1.04 },
@@ -595,7 +566,6 @@ function build360CoastalSurroundings(frondGeoB, frondMat, frondSunMat) {
     group.add(pGroup);
   }
 
-  // Graceful miniature pinnate coastal fern clusters ringing the warm sandy berm
   const fernFrondGeo = createPinnateFrondGeometry(0.92, 0.34, 14);
   for (let fi = 0; fi < 8; fi++) {
     const ang = (fi / 8) * Math.PI * 2 + 0.35;
@@ -616,7 +586,7 @@ function build360CoastalSurroundings(frondGeoB, frondMat, frondSunMat) {
   return {
     group,
     surroundFronds,
-    applyBarkAndFernTextures(barkTex) {
+    applyBarkTexture(barkTex) {
       if (barkTex) {
         palmTrunkMat.map = barkTex;
         palmTrunkMat.needsUpdate = true;
@@ -626,25 +596,26 @@ function build360CoastalSurroundings(frondGeoB, frondMat, frondSunMat) {
 }
 
 // ---------------------------------------------------------------------------
-// Hero Living Miami Coconut Palm Canopy (Chapter 01)
+// Hero Overhanging Miami Coconut Palm (True Farmstand Overhang directly above Table!)
+// Rooted at (-1.05, -1.75, -0.82), arching cleanly to crown (-0.26, 1.62, -0.14),
+// with hero coconut hanging vertically above COCO_HOME (-0.175, 1.08, 0.012)!
 // ---------------------------------------------------------------------------
-function buildLivingPalmCanopy(frondGeoA, frondGeoB, frondMat, frondSunMat) {
+function buildHeroOverhangingPalm(frondGeoA, frondGeoB, frondMat, frondSunMat) {
   const group = new THREE.Group();
 
   const trunkCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-1.85, -1.7, -2.35),
-    new THREE.Vector3(-1.22, 1.1, -1.60),
-    new THREE.Vector3(-0.58, 3.85, -0.82),
-    new THREE.Vector3(-0.14, 5.75, -0.26),
-    new THREE.Vector3(0.0, 6.26, -0.14),
+    new THREE.Vector3(-1.05, -1.75, -0.82),
+    new THREE.Vector3(-0.78, 0.35, -0.68),
+    new THREE.Vector3(-0.36, 1.48, -0.24),
+    new THREE.Vector3(-0.26, 1.62, -0.14),
   ]);
-  const trunkGeo = new THREE.TubeGeometry(trunkCurve, 36, 0.20, 12, false);
+  const trunkGeo = new THREE.TubeGeometry(trunkCurve, 32, 0.145, 12, false);
   const posAttr = trunkGeo.attributes.position;
   for (let i = 0; i < posAttr.count; i++) {
     const vy = posAttr.getY(i);
-    const t = clamp01((vy + 1.7) / 7.96);
-    const ring = 1.0 + Math.sin(vy * 24.0) * 0.036;
-    const taper = lerp(1.36, 0.64, t) * ring;
+    const t = clamp01((vy + 1.75) / 3.37);
+    const ring = 1.0 + Math.sin(vy * 26.0) * 0.036;
+    const taper = lerp(1.32, 0.68, t) * ring;
     const center = trunkCurve.getPoint(t);
     posAttr.setX(i, center.x + (posAttr.getX(i) - center.x) * taper);
     posAttr.setZ(i, center.z + (posAttr.getZ(i) - center.z) * taper);
@@ -658,15 +629,15 @@ function buildLivingPalmCanopy(frondGeoA, frondGeoB, frondMat, frondSunMat) {
   });
   group.add(new THREE.Mesh(trunkGeo, trunkMat));
 
-  const crownCenter = new THREE.Vector3(0.0, 6.26, -0.14);
+  const crownCenter = new THREE.Vector3(-0.26, 1.62, -0.14);
   const crownLathePts = [
-    new THREE.Vector2(0.128, -0.22),
-    new THREE.Vector2(0.138, -0.06),
-    new THREE.Vector2(0.162, 0.12),
-    new THREE.Vector2(0.155, 0.28),
-    new THREE.Vector2(0.118, 0.42),
-    new THREE.Vector2(0.045, 0.50),
-    new THREE.Vector2(0.0, 0.52),
+    new THREE.Vector2(0.095, -0.16),
+    new THREE.Vector2(0.105, -0.04),
+    new THREE.Vector2(0.122, 0.09),
+    new THREE.Vector2(0.115, 0.22),
+    new THREE.Vector2(0.088, 0.33),
+    new THREE.Vector2(0.035, 0.39),
+    new THREE.Vector2(0.0, 0.41),
   ];
   const crownCoreMat = new THREE.MeshStandardMaterial({ color: '#5a4630', roughness: 0.94 });
   const crownCore = new THREE.Mesh(new THREE.LatheGeometry(crownLathePts, 18), crownCoreMat);
@@ -675,45 +646,55 @@ function buildLivingPalmCanopy(frondGeoA, frondGeoB, frondMat, frondSunMat) {
 
   const petioleMat = new THREE.MeshStandardMaterial({ color: '#4d6629', roughness: 0.64 });
   const stipuleMat = new THREE.MeshStandardMaterial({ color: '#4f3a25', roughness: 0.94 });
-  for (let i = 0; i < 10; i++) {
-    const az = (i / 10) * Math.PI * 2;
+  for (let i = 0; i < 9; i++) {
+    const az = (i / 9) * Math.PI * 2;
     const pCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0, 0.04, 0.09),
-      new THREE.Vector3(0, 0.22, 0.14),
-      new THREE.Vector3(0, 0.36, 0.22),
+      new THREE.Vector3(0, 0.03, 0.07),
+      new THREE.Vector3(0, 0.16, 0.11),
+      new THREE.Vector3(0, 0.28, 0.17),
     ]);
-    const pMesh = new THREE.Mesh(new THREE.TubeGeometry(pCurve, 8, 0.020, 7, false), i % 2 === 0 ? petioleMat : stipuleMat);
-    pMesh.position.copy(crownCenter).add(new THREE.Vector3(0, (i % 3) * 0.03, 0));
+    const pMesh = new THREE.Mesh(new THREE.TubeGeometry(pCurve, 8, 0.016, 7, false), i % 2 === 0 ? petioleMat : stipuleMat);
+    pMesh.position.copy(crownCenter).add(new THREE.Vector3(0, (i % 3) * 0.024, 0));
     pMesh.rotation.y = az;
     group.add(pMesh);
   }
 
+  // Woody spadix arching forward-right from crown (-0.26, 1.56, -0.06) to (-0.175, 1.24, 0.012)
   const spadixGroup = new THREE.Group();
-  spadixGroup.position.copy(crownCenter).add(new THREE.Vector3(0.05, 0.02, 0.10));
+  spadixGroup.position.set(-0.26, 1.56, -0.06);
   group.add(spadixGroup);
 
   const spadixMat = new THREE.MeshStandardMaterial({ color: '#70582d', roughness: 0.78 });
   const spadixCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0, 0.06, -0.05),
-    new THREE.Vector3(0.09, 0.0, 0.12),
-    new THREE.Vector3(0.14, -0.18, 0.22),
+    new THREE.Vector3(0.0, 0.03, -0.03),
+    new THREE.Vector3(0.05, -0.10, 0.03),
+    new THREE.Vector3(0.085, -0.25, 0.072),
   ]);
-  spadixGroup.add(new THREE.Mesh(new THREE.TubeGeometry(spadixCurve, 12, 0.020, 8, false), spadixMat));
+  spadixGroup.add(new THREE.Mesh(new THREE.TubeGeometry(spadixCurve, 14, 0.016, 8, false), spadixMat));
 
+  // Hero pedicel stem connecting directly into the hero coconut crown at (-0.175, 1.08 + 0.132, 0.012)
+  const heroStem = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.006, 0.008, 0.115, 8),
+    spadixMat
+  );
+  heroStem.position.set(0.085, -0.30, 0.072);
+  spadixGroup.add(heroStem);
+
+  // Sibling coconuts clustered naturally around the spadix
   const sibSlots = new THREE.Group();
   spadixGroup.add(sibSlots);
 
   const sibSpecs = [
-    { pos: [0.01, -0.34, 0.14], rot: [0.14, 0.4, 0.22], sc: 0.94 },
-    { pos: [0.24, -0.31, 0.13], rot: [-0.12, -0.5, -0.24], sc: 0.92 },
-    { pos: [0.13, -0.24, 0.02], rot: [0.18, 1.1, 0.08], sc: 0.88 },
+    { pos: [-0.035, -0.42, 0.11], rot: [0.14, 0.4, 0.22], sc: 0.90 },
+    { pos: [0.195, -0.39, 0.095], rot: [-0.12, -0.5, -0.24], sc: 0.92 },
+    { pos: [0.095, -0.32, -0.045], rot: [0.18, 1.1, 0.08], sc: 0.86 },
   ];
   for (const sb of sibSpecs) {
     const twig = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0.11, -0.08, 0.15),
+      new THREE.Vector3(0.06, -0.16, 0.045),
       new THREE.Vector3(sb.pos[0], sb.pos[1] + 0.13, sb.pos[2]),
     ]);
-    spadixGroup.add(new THREE.Mesh(new THREE.TubeGeometry(twig, 6, 0.008, 6, false), spadixMat));
+    spadixGroup.add(new THREE.Mesh(new THREE.TubeGeometry(twig, 6, 0.007, 6, false), spadixMat));
 
     const placeholder = createProceduralGreenCoconut();
     placeholder.position.set(...sb.pos);
@@ -722,46 +703,50 @@ function buildLivingPalmCanopy(frondGeoA, frondGeoB, frondMat, frondSunMat) {
     sibSlots.add(placeholder);
   }
 
+  // Arching pinnate palm fronds radiating cleanly from crownCenter
   const fronds = [];
   const frondSpecs = [
-    { az: -2.6, pitch: -0.22, roll: 0.08, geo: frondGeoA, mat: frondMat },
-    { az: -1.9, pitch: -0.10, roll: -0.06, geo: frondGeoA, mat: frondSunMat },
-    { az: -1.15, pitch: -0.28, roll: 0.10, geo: frondGeoA, mat: frondMat },
-    { az: -0.42, pitch: -0.34, roll: -0.05, geo: frondGeoB, mat: frondSunMat },
-    { az: 0.32, pitch: -0.18, roll: 0.06, geo: frondGeoA, mat: frondSunMat },
-    { az: 1.05, pitch: -0.25, roll: -0.08, geo: frondGeoA, mat: frondMat },
-    { az: 1.82, pitch: -0.12, roll: 0.04, geo: frondGeoA, mat: frondSunMat },
-    { az: 2.58, pitch: -0.26, roll: -0.07, geo: frondGeoB, mat: frondMat },
-    { az: -2.2, pitch: -0.58, roll: 0.03, geo: frondGeoB, mat: frondSunMat },
-    { az: -0.8, pitch: -0.62, roll: -0.04, geo: frondGeoB, mat: frondSunMat },
-    { az: 0.72, pitch: -0.56, roll: 0.05, geo: frondGeoB, mat: frondSunMat },
-    { az: 2.1, pitch: -0.60, roll: -0.03, geo: frondGeoB, mat: frondSunMat },
+    { az: -2.6, pitch: -0.18, roll: 0.08, geo: frondGeoA, mat: frondMat },
+    { az: -1.9, pitch: -0.08, roll: -0.06, geo: frondGeoA, mat: frondSunMat },
+    { az: -1.15, pitch: -0.22, roll: 0.10, geo: frondGeoA, mat: frondMat },
+    { az: -0.42, pitch: -0.28, roll: -0.05, geo: frondGeoB, mat: frondSunMat },
+    { az: 0.32, pitch: -0.14, roll: 0.06, geo: frondGeoA, mat: frondSunMat },
+    { az: 1.05, pitch: -0.20, roll: -0.08, geo: frondGeoA, mat: frondMat },
+    { az: 1.82, pitch: -0.10, roll: 0.04, geo: frondGeoA, mat: frondSunMat },
+    { az: 2.58, pitch: -0.22, roll: -0.07, geo: frondGeoB, mat: frondMat },
+    { az: -2.2, pitch: -0.54, roll: 0.03, geo: frondGeoB, mat: frondSunMat },
+    { az: -0.8, pitch: -0.58, roll: -0.04, geo: frondGeoB, mat: frondSunMat },
+    { az: 0.72, pitch: -0.52, roll: 0.05, geo: frondGeoB, mat: frondSunMat },
+    { az: 2.1, pitch: -0.56, roll: -0.03, geo: frondGeoB, mat: frondSunMat },
   ];
 
   for (let i = 0; i < frondSpecs.length; i++) {
     const sp = frondSpecs[i];
     const pivot = new THREE.Group();
-    pivot.position.copy(crownCenter).add(new THREE.Vector3(0, 0.24, 0));
+    pivot.position.copy(crownCenter).add(new THREE.Vector3(0, 0.22, 0));
     pivot.rotation.order = 'YXZ';
     pivot.rotation.y = sp.az;
     pivot.rotation.x = sp.pitch;
     pivot.rotation.z = sp.roll;
+    pivot.scale.setScalar(0.76);
     pivot.add(new THREE.Mesh(sp.geo, sp.mat));
     group.add(pivot);
     fronds.push({ pivot, basePitch: sp.pitch, baseRoll: sp.roll, phase: i * 0.73 });
   }
 
-  const heroHangAnchor = new THREE.Vector3(0.18, 5.90, 0.21);
+  // Exact hero coconut hanging directly above COCO_HOME = (-0.175, 0.0, 0.012)
+  const heroHangAnchor = new THREE.Vector3(-0.175, 1.08, 0.012);
 
   return {
     group,
     fronds,
     spadixGroup,
+    heroStem,
     heroHangAnchor,
     applyBarkTexture(tex) {
       if (!tex) return;
       tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(2, 12);
+      tex.repeat.set(2, 10);
       tex.colorSpace = THREE.SRGBColorSpace;
       trunkMat.map = tex;
       trunkMat.needsUpdate = true;
@@ -792,7 +777,7 @@ function buildLivingPalmCanopy(frondGeoA, frondGeoB, frondMat, frondSunMat) {
 }
 
 // ---------------------------------------------------------------------------
-// Complete Beachfront Miami Palapa Farmstand Workbench (Chapters 02–04)
+// Complete Beachfront Miami Palapa Farmstand Workbench
 // ---------------------------------------------------------------------------
 function buildPalapaFarmstand(frondGeoB, frondMat) {
   const group = new THREE.Group();
@@ -803,7 +788,6 @@ function buildPalapaFarmstand(frondGeoB, frondMat) {
     metalness: 0.02,
   });
 
-  // 5 individual reclaimed hardwood planks
   const plankCount = 5;
   const plankDepth = 0.15;
   const plankGap = 0.004;
@@ -815,7 +799,6 @@ function buildPalapaFarmstand(frondGeoB, frondMat) {
     group.add(p);
   }
 
-  // Timber apron & 4 full-height legs extending cleanly down into the sandy cove floor
   const timberMat = new THREE.MeshStandardMaterial({ color: '#5c432d', roughness: 0.88 });
   const apron = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.09, totalD - 0.08), timberMat);
   apron.position.set(0, -0.088, 0);
@@ -829,42 +812,40 @@ function buildPalapaFarmstand(frondGeoB, frondMat) {
     group.add(leg);
   }
 
-  // 4 Overhead Miami Palapa Cedar Corner Posts anchored deeply into the sandy cove (-2.05m to +1.65m)
+  // Spacious 4m palapa posts & beams at y = 2.25m (cleanly clearing the palm canopy!)
   const postMat = new THREE.MeshStandardMaterial({ color: '#6b5038', roughness: 0.92 });
   for (const [px, pz] of [
-    [-1.55, -1.35], [1.55, -1.35], [-1.55, 1.35], [1.55, 1.35],
+    [-1.75, -1.45], [1.75, -1.45], [-1.75, 1.45], [1.75, 1.45],
   ]) {
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.088, 3.7, 10), postMat);
-    post.position.set(px, -0.20, pz);
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.088, 4.1, 10), postMat);
+    post.position.set(px, 0.20, pz);
     group.add(post);
   }
-  const beamF = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 3.1, 10), postMat);
+  const beamF = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 3.6, 10), postMat);
   beamF.rotation.z = Math.PI / 2;
-  beamF.position.set(0, 1.56, -1.25);
+  beamF.position.set(0, 2.22, -1.45);
   group.add(beamF);
 
-  const beamL = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 2.7, 10), postMat);
+  const beamL = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 3.0, 10), postMat);
   beamL.rotation.x = Math.PI / 2;
-  beamL.position.set(-1.45, 1.56, 0);
+  beamL.position.set(-1.75, 2.22, 0);
   group.add(beamL);
 
   const beamR = beamL.clone();
-  beamR.position.set(1.45, 1.56, 0);
+  beamR.position.set(1.75, 2.22, 0);
   group.add(beamR);
 
-  // Overhead palapa thatched palm fronds filtering golden light onto the table
   for (let i = 0; i < 6; i++) {
     const f = new THREE.Mesh(frondGeoB, frondMat);
-    f.position.set(-1.1 + i * 0.45, 1.62, -1.18);
+    f.position.set(-1.25 + i * 0.5, 2.28, -1.35);
     f.rotation.set(0.32, (i - 2.5) * 0.18, 0.08);
-    f.scale.setScalar(0.82);
+    f.scale.setScalar(0.86);
     group.add(f);
   }
 
-  // Real textured woven harvest basket on rear-right with green coconuts
   const basketMat = new THREE.MeshStandardMaterial({ color: '#9c784c', roughness: 0.88, side: THREE.DoubleSide });
   const basketGroup = new THREE.Group();
-  basketGroup.position.set(0.46, 0, -0.21);
+  basketGroup.position.set(0.48, 0, -0.21);
   const basketRim = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.112, 0.13, 22, 1, true), basketMat);
   basketRim.position.y = 0.065;
   basketGroup.add(basketRim);
@@ -887,7 +868,6 @@ function buildPalapaFarmstand(frondGeoB, frondMat) {
   }
   group.add(basketGroup);
 
-  // Carved tropical hardwood bowl on rear-left
   const bowlMat = new THREE.MeshStandardMaterial({ color: '#7a5233', roughness: 0.62 });
   const bowlPts = [
     new THREE.Vector2(0.0, 0.0),
@@ -902,7 +882,6 @@ function buildPalapaFarmstand(frondGeoB, frondMat) {
   bowl.position.set(-0.46, 0.0, -0.19);
   group.add(bowl);
 
-  // Glowing 2200K warm coastal storm lantern on far-left rear
   const lanternGroup = new THREE.Group();
   lanternGroup.position.set(-0.62, 0.0, -0.04);
   const lanternBodyMat = new THREE.MeshStandardMaterial({ color: '#443d36', roughness: 0.52, metalness: 0.72 });
@@ -923,7 +902,6 @@ function buildPalapaFarmstand(frondGeoB, frondMat) {
   lanternGroup.add(lanternLight);
   group.add(lanternGroup);
 
-  // Subtle brass harvest coaster under Ball® jar position
   const trayRing = new THREE.Mesh(
     new THREE.TorusGeometry(0.068, 0.0022, 10, 44),
     new THREE.MeshStandardMaterial({ color: '#c49f59', roughness: 0.30, metalness: 0.88 })
@@ -1104,10 +1082,9 @@ function build360TerraceHandsScene(shadowTex, glassMat, waterMat, iceMat, frondG
   const group = new THREE.Group();
   group.position.set(9.4, 0.0, 0.0);
 
-  // Warm honed Miami travertine cafe table
   const stoneMat = new THREE.MeshStandardMaterial({
-    color: '#c9b394',
-    roughness: 0.64,
+    color: '#bfa786',
+    roughness: 0.66,
     metalness: 0.03,
   });
   const tabletop = new THREE.Mesh(new THREE.CylinderGeometry(0.64, 0.62, 0.056, 48), stoneMat);
@@ -1118,13 +1095,13 @@ function build360TerraceHandsScene(shadowTex, glassMat, waterMat, iceMat, frondG
   pedestal.position.y = -0.41;
   group.add(pedestal);
 
-  // Full 360° travertine oceanfront terrace deck + architectural limestone balustrade & glass infinity rail!
-  const deckMat = new THREE.MeshStandardMaterial({ color: '#d7cab5', roughness: 0.76 });
-  const deck = new THREE.Mesh(new THREE.CylinderGeometry(2.85, 3.05, 0.24, 48), deckMat);
+  const deck = new THREE.Mesh(
+    new THREE.CylinderGeometry(2.85, 3.05, 0.24, 48),
+    new THREE.MeshStandardMaterial({ color: '#d4c5af', roughness: 0.76 })
+  );
   deck.position.y = -0.88;
   group.add(deck);
 
-  // Architectural glass infinity balustrade wrapping 360° around the terrace deck
   const railGlass = new THREE.Mesh(
     new THREE.CylinderGeometry(2.74, 2.74, 0.86, 48, 1, true),
     new THREE.MeshPhysicalMaterial({
@@ -1147,32 +1124,31 @@ function build360TerraceHandsScene(shadowTex, glassMat, waterMat, iceMat, frondG
   railCap.position.y = 0.09;
   group.add(railCap);
 
-  // Four sculptural terracotta/travertine planters with swaying coastal palms framing the 360° terrace
+  // Corner terracotta/travertine palm planters framing BOTH sides of the horizon cleanly
   const planterMat = new THREE.MeshStandardMaterial({ color: '#b59d81', roughness: 0.78 });
   for (const [px, pz, rotY] of [
-    [-2.05, -1.65, 0.4],
-    [2.10, -1.55, -0.5],
-    [-1.95, 1.85, 1.8],
-    [1.95, 1.75, -1.9],
+    [-1.55, -1.45, 0.4],
+    [1.45, -1.45, -0.5],
+    [-1.85, 1.75, 1.8],
+    [1.85, 1.65, -1.9],
   ]) {
     const p = new THREE.Group();
     p.position.set(px, -0.76, pz);
     const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.22, 0.56, 18), planterMat);
     pot.position.y = 0.28;
     p.add(pot);
-    for (let k = 0; k < 5; k++) {
+    for (let k = 0; k < 6; k++) {
       const f = new THREE.Mesh(frondGeoB, frondSunMat);
       f.position.y = 0.56;
       f.rotation.order = 'YXZ';
-      f.rotation.y = rotY + (k / 5) * Math.PI * 2;
-      f.rotation.x = -0.38;
-      f.scale.setScalar(0.52);
+      f.rotation.y = rotY + (k / 6) * Math.PI * 2;
+      f.rotation.x = -0.32;
+      f.scale.setScalar(0.56);
       p.add(f);
     }
     group.add(p);
   }
 
-  // Champagne-gold closed-loop glass return ring inlaid into the stone
   const loopRing = new THREE.Mesh(
     new THREE.TorusGeometry(0.21, 0.0026, 10, 64),
     new THREE.MeshStandardMaterial({ color: '#c49f59', roughness: 0.26, metalness: 0.88 })
@@ -1181,7 +1157,6 @@ function build360TerraceHandsScene(shadowTex, glassMat, waterMat, iceMat, frondG
   loopRing.position.set(0.0, 0.0014, 0.0);
   group.add(loopRing);
 
-  // Heavy crystal tumbler filled with crystal-clear translucent coconut water + bobbing ice cubes
   const tumblerGroup = new THREE.Group();
   tumblerGroup.position.set(0.105, 0, 0.045);
 
@@ -1203,7 +1178,6 @@ function build360TerraceHandsScene(shadowTex, glassMat, waterMat, iceMat, frondG
   drink.renderOrder = 1;
   tumblerGroup.add(drink);
 
-  // Glistening top liquid meniscus highlight ring
   const meniscus = new THREE.Mesh(
     new THREE.RingGeometry(0.001, 0.0385, 28),
     new THREE.MeshBasicMaterial({ color: '#f2fcf8', transparent: true, opacity: 0.42, side: THREE.DoubleSide })
@@ -1247,9 +1221,6 @@ function build360TerraceHandsScene(shadowTex, glassMat, waterMat, iceMat, frondG
   return { group, tumblerGroup, iceCubes, loopRing };
 }
 
-// ---------------------------------------------------------------------------
-// Ambient Coastal Sunlit Motes
-// ---------------------------------------------------------------------------
 function buildSunlitMotes() {
   const count = IS_MOBILE ? 64 : 110;
   const geo = new THREE.BufferGeometry();
@@ -1257,7 +1228,7 @@ function buildSunlitMotes() {
   const pos = new Float32Array(count * 3);
   for (let i = 0; i < count; i++) {
     const x = ((i * 73.13) % 13.5) - 2.0;
-    const y = ((i * 31.71) % 7.0) - 0.1;
+    const y = ((i * 31.71) % 3.2) - 0.1;
     const z = ((i * 19.37) % 3.0) - 1.5;
     base[i * 3] = pos[i * 3] = x;
     base[i * 3 + 1] = pos[i * 3 + 1] = y;
@@ -1267,16 +1238,13 @@ function buildSunlitMotes() {
   return {
     points: new THREE.Points(
       geo,
-      new THREE.PointsMaterial({ color: '#ffe9b8', size: 0.022, transparent: true, opacity: 0.42, depthWrite: false })
+      new THREE.PointsMaterial({ color: '#ffe9b8', size: 0.020, transparent: true, opacity: 0.40, depthWrite: false })
     ),
     base,
     pos,
   };
 }
 
-// ---------------------------------------------------------------------------
-// Chapter Mood Palettes
-// ---------------------------------------------------------------------------
 const CHAPTER_MOODS = [
   {
     zenith: new THREE.Color('#132d46'), horizon: new THREE.Color('#f09d62'), ground: new THREE.Color('#132830'),
@@ -1316,9 +1284,6 @@ const CHAPTER_MOODS = [
   },
 ];
 
-// ---------------------------------------------------------------------------
-// Bulletproof WebGPU -> WebGL2 Recovery Renderer Init
-// ---------------------------------------------------------------------------
 async function createResilientRenderer(canvas) {
   const initWithTimeout = (r, ms = 3500) =>
     Promise.race([
@@ -1372,11 +1337,8 @@ export async function initCoconutStoryEngine({ canvas, onReady, onBackendDetecte
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.03, 220);
-  camera.position.set(0.46, 5.62, 1.18);
 
   scene.environment = buildPhotorealCoastalEnv(renderer, null);
-
-  // Lights
   scene.add(new THREE.HemisphereLight('#cde6f7', '#6c5339', 0.98));
 
   const keyLight = new THREE.DirectionalLight('#ffe0b2', 3.2);
@@ -1403,9 +1365,6 @@ export async function initCoconutStoryEngine({ canvas, onReady, onBackendDetecte
   fillLight.position.set(-3.2, 2.2, 2.4);
   scene.add(fillLight);
 
-  // -------------------------------------------------------------------------
-  // PHASE 1: Instant Full 360° Coastal World Build (Zero Network Wait!)
-  // -------------------------------------------------------------------------
   const skyDome = buildTslSkyDome();
   scene.add(skyDome.mesh);
 
@@ -1414,7 +1373,6 @@ export async function initCoconutStoryEngine({ canvas, onReady, onBackendDetecte
 
   const shadowTex = makeContactShadowTex();
 
-  // Photorealistic TSL & Physical Materials
   const frondGeoA = createPinnateFrondGeometry(2.75, 0.78, IS_MOBILE ? 18 : 24);
   const frondGeoB = createPinnateFrondGeometry(2.25, 0.56, IS_MOBILE ? 14 : 18);
   const frondMat = createTslPalmFrondMaterial('#346b24', '#85b33d', skyDome.uniforms.uSunDir);
@@ -1478,7 +1436,6 @@ export async function initCoconutStoryEngine({ canvas, onReady, onBackendDetecte
         envMapIntensity: 2.4,
       });
 
-  // Translucent crystal-clear opalescent coconut water (NOT opaque white milk!)
   const cocoWaterMat = createTslCrystalCoconutWaterMaterial();
 
   const iceMat = new THREE.MeshPhysicalMaterial({
@@ -1508,11 +1465,10 @@ export async function initCoconutStoryEngine({ canvas, onReady, onBackendDetecte
     depthWrite: false,
   });
 
-  // Complete 360° surroundings (beach cove, boulders, driftwood, 10 surround palms, ferns, distant skyline)
   const coastalWorld = build360CoastalSurroundings(frondGeoB, frondMat, frondSunMat);
   scene.add(coastalWorld.group);
 
-  const palmCanopy = buildLivingPalmCanopy(frondGeoA, frondGeoB, frondMat, frondSunMat);
+  const palmCanopy = buildHeroOverhangingPalm(frondGeoA, frondGeoB, frondMat, frondSunMat);
   scene.add(palmCanopy.group);
 
   const workbenchGroup = new THREE.Group();
@@ -1529,7 +1485,6 @@ export async function initCoconutStoryEngine({ canvas, onReady, onBackendDetecte
   const motes = buildSunlitMotes();
   scene.add(motes.points);
 
-  // Instant Frame-1 Hero Props -> Seamlessly swapped when sculpted GLBs hydrate
   let coconutRig = createProceduralGreenCoconut();
   let calyxRig = new THREE.Group();
   let furadorRig = new THREE.Group();
@@ -1562,7 +1517,6 @@ export async function initCoconutStoryEngine({ canvas, onReady, onBackendDetecte
   const pitcherShadow = makeShadowDisc(0.18);
   const jarShadow = makeShadowDisc(0.18);
 
-  // Exact Dynamic Newtonian Ballistic Pour Streams + Concentric Surface Impact Ripples!
   const streamCocoMat = createTslWaterStreamMaterial();
   const cocoStream = new DynamicBallisticStream(streamCocoMat.mat, 20, 10);
   workbenchGroup.add(cocoStream.mesh);
@@ -1583,7 +1537,6 @@ export async function initCoconutStoryEngine({ canvas, onReady, onBackendDetecte
   impactRipple.renderOrder = 4;
   workbenchGroup.add(impactRipple);
 
-  // Rising buoyant micro-bubbles inside the filling Ball® jar
   const bubbleCount = 34;
   const bubbleGeo = new THREE.BufferGeometry();
   const bubblePos = new Float32Array(bubbleCount * 3);
@@ -1601,12 +1554,10 @@ export async function initCoconutStoryEngine({ canvas, onReady, onBackendDetecte
   workbenchGroup.add(jarBubbles);
 
   // -------------------------------------------------------------------------
-  // Interactive State + Real-Time Human Chapter Performance Clock
+  // Pure Scroll-Scrubbed State + Dynamic Safe-Rect Frustum Framing
   // -------------------------------------------------------------------------
-  let targetStoryPos = 0.0;
-  let currentStoryPos = 0.0;
-  let activeChapter = 0;
-  let chapterClock = 0.0; // real-time seconds playing human choreography in current chapter
+  let targetProgress = 0.0;
+  let currentProgress = 0.0;
   let paused = false;
   let needsRender = true;
   let reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || false;
@@ -1619,6 +1570,18 @@ export async function initCoconutStoryEngine({ canvas, onReady, onBackendDetecte
   let lastPtrY = 0;
   let lastW = window.innerWidth;
   let lastH = window.innerHeight;
+
+  // Dynamic unobstructed safe viewport rectangle (updated by index.html from Story Folio bounds)
+  const targetSafeRect = {
+    left: window.innerWidth >= 900 ? 370 : 14,
+    top: 64,
+    right: window.innerWidth - 18,
+    bottom: window.innerWidth >= 900 ? window.innerHeight - 72 : Math.max(240, window.innerHeight - 230),
+  };
+  let curSafeLeft = targetSafeRect.left;
+  let curSafeTop = targetSafeRect.top;
+  let curSafeRight = targetSafeRect.right;
+  let curSafeBottom = targetSafeRect.bottom;
 
   window.addEventListener('pointermove', (e) => {
     if (e.pointerType === 'mouse') {
@@ -1640,7 +1603,7 @@ export async function initCoconutStoryEngine({ canvas, onReady, onBackendDetecte
   }, { passive: true });
 
   canvas.addEventListener('pointerdown', (e) => {
-    if (e.pointerType === 'touch' && currentStoryPos < 4.35) return;
+    if (e.pointerType === 'touch' && currentProgress < 0.88) return;
     dragging = true;
     lastPtrX = e.clientX;
     lastPtrY = e.clientY;
@@ -1658,67 +1621,147 @@ export async function initCoconutStoryEngine({ canvas, onReady, onBackendDetecte
       lastW = window.innerWidth;
       lastH = window.innerHeight;
       camera.aspect = lastW / lastH;
-      camera.updateProjectionMatrix();
       renderer.setSize(lastW, lastH, false);
       needsRender = true;
-    }, 80);
+    }, 60);
   });
 
   // -------------------------------------------------------------------------
-  // Exact Signature Camera Framing (Every important element 100% visible!)
+  // Continuous Camera Target + Offset Solver along p ∈ [0.000, 1.000]
+  // Guarantees smooth motion and keeps active focus object strictly inside safeRect!
   // -------------------------------------------------------------------------
-  function getExactChapterCamera(idx, isWide) {
-    const shiftX = isWide ? -0.14 : 0.0;
-    const mobileLiftY = isWide ? 0.0 : -0.055;
+  const _camTargetOut = new THREE.Vector3();
+  const _camOffOut = new THREE.Vector3();
 
-    switch (idx) {
-      case 0: // 01 · The Canopy — Full palm crown, green cluster, sunlit sky & ocean below
-        return {
-          pos: new THREE.Vector3(isWide ? 0.48 : 0.36, isWide ? 5.60 : 5.56, isWide ? 1.24 : 1.44),
-          target: new THREE.Vector3(0.06 + shiftX * 1.7, isWide ? 5.98 : 5.84, 0.05),
-          fov: isWide ? 44 : 50,
-        };
-      case 1: // 02 · The Harvest — Whole sunlit palapa workbench, coconut, pitcher, Ball® jar & ocean
-        return {
-          pos: new THREE.Vector3(isWide ? 0.02 : -0.06, isWide ? 0.37 : 0.39, isWide ? 0.96 : 1.06),
-          target: new THREE.Vector3(-0.04 + shiftX * 1.35, 0.095 + mobileLiftY, 0.0),
-          fov: isWide ? 40 : 48,
-        };
-      case 2: // 03 · The Bore — Full view of coconut, stem/calyx pry, Furador handle, and cork flick!
-        return {
-          pos: new THREE.Vector3(isWide ? -0.04 : -0.12, isWide ? 0.30 : 0.31, isWide ? 0.64 : 0.78),
-          target: new THREE.Vector3(-0.175 + shiftX * 1.05, 0.140 + mobileLiftY, 0.02),
-          fov: isWide ? 38 : 45,
-        };
-      case 3: // 04 · The Pour — Wide clean frame showing Coconut -> Pitcher -> Ball® Jar + full pour arcs!
-        return {
-          pos: new THREE.Vector3(isWide ? 0.03 : 0.02, isWide ? 0.32 : 0.34, isWide ? 0.86 : 1.08),
-          target: new THREE.Vector3(0.02 + shiftX * 1.35, 0.145 + mobileLiftY, 0.01),
-          fov: isWide ? 40 : 48,
-        };
-      case 4: // 05 · The Cold Chain — 36°F sealed 64 oz jars atop 3D Biscayne Bay courier relief
-        return {
-          pos: new THREE.Vector3(4.6 + 0.12, isWide ? 0.56 : 0.64, isWide ? 1.14 : 1.42),
-          target: new THREE.Vector3(4.6 + shiftX * 1.55, isWide ? 0.11 : 0.01, 0.04),
-          fov: isWide ? 40 : 48,
-        };
-      default: { // 06 · In Your Hands — Complete 360° sunlit Miami terrace + jar, lid & crystal tumbler
-        const orbit = dragYaw;
-        const radius = isWide ? 0.68 : 0.92;
-        return {
-          pos: new THREE.Vector3(
-            9.4 + Math.sin(orbit) * radius,
-            (isWide ? 0.25 : 0.28) + dragPitch * 0.24,
-            Math.cos(orbit) * radius
-          ),
-          target: new THREE.Vector3(9.4 + shiftX * 0.9, isWide ? 0.095 : -0.015, 0.01),
-          fov: isWide ? 38 : 46,
-        };
-      }
+  function evaluateCameraWaypoints(p, cocoWorldY, outTarget, outOffset) {
+    // Define smooth milestone keyframes along p ∈ [0, 1]:
+    // 0.00 -> Palm overhang hanging coconut
+    // 0.06 -> Just before stem snap
+    // 0.135 -> Touchdown on teak planks (live-tracks cocoWorldY across 0.06..0.135!)
+    // 0.19 -> Harvest resting settle on palapa table
+    // 0.255 -> Stem pry & Furador bore macro
+    // 0.43 -> Bore finished
+    // 0.51 -> Coconut -> Pitcher pour centered
+    // 0.58 -> Transition to Jar
+    // 0.65 -> Pitcher -> Ball® Jar pour & seal centered
+    // 0.72 -> Start aerial flight across Biscayne Bay
+    // 0.79 -> Miami 36°F Cold-Chain relief map
+    // 0.86 -> Leave relief map across turquoise surf
+    // 0.92 -> Sunlit 360° Miami terrace
+    // 1.00 -> Terrace finale (with optional orbit)
+    let fov = 40;
+    let radius = 0.28;
+
+    if (p < 0.06) {
+      outTarget.set(-0.175, 1.20, 0.012);
+      outOffset.set(0.38, -0.22, 0.84);
+      fov = 41;
+      radius = 0.26;
+    } else if (p < 0.19) {
+      // Smooth continuous drop tracking -> widen onto harvest table!
+      const dropTrackU = remap(p, 0.06, 0.135);
+      const settleU = ergonomicEase(remap(p, 0.135, 0.19), 0.45);
+      const trackedY = lerp(1.20, 0.085, 1 - Math.pow(1 - dropTrackU, 2));
+      // Blend toward exact live coconut Y mid-drop so coconut never leaves frame!
+      const liveY = lerp(trackedY, cocoWorldY + 0.075, Math.sin(dropTrackU * Math.PI) * 0.72);
+      outTarget.set(
+        lerp(-0.175, -0.06, settleU),
+        lerp(liveY, 0.088, settleU),
+        lerp(0.012, 0.008, settleU)
+      );
+      outOffset.set(
+        lerp(0.38, 0.14, ergonomicEase(remap(p, 0.06, 0.19), 0.5)),
+        lerp(-0.22, 0.28, ergonomicEase(remap(p, 0.06, 0.175), 0.48)),
+        lerp(0.84, 0.88, ergonomicEase(remap(p, 0.06, 0.19), 0.5))
+      );
+      fov = lerp(41, 40, settleU);
+      radius = lerp(0.26, 0.30, settleU);
+    } else if (p < 0.43) {
+      // Glide smoothly into Chapter 03 Stem Pry & Bore Macro, hold cleanly across pry/bore, then widen slightly
+      const enterU = ergonomicEase(remap(p, 0.19, 0.235), 0.48);
+      outTarget.set(
+        lerp(-0.06, -0.175, enterU),
+        lerp(0.088, 0.148, enterU),
+        lerp(0.008, 0.015, enterU)
+      );
+      outOffset.set(
+        lerp(0.14, 0.16, enterU),
+        lerp(0.28, 0.19, enterU),
+        lerp(0.88, 0.58, enterU)
+      );
+      fov = lerp(40, 37, enterU);
+      radius = lerp(0.30, 0.19, enterU);
+    } else if (p < 0.58) {
+      // Glide smoothly to Coconut -> Steel Pitcher pour framing
+      const enterU = ergonomicEase(remap(p, 0.43, 0.47), 0.5);
+      outTarget.set(
+        lerp(-0.175, -0.075, enterU),
+        lerp(0.148, 0.155, enterU),
+        lerp(0.015, 0.005, enterU)
+      );
+      outOffset.set(
+        lerp(0.16, 0.08, enterU),
+        lerp(0.19, 0.16, enterU),
+        lerp(0.58, 0.70, enterU)
+      );
+      fov = lerp(37, 38, enterU);
+      radius = lerp(0.19, 0.23, enterU);
+    } else if (p < 0.72) {
+      // Pan smoothly across to Pitcher -> Embossed Ball® Jar pour & helical lid seal
+      const panU = ergonomicEase(remap(p, 0.58, 0.625), 0.5);
+      outTarget.set(
+        lerp(-0.075, 0.095, panU),
+        lerp(0.155, 0.148, panU),
+        lerp(0.005, 0.012, panU)
+      );
+      outOffset.set(
+        lerp(0.08, -0.04, panU),
+        lerp(0.16, 0.15, panU),
+        lerp(0.70, 0.68, panU)
+      );
+      fov = 38;
+      radius = 0.23;
+    } else if (p < 0.86) {
+      // Continuous coastal flight across Biscayne Bay to 3D Miami Cold-Chain relief map
+      const flyU = ergonomicEase(remap(p, 0.72, 0.785), 0.5);
+      outTarget.set(
+        lerp(0.095, 4.60, flyU),
+        lerp(0.148, 0.125, flyU),
+        lerp(0.012, 0.04, flyU)
+      );
+      outOffset.set(
+        lerp(-0.04, 0.14, flyU),
+        lerp(0.15, 0.48, flyU),
+        lerp(0.68, 1.12, flyU)
+      );
+      fov = lerp(38, 40, flyU);
+      radius = lerp(0.23, 0.40, flyU);
+    } else {
+      // Continuous flight across turquoise surf to 360° Sunlit Miami Terrace
+      const flyU = ergonomicEase(remap(p, 0.86, 0.915), 0.5);
+      const orbitEnv = sstep(0.90, 0.94, p);
+      const yaw = dragYaw * orbitEnv;
+      const pitch = dragPitch * orbitEnv;
+      const baseDist = lerp(1.22, 0.70, flyU);
+      const baseX = lerp(0.14, 0.0, flyU);
+      const baseY = lerp(0.48, 0.20, flyU);
+      const baseZ = lerp(1.12, 0.68, flyU);
+      const ox = Math.sin(yaw) * baseDist + baseX * (1 - orbitEnv);
+      const oz = Math.cos(yaw) * baseDist * orbitEnv + baseZ * (1 - orbitEnv);
+      outTarget.set(
+        lerp(4.60, 9.40, flyU),
+        lerp(0.125, 0.088, flyU),
+        lerp(0.04, 0.015, flyU)
+      );
+      outOffset.set(ox, baseY + pitch * 0.24, oz);
+      fov = lerp(40, 38, flyU);
+      radius = lerp(0.40, 0.22, flyU);
     }
+
+    return { fov, radius };
   }
 
-  // Scratch vectors & eulers (zero per-frame GC allocation)
+  // Scratch vectors/colors (zero per-frame GC allocation)
   const curZenith = new THREE.Color();
   const curHorizon = new THREE.Color();
   const curGround = new THREE.Color();
@@ -1728,18 +1771,14 @@ export async function initCoconutStoryEngine({ canvas, onReady, onBackendDetecte
   const curFillCol = new THREE.Color();
   const curOceanDeep = new THREE.Color();
   const curOceanShallow = new THREE.Color();
-  const camPos = new THREE.Vector3();
-  const camTarget = new THREE.Vector3();
 
   const _pTmp = new THREE.Vector3();
   const _pTmp2 = new THREE.Vector3();
   const _nozW = new THREE.Vector3();
   const _exitV = new THREE.Vector3();
-  const _euler = new THREE.Euler(0, 0, 0, 'XYZ');
   const _corkInTool = new THREE.Vector3(0, 0.022, 0.002);
   const _matTool = new THREE.Matrix4();
 
-  // Key human Furador poses relative to COCO_HOME (y = 0.1359 crown height)
   const CROWN_Y = 0.136;
   const WEDGE_LOC = new THREE.Vector3(COCO_HOME.x + 0.036, CROWN_Y + 0.002, COCO_HOME.z + 0.006);
   const PRY_LOAD_LOC = new THREE.Vector3(COCO_HOME.x + 0.020, CROWN_Y + 0.005, COCO_HOME.z + 0.006);
@@ -1751,56 +1790,114 @@ export async function initCoconutStoryEngine({ canvas, onReady, onBackendDetecte
   const FLICK_LOC = new THREE.Vector3(COCO_HOME.x - 0.015, CROWN_Y + 0.044, COCO_HOME.z + 0.038);
   const FURADOR_LEFT_REST = new THREE.Vector3(-0.32, 0.008, -0.02);
 
+  // Precompute exact Newtonian boundary poses for Chapter 04 pours
+  const evalCocoPourPose = (uPour, swirlPhase, outPos, outRot, outNoz, outVel) => {
+    const tiltRad = -THREE.MathUtils.degToRad(lerp(106, 146, ergonomicEase(uPour, 0.46)));
+    const swayX = THREE.MathUtils.degToRad(0.75 * Math.sin(swirlPhase * 3.1) + 0.3 * Math.sin(swirlPhase * 7.1));
+    const swayY = THREE.MathUtils.degToRad(0.55 * Math.cos(swirlPhase * 2.6));
+    outRot.set(swayX, swayY, tiltRad, 'XYZ');
+    const vExit = lerp(0.34, 0.22, uPour);
+    const nozY = lerp(0.265, 0.242, uPour) + 0.0015 * Math.sin(swirlPhase * 3.4);
+    const pMenY = 0.014 + 0.095 * ergonomicEase(uPour, 0.48);
+    return solveBallisticPour({
+      vesselRotEuler: outRot,
+      nozzleLocal: COCO_BORE_LOCAL,
+      exitDirLocal: COCO_BORE_DIR_LOCAL,
+      exitSpeed: vExit,
+      nozzleWorldY: nozY,
+      targetX: PITCHER_HOME.x,
+      targetZ: PITCHER_HOME.z,
+      targetMeniscusY: pMenY,
+      outVesselPos: outPos,
+      outNozzleWorld: outNoz,
+      outExitVel: outVel,
+    });
+  };
+
+  const evalPitcherPourPose = (uPour, swirlPhase, outPos, outRot, outNoz, outVel) => {
+    const tiltRad = -THREE.MathUtils.degToRad(lerp(38, 62, ergonomicEase(uPour, 0.48)));
+    const swayX = THREE.MathUtils.degToRad(0.5 * Math.sin(swirlPhase * 2.8));
+    outRot.set(swayX, 0.0, tiltRad, 'XYZ');
+    const vExit = lerp(0.32, 0.22, uPour);
+    const nozY = lerp(0.268, 0.246, uPour) + 0.0012 * Math.sin(swirlPhase * 3.0);
+    const jMenY = 0.012 + 0.105 * ergonomicEase(uPour, 0.48);
+    return solveBallisticPour({
+      vesselRotEuler: outRot,
+      nozzleLocal: PITCHER_SPOUT_LOCAL,
+      exitDirLocal: PITCHER_SPOUT_DIR_LOCAL,
+      exitSpeed: vExit,
+      nozzleWorldY: nozY,
+      targetX: JAR_HOME.x,
+      targetZ: JAR_HOME.z,
+      targetMeniscusY: jMenY,
+      outVesselPos: outPos,
+      outNozzleWorld: outNoz,
+      outExitVel: outVel,
+    });
+  };
+
+  const pCocoStart = new THREE.Vector3();
+  const rCocoStart = new THREE.Euler();
+  const pCocoEnd = new THREE.Vector3();
+  const rCocoEnd = new THREE.Euler();
+  evalCocoPourPose(0, 0, pCocoStart, rCocoStart, _nozW, _exitV);
+  evalCocoPourPose(1, 2.4, pCocoEnd, rCocoEnd, _nozW, _exitV);
+
+  const pPitStart = new THREE.Vector3();
+  const rPitStart = new THREE.Euler();
+  const pPitEnd = new THREE.Vector3();
+  const rPitEnd = new THREE.Euler();
+  evalPitcherPourPose(0, 0, pPitStart, rPitStart, _nozW, _exitV);
+  evalPitcherPourPose(1, 2.5, pPitEnd, rPitEnd, _nozW, _exitV);
+
   let elapsed = 0;
   let lastNow = performance.now();
 
   // -------------------------------------------------------------------------
-  // Main 60fps Frame Update & Real-Time Human Ritual Choreography
+  // Main Render Frame: Strictly Driven by Normalized Scroll Progress p ∈ [0, 1]
   // -------------------------------------------------------------------------
   function updateScene(dt) {
-    const movingStory = Math.abs(targetStoryPos - currentStoryPos) > 0.0008;
-    if (paused && !movingStory && !needsRender) return;
+    const movingProgress = Math.abs(targetProgress - currentProgress) > 0.00015;
+    if (paused && !movingProgress && !needsRender) return;
     needsRender = false;
 
     if (!paused && !reducedMotion) {
       elapsed += dt;
-      chapterClock += dt;
     }
 
-    const damp = reducedMotion ? 1.0 : 1 - Math.exp(-dt * 10.5);
-    currentStoryPos = lerp(currentStoryPos, targetStoryPos, damp);
-    if (Math.abs(targetStoryPos - currentStoryPos) < 0.0008) currentStoryPos = targetStoryPos;
+    const pDamp = reducedMotion ? 1.0 : 1 - Math.exp(-dt * 14.0);
+    currentProgress = lerp(currentProgress, targetProgress, pDamp);
+    if (Math.abs(targetProgress - currentProgress) < 0.00015) currentProgress = targetProgress;
+    const p = clamp01(currentProgress);
 
-    // Reset real-time human performance clock cleanly when arriving at a new chapter
-    const nearestCh = Math.round(clampRange(currentStoryPos, 0, 5));
-    if (nearestCh !== activeChapter) {
-      activeChapter = nearestCh;
-      chapterClock = 0.0;
+    if (p < 0.85) {
+      dragYaw = lerp(dragYaw, 0, Math.min(1, dt * 4.5));
+      dragPitch = lerp(dragPitch, 0, Math.min(1, dt * 4.5));
     }
 
-    if (currentStoryPos < 4.4) {
-      dragYaw = lerp(dragYaw, 0, Math.min(1, dt * 4.0));
-      dragPitch = lerp(dragPitch, 0, Math.min(1, dt * 4.0));
+    // 1. Zone Visibility (generous overlap so flights over Biscayne Bay never pop)
+    coastalWorld.group.visible = p < 0.84;
+    palmCanopy.group.visible = p < 0.78;
+    workbenchGroup.visible = p < 0.82;
+    coconutRig.visible = p < 0.82;
+    calyxRig.visible = p < 0.82;
+    coldChain.group.visible = p > 0.68 && p < 0.92;
+    terrace.group.visible = p > 0.80;
+
+    // 2. Smooth Mood Blending across p
+    const moodCenters = [0.03, 0.16, 0.31, 0.58, 0.79, 0.95];
+    let mIdx = 0;
+    let mFrac = 0;
+    for (let i = 0; i < moodCenters.length - 1; i++) {
+      if (p <= moodCenters[i + 1] || i === moodCenters.length - 2) {
+        mIdx = i;
+        mFrac = remap(p, moodCenters[i], moodCenters[i + 1]);
+        break;
+      }
     }
-
-    const s = clampRange(currentStoryPos, 0, 5);
-    const chIdx = Math.min(4, Math.floor(s));
-    const frac = s - chIdx;
-    const isWide = window.innerWidth >= 900;
-
-    // 1. Complete Surroundings + Smart Zone Visibility
-    coastalWorld.group.visible = s < 3.85;
-    palmCanopy.group.visible = s < 2.65;
-    workbenchGroup.visible = s > 0.35 && s < 3.75;
-    coconutRig.visible = s < 3.75;
-    calyxRig.visible = s < 3.75;
-    coldChain.group.visible = s > 3.25 && s < 4.75;
-    terrace.group.visible = s > 4.25;
-
-    // 2. Dynamic Atmosphere & Lighting
-    const mA = CHAPTER_MOODS[chIdx];
-    const mB = CHAPTER_MOODS[chIdx + 1];
-    const blendM = ergonomicEase(frac, 0.5);
+    const mA = CHAPTER_MOODS[mIdx];
+    const mB = CHAPTER_MOODS[mIdx + 1];
+    const blendM = ergonomicEase(mFrac, 0.5);
 
     curZenith.copy(mA.zenith).lerp(mB.zenith, blendM);
     curHorizon.copy(mA.horizon).lerp(mB.horizon, blendM);
@@ -1830,63 +1927,31 @@ export async function initCoconutStoryEngine({ canvas, onReady, onBackendDetecte
     fillLight.intensity = lerp(mA.fillInt, mB.fillInt, blendM);
     renderer.toneMappingExposure = lerp(mA.exposure, mB.exposure, blendM);
 
-    // Subtle living storm-lantern candle flicker on workbench
     if (workbenchGroup.visible) {
       palapa.lanternLight.intensity = 0.80 + Math.sin(elapsed * 7.2) * 0.08 + Math.sin(elapsed * 13.7) * 0.05;
     }
 
-    const zoneCenterX = s < 3.4 ? 0 : s < 4.4 ? lerp(0, 4.6, sstep(3.4, 4.4, s)) : lerp(4.6, 9.4, sstep(4.4, 5.0, s));
+    const zoneCenterX = p < 0.72
+      ? 0
+      : p < 0.84
+        ? lerp(0, 4.6, sstep(0.72, 0.80, p))
+        : lerp(4.6, 9.4, sstep(0.84, 0.92, p));
     keyLight.position.set(zoneCenterX + 3.2, 5.5, 2.8);
     keyLight.target.position.set(zoneCenterX, 0, 0);
     keyLight.target.updateMatrixWorld();
 
-    // 3. Smooth Chapter Camera Framing
-    const camA = getExactChapterCamera(chIdx, isWide);
-    const camB = getExactChapterCamera(chIdx + 1, isWide);
-    const camBlend = ergonomicEase(frac, 0.5);
-
-    camPos.copy(camA.pos).lerp(camB.pos, camBlend);
-    camTarget.copy(camA.target).lerp(camB.target, camBlend);
-
-    if (!reducedMotion && !paused && !IS_MOBILE) {
-      camPos.x += pointerX * 0.022;
-      camPos.y += -pointerY * 0.014;
-    }
-
-    camera.position.copy(camPos);
-    camera.fov = lerp(camA.fov, camB.fov, camBlend);
-    camera.updateProjectionMatrix();
-    camera.lookAt(camTarget);
-    skyDome.mesh.position.copy(camera.position);
-
-    // 4. Trade-Wind Sway on Hero Palm & All 10 Surround Coastal Palms
-    if (palmCanopy.group.visible) {
-      for (const f of palmCanopy.fronds) {
-        f.pivot.rotation.x = f.basePitch + Math.sin(elapsed * 1.15 + f.phase) * 0.042;
-        f.pivot.rotation.z = f.baseRoll + Math.cos(elapsed * 2.1 + f.phase * 1.7) * 0.016;
-      }
-    }
-    if (coastalWorld.group.visible) {
-      for (const f of coastalWorld.surroundFronds) {
-        f.pivot.rotation.x = f.basePitch + Math.sin(elapsed * 1.05 + f.phase) * 0.038;
-      }
-    }
-
     // -----------------------------------------------------------------------
-    // 5. REAL-TIME HUMAN RITUAL CHOREOGRAPHY PER CHAPTER
+    // 3. PURE MONOTONIC p-DRIVEN COCONUT, TOOL & VESSEL CHOREOGRAPHY
     // -----------------------------------------------------------------------
-    // Reset defaults for streams & ripples each frame
     cocoStream.mesh.visible = false;
     jarStream.mesh.visible = false;
     streamCocoMat.uniforms.uOpacity.value = 0.0;
     streamJarMat.uniforms.uOpacity.value = 0.0;
     rippleMat.opacity = 0.0;
 
-    // Static tasting cup sits cleanly in foreground-center of workbench
     cupRig.position.copy(CUP_HOME);
     cupRig.rotation.set(0, 0.25, 0);
 
-    // Default workbench resting states
     let cocoPos = COCO_HOME.clone();
     let cocoRot = new THREE.Euler(0, 0.18, 0, 'XYZ');
     let furadorPos = FURADOR_REST.clone();
@@ -1905,180 +1970,175 @@ export async function initCoconutStoryEngine({ canvas, onReady, onBackendDetecte
     let showBoreHole = false;
     let showWhiteRim = false;
 
-    if (s < 0.65) {
-      // === CHAPTER 01 · THE CANOPY (Gentle hanging coconut + live trade-wind sway) ===
-      const dropScroll = sstep(0.22, 0.65, s);
-      const grav = dropScroll * dropScroll;
-      cocoPos.set(
-        lerp(palmCanopy.heroHangAnchor.x, COCO_HOME.x, dropScroll),
-        lerp(palmCanopy.heroHangAnchor.y, 0.0, grav),
-        lerp(palmCanopy.heroHangAnchor.z, COCO_HOME.z, dropScroll)
-      );
-      const hangRock = (1 - dropScroll) * Math.sin(elapsed * 1.65) * 0.055;
-      cocoRot.set(0, 0.18 + dropScroll * 0.6, hangRock);
+    // Spadix spring recoil right after pedicel snaps at p = 0.060
+    const snapElapsed = Math.max(0, (p - 0.060) * 18.0);
+    palmCanopy.spadixGroup.rotation.x = p > 0.060 ? -dampedCosSettle(snapElapsed, 0.09, 14.0, 0.25) * sstep(0.25, 0.06, p) : 0;
+    palmCanopy.heroStem.visible = p < 0.065;
+
+    if (p < 0.060) {
+      // === 01 · THE PALM CANOPY (Hanging cleanly on spadix + subtle pre-snap pull 0.045..0.060) ===
+      const prePull = sstep(0.045, 0.060, p);
+      cocoPos.copy(palmCanopy.heroHangAnchor);
+      cocoPos.y -= prePull * 0.006;
+      const hangRock = Math.sin(elapsed * 1.55) * 0.045;
+      cocoRot.set(0, 0.18, hangRock);
       calyxPos.set(cocoPos.x, cocoPos.y + 0.132, cocoPos.z);
       calyxRot.copy(cocoRot);
-    } else if (s < 1.50) {
-      // === CHAPTER 02 · THE HARVEST (Real-time g = 9.81 drop & heavy double-bounce settle!) ===
-      const t2 = reducedMotion ? 1.6 : chapterClock % 5.5;
-      if (t2 < 0.55) {
-        const u = t2 / 0.55;
-        cocoPos.set(COCO_HOME.x, lerp(0.58, 0.0, u * u), COCO_HOME.z);
-        cocoRot.set(0.08 * (1 - u), 0.18, 0.12 * (1 - u));
-      } else if (t2 < 1.15) {
-        const u = (t2 - 0.55) / 0.60;
-        const bounce = Math.abs(Math.sin(u * Math.PI * 2.0)) * Math.exp(-u * 4.0) * 0.038;
-        const roll = Math.sin(u * Math.PI * 3.0) * Math.exp(-u * 4.2) * 0.085;
-        cocoPos.set(COCO_HOME.x, bounce, COCO_HOME.z);
-        cocoRot.set(0, 0.18, roll);
+    } else if (p < 0.190) {
+      // === 02 · THE DROP & HARVEST (Pure scroll-driven g=9.81 drop + damped double-bounce onto teak) ===
+      if (p < 0.135) {
+        const u = remap(p, 0.060, 0.135);
+        cocoPos.set(COCO_HOME.x, lerp(palmCanopy.heroHangAnchor.y - 0.006, 0.0, u * u), COCO_HOME.z);
+        cocoRot.set(0.06 * Math.sin(u * Math.PI), lerp(0.18, 0.34, u), 0.12 * Math.sin(u * Math.PI));
       } else {
-        cocoPos.copy(COCO_HOME);
-        cocoRot.set(0, 0.18 + Math.sin(elapsed * 0.45) * 0.05, 0);
+        const u = remap(p, 0.135, 0.190);
+        let bounceY = 0;
+        if (u < 0.62) {
+          const b = u / 0.62;
+          bounceY = 0.042 * 4 * b * (1 - b);
+        } else {
+          const b = (u - 0.62) / 0.38;
+          bounceY = 0.012 * 4 * b * (1 - b);
+        }
+        const roll = Math.sin(u * Math.PI * 3.0) * (1 - u) * 0.085;
+        cocoPos.set(COCO_HOME.x, bounceY, COCO_HOME.z);
+        cocoRot.set(0, lerp(0.34, 0.18, u), roll);
       }
       calyxPos.set(cocoPos.x, cocoPos.y + 0.132, cocoPos.z);
       calyxRot.copy(cocoRot);
-    } else if (s < 2.50) {
-      // === CHAPTER 03 · THE BORE (Real-Time 7.8s Human Lever Calyx Pry -> Plunge -> 2-Phase 360° Twist -> Cork Flick!) ===
-      const LOOP = 8.4;
-      const t3 = reducedMotion ? 5.85 : chapterClock % LOOP;
+    } else if (p < 0.430) {
+      // === 03 · THE STEM PRY & BORE (Pure scroll-driven human wrist ergonomics!) ===
       const baseYaw = 0.18;
-
-      // 1) Coconut tactile contact reactions (pry-rock 4.4°, fibrous plunge tap, 2-phase shear counter-twist 3.3°!)
       let rx = 0, ry = baseYaw, rz = 0;
-      if (t3 >= 1.15 && t3 <= 1.85) {
-        const u = ergonomicEase(remap(t3, 1.15, 1.85), 0.60);
-        rz = 0.078 * u; // visibly rocks ~4.5 deg left under Furador pry leverage!
+
+      // Tactile coconut reactions: lever pry rock (0.235..0.310), plunge pressure, 2-phase counter-twist
+      if (p >= 0.235 && p <= 0.275) {
+        const u = ergonomicEase(remap(p, 0.235, 0.275), 0.60);
+        rz = 0.078 * u;
         rx = 0.020 * u;
-      } else if (t3 > 1.85 && t3 <= 2.60) {
-        const tr = t3 - 1.85;
-        rz = dampedCosSettle(tr, 0.078, 22.0, 0.30);
-        rx = dampedCosSettle(tr, 0.020, 22.0, 0.30);
-      } else if (t3 >= 3.10 && t3 <= 3.90) {
-        const u = remap(t3, 3.10, 3.90);
+      } else if (p > 0.275 && p <= 0.310) {
+        const u = remap(p, 0.275, 0.310);
+        rz = dampedCosSettle(u * 0.75, 0.078, 22.0, 0.30);
+        rx = dampedCosSettle(u * 0.75, 0.020, 22.0, 0.30);
+      } else if (p >= 0.320 && p <= 0.345) {
+        const u = remap(p, 0.320, 0.345);
         rx = 0.024 * Math.sin(u * Math.PI);
         rz = -0.015 * Math.sin(u * Math.PI);
-      } else if (t3 > 3.90 && t3 <= 5.45) {
-        if (t3 <= 4.50) {
-          const u1 = remap(t3, 3.90, 4.50);
+      } else if (p > 0.345 && p <= 0.398) {
+        if (p <= 0.364) {
+          const u1 = remap(p, 0.345, 0.364);
           ry = baseYaw + 0.058 * Math.sin(u1 * Math.PI * 0.85);
-        } else if (t3 <= 4.75) {
-          // Human regrip pause: coconut partially relaxes!
-          const ug = remap(t3, 4.50, 4.75);
+        } else if (p <= 0.371) {
+          const ug = remap(p, 0.364, 0.371);
           ry = baseYaw + lerp(0.058 * Math.sin(Math.PI * 0.85), 0.024, sstep(0, 1, ug));
-        } else if (t3 <= 5.30) {
-          const u2 = remap(t3, 4.75, 5.30);
+        } else if (p <= 0.390) {
+          const u2 = remap(p, 0.371, 0.390);
           ry = baseYaw + lerp(0.024, 0.060, Math.sin(u2 * Math.PI * 0.5)) * (1 - 0.35 * u2 * u2 * u2);
         } else {
-          ry = baseYaw + dampedCosSettle(t3 - 5.30, 0.038, 24.0, 0.45);
+          const tr = (p - 0.390) * 18.0;
+          ry = baseYaw + dampedCosSettle(tr, 0.038, 24.0, 0.45);
         }
       }
       cocoRot.set(rx, ry, rz);
 
-      // 2) Furador Real-Time Human Wrist Kinematics
-      const wedgeRot = new THREE.Euler(0.32, -0.22, 1.24, 'XYZ');   // ~71° angled low under stem edge!
-      const pryLoadRot = new THREE.Euler(0.34, -0.22, 1.48, 'XYZ'); // ~85° lever engagement
-      const prySnapRot = new THREE.Euler(0.38, -0.24, 1.88, 'XYZ'); // ~108° crisp lever pry pop!
+      const wedgeRot = new THREE.Euler(0.32, -0.22, 1.24, 'XYZ');
+      const pryLoadRot = new THREE.Euler(0.34, -0.22, 1.48, 'XYZ');
+      const prySnapRot = new THREE.Euler(0.38, -0.24, 1.88, 'XYZ');
 
-      if (t3 < 1.15) {
-        // Ergonomic human pickup from front plank to wedge right under calyx stem edge
-        const u = remap(t3, 0.0, 1.15);
+      if (p < 0.235) {
+        // Approach from plank to wedge tip under stem edge
+        const u = remap(p, 0.190, 0.235);
         humanWristArc(furadorPos, FURADOR_REST, WEDGE_LOC, u, 0.085, 0.035, 0.02, 0.42, 0.40);
         const er = ergonomicEase(u, 0.45);
         furadorRot.set(lerp(Math.PI / 2, wedgeRot.x, er), lerp(-0.45, wedgeRot.y, er), lerp(0.15, wedgeRot.z, er));
-      } else if (t3 < 1.72) {
-        // Wedge tip firmly under woody calyx stem & apply lever force!
-        const u = ergonomicEase(remap(t3, 1.15, 1.72), 0.62);
+      } else if (p < 0.275) {
+        // Wedge tip under woody calyx stem & lever down
+        const u = ergonomicEase(remap(p, 0.235, 0.275), 0.62);
         furadorPos.lerpVectors(WEDGE_LOC, PRY_LOAD_LOC, u);
         furadorRot.set(lerp(wedgeRot.x, pryLoadRot.x, u), lerp(wedgeRot.y, pryLoadRot.y, u), lerp(wedgeRot.z, pryLoadRot.z, u));
-      } else if (t3 < 2.08) {
-        // Crisp wrist lever SNAP prying stem rosette off!
-        const u = ergonomicEase(remap(t3, 1.72, 2.08), 0.34);
+      } else if (p < 0.295) {
+        // Crisp wrist lever SNAP prying stem rosette off
+        const u = ergonomicEase(remap(p, 0.275, 0.295), 0.34);
         furadorPos.lerpVectors(PRY_LOAD_LOC, PRY_SNAP_LOC, u);
         furadorRot.set(lerp(pryLoadRot.x, prySnapRot.x, u), lerp(pryLoadRot.y, prySnapRot.y, u), lerp(pryLoadRot.z, prySnapRot.z, u));
-      } else if (t3 < 3.05) {
-        // Smooth human reposition upright above exposed snow-white crown pith
-        const u = remap(t3, 2.08, 2.85);
-        humanWristArc(furadorPos, PRY_SNAP_LOC, ABOVE_CROWN, u, 0.045, 0.022, 0.015, 0.44, 0.42);
-        const er = ergonomicEase(u, 0.46);
-        furadorRot.set(lerp(prySnapRot.x, 0.0, er), lerp(prySnapRot.y, 0.0, er), lerp(prySnapRot.z, 0.0, er));
-        if (t3 >= 2.85) {
-          const uSeat = ergonomicEase(remap(t3, 2.85, 3.05), 0.5);
+      } else if (p < 0.320) {
+        // Reposition upright above snow-white crown pith
+        const uArc = remap(p, 0.295, 0.312);
+        if (p < 0.312) {
+          humanWristArc(furadorPos, PRY_SNAP_LOC, ABOVE_CROWN, uArc, 0.045, 0.022, 0.015, 0.44, 0.42);
+          const er = ergonomicEase(uArc, 0.46);
+          furadorRot.set(lerp(prySnapRot.x, 0.0, er), lerp(prySnapRot.y, 0.0, er), lerp(prySnapRot.z, 0.0, er));
+        } else {
+          const uSeat = ergonomicEase(remap(p, 0.312, 0.320), 0.5);
           furadorPos.lerpVectors(ABOVE_CROWN, TOUCH_CROWN, uSeat);
+          furadorRot.set(0, 0, 0);
         }
-      } else if (t3 < 3.90) {
-        // 48mm downward fibrous plunge with genuine organic resistance deceleration!
-        const u = ergonomicEase(remap(t3, 3.05, 3.90), 0.38);
+      } else if (p < 0.345) {
+        // 48mm fibrous plunge into crown
+        const u = ergonomicEase(remap(p, 0.320, 0.345), 0.38);
         furadorPos.lerpVectors(TOUCH_CROWN, PLUNGE_CROWN, u);
         furadorRot.set(0.02 * Math.sin(u * Math.PI * 2), 0, 0);
-      } else if (t3 < 5.30) {
-        // Two-Phase Ergonomic Human 360° Wrist Twist (Phase 1: 0->195°, Regrip pause, Phase 2: 195->360°!)
+      } else if (p < 0.390) {
+        // Two-phase 360° human wrist twist + brief regrip pause
         furadorPos.copy(PLUNGE_CROWN);
         let twistRad = 0;
-        if (t3 <= 4.50) {
-          twistRad = ergonomicEase(remap(t3, 3.90, 4.50), 0.45) * THREE.MathUtils.degToRad(195);
-        } else if (t3 <= 4.75) {
+        if (p <= 0.364) {
+          twistRad = ergonomicEase(remap(p, 0.345, 0.364), 0.45) * THREE.MathUtils.degToRad(195);
+        } else if (p <= 0.371) {
           twistRad = THREE.MathUtils.degToRad(195);
         } else {
-          twistRad = THREE.MathUtils.degToRad(195 + ergonomicEase(remap(t3, 4.75, 5.30), 0.45) * 165);
+          twistRad = THREE.MathUtils.degToRad(195 + ergonomicEase(remap(p, 0.371, 0.390), 0.45) * 165);
         }
         furadorRot.set(0, twistRad, 0);
-      } else if (t3 < 6.20) {
-        // Suction-break upward draw pulling glistening white conical cork out inside U-gouge!
-        const u = ergonomicEase(remap(t3, 5.30, 6.20), 0.54);
+      } else if (p < 0.406) {
+        // Suction-break upward lift revealing tapered conical cork
+        const u = ergonomicEase(remap(p, 0.390, 0.406), 0.54);
         furadorPos.lerpVectors(PLUNGE_CROWN, SHOW_CORK_LOC, u);
         furadorRot.set(lerp(0, -0.42, sstep(0.45, 1.0, u)), Math.PI * 2 + lerp(0, -0.18, u), lerp(0, 0.24, u));
-      } else if (t3 < 6.65) {
-        // Crisp human wrist flick releasing conical cork onto planks!
-        const u = ergonomicEase(remap(t3, 6.20, 6.65), 0.32);
+      } else if (p < 0.415) {
+        // Crisp wrist flick tossing cork onto planks
+        const u = ergonomicEase(remap(p, 0.406, 0.415), 0.32);
         furadorPos.lerpVectors(SHOW_CORK_LOC, FLICK_LOC, u);
         furadorRot.set(lerp(-0.42, -1.18, u), Math.PI * 2 - 0.18, lerp(0.24, 0.16, u));
       } else {
-        // Ergonomic return to plank + subtle wood settle tap
-        const u = remap(t3, 6.65, 7.60);
+        // Smooth return to left rest + settle tap
+        const u = remap(p, 0.415, 0.430);
         humanWristArc(furadorPos, FLICK_LOC, FURADOR_LEFT_REST, u, 0.04, -0.02, 0.02, 0.45, 0.40);
         const er = ergonomicEase(u, 0.46);
         furadorRot.set(lerp(-1.18, Math.PI / 2, er), lerp(Math.PI * 2 - 0.18, 0.35, er), lerp(0.16, -0.1, er));
-        if (t3 >= 7.60 && t3 <= 7.90) {
-          const tap = woodSettleTap(remap(t3, 7.60, 7.90), 0.0022, 0.03);
-          furadorPos.y += tap.dy;
-        }
       }
 
-      // 3) Popped Calyx Flower Cap Ballistic Arc & Double-Bounce!
-      showWhiteRim = t3 >= 1.82;
-      showBoreHole = t3 >= 3.35;
-      if (t3 < 1.82) {
-        // Seated snugly on crown, lifting slightly on right edge during pry load
-        const preLift = sstep(1.30, 1.82, t3);
+      showWhiteRim = p >= 0.275;
+      showBoreHole = p >= 0.330;
+
+      // Popped calyx cap ballistic arc + double-bounce
+      if (p < 0.275) {
+        const preLift = sstep(0.240, 0.275, p);
         calyxPos.set(COCO_HOME.x - preLift * 0.004, CROWN_Y - 0.004 + preLift * 0.008, COCO_HOME.z);
         calyxRot.set(rx, ry, rz + preLift * 0.38);
       } else {
-        const uCap = remap(t3, 1.82, 2.75);
+        const uCap = remap(p, 0.275, 0.325);
         _pTmp.set(COCO_HOME.x - 0.004, CROWN_Y + 0.004, COCO_HOME.z);
         ballisticWithBounces(calyxPos, _pTmp, CALYX_LAND, uCap, 0.095, 0.020, 0.006);
         calyxRot.set(lerp(0.3, Math.PI, Math.min(1, uCap * 1.45)), 0.4 + uCap * 1.6, lerp(0.4, 0.12, uCap));
       }
 
-      // 4) Tapered Conical Cork Seated in Furador U-Gouge -> Ballistic Flick & Double-Bounce!
-      if (t3 >= 5.35 && t3 < 6.42) {
+      // Extracted conical cork inside U-gouge -> ballistic arc onto planks
+      if (p >= 0.391 && p < 0.412) {
         corkVisible = true;
         _matTool.makeRotationFromEuler(furadorRot);
         corkPos.copy(_corkInTool).applyMatrix4(_matTool).add(furadorPos);
         corkRot.copy(furadorRot);
-      } else if (t3 >= 6.42) {
+      } else if (p >= 0.412) {
         corkVisible = true;
-        const uCork = remap(t3, 6.42, 7.35);
+        const uCork = remap(p, 0.412, 0.430);
         _matTool.makeRotationFromEuler(new THREE.Euler(-0.92, Math.PI * 2 - 0.18, 0.18, 'XYZ'));
         _pTmp2.copy(_corkInTool).applyMatrix4(_matTool).add(FLICK_LOC);
         ballisticWithBounces(corkPos, _pTmp2, CORK_LAND, uCork, 0.075, 0.016, 0.005);
         corkRot.set(lerp(-0.9, Math.PI * 0.5, Math.min(1, uCork * 1.4)), 0.5 + uCork * 2.2, 0.2);
       }
-    } else if (s < 3.65) {
-      // === CHAPTER 04 · THE POUR (Real-Time 9.4s Exact Ballistic Coconut->Pitcher & Pitcher->Ball® Jar!) ===
-      const LOOP = 9.8;
-      const t4 = reducedMotion ? 6.10 : chapterClock % LOOP;
-
-      // Completed bore remnants resting cleanly on teak planks
+    } else {
+      // === 04 · THE RAW POURS & HELICAL SEAL (0.430 -> 0.720, holds sealed state cleanly > 0.720) ===
       showWhiteRim = true;
       showBoreHole = true;
       calyxPos.copy(CALYX_LAND);
@@ -2089,98 +2149,34 @@ export async function initCoconutStoryEngine({ canvas, onReady, onBackendDetecte
       furadorPos.copy(FURADOR_LEFT_REST);
       furadorRot.set(Math.PI / 2, 0.35, -0.1);
 
-      // Compute exact Newtonian pour poses for start/end boundaries
-      const evalCocoPourPose = (uPour, tSec, outPos, outRot, outNoz, outVel) => {
-        const tiltRad = -THREE.MathUtils.degToRad(lerp(106, 146, ergonomicEase(uPour, 0.46)));
-        const swayX = THREE.MathUtils.degToRad(0.8 * Math.sin(tSec * 3.1) + 0.35 * Math.sin(tSec * 7.1));
-        const swayY = THREE.MathUtils.degToRad(0.6 * Math.cos(tSec * 2.6));
-        outRot.set(swayX, swayY, tiltRad, 'XYZ');
-        const vExit = lerp(0.34, 0.22, uPour);
-        const nozY = lerp(0.265, 0.242, uPour) + 0.0016 * Math.sin(tSec * 3.4);
-        const pMenY = 0.014 + 0.095 * ergonomicEase(uPour, 0.48);
-        return solveBallisticPour({
-          vesselRotEuler: outRot,
-          nozzleLocal: COCO_BORE_LOCAL,
-          exitDirLocal: COCO_BORE_DIR_LOCAL,
-          exitSpeed: vExit,
-          nozzleWorldY: nozY,
-          targetX: PITCHER_HOME.x,
-          targetZ: PITCHER_HOME.z,
-          targetMeniscusY: pMenY,
-          outVesselPos: outPos,
-          outNozzleWorld: outNoz,
-          outExitVel: outVel,
-        });
-      };
-
-      const evalPitcherPourPose = (uPour, tSec, outPos, outRot, outNoz, outVel) => {
-        const tiltRad = -THREE.MathUtils.degToRad(lerp(38, 62, ergonomicEase(uPour, 0.48)));
-        const swayX = THREE.MathUtils.degToRad(0.55 * Math.sin(tSec * 2.8));
-        outRot.set(swayX, 0.0, tiltRad, 'XYZ');
-        const vExit = lerp(0.32, 0.22, uPour);
-        const nozY = lerp(0.268, 0.246, uPour) + 0.0012 * Math.sin(tSec * 3.0);
-        const jMenY = 0.012 + 0.105 * ergonomicEase(uPour, 0.48);
-        return solveBallisticPour({
-          vesselRotEuler: outRot,
-          nozzleLocal: PITCHER_SPOUT_LOCAL,
-          exitDirLocal: PITCHER_SPOUT_DIR_LOCAL,
-          exitSpeed: vExit,
-          nozzleWorldY: nozY,
-          targetX: JAR_HOME.x,
-          targetZ: JAR_HOME.z,
-          targetMeniscusY: jMenY,
-          outVesselPos: outPos,
-          outNozzleWorld: outNoz,
-          outExitVel: outVel,
-        });
-      };
-
-      const pCocoStart = new THREE.Vector3();
-      const rCocoStart = new THREE.Euler();
-      const pCocoEnd = new THREE.Vector3();
-      const rCocoEnd = new THREE.Euler();
-      evalCocoPourPose(0, 0, pCocoStart, rCocoStart, _nozW, _exitV);
-      evalCocoPourPose(1, 2.4, pCocoEnd, rCocoEnd, _nozW, _exitV);
-
-      const pPitStart = new THREE.Vector3();
-      const rPitStart = new THREE.Euler();
-      const pPitEnd = new THREE.Vector3();
-      const rPitEnd = new THREE.Euler();
-      evalPitcherPourPose(0, 0, pPitStart, rPitStart, _nozW, _exitV);
-      evalPitcherPourPose(1, 2.5, pPitEnd, rPitEnd, _nozW, _exitV);
-
-      // --- Part A: Coconut -> Steel Pitcher (0.0s .. 4.1s) ---
-      if (t4 < 0.95) {
-        // Weighted human lift of 1.3 kg green coconut
-        const u = remap(t4, 0.0, 0.95);
+      // Part A: Coconut -> Steel Pitcher (0.430 .. 0.585)
+      if (p < 0.465) {
+        const u = remap(p, 0.430, 0.465);
         humanWristArc(cocoPos, COCO_HOME, pCocoStart, u, 0.048, 0.0, 0.02, 0.55, 0.44);
-        const er = ergonomicEase(remap(t4, 0.12, 0.95), 0.48);
+        const er = ergonomicEase(remap(p, 0.436, 0.465), 0.48);
         cocoRot.set(lerp(0, rCocoStart.x, er), lerp(0.18, rCocoStart.y, er), lerp(0, rCocoStart.z, er));
-      } else if (t4 < 3.35) {
-        // Active Exact Ballistic Coconut -> Pitcher Pour!
-        const u = remap(t4, 0.95, 3.35);
-        const tau = evalCocoPourPose(u, t4 - 0.95, cocoPos, cocoRot, _nozW, _exitV);
-        const lead = sstep(0.0, 0.09, u);
-        const tail = sstep(0.91, 1.0, u);
+      } else if (p < 0.555) {
+        const u = remap(p, 0.465, 0.555);
+        const tau = evalCocoPourPose(u, u * 2.4, cocoPos, cocoRot, _nozW, _exitV);
+        const lead = sstep(0.0, 0.08, u);
+        const tail = sstep(0.92, 1.0, u);
         cocoStream.update(_nozW, _exitV, tau, 0.0062, lead, tail, elapsed);
         streamCocoMat.uniforms.uOpacity.value = 0.92 * (1 - tail);
         pitcherFillLevel = lerp(0.10, 0.90, ergonomicEase(u, 0.48));
 
-        // Concentric surface impact ripple inside pitcher mouth
         if (lead > 0.85 && tail < 0.15) {
           const rPhase = (elapsed * 3.2) % 1.0;
           impactRipple.position.set(PITCHER_HOME.x, 0.014 + 0.095 * ergonomicEase(u, 0.48), PITCHER_HOME.z);
           impactRipple.scale.setScalar(0.55 + rPhase * 1.15);
           rippleMat.opacity = (1.0 - rPhase) * 0.52;
         }
-      } else if (t4 < 4.15) {
-        // Empty shell sets down smoothly onto left planks with lighter settle tap
-        const u = remap(t4, 3.35, 3.95);
+      } else if (p < 0.585) {
+        const u = remap(p, 0.555, 0.578);
         humanWristArc(cocoPos, pCocoEnd, COCO_HOME, u, 0.036, -0.01, 0.015, 0.44, 0.38);
         const er = ergonomicEase(u, 0.46);
         cocoRot.set(lerp(rCocoEnd.x, 0.14, er), lerp(rCocoEnd.y, 0.18, er), lerp(rCocoEnd.z, 0.0, er));
-        if (t4 >= 3.95) {
-          const tap = woodSettleTap(remap(t4, 3.95, 4.15), 0.0022, 0.025);
+        if (p >= 0.578) {
+          const tap = woodSettleTap(remap(p, 0.578, 0.585), 0.0022, 0.025);
           cocoPos.y += tap.dy;
           cocoRot.x -= tap.rock;
         }
@@ -2191,77 +2187,78 @@ export async function initCoconutStoryEngine({ canvas, onReady, onBackendDetecte
         pitcherFillLevel = 0.90;
       }
 
-      // --- Part B: Brushed 304 Pitcher -> Embossed Ball® Jar (4.0s .. 8.3s) ---
-      if (t4 < 4.00) {
+      // Part B: Ball® Lid unscrews onto right plank (0.575..0.605) & stays flat while Jar pours
+      const lidHoverPos = new THREE.Vector3(JAR_HOME.x, 0.170, JAR_HOME.z);
+      if (p < 0.575) {
+        lidPos.set(JAR_HOME.x, 0.156, JAR_HOME.z);
+        lidRot.set(0, -0.10, 0);
+      } else if (p < 0.590) {
+        const uUnscrew = ergonomicEase(remap(p, 0.575, 0.590), 0.48);
+        lidPos.set(JAR_HOME.x, lerp(0.156, 0.170, uUnscrew), JAR_HOME.z);
+        lidRot.set(0, -0.10 - uUnscrew * Math.PI * 3.0, 0);
+      } else if (p < 0.610) {
+        const uMove = remap(p, 0.590, 0.610);
+        humanWristArc(lidPos, lidHoverPos, LID_PLANK_HOME, uMove, 0.048, 0, 0.01, 0.44, 0.40);
+        lidRot.set(0, lerp(-0.10 - Math.PI * 3.0, 0.35, ergonomicEase(uMove, 0.45)), 0);
+      } else if (p < 0.695) {
+        lidPos.copy(LID_PLANK_HOME);
+        lidRot.set(0, 0.35, 0);
+      } else if (p < 0.708) {
+        const uBack = remap(p, 0.695, 0.708);
+        humanWristArc(lidPos, LID_PLANK_HOME, lidHoverPos, uBack, 0.055, 0, 0.01, 0.44, 0.42);
+        lidRot.set(0, lerp(0.35, -0.10, ergonomicEase(uBack, 0.45)), 0);
+      } else {
+        const sp = ergonomicEase(remap(p, 0.708, 0.720), 0.48);
+        lidPos.set(JAR_HOME.x, lerp(0.170, 0.156, sp), JAR_HOME.z);
+        lidRot.set(0, -0.10 + sp * Math.PI * 3.0, 0);
+      }
+
+      // Part C: Brushed 304 Pitcher -> Embossed Ball® Jar Pour (0.585 .. 0.708)
+      if (p < 0.585) {
         pitcherPos.copy(PITCHER_HOME);
         pitcherRot.set(0, -0.10, 0);
         jarFillLevel = 0.0;
-        lidPos.copy(LID_PLANK_HOME);
-        lidRot.set(0, 0.35, 0);
-      } else if (t4 < 4.85) {
-        // Weighted human barista lift of 0.9 kg filled stainless pitcher
-        const u = remap(t4, 4.00, 4.85);
+      } else if (p < 0.612) {
+        const u = remap(p, 0.585, 0.612);
         humanWristArc(pitcherPos, PITCHER_HOME, pPitStart, u, 0.038, 0.0, 0.015, 0.54, 0.44);
-        const er = ergonomicEase(remap(t4, 4.12, 4.85), 0.48);
+        const er = ergonomicEase(remap(p, 0.590, 0.612), 0.48);
         pitcherRot.set(lerp(0, rPitStart.x, er), lerp(-0.10, 0, er), lerp(0, rPitStart.z, er));
-        lidPos.copy(LID_PLANK_HOME);
-        lidRot.set(0, 0.35, 0);
-      } else if (t4 < 7.45) {
-        // Active Exact Ballistic Pitcher Spout -> Ball® Jar Pour!
-        const u = remap(t4, 4.85, 7.45);
-        const tau = evalPitcherPourPose(u, t4 - 4.85, pitcherPos, pitcherRot, _nozW, _exitV);
+      } else if (p < 0.690) {
+        const u = remap(p, 0.612, 0.690);
+        const tau = evalPitcherPourPose(u, u * 2.5, pitcherPos, pitcherRot, _nozW, _exitV);
         const lead = sstep(0.0, 0.08, u);
         const tail = sstep(0.92, 1.0, u);
         jarStream.update(_nozW, _exitV, tau, 0.0068, lead, tail, elapsed);
         streamJarMat.uniforms.uOpacity.value = 0.95 * (1 - tail);
         jarFillLevel = ergonomicEase(u, 0.48) * 0.94;
         pitcherFillLevel = lerp(0.90, 0.18, ergonomicEase(u, 0.5));
-        lidPos.copy(LID_PLANK_HOME);
-        lidRot.set(0, 0.35, 0);
 
-        // Expanding concentric meniscus ripple right inside the Ball® jar!
         if (lead > 0.85 && tail < 0.15) {
           const rPhase = (elapsed * 3.5) % 1.0;
           impactRipple.position.set(JAR_HOME.x, 0.012 + 0.105 * jarFillLevel, JAR_HOME.z);
           impactRipple.scale.setScalar(0.55 + rPhase * 1.25);
           rippleMat.opacity = (1.0 - rPhase) * 0.55;
         }
-      } else if (t4 < 8.25) {
-        // Crisp barista anti-drip wrist snap-back -> smooth set down on planks
-        const u = remap(t4, 7.45, 8.10);
+      } else if (p < 0.712) {
+        const u = remap(p, 0.690, 0.706);
         humanWristArc(pitcherPos, pPitEnd, PITCHER_HOME, u, 0.032, 0.0, 0.014, 0.44, 0.36);
         const er = ergonomicEase(u, 0.42);
         pitcherRot.set(lerp(rPitEnd.x, 0, er), lerp(0, -0.10, er), lerp(rPitEnd.z, 0, er));
-        if (t4 >= 8.10) {
-          const tap = woodSettleTap(remap(t4, 8.10, 8.25), 0.0016, 0.018);
+        if (p >= 0.706) {
+          const tap = woodSettleTap(remap(p, 0.706, 0.712), 0.0016, 0.018);
           pitcherPos.y += tap.dy;
         }
         pitcherFillLevel = 0.18;
         jarFillLevel = 0.94;
-        lidPos.copy(LID_PLANK_HOME);
-        lidRot.set(0, 0.35, 0);
       } else {
-        // --- Part C: Helical 540° Tinplate Canning Lid Lock! (8.25s .. 9.4s) ---
         pitcherPos.copy(PITCHER_HOME);
         pitcherRot.set(0, -0.10, 0);
         pitcherFillLevel = 0.18;
         jarFillLevel = 0.94;
-
-        const uLift = remap(t4, 8.25, 8.80);
-        const uSpin = remap(t4, 8.80, 9.40);
-        const lidHover = new THREE.Vector3(JAR_HOME.x, 0.168, JAR_HOME.z);
-        if (t4 < 8.80) {
-          humanWristArc(lidPos, LID_PLANK_HOME, lidHover, uLift, 0.055, 0, 0.01, 0.44, 0.42);
-          lidRot.set(0, lerp(0.35, -0.10, ergonomicEase(uLift, 0.45)), 0);
-        } else {
-          const sp = ergonomicEase(uSpin, 0.48);
-          lidPos.set(JAR_HOME.x, lerp(0.168, 0.156, sp), JAR_HOME.z);
-          lidRot.set(0, -0.10 + sp * Math.PI * 3.0, 0); // 540° helical spin!
-        }
       }
     }
 
-    // Apply solved workbench transforms
+    // Apply transforms to scene props
     coconutRig.position.copy(cocoPos);
     coconutRig.rotation.copy(cocoRot);
     if (boreCavity) boreCavity.visible = showBoreHole;
@@ -2294,14 +2291,72 @@ export async function initCoconutStoryEngine({ canvas, onReady, onBackendDetecte
     lidRig.position.copy(lidPos);
     lidRig.rotation.copy(lidRot);
 
-    // Contact shadows track height dynamically
     cocoShadow.position.set(cocoPos.x, 0.0012, cocoPos.z);
-    cocoShadow.material.opacity = clamp01(1.0 - cocoPos.y * 2.8) * (s > 0.62 ? 0.62 : 0.0);
+    cocoShadow.material.opacity = clamp01(1.0 - cocoPos.y * 2.8) * (p > 0.12 ? 0.62 : 0.0);
     pitcherShadow.position.set(pitcherPos.x, 0.0012, pitcherPos.z);
     pitcherShadow.material.opacity = clamp01(1.0 - pitcherPos.y * 3.0) * 0.56;
     jarShadow.position.set(JAR_HOME.x, 0.0012, JAR_HOME.z);
 
-    // Rising sparkling micro-bubbles inside the Ball® jar
+    // -----------------------------------------------------------------------
+    // 4. MATHEMATICAL SAFE-RECT CAMERA FRAMING (setViewOffset + minDist)
+    // -----------------------------------------------------------------------
+    const { fov, radius } = evaluateCameraWaypoints(p, cocoPos.y, _camTargetOut, _camOffOut);
+
+    const W = Math.max(320, window.innerWidth);
+    const H = Math.max(320, window.innerHeight);
+
+    // Smooth safe-rect interpolation when Story Folio changes corners
+    const rectDamp = reducedMotion ? 1.0 : 1 - Math.exp(-dt * 10.0);
+    curSafeLeft = lerp(curSafeLeft, targetSafeRect.left, rectDamp);
+    curSafeTop = lerp(curSafeTop, targetSafeRect.top, rectDamp);
+    curSafeRight = lerp(curSafeRight, targetSafeRect.right, rectDamp);
+    curSafeBottom = lerp(curSafeBottom, targetSafeRect.bottom, rectDamp);
+
+    const safeW = Math.max(160, curSafeRight - curSafeLeft);
+    const safeH = Math.max(160, curSafeBottom - curSafeTop);
+    const safeCx = 0.5 * (curSafeLeft + curSafeRight);
+    const safeCy = 0.5 * (curSafeTop + curSafeBottom);
+
+    // Enforce adaptive safe framing distance so hero sphere NEVER clips outside safeRect!
+    const aspect = W / H;
+    const portraitFovBoost = clamp01((0.85 - aspect) / 0.45) * 10.0;
+    const effFov = fov + portraitFovBoost;
+    const vFovRad = THREE.MathUtils.degToRad(effFov);
+    const halfTanV = Math.tan(vFovRad * 0.5);
+    const halfVFovSafe = Math.atan(halfTanV * (safeH / H));
+    const halfHFovSafe = Math.atan(halfTanV * aspect * (safeW / W));
+    const minHalfAng = Math.max(0.12, Math.min(halfVFovSafe, halfHFovSafe));
+    const minDist = (radius * 1.18) / Math.sin(minHalfAng);
+    const baseDist = _camOffOut.length();
+    if (baseDist < minDist && baseDist > 1e-5) {
+      _camOffOut.multiplyScalar(minDist / baseDist);
+    }
+
+    if (!reducedMotion && !paused && !IS_MOBILE) {
+      _camOffOut.x += pointerX * 0.018;
+      _camOffOut.y += -pointerY * 0.012;
+    }
+
+    camera.fov = effFov;
+    camera.setViewOffset(W, H, 0.5 * W - safeCx, 0.5 * H - safeCy, W, H);
+
+    camera.position.copy(_camTargetOut).add(_camOffOut);
+    camera.lookAt(_camTargetOut);
+    skyDome.mesh.position.copy(camera.position);
+
+    // 5. Ambient Living Motion (Trade wind sway, water bubbles, courier pulse, bobbing ice)
+    if (palmCanopy.group.visible) {
+      for (const f of palmCanopy.fronds) {
+        f.pivot.rotation.x = f.basePitch + Math.sin(elapsed * 1.15 + f.phase) * 0.042;
+        f.pivot.rotation.z = f.baseRoll + Math.cos(elapsed * 2.1 + f.phase * 1.7) * 0.016;
+      }
+    }
+    if (coastalWorld.group.visible) {
+      for (const f of coastalWorld.surroundFronds) {
+        f.pivot.rotation.x = f.basePitch + Math.sin(elapsed * 1.05 + f.phase) * 0.038;
+      }
+    }
+
     const bubOp = jarFillLevel * 0.78;
     bubbleMat.opacity = bubOp;
     jarBubbles.visible = bubOp > 0.02 && workbenchGroup.visible;
@@ -2317,8 +2372,8 @@ export async function initCoconutStoryEngine({ canvas, onReady, onBackendDetecte
       bubbleGeo.attributes.position.needsUpdate = true;
     }
 
-    // 6. Chapter 05: 36°F Miami Cold-Chain Relief & Pulsing Courier Arcs
-    const coldVis = sstep(3.35, 3.92, s) * (1.0 - sstep(4.55, 4.95, s));
+    // Chapter 05 courier route progressive reveal driven directly by p across [0.74..0.85]
+    const coldVis = sstep(0.73, 0.80, p) * (1.0 - sstep(0.86, 0.92, p));
     for (const u of coldChain.arcMaterials) {
       u.uReveal.value = coldVis;
       u.uSpeed.value = paused || reducedMotion ? 0.0 : 0.52;
@@ -2332,7 +2387,6 @@ export async function initCoconutStoryEngine({ canvas, onReady, onBackendDetecte
       coldChain.mistPoints.geometry.attributes.position.needsUpdate = true;
     }
 
-    // 7. Chapter 06: 360° Sunlit Miami Terrace — Bobbing Ice Cubes & Subtle Loop Halo
     if (terrace.group.visible) {
       for (const ic of terrace.iceCubes) {
         ic.mesh.position.y = ic.baseY + Math.sin(elapsed * 1.45 + ic.phase) * 0.0022;
@@ -2341,7 +2395,6 @@ export async function initCoconutStoryEngine({ canvas, onReady, onBackendDetecte
       terrace.loopRing.rotation.z = elapsed * 0.15;
     }
 
-    // 8. Floating Coastal Sunlit Pollen Motes
     if (!paused && !reducedMotion) {
       for (let i = 0; i < motes.pos.length / 3; i++) {
         motes.pos[i * 3] = motes.base[i * 3] + Math.sin(elapsed * 0.35 + i) * 0.08;
@@ -2360,19 +2413,18 @@ export async function initCoconutStoryEngine({ canvas, onReady, onBackendDetecte
     updateScene(dt);
   });
 
-  // Render Frame 1 immediately & lift #boot-veil!
+  // Render Frame 1 immediately!
   updateScene(0.016);
   if (onReady) onReady({ isWebGPU });
 
   // -------------------------------------------------------------------------
-  // PHASE 2: Non-Blocking Background Hydration of High-Poly GLBs & PBR Textures
+  // PHASE 2: Non-Blocking Background Hydration of Sculpted GLBs & PBR Textures
   // -------------------------------------------------------------------------
   const texLoader = new THREE.TextureLoader();
   const gltfLoader = new GLTFLoader();
   const loadTex = (url) => new Promise((resolve) => texLoader.load(url, resolve, undefined, () => resolve(null)));
   const loadGlb = (url) => new Promise((resolve) => gltfLoader.load(url, resolve, undefined, () => resolve(null)));
 
-  // Upgrade PMREM environment with real coastal golden-hour bokeh reflections
   loadTex(ASSETS.coastalBokeh).then((bokeh) => {
     if (!bokeh) return;
     const upgradedEnv = buildPhotorealCoastalEnv(renderer, bokeh);
@@ -2389,11 +2441,10 @@ export async function initCoconutStoryEngine({ canvas, onReady, onBackendDetecte
     loadTex(ASSETS.barkDiff),
     loadTex(ASSETS.basketDiff),
     loadTex(ASSETS.bowlDiff),
-    loadTex(ASSETS.fernDiff),
     loadTex(ASSETS.lanternDiff),
-  ]).then(([teakDiff, teakNor, teakRough, barkDiff, basketDiff, bowlDiff, fernDiff, lanternDiff]) => {
+  ]).then(([teakDiff, teakNor, teakRough, barkDiff, basketDiff, bowlDiff, lanternDiff]) => {
     palmCanopy.applyBarkTexture(barkDiff);
-    coastalWorld.applyBarkAndFernTextures(barkDiff, fernDiff);
+    coastalWorld.applyBarkTexture(barkDiff);
     palapa.applyTextures({ teakDiff, teakNor, teakRough, barkDiff, basketDiff, bowlDiff, lanternDiff });
     needsRender = true;
   });
@@ -2497,7 +2548,6 @@ export async function initCoconutStoryEngine({ canvas, onReady, onBackendDetecte
       jarDew = jarRig.getObjectByName('Jar_Condensation_Dew');
       workbenchGroup.add(jarRig, lidRig);
 
-      // Mount twin sealed 32 oz jars in Chapter 05 cold-chain carrier
       const coldJarA = jarRig.clone(true);
       const coldLidA = lidRig.clone(true);
       coldLidA.position.set(0, 0.156, 0);
@@ -2512,7 +2562,6 @@ export async function initCoconutStoryEngine({ canvas, onReady, onBackendDetecte
       coldJarB.position.set(0.062, 0.038, 0.0);
       coldChain.carrierGroup.add(coldJarB);
 
-      // Mount chilled jar + open lid on Chapter 06 360° travertine terrace
       const terraceJar = jarRig.clone(true);
       terraceJar.position.set(-0.075, 0.0, -0.025);
       terraceJar.rotation.y = 0.24;
@@ -2534,24 +2583,28 @@ export async function initCoconutStoryEngine({ canvas, onReady, onBackendDetecte
   });
 
   return {
-    setStoryProgress(p) {
-      targetStoryPos = clampRange(p, 0, 5);
+    setProgress(p) {
+      targetProgress = clamp01(p);
       needsRender = true;
     },
-    snapTo(ch, sec = 0) {
-      const c = clampRange(ch, 0, 5);
-      targetStoryPos = c;
-      currentStoryPos = c;
-      activeChapter = Math.round(c);
-      chapterClock = Math.max(0, Number(sec) || 0);
+    snapToProgress(p) {
+      const cp = clamp01(p);
+      targetProgress = cp;
+      currentProgress = cp;
       needsRender = true;
     },
-    replayCurrentChapter() {
-      chapterClock = 0.0;
-      needsRender = true;
-    },
-    setChapterClock(sec) {
-      chapterClock = Math.max(0, Number(sec) || 0);
+    setSafeViewportRect(rect, immediate = false) {
+      if (!rect) return;
+      targetSafeRect.left = rect.left;
+      targetSafeRect.top = rect.top;
+      targetSafeRect.right = rect.right;
+      targetSafeRect.bottom = rect.bottom;
+      if (immediate) {
+        curSafeLeft = rect.left;
+        curSafeTop = rect.top;
+        curSafeRight = rect.right;
+        curSafeBottom = rect.bottom;
+      }
       needsRender = true;
     },
     setPaused(flag) {
@@ -2563,7 +2616,7 @@ export async function initCoconutStoryEngine({ canvas, onReady, onBackendDetecte
       needsRender = true;
     },
     getState() {
-      return { currentStoryPos, targetStoryPos, chapterClock, paused, isWebGPU, isMobile: IS_MOBILE };
+      return { currentProgress, targetProgress, paused, isWebGPU, isMobile: IS_MOBILE };
     },
   };
 }

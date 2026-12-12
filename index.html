@@ -1,1378 +1,1388 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Source Coco — From Palm to Hands · Interactive 3D WebGPU Story</title>
-  <meta name="description" content="Follow a single young green Miami coconut from 40 feet up in the coastal palm canopy to chilled 36°F Ball® glass in your hands — an interactive 3D WebGPU story." />
-  <meta name="theme-color" content="#0f1d28" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23102430'/><rect x='2' y='2' width='28' height='28' rx='4' fill='none' stroke='%23d8b370' stroke-opacity='0.8' stroke-width='1.2'/><text x='16' y='21' font-family='Georgia,serif' font-style='italic' font-size='14' font-weight='600' text-anchor='middle' fill='%23f6efe2'>SC</text></svg>" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Source Coco — From Palm to Hands | Key Biscayne, Miami</title>
+  <meta name="description" content="Follow a single coastal Florida coconut step-by-step on scroll: hanging on an overhanging palm in Key Biscayne, boring cleanly with a stainless Furador, aligned glass pouring, 36°F Biscayne Bay courier transit, to your sunlit terrace glass.">
+  <meta name="theme-color" content="#091510">
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230c1f17'/%3E%3Cellipse cx='32' cy='34' rx='18' ry='21' fill='%2343894c'/%3E%3Cpath d='M32 10c4 0 8 4 8 8-5 2-11 2-16 0 0-4 4-8 8-8z' fill='%237bd486'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23e7d5a8'/%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
   <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js",
-        "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js",
-        "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
-      }
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js",
+      "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js",
+      "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/",
+      "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.12.7/index.js",
+      "gsap/ScrollTrigger": "https://cdn.jsdelivr.net/npm/gsap@3.12.7/ScrollTrigger.js"
     }
+  }
   </script>
-  <link rel="modulepreload" href="./kinematics.js" />
-  <link rel="modulepreload" href="./story-engine.js" />
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js" crossorigin />
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.js" crossorigin />
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.js" crossorigin />
-  <link rel="preload" href="./preview-3d/assets/studio_hero_m1.glb" as="fetch" crossorigin fetchpriority="low" />
+
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/gsap@3.12.7/index.js">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/gsap@3.12.7/ScrollTrigger.js">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.js">
+  <link rel="modulepreload" href="./kinematics.js">
+  <link rel="modulepreload" href="./story-engine.js">
+
   <style>
     :root {
-      color-scheme: dark;
-      --ink: #f7f3ea;
-      --ink-soft: rgba(247, 243, 234, 0.78);
-      --ink-dim: rgba(247, 243, 234, 0.54);
-      --gold: #e4c17a;
-      --gold-soft: rgba(228, 193, 122, 0.24);
-      --glass-bg: rgba(14, 22, 27, 0.44);
-      --glass-border: rgba(255, 248, 235, 0.16);
-      --glass-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      --bg-deep: #07130f;
+      --glass-bg: rgba(9, 20, 15, 0.58);
+      --glass-bg-hover: rgba(13, 29, 22, 0.72);
+      --glass-border: rgba(255, 255, 255, 0.16);
+      --glass-highlight: rgba(255, 255, 255, 0.14);
+      --ink-primary: #f6f3ec;
+      --ink-muted: rgba(242, 236, 225, 0.76);
+      --gold: #e6c687;
+      --emerald: #6fd39e;
+      --shadow-glass: 0 20px 44px rgba(2, 10, 7, 0.36);
       --font-serif: 'Cormorant Garamond', Georgia, serif;
-      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
       --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
     }
 
-    *, *::before, *::after { box-sizing: border-box; }
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
 
     html {
-      margin: 0;
-      padding: 0;
-      background: #0d1a24;
-      color: var(--ink);
+      background-color: var(--bg-deep);
+      color: var(--ink-primary);
       font-family: var(--font-sans);
       -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-    }
-
-    @media (prefers-reduced-motion: no-preference) {
-      html { scroll-behavior: smooth; }
+      text-rendering: optimizeLegibility;
+      scroll-behavior: auto;
     }
 
     body {
       margin: 0;
-      padding: 0;
       min-height: 100dvh;
-      overflow-x: clip;
-      background: #0d1a24;
+      background: radial-gradient(circle at 60% 25%, #163b2d 0%, #07130f 70%);
+      overflow-x: hidden;
     }
 
-    .sr-only:where(:not(:focus-within, :active)) {
+    /* Accessible visually-hidden utility (MWG) */
+    .visually-hidden:where(:not(:focus-within, :active)),
+    .sr-only {
       position: absolute !important;
       clip-path: inset(50%) !important;
+      overflow: hidden !important;
       width: 1px !important;
       height: 1px !important;
       margin: -1px !important;
-      overflow: hidden !important;
-      white-space: nowrap !important;
-      border: 0 !important;
       padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
     }
 
-    .skip-link {
+    .skip-link:focus-visible {
       position: fixed;
       top: 12px;
       left: 12px;
       z-index: 100;
       padding: 10px 16px;
       border-radius: 999px;
-      background: #f7f3ea;
-      color: #102029;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
+      background: #0d231a;
+      color: var(--ink-primary);
+      border: 1px solid var(--gold);
       text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 600;
     }
 
-    :where(a, button, input, select, [tabindex]):focus-visible {
+    :where(a:any-link, button, input, select, textarea):focus-visible {
       outline: 2px solid var(--gold);
-      outline-offset: 3px;
+      outline-offset: 2px;
     }
 
-    /* =====================================================================
-       FULL-VIEWPORT 3D WEBGPU WORLD CANVAS (NO BOXED STAGE)
-       ===================================================================== */
-    #webgpu-canvas {
+    /* Full-bleed WebGPU / WebGL2 Stage Canvas */
+    #story-canvas {
       position: fixed;
       inset: 0;
-      width: 100vw;
-      height: 100vh;
-      height: 100lvh;
+      width: 100%;
+      height: 100%;
       display: block;
       z-index: 0;
-      cursor: grab;
       touch-action: pan-y;
     }
-    #webgpu-canvas:active { cursor: grabbing; }
 
-    /* Subtle directional vignette so typography reads effortlessly without boxing the 3D scene */
-    .scrim-veil {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      pointer-events: none;
-      background:
-        linear-gradient(90deg, rgba(8, 15, 20, 0.56) 0%, rgba(8, 15, 20, 0.24) 36%, rgba(8, 15, 20, 0.0) 68%),
-        linear-gradient(180deg, rgba(8, 15, 20, 0.34) 0%, rgba(8, 15, 20, 0.0) 18%, rgba(8, 15, 20, 0.0) 76%, rgba(8, 15, 20, 0.48) 100%);
-    }
-
-    @media (max-width: 899px) {
-      .scrim-veil {
-        background:
-          linear-gradient(180deg, rgba(8, 15, 20, 0.38) 0%, rgba(8, 15, 20, 0.0) 20%, rgba(8, 15, 20, 0.08) 52%, rgba(8, 15, 20, 0.78) 100%);
-      }
-    }
-
-    /* =====================================================================
-       NATIVE CSS SCROLL-DRIVEN PROGRESS BAR (WITH JS FALLBACK)
-       ===================================================================== */
-    .scroll-progress-bar {
+    /* Native CSS Scroll Progress Bar with JS fallback */
+    #scroll-progress {
       position: fixed;
       top: 0;
       left: 0;
       width: 100%;
-      height: 2px;
-      z-index: 50;
-      background: linear-gradient(90deg, #e4c17a 0%, #fff2cf 100%);
+      height: 3px;
+      z-index: 60;
+      pointer-events: none;
       transform-origin: 0 50%;
       transform: scaleX(0);
-      pointer-events: none;
+      background: linear-gradient(90deg, var(--emerald) 0%, var(--gold) 100%);
+      box-shadow: 0 0 12px rgba(230, 198, 135, 0.45);
     }
 
     @media (prefers-reduced-motion: no-preference) {
       @supports (animation-timeline: scroll()) {
-        @keyframes grow-story-progress {
+        @keyframes grow-progress {
           from { transform: scaleX(0); }
           to { transform: scaleX(1); }
         }
-        .scroll-progress-bar {
-          animation: grow-story-progress auto linear;
+        #scroll-progress {
+          animation: grow-progress auto linear;
           animation-timeline: scroll(root block);
         }
       }
     }
 
-    /* =====================================================================
-       MINIMAL INVISIBLE-CHROME FLOATING TOP BAR
-       ===================================================================== */
+    /* Top Compact HUD Header */
     .hud-header {
       position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
+      top: calc(10px + var(--safe-top));
+      left: calc(14px + var(--safe-left));
+      right: calc(14px + var(--safe-right));
       z-index: 30;
-      padding: max(14px, env(safe-area-inset-top)) clamp(18px, 3.5vw, 44px) 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       pointer-events: none;
     }
 
-    .hud-header > * { pointer-events: auto; }
-
-    .brand-mark {
-      display: inline-flex;
-      align-items: baseline;
-      gap: 12px;
-      text-decoration: none;
-      color: var(--ink);
-    }
-
-    .brand-word {
-      font-family: var(--font-serif);
-      font-size: clamp(20px, 2.2vw, 27px);
-      font-weight: 500;
-      letter-spacing: 0.22em;
-      text-transform: uppercase;
-      line-height: 1;
-      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.35);
-    }
-
-    .brand-sub {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--gold);
-    }
-
-    .hud-controls {
+    .brand-cluster,
+    .hud-actions {
       display: flex;
       align-items: center;
       gap: 8px;
+      pointer-events: auto;
     }
 
-    .glass-pill {
+    .brand-badge {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      height: 36px;
-      padding: 0 13px;
+      gap: 10px;
+      min-height: 40px;
+      padding: 6px 14px 6px 10px;
       border-radius: 999px;
-      border: 1px solid var(--glass-border);
       background: var(--glass-bg);
-      box-shadow: var(--glass-sheen);
-      backdrop-filter: blur(22px) saturate(160%);
-      -webkit-backdrop-filter: blur(22px) saturate(160%);
-      color: var(--ink);
+      backdrop-filter: blur(20px) saturate(155%);
+      -webkit-backdrop-filter: blur(20px) saturate(155%);
+      border: 1px solid var(--glass-border);
+      box-shadow: inset 0 1px 0 var(--glass-highlight), 0 8px 24px rgba(2, 8, 6, 0.28);
+      color: var(--ink-primary);
+    }
+
+    .brand-name {
       font-family: var(--font-mono);
-      font-size: 10px;
+      font-size: 0.75rem;
+      letter-spacing: 0.14em;
       font-weight: 500;
-      letter-spacing: 0.13em;
       text-transform: uppercase;
-      cursor: pointer;
-      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+      white-space: nowrap;
     }
 
-    .glass-pill:hover {
-      background: rgba(24, 38, 46, 0.68);
-      border-color: rgba(228, 193, 122, 0.52);
+    .backend-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(9, 20, 15, 0.5);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      white-space: nowrap;
     }
 
-    .glass-pill.cta-pill {
-      background: rgba(228, 193, 122, 0.92);
-      color: #101b21;
-      border-color: rgba(255, 240, 200, 0.65);
-      font-weight: 600;
-    }
-    .glass-pill.cta-pill:hover {
-      background: #f5d896;
-    }
-
-    .engine-badge {
-      cursor: default;
-      color: var(--ink-soft);
-      pointer-events: none;
-    }
-    .engine-dot {
+    .backend-dot {
       width: 6px;
       height: 6px;
       border-radius: 50%;
-      background: #6ee7b7;
-      box-shadow: 0 0 8px rgba(110, 231, 183, 0.8);
-    }
-    .engine-dot.fallback {
       background: var(--gold);
-      box-shadow: 0 0 8px rgba(228, 193, 122, 0.75);
+      box-shadow: 0 0 8px rgba(230, 198, 135, 0.75);
     }
 
-    /* =====================================================================
-       CHAPTER SCRUBBER DOCK (BOTTOM-RIGHT ON DESKTOP / BOTTOM-CENTER MOBILE)
-       Keeps the entire middle-right 3D hero viewport 100% unobstructed
-       ===================================================================== */
-    .chapter-rail {
-      position: fixed;
-      right: clamp(18px, 3vw, 40px);
-      bottom: max(20px, env(safe-area-inset-bottom));
-      z-index: 25;
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-      gap: 4px;
-      padding: 6px 8px;
-      border-radius: 999px;
-      background: rgba(12, 21, 27, 0.56);
-      border: 1px solid var(--glass-border);
-      box-shadow: 0 12px 32px rgba(4, 10, 14, 0.34), var(--glass-sheen);
-      backdrop-filter: blur(22px) saturate(160%);
-      -webkit-backdrop-filter: blur(22px) saturate(160%);
+    .backend-pill[data-webgpu="true"] .backend-dot {
+      background: var(--emerald);
+      box-shadow: 0 0 8px rgba(111, 211, 158, 0.85);
     }
 
-    .rail-btn {
+    .hud-btn {
+      appearance: none;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 6px 8px;
+      justify-content: center;
+      gap: 6px;
+      min-height: 38px;
+      min-width: 38px;
+      padding: 6px 14px;
       border-radius: 999px;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--ink-dim);
-      font-family: var(--font-mono);
-      font-size: 10px;
-      letter-spacing: 0.13em;
-      text-transform: uppercase;
-      cursor: pointer;
-      transition: color 0.22s ease, background 0.22s ease, border-color 0.22s ease, padding 0.24s var(--spring);
-    }
-
-    .rail-btn:hover { color: var(--ink); }
-
-    .rail-label {
-      display: none;
-      white-space: nowrap;
-    }
-
-    .rail-btn[aria-current="step"] .rail-label {
-      display: inline;
-    }
-
-    .rail-pip {
-      width: 7px;
-      height: 7px;
-      border-radius: 999px;
-      border: 1px solid rgba(247, 243, 234, 0.45);
-      background: rgba(247, 243, 234, 0.14);
-      transition: transform 0.28s var(--spring), background 0.25s ease, border-color 0.25s ease;
-    }
-
-    .rail-btn[aria-current="step"] {
-      padding: 6px 12px;
-      color: var(--gold);
-      background: rgba(228, 193, 122, 0.14);
-      border-color: rgba(228, 193, 122, 0.36);
-    }
-
-    .rail-btn[aria-current="step"] .rail-pip {
-      background: var(--gold);
-      border-color: #fff3d2;
-      transform: scale(1.2);
-    }
-
-    /* =====================================================================
-       SCROLLYTELLING 6-CHAPTER TRACK
-       ===================================================================== */
-    main.story-track {
-      position: relative;
-      z-index: 10;
-      pointer-events: none;
-    }
-
-    .chapter {
-      min-height: 120dvh;
-      display: flex;
-      align-items: center;
-      padding: 86px clamp(20px, 5vw, 72px) 68px;
-      position: relative;
-    }
-
-    .chapter:first-child {
-      min-height: 100dvh;
-      padding-top: 82px;
-    }
-
-    .chapter:last-child {
-      min-height: 100dvh;
-    }
-
-    .chapter-card {
-      pointer-events: auto;
-      width: min(420px, 100%);
-      padding: clamp(20px, 2.2vw, 28px);
-      border-radius: 22px;
-      background: var(--glass-bg);
       border: 1px solid var(--glass-border);
-      box-shadow: 0 24px 60px rgba(4, 10, 14, 0.36), var(--glass-sheen);
-      backdrop-filter: blur(26px) saturate(165%);
-      -webkit-backdrop-filter: blur(26px) saturate(165%);
-      opacity: 0.42;
-      transform: translate3d(0, 18px, 0);
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px) saturate(155%);
+      -webkit-backdrop-filter: blur(20px) saturate(155%);
+      box-shadow: inset 0 1px 0 var(--glass-highlight), 0 8px 24px rgba(2, 8, 6, 0.25);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
+    }
+
+    .hud-btn:hover {
+      background: var(--glass-bg-hover);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .hud-btn:active {
+      transform: scale(0.97);
+    }
+
+    .hud-btn-primary {
+      background: linear-gradient(135deg, rgba(230, 198, 135, 0.92), rgba(208, 170, 102, 0.88));
+      color: #102018;
+      border-color: rgba(255, 245, 224, 0.45);
+      font-weight: 600;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.48), 0 10px 26px rgba(8, 16, 12, 0.35);
+    }
+
+    .hud-btn-primary:hover {
+      background: linear-gradient(135deg, #efd39a, #d8b56f);
+      border-color: rgba(255, 248, 232, 0.72);
+    }
+
+    /* Compact Liquid Glass Loader Pill */
+    #engine-loader {
+      position: fixed;
+      top: calc(64px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 40;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(8, 19, 14, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-glass);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.06em;
+      color: var(--ink-primary);
+      pointer-events: none;
+      transition: opacity 320ms ease;
+    }
+
+    #engine-loader[hidden] {
+      display: none;
+    }
+
+    .loader-spinner {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      border-top-color: var(--gold);
     }
 
     @media (prefers-reduced-motion: no-preference) {
-      .chapter-card {
-        transition: opacity 0.55s var(--spring), transform 0.65s var(--spring), border-color 0.4s ease;
+      .loader-spinner {
+        animation: spin 0.9s linear infinite;
       }
     }
 
-    .chapter.is-active .chapter-card {
-      opacity: 1;
-      transform: translate3d(0, 0, 0);
-      border-color: rgba(228, 193, 122, 0.34);
+    @keyframes spin {
+      to { transform: rotate(360deg); }
     }
 
-    @media (prefers-reduced-motion: reduce) {
-      .chapter-card {
-        opacity: 1 !important;
-        transform: none !important;
+    /* Main Scrollytelling Track */
+    #story-main {
+      position: relative;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    #scroll-track {
+      position: relative;
+      width: 100%;
+      height: 760vh;
+    }
+
+    /* Single Compact Self-Adjusting Liquid Glass Narrative Folio */
+    #story-folio {
+      position: fixed;
+      left: calc(20px + var(--safe-left));
+      bottom: calc(20px + var(--safe-bottom));
+      top: auto;
+      z-index: 25;
+      width: min(340px, 30vw);
+      padding: 18px 20px;
+      border-radius: 22px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(24px) saturate(160%);
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      border: 1px solid var(--glass-border);
+      box-shadow: inset 0 1px 0 var(--glass-highlight), var(--shadow-glass);
+      color: var(--ink-primary);
+      pointer-events: auto;
+      transition: opacity 220ms ease, background-color 220ms ease;
+    }
+
+    /* During Chapter 03 (p in [0.19, 0.43)), desktop folio moves to top-left so bottom-left planks, cork, calyx & bowl remain 100% open */
+    @media (min-width: 900px) {
+      #story-folio[data-corner="top-left"] {
+        top: calc(74px + var(--safe-top));
+        bottom: auto;
       }
     }
 
-    .ch-meta {
+    .folio-top-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .folio-kicker {
+      margin: 0;
       font-family: var(--font-mono);
-      font-size: 9.5px;
-      font-weight: 500;
-      letter-spacing: 0.14em;
+      font-size: 0.6875rem;
+      letter-spacing: 0.11em;
       text-transform: uppercase;
       color: var(--gold);
+      line-height: 1.3;
+    }
+
+    .folio-step-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .step-arrow {
+      appearance: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--ink-primary);
+      font-size: 0.75rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 160ms ease, border-color 160ms ease;
+    }
+
+    .step-arrow:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.34);
+    }
+
+    .step-arrow:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    .folio-title {
+      margin: 0 0 8px;
+      font-family: var(--font-serif);
+      font-size: clamp(1.45rem, 2.2vw, 1.85rem);
+      font-weight: 600;
+      line-height: 1.06;
+      letter-spacing: -0.01em;
+      color: var(--ink-primary);
+    }
+
+    .folio-copy {
+      margin: 0 0 12px;
+      font-size: 0.875rem;
+      line-height: 1.48;
+      color: var(--ink-muted);
+    }
+
+    .folio-specs {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .folio-spec-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      letter-spacing: 0.04em;
+      color: #e9e4d9;
       white-space: nowrap;
     }
 
-    .ch-time {
-      color: var(--ink-dim);
-      font-weight: 400;
-    }
-
-    .ch-title {
-      margin: 0 0 14px;
-      font-family: var(--font-serif);
-      font-size: clamp(34px, 4.1vw, 52px);
-      font-weight: 400;
-      line-height: 1.03;
-      letter-spacing: -0.01em;
-      color: var(--ink);
-    }
-
-    .ch-title em {
-      font-style: italic;
-      color: #f6ddb0;
-    }
-
-    .ch-copy {
-      margin: 0 0 20px;
-      font-size: 14.5px;
-      line-height: 1.68;
-      color: var(--ink-soft);
-    }
-
-    .ch-specs {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      padding-top: 16px;
-      border-top: 1px solid rgba(255, 248, 235, 0.14);
-    }
-
-    .spec-item {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-
-    .spec-key {
-      font-family: var(--font-mono);
-      font-size: 9.5px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--ink-dim);
-    }
-
-    .spec-val {
-      font-family: var(--font-serif);
-      font-size: 20px;
-      font-weight: 500;
-      color: var(--ink);
-      line-height: 1.1;
-    }
-
-    .ch-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-      margin-top: 20px;
-    }
-
-    .btn-primary {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 12px 22px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 240, 200, 0.72);
-      background: linear-gradient(135deg, #edd092 0%, #d4ab5f 100%);
-      color: #111c21;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      cursor: pointer;
-      transition: transform 0.2s var(--spring), filter 0.2s ease;
-    }
-    .btn-primary:hover { filter: brightness(1.06); transform: translateY(-1px); }
-
-    .btn-ghost {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 11px 16px;
-      border-radius: 999px;
-      border: 1px solid var(--glass-border);
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--ink);
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      letter-spacing: 0.13em;
-      text-transform: uppercase;
-      cursor: pointer;
-      transition: background 0.2s ease, border-color 0.2s ease;
-    }
-    .btn-ghost:hover {
-      background: rgba(255, 255, 255, 0.14);
-      border-color: rgba(228, 193, 122, 0.48);
-    }
-
-    /* Bottom scroll cue on Chapter 01 */
-    .scroll-cue {
-      position: fixed;
-      left: 50%;
-      bottom: max(20px, env(safe-area-inset-bottom));
-      transform: translateX(-50%);
-      z-index: 20;
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 9px 16px;
-      border-radius: 999px;
-      border: 1px solid var(--glass-border);
-      background: var(--glass-bg);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      font-family: var(--font-mono);
-      font-size: 10px;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--ink-soft);
-      pointer-events: none;
-      transition: opacity 0.4s ease, transform 0.4s var(--spring);
-    }
-    .scroll-cue.is-hidden {
-      opacity: 0;
-      transform: translate(-50%, 14px);
-    }
-
-    /* Loading overlay fades cleanly once WebGPU + GLBs are initialized */
-    .boot-veil {
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      display: grid;
-      place-items: center;
-      background: radial-gradient(circle at 50% 45%, #163044 0%, #0b161e 75%);
-      transition: opacity 0.65s ease, visibility 0.65s ease;
-    }
-    .boot-veil.is-done {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-    .boot-inner {
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-    }
-    .boot-title {
-      font-family: var(--font-serif);
-      font-size: 28px;
-      letter-spacing: 0.24em;
-      text-transform: uppercase;
-      color: var(--ink);
-    }
-    .boot-sub {
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--gold);
-    }
-
-    /* =====================================================================
-       NATIVE MODAL DIALOG — RESERVE YOUR HARVEST
-       ===================================================================== */
-    dialog.reserve-dialog {
-      width: min(460px, calc(100vw - 28px));
-      padding: 0;
-      border: 1px solid rgba(228, 193, 122, 0.34);
-      border-radius: 24px;
-      background: rgba(13, 23, 29, 0.94);
-      color: var(--ink);
-      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.65);
-      backdrop-filter: blur(28px);
-      -webkit-backdrop-filter: blur(28px);
-      overflow: hidden;
-    }
-    dialog.reserve-dialog::backdrop {
-      background: rgba(5, 11, 16, 0.68);
-      backdrop-filter: blur(6px);
-    }
-    .dlg-body {
-      padding: 26px 26px 24px;
-    }
-    .dlg-head {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 16px;
-    }
-    .dlg-kicker {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--gold);
-      margin: 0 0 6px;
-    }
-    .dlg-title {
-      margin: 0;
-      font-family: var(--font-serif);
-      font-size: 30px;
-      font-weight: 500;
-      line-height: 1.08;
-    }
-    .dlg-close {
-      width: 34px;
-      height: 34px;
+    .folio-spec-pill::before {
+      content: "";
+      width: 5px;
+      height: 5px;
       border-radius: 50%;
+      background: var(--emerald);
+      flex-shrink: 0;
+    }
+
+    /* Bottom-Right / Bottom-Center Chapter Scrubber Rail */
+    .chapter-rail {
+      position: fixed;
+      right: calc(20px + var(--safe-right));
+      bottom: calc(20px + var(--safe-bottom));
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px;
+      border-radius: 999px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px) saturate(155%);
+      -webkit-backdrop-filter: blur(22px) saturate(155%);
       border: 1px solid var(--glass-border);
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--ink);
-      font-size: 18px;
-      line-height: 1;
-      cursor: pointer;
+      box-shadow: inset 0 1px 0 var(--glass-highlight), 0 12px 32px rgba(2, 8, 6, 0.32);
+      pointer-events: auto;
     }
-    .dlg-grid {
-      display: grid;
-      gap: 12px;
-      margin: 18px 0 20px;
-    }
-    .dlg-field label {
-      display: block;
-      margin-bottom: 6px;
+
+    .chapter-pill {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 32px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-muted);
       font-family: var(--font-mono);
-      font-size: 10px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--ink-dim);
+      font-size: 0.6875rem;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
     }
-    .dlg-field select,
-    .dlg-field input {
-      width: 100%;
-      padding: 11px 13px;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 248, 235, 0.18);
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--ink);
-      font-family: var(--font-sans);
-      font-size: 14px;
+
+    .chapter-pill:hover {
+      color: var(--ink-primary);
+      background: rgba(255, 255, 255, 0.08);
     }
-    .dlg-field option { background: #102029; color: #f7f3ea; }
-    .dlg-confirm {
-      padding: 14px 16px;
-      border-radius: 14px;
-      border: 1px solid rgba(110, 231, 183, 0.34);
-      background: rgba(16, 56, 42, 0.42);
-      font-size: 13.5px;
-      line-height: 1.55;
-      color: #dcfce7;
+
+    .chapter-pill[aria-current="step"] {
+      background: rgba(230, 198, 135, 0.18);
+      border-color: rgba(230, 198, 135, 0.52);
+      color: var(--gold);
+      font-weight: 500;
+    }
+
+    .chapter-pill-label {
       display: none;
     }
-    .dlg-confirm.is-visible { display: block; }
 
-    /* =====================================================================
-       MOBILE RESPONSIVE TUNING
-       ===================================================================== */
+    @media (min-width: 1120px) {
+      .chapter-pill[aria-current="step"] .chapter-pill-label {
+        display: inline;
+        font-family: var(--font-sans);
+        letter-spacing: 0.01em;
+      }
+    }
+
+    .drag-hint {
+      padding: 4px 10px 4px 6px;
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      color: var(--emerald);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .drag-hint[hidden] {
+      display: none;
+    }
+
+    /* Mobile / Tablet Layout (< 900px — calibrated for iPhone 14 Pro Max 430x932 & compact mobile) */
     @media (max-width: 899px) {
-      .brand-sub,
-      .engine-badge { display: none; }
+      #scroll-track {
+        height: 700vh;
+      }
 
       .hud-header {
-        padding: max(12px, env(safe-area-inset-top)) 16px 10px;
-      }
-
-      .brand-word {
-        font-size: 16px;
-        letter-spacing: 0.16em;
-        white-space: nowrap;
-      }
-
-      .hud-controls {
+        top: calc(8px + var(--safe-top));
+        left: calc(10px + var(--safe-left));
+        right: calc(10px + var(--safe-right));
         gap: 6px;
       }
 
-      .glass-pill {
-        height: 32px;
-        padding: 0 10px;
-        font-size: 9.5px;
-        white-space: nowrap;
+      .brand-badge {
+        min-height: 36px;
+        padding: 4px 11px 4px 8px;
+        gap: 7px;
       }
 
-      .chapter {
-        min-height: 125dvh;
-        align-items: flex-end;
-        padding: 0 14px calc(76px + env(safe-area-inset-bottom));
+      .brand-name {
+        font-size: 0.6875rem;
+        letter-spacing: 0.11em;
       }
 
-      .chapter:first-child,
-      .chapter:last-child {
-        min-height: 100dvh;
+      .backend-pill {
+        display: none;
       }
 
-      .chapter-card {
-        width: 100%;
-        padding: 18px 18px 20px;
-        border-radius: 20px;
+      .hud-btn {
+        min-height: 36px;
+        min-width: 36px;
+        padding: 5px 10px;
+        font-size: 0.75rem;
       }
 
-      .ch-title {
-        font-size: 32px;
-        margin-bottom: 10px;
+      #story-folio {
+        left: calc(12px + var(--safe-left));
+        right: calc(12px + var(--safe-right));
+        bottom: calc(64px + var(--safe-bottom));
+        top: auto;
+        width: auto;
+        padding: 12px 15px;
+        border-radius: 18px;
       }
 
-      .ch-copy {
-        font-size: 13.5px;
-        line-height: 1.58;
-        margin-bottom: 14px;
+      .folio-top-row {
+        margin-bottom: 3px;
       }
 
-      .spec-val {
-        font-size: 18px;
+      .folio-kicker {
+        font-size: 0.625rem;
       }
 
-      .ch-actions {
-        margin-top: 14px;
+      .folio-title {
+        font-size: 1.32rem;
+        margin-bottom: 4px;
+      }
+
+      .folio-copy {
+        font-size: 0.79rem;
+        line-height: 1.38;
+        margin-bottom: 8px;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      .folio-spec-pill {
+        font-size: 0.625rem;
+        padding: 3px 8px;
       }
 
       .chapter-rail {
-        top: auto;
-        right: 50%;
-        bottom: max(12px, env(safe-area-inset-bottom));
-        transform: translateX(50%);
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%);
+        bottom: calc(10px + var(--safe-bottom));
+        padding: 5px 7px;
+        gap: 4px;
+        max-width: calc(100vw - 24px);
       }
 
-      .scroll-cue { display: none; }
+      .chapter-pill {
+        min-height: 32px;
+        min-width: 36px;
+        padding: 4px 8px;
+        justify-content: center;
+      }
+
+      .drag-hint {
+        display: none;
+      }
+    }
+
+    @media (pointer: coarse) {
+      .chapter-pill,
+      .step-arrow,
+      .hud-btn {
+        min-height: 38px;
+      }
+    }
+
+    /* Native Accessible Light-Dismiss Reserve Modal Dialog */
+    dialog#reserve-dialog {
+      margin: auto;
+      width: min(440px, calc(100vw - 28px));
+      padding: 0;
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      background: rgba(10, 23, 18, 0.92);
+      backdrop-filter: blur(28px) saturate(165%);
+      -webkit-backdrop-filter: blur(28px) saturate(165%);
+      color: var(--ink-primary);
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.55);
+    }
+
+    dialog#reserve-dialog:modal {
+      overscroll-behavior: contain;
+    }
+
+    dialog#reserve-dialog::backdrop {
+      background: rgba(4, 10, 8, 0.62);
+      backdrop-filter: blur(5px);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    .dialog-inner {
+      padding: 24px;
+    }
+
+    .dialog-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .dialog-kicker {
+      margin: 0 0 4px;
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .dialog-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.75rem;
+      font-weight: 600;
+      line-height: 1.1;
+    }
+
+    .dialog-close {
+      appearance: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--ink-primary);
+      font-size: 1.1rem;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .dialog-close:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .dialog-sub {
+      margin: 0 0 18px;
+      font-size: 0.875rem;
+      line-height: 1.5;
+      color: var(--ink-muted);
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .field-group {
+      display: grid;
+      gap: 6px;
+    }
+
+    .field-group label {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+
+    .field-hint {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+    }
+
+    .field-group input,
+    .field-group select {
+      width: 100%;
+      min-height: 42px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 0.9375rem;
+    }
+
+    .field-group select option {
+      background: #0d2018;
+      color: var(--ink-primary);
+    }
+
+    .dialog-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .reserve-confirm {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(111, 211, 158, 0.14);
+      border: 1px solid rgba(111, 211, 158, 0.36);
+      font-size: 0.875rem;
+      line-height: 1.45;
+      color: #e9faef;
+    }
+
+    .reserve-confirm[hidden] {
+      display: none;
     }
   </style>
 </head>
 <body>
-  <a href="#chapter-1" class="skip-link sr-only">Skip to story</a>
+  <a class="skip-link visually-hidden" href="#story-folio">Skip to story narrative</a>
 
-  <!-- Top Native Scroll Progress Indicator -->
-  <div class="scroll-progress-bar" id="scroll-progress-bar" aria-hidden="true"></div>
+  <div id="scroll-progress" aria-hidden="true"></div>
 
-  <!-- Full-Viewport 3D WebGPU World Canvas -->
-  <canvas
-    id="webgpu-canvas"
-    role="img"
-    aria-label="Interactive 3D WebGPU visual story following a Miami green coconut from palm canopy to chilled Ball glass in your hands"
-  ></canvas>
-  <div class="scrim-veil" aria-hidden="true"></div>
+  <canvas id="story-canvas" aria-hidden="true"></canvas>
 
-  <!-- Minimal Floating HUD -->
   <header class="hud-header">
-    <a href="#chapter-1" class="brand-mark">
-      <span class="brand-word">Source Coco</span>
-      <span class="brand-sub">Palm to Hands</span>
-    </a>
+    <div class="brand-cluster">
+      <div class="brand-badge">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <ellipse cx="12" cy="13.5" rx="7" ry="8" fill="#4f9959" stroke="#e6c687" stroke-width="1.3"/>
+          <path d="M12 4.5c2 0 3.6 1.6 3.6 3.2-2.2.8-5 .8-7.2 0C8.4 6.1 10 4.5 12 4.5z" fill="#8ae096"/>
+          <circle cx="12" cy="13" r="2.2" fill="#f6f3ec"/>
+        </svg>
+        <span class="brand-name">Source Coco</span>
+      </div>
+      <div id="backend-badge" class="backend-pill" data-webgpu="false" aria-live="polite">
+        <span class="backend-dot" aria-hidden="true"></span>
+        <span id="backend-label">Initializing</span>
+      </div>
+    </div>
 
-    <div class="hud-controls">
-      <span class="glass-pill engine-badge" id="engine-badge" aria-live="polite">
-        <span class="engine-dot" id="engine-dot" aria-hidden="true"></span>
-        <span id="engine-label">WebGPU</span>
-      </span>
-      <button type="button" class="glass-pill" id="sound-toggle" aria-label="Enable coastal soundscape">
-        Sound Off
-      </button>
-      <button type="button" class="glass-pill" id="motion-toggle" aria-label="Pause ambient 3D motion">
-        Pause
-      </button>
-      <button type="button" class="glass-pill cta-pill" id="open-reserve-top">
-        Reserve
-      </button>
+    <div class="hud-actions">
+      <button id="sound-toggle" type="button" class="hud-btn">Sound Off</button>
+      <button id="motion-toggle" type="button" class="hud-btn">Pause</button>
+      <button id="reserve-btn" type="button" class="hud-btn hud-btn-primary">Reserve</button>
     </div>
   </header>
 
-  <!-- Chapter Scrubber Rail -->
-  <nav class="chapter-rail" aria-label="Story chapters">
-    <button type="button" class="rail-btn" data-chapter="0" aria-current="step">
-      <span class="rail-label">01 · The Canopy</span>
-      <span class="rail-pip" aria-hidden="true"></span>
-    </button>
-    <button type="button" class="rail-btn" data-chapter="1">
-      <span class="rail-label">02 · The Harvest</span>
-      <span class="rail-pip" aria-hidden="true"></span>
-    </button>
-    <button type="button" class="rail-btn" data-chapter="2">
-      <span class="rail-label">03 · The Bore</span>
-      <span class="rail-pip" aria-hidden="true"></span>
-    </button>
-    <button type="button" class="rail-btn" data-chapter="3">
-      <span class="rail-label">04 · The Pour</span>
-      <span class="rail-pip" aria-hidden="true"></span>
-    </button>
-    <button type="button" class="rail-btn" data-chapter="4">
-      <span class="rail-label">05 · The Cold Chain</span>
-      <span class="rail-pip" aria-hidden="true"></span>
-    </button>
-    <button type="button" class="rail-btn" data-chapter="5">
-      <span class="rail-label">06 · In Your Hands</span>
-      <span class="rail-pip" aria-hidden="true"></span>
-    </button>
-  </nav>
-
-  <!-- Initial Scroll Cue -->
-  <div class="scroll-cue" id="scroll-cue" aria-hidden="true">
-    <span>Scroll to follow the harvest</span>
-    <span>&darr;</span>
+  <div id="engine-loader" role="status" aria-live="polite">
+    <span class="loader-spinner" aria-hidden="true"></span>
+    <span>Preparing Key Biscayne scene…</span>
   </div>
 
-  <!-- 6 Brand-New Scrollytelling Chapters -->
-  <main class="story-track" id="story-track">
-    <!-- CHAPTER 01 -->
-    <section class="chapter is-active" id="chapter-1" data-index="0" aria-labelledby="ch1-title">
-      <article class="chapter-card">
-        <div class="ch-meta">
-          <span>Chapter 01 &middot; The Canopy</span>
-          <span class="ch-time">5:45 AM &middot; 40 FT</span>
-        </div>
-        <h1 class="ch-title" id="ch1-title">Forty feet above <em>Biscayne Bay.</em></h1>
-        <p class="ch-copy">
-          Long before Miami wakes, Atlantic trade winds sway the crown of a coastal <em>Cocos nucifera</em>.
-          At six to seven months young, each green husk holds crystal-clear, naturally isotonic water at peak mineral sweetness — never aged into heavy kernel.
-        </p>
-        <div class="ch-specs">
-          <div class="spec-item">
-            <span class="spec-key">Harvest Age</span>
-            <span class="spec-val">6&ndash;7 Months</span>
-          </div>
-          <div class="spec-item">
-            <span class="spec-key">Native Potassium</span>
-            <span class="spec-val">~1,900 mg</span>
-          </div>
-        </div>
-        <div class="ch-actions">
-          <button type="button" class="btn-ghost" data-jump="1">Descend to Harvest &darr;</button>
-        </div>
-      </article>
-    </section>
-
-    <!-- CHAPTER 02 -->
-    <section class="chapter" id="chapter-2" data-index="1" aria-labelledby="ch2-title">
-      <article class="chapter-card">
-        <div class="ch-meta">
-          <span>Chapter 02 &middot; The Harvest</span>
-          <span class="ch-time">6:12 AM &middot; Grove</span>
-        </div>
-        <h2 class="ch-title" id="ch2-title">Hand-cut at <em>first light.</em></h2>
-        <p class="ch-copy">
-          Snapped cleanly from the woody spadix and lowered straight onto weathered coastal teak — never bruised by commercial drops, never sealed inside ocean freight containers for weeks before reaching a shelf.
-        </p>
-        <div class="ch-specs">
-          <div class="spec-item">
-            <span class="spec-key">Origin</span>
-            <span class="spec-val">Miami Grove</span>
-          </div>
-          <div class="spec-item">
-            <span class="spec-key">Transit Age</span>
-            <span class="spec-val">&lt; 30 Minutes</span>
-          </div>
-        </div>
-        <div class="ch-actions">
-          <button type="button" class="btn-ghost" data-jump="2">Watch the Bore &darr;</button>
-        </div>
-      </article>
-    </section>
-
-    <!-- CHAPTER 03 -->
-    <section class="chapter" id="chapter-3" data-index="2" aria-labelledby="ch3-title">
-      <article class="chapter-card">
-        <div class="ch-meta">
-          <span>Chapter 03 &middot; The Bore</span>
-          <span class="ch-time">6:28 AM &middot; 304 INOX</span>
-        </div>
-        <h2 class="ch-title" id="ch3-title">Surgical steel, <em>zero husk oil.</em></h2>
-        <p class="ch-copy">
-          A hand-ground 304 stainless steel <em>Furador</em> levers off the botanical calyx rosette to expose snow-white inner pith, then twists 360&deg; to lift out a clean tapered cork — so bitter outer rind oils never tinge a single drop.
-        </p>
-        <div class="ch-specs">
-          <div class="spec-item">
-            <span class="spec-key">Tool Contact</span>
-            <span class="spec-val">304 Steel Only</span>
-          </div>
-          <div class="spec-item">
-            <span class="spec-key">Plastic Contact</span>
-            <span class="spec-val">0%</span>
-          </div>
-        </div>
-        <div class="ch-actions">
-          <button type="button" class="btn-ghost" data-replay>Replay Pry &amp; Bore &#8634;</button>
-          <button type="button" class="btn-ghost" data-jump="3">See the Pour &darr;</button>
-        </div>
-      </article>
-    </section>
-
-    <!-- CHAPTER 04 -->
-    <section class="chapter" id="chapter-4" data-index="3" aria-labelledby="ch4-title">
-      <article class="chapter-card">
-        <div class="ch-meta">
-          <span>Chapter 04 &middot; The Pour</span>
-          <span class="ch-time">6:40 AM &middot; Raw Gravity</span>
-        </div>
-        <h2 class="ch-title" id="ch4-title">Straight from shell to <em>cold glass.</em></h2>
-        <p class="ch-copy">
-          Backlit by Miami sunrise, raw water arcs from the bored crown into a brushed steel pitcher and directly into thick embossed 32 oz <strong>Ball&reg;</strong> glass. No heat pasteurization, no high-pressure blasting, no ascorbic acid.
-        </p>
-        <div class="ch-specs">
-          <div class="spec-item">
-            <span class="spec-key">Pasteurization / HPP</span>
-            <span class="spec-val">Never</span>
-          </div>
-          <div class="spec-item">
-            <span class="spec-key">Allocation</span>
-            <span class="spec-val">2 &times; 32 oz Glass</span>
-          </div>
-        </div>
-        <div class="ch-actions">
-          <button type="button" class="btn-ghost" data-replay>Replay Pours &#8634;</button>
-          <button type="button" class="btn-ghost" data-jump="4">Enter the Cold Chain &darr;</button>
-        </div>
-      </article>
-    </section>
-
-    <!-- CHAPTER 05 -->
-    <section class="chapter" id="chapter-5" data-index="4" aria-labelledby="ch5-title">
-      <article class="chapter-card">
-        <div class="ch-meta">
-          <span>Chapter 05 &middot; The Cold Chain</span>
-          <span class="ch-time">7:05 AM &middot; 36&deg;F</span>
-        </div>
-        <h2 class="ch-title" id="ch5-title">Sealed at 36&deg;F, <em>across Miami.</em></h2>
-        <p class="ch-copy">
-          The two-piece tinplate lid locks down 540&deg; to preserve living tropical aromatics. Packed chilled inside insulated couriers, your half-gallon dispatches directly from Coconut Grove to Brickell, Miami Beach, Coral Gables, and Wynwood.
-        </p>
-        <div class="ch-specs">
-          <div class="spec-item">
-            <span class="spec-key">Arrival Temp</span>
-            <span class="spec-val">36&deg;F Chilled</span>
-          </div>
-          <div class="spec-item">
-            <span class="spec-key">Miami Courier</span>
-            <span class="spec-val">Same-Day Direct</span>
-          </div>
-        </div>
-        <div class="ch-actions">
-          <button type="button" class="btn-ghost" data-jump="5">Arrive at Your Table &darr;</button>
-        </div>
-      </article>
-    </section>
-
-    <!-- CHAPTER 06 -->
-    <section class="chapter" id="chapter-6" data-index="5" aria-labelledby="ch6-title">
-      <article class="chapter-card">
-        <div class="ch-meta">
-          <span>Chapter 06 &middot; In Your Hands</span>
-          <span class="ch-time">8:15 AM &middot; Orbit</span>
-        </div>
-        <h2 class="ch-title" id="ch6-title">Unbroken from palm <em>to your glass.</em></h2>
-        <p class="ch-copy">
-          Dew beads across embossed glass as you pour the first ice-cold tumbler of the morning. When your jars are empty, leave them rinsed in the courier bag — we sanitize and return every Ball&reg; jar to the grove in a zero-plastic Miami loop.
-        </p>
-        <div class="ch-specs">
-          <div class="spec-item">
-            <span class="spec-key">Freshness Window</span>
-            <span class="spec-val">5&ndash;7 Days @ 36&deg;F</span>
-          </div>
-          <div class="spec-item">
-            <span class="spec-key">Vessel Loop</span>
-            <span class="spec-val">100% Reusable</span>
-          </div>
-        </div>
-        <div class="ch-actions">
-          <button type="button" class="btn-primary" id="open-reserve-end">Reserve Next Harvest</button>
-          <button type="button" class="btn-ghost" data-jump="0">Replay from Canopy &uarr;</button>
-        </div>
-      </article>
-    </section>
+  <main id="story-main" tabindex="-1">
+    <div id="scroll-track">
+      <div class="sr-only">
+        <section>
+          <h2>Chapter 01: The Canopy</h2>
+          <p>Before dawn breaks over Biscayne Bay, young green coconuts hang heavy beneath Key Biscayne palm fronds.</p>
+        </section>
+        <section>
+          <h2>Chapter 02: The Harvest</h2>
+          <p>The stem releases cleanly and falls under natural gravity onto weathered teak planks with a damp coastal double bounce.</p>
+        </section>
+        <section>
+          <h2>Chapter 03: The Bore</h2>
+          <p>A stainless Furador engages the green calyx with a fulcrum lever pry, plunges 48 millimeters, rotates 360 degrees, and extracts a clean coconut plug.</p>
+        </section>
+        <section>
+          <h2>Chapter 04: The Pour</h2>
+          <p>Clear raw coconut water pours along a true ballistic arc into a chilled decanter and 32 oz flint Ball glass jar before sealing airtight.</p>
+        </section>
+        <section>
+          <h2>Chapter 05: The Cold Chain</h2>
+          <p>Twin chilled mason jars ship at 36 degrees Fahrenheit across a three-dimensional Biscayne Bay courier map.</p>
+        </section>
+        <section>
+          <h2>Chapter 06: In Your Hands</h2>
+          <p>Enjoy chilled in sunlight over crystal ice cubes surrounded by coastal palms and ocean water.</p>
+        </section>
+      </div>
+    </div>
   </main>
 
-  <!-- Boot Screen -->
-  <div class="boot-veil" id="boot-veil" role="status" aria-live="polite">
-    <div class="boot-inner">
-      <div class="boot-title">Source Coco</div>
-      <div class="boot-sub" id="boot-status">Initializing 3D WebGPU World&hellip;</div>
+  <aside id="story-folio" data-corner="bottom-left" aria-label="Active chapter narrative" aria-live="polite" aria-atomic="true">
+    <div class="folio-top-row">
+      <p id="folio-kicker" class="folio-kicker">01 · THE CANOPY · KEY BISCAYNE PALM</p>
+      <div class="folio-step-nav">
+        <button id="prev-chapter" type="button" class="step-arrow" aria-label="Previous chapter">&#8249;</button>
+        <button id="next-chapter" type="button" class="step-arrow" aria-label="Next chapter">&#8250;</button>
+      </div>
     </div>
-  </div>
+    <h1 id="folio-title" class="folio-title">Sun-Fed on the Crown</h1>
+    <p id="folio-copy" class="folio-copy">Young green Malayan dwarf coconuts ripen beneath coastal palms over Biscayne Bay, drawing mineral-rich rainwater into every sealed shell.</p>
+    <ul id="folio-specs" class="folio-specs">
+      <li class="folio-spec-pill">Single-Origin Coastal Palm</li>
+      <li class="folio-spec-pill">7-Month Peak Hydration</li>
+    </ul>
+  </aside>
 
-  <!-- Native Accessible Modal Dialog for Reserving a Harvest -->
-  <dialog class="reserve-dialog" id="reserve-dialog" aria-labelledby="dlg-title">
-    <form class="dlg-body" id="reserve-form" method="dialog">
-      <div class="dlg-head">
+  <nav class="chapter-rail" aria-label="Story chapters">
+    <button type="button" class="chapter-pill" data-chapter="0" aria-current="step" aria-label="Chapter 01: The Canopy">
+      <span>01</span><span class="chapter-pill-label">Canopy</span>
+    </button>
+    <button type="button" class="chapter-pill" data-chapter="1" aria-label="Chapter 02: The Harvest">
+      <span>02</span><span class="chapter-pill-label">Harvest</span>
+    </button>
+    <button type="button" class="chapter-pill" data-chapter="2" aria-label="Chapter 03: The Bore">
+      <span>03</span><span class="chapter-pill-label">Bore</span>
+    </button>
+    <button type="button" class="chapter-pill" data-chapter="3" aria-label="Chapter 04: The Pour">
+      <span>04</span><span class="chapter-pill-label">Pour</span>
+    </button>
+    <button type="button" class="chapter-pill" data-chapter="4" aria-label="Chapter 05: The Cold Chain">
+      <span>05</span><span class="chapter-pill-label">36°F</span>
+    </button>
+    <button type="button" class="chapter-pill" data-chapter="5" aria-label="Chapter 06: In Your Hands">
+      <span>06</span><span class="chapter-pill-label">Hands</span>
+    </button>
+    <span id="drag-hint" class="drag-hint" hidden>Drag 360°</span>
+  </nav>
+
+  <dialog id="reserve-dialog" closedby="any" aria-labelledby="reserve-title">
+    <div class="dialog-inner">
+      <div class="dialog-header">
         <div>
-          <p class="dlg-kicker">Miami Cold-Chain Dispatch &middot; 36&deg;F</p>
-          <h2 class="dlg-title" id="dlg-title">Reserve Your Harvest</h2>
+          <p class="dialog-kicker">Miami Cold-Chain Drop · 36°F</p>
+          <h2 id="reserve-title" class="dialog-title">Reserve Fresh Harvest</h2>
         </div>
-        <button type="button" class="dlg-close" id="dlg-close" aria-label="Close reservation dialog">&times;</button>
+        <button id="dialog-close-btn" type="button" class="dialog-close" aria-label="Close reservation dialog">&times;</button>
       </div>
-      <p style="margin:0;font-size:13.5px;line-height:1.6;color:var(--ink-soft);">
-        Harvested fresh to order in 2 &times; 32 oz Ball&reg; glass jars (64 oz half-gallon) with complimentary Miami courier delivery and closed-loop jar exchange.
-      </p>
+      <p class="dialog-sub">Pressed raw in Key Biscayne and dispatched under 4 hours in twin 32 oz flint glass Ball jars.</p>
 
-      <div class="dlg-grid">
-        <div class="dlg-field">
-          <label for="res-plan">Allocation</label>
-          <select id="res-plan" name="plan">
-            <option value="single">Single Half-Gallon (64 oz) — $99.99</option>
-            <option value="weekly">Weekly Standing Drop (4 &times; 64 oz) — $299.99</option>
+      <form id="reserve-form" class="form-grid">
+        <div class="field-group">
+          <label for="reserve-name">First name</label>
+          <input id="reserve-name" name="name" type="text" autocomplete="given-name" required>
+        </div>
+
+        <div class="field-group">
+          <label for="reserve-email">Email for courier dispatch link</label>
+          <span id="reserve-email-hint" class="field-hint">Used only to send your same-day 36°F courier window.</span>
+          <input id="reserve-email" name="email" type="email" autocomplete="email" aria-describedby="reserve-email-hint" required>
+        </div>
+
+        <div class="field-group">
+          <label for="reserve-zone">Miami delivery zone</label>
+          <select id="reserve-zone" name="zone">
+            <option value="Key Biscayne / Brickell">Key Biscayne &amp; Brickell (&lt; 45 min)</option>
+            <option value="Coconut Grove / Coral Gables">Coconut Grove &amp; Coral Gables (&lt; 90 min)</option>
+            <option value="Miami Beach / Design District">Miami Beach &amp; Design District (&lt; 2 hr)</option>
           </select>
         </div>
-        <div class="dlg-field">
-          <label for="res-zone">Miami Delivery Zone</label>
-          <select id="res-zone" name="zone">
-            <option>Brickell</option>
-            <option>Miami Beach</option>
-            <option>Coconut Grove / Coral Gables</option>
-            <option>Wynwood / Design District</option>
-          </select>
-        </div>
-        <div class="dlg-field">
-          <label for="res-window">Arrival Window</label>
-          <select id="res-window" name="window">
-            <option>Morning Pre-Train (6&ndash;9 AM)</option>
-            <option>Midday Recovery (12&ndash;3 PM)</option>
-            <option>Evening Concierge (5&ndash;8 PM)</option>
-          </select>
-        </div>
-        <div class="dlg-field">
-          <label for="res-contact">SMS Number or Email</label>
-          <input id="res-contact" name="contact" type="text" placeholder="(305) 555-0194 or name@domain.com" required />
-        </div>
-      </div>
 
-      <div class="dlg-confirm" id="dlg-confirm" role="status" aria-live="polite"></div>
+        <div class="dialog-actions">
+          <button id="dialog-cancel-btn" type="button" class="hud-btn">Cancel</button>
+          <button type="submit" class="hud-btn hud-btn-primary">Confirm 32 oz Duo</button>
+        </div>
+      </form>
 
-      <div class="ch-actions" style="margin-top:16px;justify-content:flex-end;">
-        <button type="button" class="btn-ghost" id="dlg-cancel">Close</button>
-        <button type="submit" class="btn-primary" id="dlg-submit">Confirm Allocation</button>
-      </div>
-    </form>
+      <div id="reserve-confirm" class="reserve-confirm" role="status" aria-live="polite" hidden></div>
+    </div>
   </dialog>
 
-  <div id="live-announcer" class="sr-only" aria-live="polite"></div>
-
   <script type="module">
+    import gsap from 'gsap';
+    import { ScrollTrigger } from 'gsap/ScrollTrigger';
     import { initCoconutStoryEngine } from './story-engine.js';
 
-    const canvas = document.getElementById('webgpu-canvas');
-    const bootVeil = document.getElementById('boot-veil');
-    const bootStatus = document.getElementById('boot-status');
-    const engineLabel = document.getElementById('engine-label');
-    const engineDot = document.getElementById('engine-dot');
-    const motionToggle = document.getElementById('motion-toggle');
-    const soundToggle = document.getElementById('sound-toggle');
-    const scrollCue = document.getElementById('scroll-cue');
-    const progressBar = document.getElementById('scroll-progress-bar');
-    const chapters = Array.from(document.querySelectorAll('.chapter'));
-    const railBtns = Array.from(document.querySelectorAll('.rail-btn'));
-    const announcer = document.getElementById('live-announcer');
+    gsap.registerPlugin(ScrollTrigger);
 
-    const CHAPTER_NAMES = [
-      'Chapter 1: The Canopy',
-      'Chapter 2: The Harvest',
-      'Chapter 3: The Bore',
-      'Chapter 4: The Pour',
-      'Chapter 5: The Cold Chain',
-      'Chapter 6: In Your Hands',
+    const CHAPTERS = [
+      {
+        start: 0.000,
+        end: 0.060,
+        stop: 0.000,
+        corner: 'bottom-left',
+        kicker: '01 · THE CANOPY · KEY BISCAYNE PALM',
+        title: 'Sun-Fed on the Crown',
+        copy: 'Young green Malayan dwarf coconuts hang low beneath coastal fronds over Biscayne Bay—electrolyte-rich water sealed inside living husk.',
+        specs: ['Single-Origin Palm', '7-Month Peak Sugar']
+      },
+      {
+        start: 0.060,
+        end: 0.190,
+        stop: 0.160,
+        corner: 'bottom-left',
+        kicker: '02 · THE HARVEST · GRAVITY RELEASE',
+        title: 'Clipped Clean to Teak',
+        copy: 'Tracked smoothly from stem snap through gravitational drop, the coconut settles onto coastal teak planks with a damped natural bounce.',
+        specs: ['g = 9.81 m/s²', 'Damped Teak Landing']
+      },
+      {
+        start: 0.190,
+        end: 0.430,
+        stop: 0.255,
+        corner: 'top-left',
+        kicker: '03 · THE BORE · ARTISAN FURADOR',
+        title: 'Calyx Pry & Bore',
+        copy: 'Stainless steel slips under the green stem calyx with a natural wrist fulcrum lever, plunges 48 mm, rotates 360°, and lifts out an airtight husk plug.',
+        specs: ['Ø 19 mm Clean Core', 'Zero Oxidation']
+      },
+      {
+        start: 0.430,
+        end: 0.720,
+        stop: 0.645,
+        corner: 'bottom-left',
+        kicker: '04 · THE POUR · BALL® GLASS SEAL',
+        title: 'Aligned to Every Drop',
+        copy: 'Coconut water flows along an exact Newtonian parabola into the chilled glass pitcher and 32 oz flint Ball® jar, misted in cold dew and sealed tight.',
+        specs: ['32 fl oz Flint Glass', '540° Hermetic Seal']
+      },
+      {
+        start: 0.720,
+        end: 0.860,
+        stop: 0.805,
+        corner: 'bottom-left',
+        kicker: '05 · THE COLD CHAIN · BISCAYNE BAY',
+        title: '36°F Across the Bay',
+        copy: 'Twin iced mason jars launch directly across a 3D Biscayne Bay coastal courier relief—continuous sub-40°F thermal telemetry straight to your neighborhood.',
+        specs: ['Locked at 36°F', '< 4 hr Bay Courier']
+      },
+      {
+        start: 0.860,
+        end: 1.001,
+        stop: 0.955,
+        corner: 'bottom-left',
+        kicker: '06 · IN YOUR HANDS · 360° TERRACE',
+        title: 'Sunlit Ice & First Sip',
+        copy: 'Uncapped beside travertine, palms, and ocean breeze—drag anywhere across the sunlit terrace to inspect every refractive angle of crystal, ice, and water.',
+        specs: ['100% Raw & Alive', 'Drag 360° Terrace']
+      }
     ];
 
-    let activeChapter = 0;
-    let engine = null;
-    let isPaused = false;
+    const canvas = document.getElementById('story-canvas');
+    const scrollProgressEl = document.getElementById('scroll-progress');
+    const backendBadge = document.getElementById('backend-badge');
+    const backendLabel = document.getElementById('backend-label');
+    const loaderEl = document.getElementById('engine-loader');
+    const hudHeaderEl = document.querySelector('.hud-header');
+    const folioEl = document.getElementById('story-folio');
+    const folioKickerEl = document.getElementById('folio-kicker');
+    const folioTitleEl = document.getElementById('folio-title');
+    const folioCopyEl = document.getElementById('folio-copy');
+    const folioSpecsEl = document.getElementById('folio-specs');
+    const chapterRailEl = document.querySelector('.chapter-rail');
+    const chapterButtons = Array.from(document.querySelectorAll('.chapter-pill'));
+    const prevChapterBtn = document.getElementById('prev-chapter');
+    const nextChapterBtn = document.getElementById('next-chapter');
+    const dragHintEl = document.getElementById('drag-hint');
+    const motionToggleBtn = document.getElementById('motion-toggle');
+    const soundToggleBtn = document.getElementById('sound-toggle');
 
-    // -----------------------------------------------------------------------
-    // Procedural Coastal WebAudio Soundscape (Opt-in via Sound button)
-    // -----------------------------------------------------------------------
+    const params = new URLSearchParams(window.location.search);
+    const queryProgress = params.has('p') ? Math.max(0, Math.min(1, parseFloat(params.get('p')))) : null;
+    const queryPause = params.get('pause') === '1' || params.get('pause') === 'true';
+    const hasQueryProgress = queryProgress !== null && !Number.isNaN(queryProgress);
+
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let reducedMotion = motionQuery.matches;
+    let currentChapterIdx = -1;
+    let isPaused = false;
+    let engine = null;
+    let lastProgress = hasQueryProgress ? queryProgress : 0;
+    let isProgrammaticJump = false;
+
+    /* ── Safe-Viewport Bounding Box Solver ─────────────────────────────────── */
+    function computeAndPushSafeRect(immediate = false) {
+      if (!engine || !folioEl || !hudHeaderEl || !chapterRailEl) return;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const headerRect = hudHeaderEl.getBoundingClientRect();
+      const folioRect = folioEl.getBoundingClientRect();
+      const railRect = chapterRailEl.getBoundingClientRect();
+
+      let safeRect;
+      if (vw >= 900) {
+        safeRect = {
+          left: Math.round(folioRect.right + 16),
+          top: Math.round(headerRect.bottom + 10),
+          right: Math.round(vw - 16),
+          bottom: Math.round(railRect.top - 10)
+        };
+      } else {
+        safeRect = {
+          left: 14,
+          top: Math.round(headerRect.bottom + 8),
+          right: Math.round(vw - 14),
+          bottom: Math.round(folioRect.top - 12)
+        };
+      }
+
+      if (safeRect.right - safeRect.left < 140 || safeRect.bottom - safeRect.top < 140) {
+        safeRect = { left: 12, top: 56, right: vw - 12, bottom: vh - 60 };
+      }
+      engine.setSafeViewportRect(safeRect, immediate);
+    }
+
+    /* ── Chapter UI Sync ───────────────────────────────────────────────────── */
+    function chapterIndexForProgress(p) {
+      for (let i = 0; i < CHAPTERS.length; i++) {
+        if (p < CHAPTERS[i].end) return i;
+      }
+      return CHAPTERS.length - 1;
+    }
+
+    function updateFolioForProgress(p, immediateSafe = false) {
+      const idx = chapterIndexForProgress(p);
+      dragHintEl.hidden = p < 0.90;
+
+      if (idx !== currentChapterIdx) {
+        currentChapterIdx = idx;
+        const ch = CHAPTERS[idx];
+
+        folioEl.dataset.corner = ch.corner;
+        folioKickerEl.textContent = ch.kicker;
+        folioTitleEl.textContent = ch.title;
+        folioCopyEl.textContent = ch.copy;
+
+        folioSpecsEl.replaceChildren(
+          ...ch.specs.map((text) => {
+            const li = document.createElement('li');
+            li.className = 'folio-spec-pill';
+            li.textContent = text;
+            return li;
+          })
+        );
+
+        chapterButtons.forEach((btn, bIdx) => {
+          if (bIdx === idx) btn.setAttribute('aria-current', 'step');
+          else btn.removeAttribute('aria-current');
+        });
+
+        prevChapterBtn.disabled = idx === 0;
+        nextChapterBtn.disabled = idx === CHAPTERS.length - 1;
+
+        requestAnimationFrame(() => computeAndPushSafeRect(immediateSafe));
+      } else if (immediateSafe) {
+        computeAndPushSafeRect(true);
+      }
+    }
+
+    /* ── Fallback Scroll Progress Bar when CSS scroll() unsupported ────────── */
+    const supportsCssScrollTimeline = CSS.supports('animation-timeline', 'scroll()');
+    function updateProgressBarFallback(p) {
+      if (!supportsCssScrollTimeline) {
+        scrollProgressEl.style.transform = `scaleX(${Math.max(0, Math.min(1, p))})`;
+      }
+    }
+
+    /* ── Procedural WebAudio Coastal Soundscape ────────────────────────────── */
     let audioCtx = null;
+    let surfFilter = null;
     let masterGain = null;
     let soundOn = false;
+    let lastTriggeredBeat = '';
 
     function ensureAudio() {
       if (audioCtx) return;
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      audioCtx = new AC();
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      audioCtx = new Ctx();
       masterGain = audioCtx.createGain();
       masterGain.gain.value = 0.0;
       masterGain.connect(audioCtx.destination);
 
-      // Gentle filtered ocean surf breeze noise
-      const len = audioCtx.sampleRate * 3;
-      const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-      const data = buf.getChannelData(0);
-      let lastOut = 0;
-      for (let i = 0; i < len; i++) {
-        const white = Math.random() * 2 - 1;
-        data[i] = (lastOut + 0.02 * white) / 1.02;
-        lastOut = data[i];
-        data[i] *= 1.8;
+      // Gentle filtered ocean surf bed
+      const bufSize = audioCtx.sampleRate * 2;
+      const noiseBuf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+      const data = noiseBuf.getChannelData(0);
+      let b0 = 0, b1 = 0, b2 = 0;
+      for (let i = 0; i < bufSize; i++) {
+        const w = Math.random() * 2 - 1;
+        b0 = 0.99765 * b0 + w * 0.099;
+        b1 = 0.96300 * b1 + w * 0.296;
+        b2 = 0.57000 * b2 + w * 1.052;
+        data[i] = (b0 + b1 + b2 + w * 0.18) * 0.08;
       }
-      const noise = audioCtx.createBufferSource();
-      noise.buffer = buf;
-      noise.loop = true;
 
-      const filter = audioCtx.createBiquadFilter();
-      filter.type = 'lowpass';
-      filter.frequency.value = 340;
+      const src = audioCtx.createBufferSource();
+      src.buffer = noiseBuf;
+      src.loop = true;
 
-      const lfo = audioCtx.createOscillator();
-      lfo.frequency.value = 0.14;
-      const lfoGain = audioCtx.createGain();
-      lfoGain.gain.value = 140;
-      lfo.connect(lfoGain).connect(filter.frequency);
-      lfo.start();
+      surfFilter = audioCtx.createBiquadFilter();
+      surfFilter.type = 'lowpass';
+      surfFilter.frequency.value = 340;
 
-      const surfGain = audioCtx.createGain();
-      surfGain.gain.value = 0.16;
-      noise.connect(filter).connect(surfGain).connect(masterGain);
-      noise.start();
+      src.connect(surfFilter);
+      surfFilter.connect(masterGain);
+      src.start();
     }
 
-    function playChapterChime(idx) {
-      if (!soundOn || !audioCtx || !masterGain) return;
-      const notes = [293.66, 329.63, 392.0, 440.0, 493.88, 587.33]; // D major pentatonic ascent
-      const freq = notes[idx % notes.length];
+    function playChime(freq = 528, dur = 0.25, gainVal = 0.06) {
+      if (!soundOn || !audioCtx || isPaused) return;
       const now = audioCtx.currentTime;
       const osc = audioCtx.createOscillator();
-      const env = audioCtx.createGain();
+      const g = audioCtx.createGain();
       osc.type = 'sine';
       osc.frequency.setValueAtTime(freq, now);
-      env.gain.setValueAtTime(0.0001, now);
-      env.gain.exponentialRampToValueAtTime(0.08, now + 0.03);
-      env.gain.exponentialRampToValueAtTime(0.0001, now + 1.1);
-      osc.connect(env).connect(masterGain);
+      osc.frequency.exponentialRampToValueAtTime(freq * 0.96, now + dur);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(gainVal, now + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(g);
+      g.connect(masterGain);
       osc.start(now);
-      osc.stop(now + 1.15);
+      osc.stop(now + dur + 0.02);
     }
 
-    soundToggle.addEventListener('click', async () => {
-      ensureAudio();
-      if (!audioCtx) return;
-      if (audioCtx.state === 'suspended') await audioCtx.resume();
+    function modulateSoundscape(p) {
+      if (!soundOn || !audioCtx || !surfFilter) return;
+      const cutoff = 280 + Math.sin(p * Math.PI) * 320 + (p > 0.85 ? 180 : 0);
+      surfFilter.frequency.setTargetAtTime(cutoff, audioCtx.currentTime, 0.12);
+
+      if (p >= 0.135 && p < 0.16 && lastTriggeredBeat !== 'bounce') {
+        lastTriggeredBeat = 'bounce';
+        playChime(190, 0.18, 0.08);
+      } else if (p >= 0.27 && p < 0.30 && lastTriggeredBeat !== 'pop') {
+        lastTriggeredBeat = 'pop';
+        playChime(440, 0.14, 0.05);
+      } else if (p >= 0.50 && p < 0.53 && lastTriggeredBeat !== 'pour1') {
+        lastTriggeredBeat = 'pour1';
+        playChime(660, 0.28, 0.04);
+      } else if (p >= 0.64 && p < 0.67 && lastTriggeredBeat !== 'pour2') {
+        lastTriggeredBeat = 'pour2';
+        playChime(740, 0.30, 0.045);
+      } else if (p >= 0.92 && lastTriggeredBeat !== 'terrace') {
+        lastTriggeredBeat = 'terrace';
+        playChime(880, 0.36, 0.04);
+      }
+    }
+
+    soundToggleBtn.addEventListener('click', async () => {
       soundOn = !soundOn;
-      const now = audioCtx.currentTime;
-      masterGain.gain.cancelScheduledValues(now);
-      masterGain.gain.setTargetAtTime(soundOn ? 0.85 : 0.0, now, 0.25);
-      soundToggle.textContent = soundOn ? 'Sound On' : 'Sound Off';
-      soundToggle.setAttribute('aria-label', soundOn ? 'Mute coastal soundscape' : 'Enable coastal soundscape');
-      if (soundOn) playChapterChime(activeChapter);
+      soundToggleBtn.textContent = soundOn ? 'Sound On' : 'Sound Off';
+      if (soundOn) {
+        ensureAudio();
+        if (audioCtx && audioCtx.state === 'suspended') await audioCtx.resume();
+        if (masterGain && audioCtx) {
+          masterGain.gain.setTargetAtTime(isPaused ? 0 : 0.35, audioCtx.currentTime, 0.15);
+        }
+      } else if (masterGain && audioCtx) {
+        masterGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.1);
+      }
     });
 
-    // -----------------------------------------------------------------------
-    // Scroll -> Continuous 0..5 Story Timeline Synchronization
-    // -----------------------------------------------------------------------
-    const supportsCssScrollTimeline = CSS.supports('animation-timeline', 'scroll()');
-
-    function getChapterScrollStops() {
-      const scrollable = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      const vh = window.innerHeight;
-      const isMobileLayout = window.innerWidth < 900;
-      return chapters.map((el, i) => {
-        if (i === 0) return 0;
-        if (i === chapters.length - 1) return scrollable;
-        const stopY = isMobileLayout
-          ? el.offsetTop + el.offsetHeight - vh
-          : el.offsetTop + el.offsetHeight * 0.5 - vh * 0.5;
-        return Math.min(scrollable, Math.max(0, stopY));
-      });
-    }
-
-    function computeStoryPosFromScroll() {
-      const scrollable = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      const y = Math.min(scrollable, Math.max(0, window.scrollY));
-      const ratio = y / scrollable;
-      if (!supportsCssScrollTimeline && progressBar) {
-        progressBar.style.transform = `scaleX(${ratio})`;
-      }
-      if (scrollCue) {
-        scrollCue.classList.toggle('is-hidden', y > 90);
-      }
-
-      const stops = getChapterScrollStops();
-      let storyPos = 0;
-      for (let i = 0; i < stops.length - 1; i++) {
-        if (y <= stops[i + 1] || i === stops.length - 2) {
-          const span = Math.max(1, stops[i + 1] - stops[i]);
-          storyPos = i + Math.min(1, Math.max(0, (y - stops[i]) / span));
-          break;
-        }
-      }
-
-      if (engine) engine.setStoryProgress(storyPos);
-
-      const nextChapter = Math.round(storyPos);
-      if (nextChapter !== activeChapter) {
-        activeChapter = nextChapter;
-        updateActiveChapterUI(activeChapter);
-        playChapterChime(activeChapter);
+    /* ── Pause / Play Motion Toggle (WCAG 2.2.2) ───────────────────────────── */
+    function applyPausedState(paused) {
+      isPaused = paused;
+      motionToggleBtn.textContent = paused ? 'Play' : 'Pause';
+      document.documentElement.dataset.paused = paused ? 'true' : 'false';
+      if (engine) engine.setPaused(paused);
+      if (masterGain && audioCtx) {
+        masterGain.gain.setTargetAtTime(soundOn && !paused ? 0.35 : 0, audioCtx.currentTime, 0.08);
       }
     }
 
-    function updateActiveChapterUI(idx) {
-      chapters.forEach((el, i) => el.classList.toggle('is-active', i === idx));
-      railBtns.forEach((btn, i) => {
-        if (i === idx) btn.setAttribute('aria-current', 'step');
-        else btn.removeAttribute('aria-current');
-      });
-      if (announcer) announcer.textContent = CHAPTER_NAMES[idx] || '';
-    }
+    motionToggleBtn.addEventListener('click', () => {
+      applyPausedState(!isPaused);
+    });
 
-    function jumpToChapter(idx) {
-      const targetIdx = Math.max(0, Math.min(chapters.length - 1, idx));
-      const stops = getChapterScrollStops();
+    /* ── ScrollTo Helpers ──────────────────────────────────────────────────── */
+    function scrollToProgress(targetP) {
+      const clamped = Math.max(0, Math.min(1, targetP));
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       window.scrollTo({
-        top: stops[targetIdx],
-        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        top: clamped * maxScroll,
+        behavior: reducedMotion ? 'auto' : 'smooth'
       });
     }
 
-    window.addEventListener('scroll', computeStoryPosFromScroll, { passive: true });
-    window.addEventListener('resize', computeStoryPosFromScroll, { passive: true });
-
-    railBtns.forEach((btn) => {
-      btn.addEventListener('click', () => jumpToChapter(Number(btn.dataset.chapter)));
-    });
-    document.querySelectorAll('[data-jump]').forEach((btn) => {
-      btn.addEventListener('click', () => jumpToChapter(Number(btn.dataset.jump)));
-    });
-    document.querySelectorAll('[data-replay]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (isPaused) {
-          isPaused = false;
-          if (engine) engine.setPaused(false);
-          motionToggle.textContent = 'Pause';
-        }
-        if (engine) engine.replayCurrentChapter();
-      });
+    chapterButtons.forEach((btn, idx) => {
+      btn.addEventListener('click', () => scrollToProgress(CHAPTERS[idx].stop));
     });
 
-    // Keyboard chapter navigation (PageUp/PageDown or Up/Down when not in form inputs)
-    window.addEventListener('keydown', (e) => {
-      if (reserveDialog.open) return;
-      if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
-      if (e.key === 'ArrowRight') { e.preventDefault(); jumpToChapter(activeChapter + 1); }
-      if (e.key === 'ArrowLeft') { e.preventDefault(); jumpToChapter(activeChapter - 1); }
+    prevChapterBtn.addEventListener('click', () => {
+      const target = Math.max(0, currentChapterIdx - 1);
+      scrollToProgress(CHAPTERS[target].stop);
     });
 
-    // WCAG 2.2.2 Pause / Play ambient motion control
-    motionToggle.addEventListener('click', () => {
-      isPaused = !isPaused;
-      if (engine) engine.setPaused(isPaused);
-      motionToggle.textContent = isPaused ? 'Play' : 'Pause';
-      motionToggle.setAttribute('aria-label', isPaused ? 'Resume ambient 3D motion' : 'Pause ambient 3D motion');
+    nextChapterBtn.addEventListener('click', () => {
+      const target = Math.min(CHAPTERS.length - 1, currentChapterIdx + 1);
+      scrollToProgress(CHAPTERS[target].stop);
     });
 
-    const reducedMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
-    reducedMQ.addEventListener?.('change', (e) => {
-      if (engine) engine.setReducedMotion(e.matches);
-    });
-
-    // -----------------------------------------------------------------------
-    // Native Modal Dialog — Reserve Harvest
-    // -----------------------------------------------------------------------
+    /* ── Light-Dismiss Reserve <dialog> with MWG Fallback ──────────────────── */
     const reserveDialog = document.getElementById('reserve-dialog');
+    const reserveBtn = document.getElementById('reserve-btn');
+    const dialogCloseBtn = document.getElementById('dialog-close-btn');
+    const dialogCancelBtn = document.getElementById('dialog-cancel-btn');
     const reserveForm = document.getElementById('reserve-form');
-    const dlgConfirm = document.getElementById('dlg-confirm');
-    const dlgSubmit = document.getElementById('dlg-submit');
+    const reserveConfirm = document.getElementById('reserve-confirm');
 
-    function openReserve() {
-      dlgConfirm.classList.remove('is-visible');
-      dlgConfirm.textContent = '';
-      dlgSubmit.disabled = false;
-      dlgSubmit.textContent = 'Confirm Allocation';
+    reserveBtn.addEventListener('click', () => {
+      reserveConfirm.hidden = true;
       reserveDialog.showModal();
-    }
-
-    document.getElementById('open-reserve-top').addEventListener('click', openReserve);
-    document.getElementById('open-reserve-end').addEventListener('click', openReserve);
-    document.getElementById('dlg-close').addEventListener('click', () => reserveDialog.close());
-    document.getElementById('dlg-cancel').addEventListener('click', () => reserveDialog.close());
-
-    // Light dismiss on backdrop click
-    reserveDialog.addEventListener('click', (e) => {
-      const r = reserveDialog.getBoundingClientRect();
-      const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
-      if (!inside) reserveDialog.close();
     });
 
-    reserveForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const plan = document.getElementById('res-plan').selectedOptions[0].text;
-      const zone = document.getElementById('res-zone').value;
-      const win = document.getElementById('res-window').value;
-      const batch = 'SC-MIA-' + Math.floor(4100 + Math.random() * 4800);
-      dlgConfirm.textContent = `Allocation ${batch} reserved: ${plan} for ${zone} (${win}). Our Miami cold-chain concierge will confirm your fresh morning crack via SMS.`;
-      dlgConfirm.classList.add('is-visible');
-      dlgSubmit.disabled = true;
-      dlgSubmit.textContent = 'Reserved';
-    });
+    dialogCloseBtn.addEventListener('click', () => reserveDialog.close());
+    dialogCancelBtn.addEventListener('click', () => reserveDialog.close());
 
-    // -----------------------------------------------------------------------
-    // Boot WebGPU 3D Story Engine (Instant Frame-1 Reveal + Deep-Link Query Support)
-    // -----------------------------------------------------------------------
-    const qs = new URLSearchParams(window.location.search);
-    const qCh = qs.has('ch') ? Number(qs.get('ch')) : null;
-    const qTime = qs.has('t') ? Number(qs.get('t')) : null;
-    const qPause = qs.get('pause') === '1';
-
-    const bootFailsafe = window.setTimeout(() => {
-      bootVeil.classList.add('is-done');
-    }, 5500);
-
-    try {
-      engine = await initCoconutStoryEngine({
-        canvas,
-        onBackendDetected(label, isWebGPU) {
-          engineLabel.textContent = label;
-          engineDot.classList.toggle('fallback', !isWebGPU);
-        },
-        onReady() {
-          window.clearTimeout(bootFailsafe);
-          if (qCh !== null && !Number.isNaN(qCh)) {
-            const stops = getChapterScrollStops();
-            const clamped = Math.max(0, Math.min(chapters.length - 1, qCh));
-            window.scrollTo({ top: stops[clamped], behavior: 'auto' });
-          }
-          computeStoryPosFromScroll();
-          bootVeil.classList.add('is-done');
-        },
-        onAssetsLoaded() {
-          if (qCh !== null && !Number.isNaN(qCh)) {
-            const clamped = Math.max(0, Math.min(chapters.length - 1, qCh));
-            engine.snapTo(clamped, qTime !== null && !Number.isNaN(qTime) ? qTime : 0);
-            activeChapter = clamped;
-            updateActiveChapterUI(clamped);
-          } else if (qTime !== null && !Number.isNaN(qTime)) {
-            engine.setChapterClock(qTime);
-          }
-          if (qPause) {
-            requestAnimationFrame(() => {
-              requestAnimationFrame(() => {
-                isPaused = true;
-                engine.setPaused(true);
-                motionToggle.textContent = 'Play';
-              });
-            });
-          }
-        },
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      reserveDialog.addEventListener('click', (event) => {
+        if (event.target !== reserveDialog) return;
+        const rect = reserveDialog.getBoundingClientRect();
+        const inside = (
+          rect.top <= event.clientY &&
+          event.clientY <= rect.top + rect.height &&
+          rect.left <= event.clientX &&
+          event.clientX <= rect.left + rect.width
+        );
+        if (!inside) reserveDialog.close();
       });
-      window.__cocoEngine = engine;
-    } catch (err) {
-      window.clearTimeout(bootFailsafe);
-      console.error('3D story engine failed:', err);
-      engineLabel.textContent = '2D Story Mode';
-      engineDot.classList.add('fallback');
-      bootVeil.classList.add('is-done');
     }
+
+    reserveForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const name = document.getElementById('reserve-name').value.trim() || 'Guest';
+      const zone = document.getElementById('reserve-zone').value;
+      reserveConfirm.textContent = `Reserved for ${name}: twin 32 oz flint Ball® jars chilled at 36°F queued for ${zone}.`;
+      reserveConfirm.hidden = false;
+    });
+
+    /* ── GSAP ScrollTrigger Setup ──────────────────────────────────────────── */
+    const storyProxy = { p: lastProgress };
+    let scrollTriggerInstance = null;
+
+    function rebuildScrollTrigger() {
+      if (scrollTriggerInstance) scrollTriggerInstance.kill();
+
+      scrollTriggerInstance = gsap.to(storyProxy, {
+        p: 1,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '#scroll-track',
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: reducedMotion ? true : 0.25,
+          invalidateOnRefresh: true,
+          onUpdate(self) {
+            if (isProgrammaticJump) return;
+            const p = self.progress;
+            lastProgress = p;
+            if (engine) engine.setProgress(p);
+            updateFolioForProgress(p, false);
+            updateProgressBarFallback(p);
+            modulateSoundscape(p);
+          }
+        }
+      }).scrollTrigger;
+    }
+
+    motionQuery.addEventListener('change', (ev) => {
+      reducedMotion = ev.matches;
+      if (engine) engine.setReducedMotion(reducedMotion);
+      rebuildScrollTrigger();
+    });
+
+    if ('ResizeObserver' in window) {
+      const ro = new ResizeObserver(() => computeAndPushSafeRect(false));
+      ro.observe(folioEl);
+      ro.observe(chapterRailEl);
+      ro.observe(hudHeaderEl);
+    }
+    window.addEventListener('resize', () => {
+      computeAndPushSafeRect(true);
+      ScrollTrigger.refresh();
+    });
+
+    /* ── Initialize Initial DOM State & Boot WebGPU/WebGL2 Story Engine ─────── */
+    updateFolioForProgress(lastProgress, true);
+    updateProgressBarFallback(lastProgress);
+
+    (async () => {
+      try {
+        engine = await initCoconutStoryEngine({
+          canvas,
+          onReady({ isWebGPU }) {
+            backendBadge.dataset.webgpu = isWebGPU ? 'true' : 'false';
+            computeAndPushSafeRect(true);
+            if (reducedMotion) engine.setReducedMotion(true);
+          },
+          onBackendDetected(label, isWebGPU) {
+            backendBadge.dataset.webgpu = isWebGPU ? 'true' : 'false';
+            backendLabel.textContent = label;
+          },
+          onAssetsLoaded() {
+            loaderEl.hidden = true;
+            computeAndPushSafeRect(true);
+
+            if (hasQueryProgress) {
+              isProgrammaticJump = true;
+              const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+              window.scrollTo({ top: queryProgress * maxScroll, behavior: 'auto' });
+              engine.snapToProgress(queryProgress);
+              updateFolioForProgress(queryProgress, true);
+              updateProgressBarFallback(queryProgress);
+              requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                  isProgrammaticJump = false;
+                  if (queryPause) applyPausedState(true);
+                });
+              });
+            } else {
+              engine.snapToProgress(lastProgress);
+              if (queryPause) {
+                requestAnimationFrame(() => {
+                  requestAnimationFrame(() => applyPausedState(true));
+                });
+              }
+            }
+            rebuildScrollTrigger();
+          }
+        });
+      } catch (err) {
+        console.error('Story engine initialization error:', err);
+        loaderEl.textContent = '3D initialization failed — reload to retry.';
+      }
+    })();
   </script>
 </body>
 </html>
