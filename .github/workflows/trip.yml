@@ -1,0 +1,43 @@
+name: Source Coco • The Miami journey
+on:
+  push:
+    branches: [render/palm-to-glass-v4]
+    paths: [studio/render/trip.py]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  crown:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        include: [{"first": 451, "last": 465}, {"first": 466, "last": 480}, {"first": 481, "last": 495}, {"first": 496, "last": 510}, {"first": 511, "last": 525}, {"first": 526, "last": 540}, {"first": 541, "last": 555}, {"first": 556, "last": 570}, {"first": 571, "last": 585}, {"first": 586, "last": 600}, {"first": 601, "last": 615}, {"first": 616, "last": 630}, {"first": 631, "last": 645}, {"first": 646, "last": 660}, {"first": 661, "last": 675}, {"first": 676, "last": 690}, {"first": 691, "last": 705}, {"first": 706, "last": 720}, {"first": 721, "last": 735}, {"first": 736, "last": 750}]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48927382940
+          name: Blender-source
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48927382940
+          name: blender-package
+      - name: Render jar journey
+        shell: bash
+        run: |
+          tar xJf blender.tar.xz
+          ./blender-*/blender -b Ritual.blend --python-exit-code 1 -P studio/render/crown.py -P studio/render/pour.py -P studio/render/trip.py -P studio/render/film.py -- ${{ matrix.first }} ${{ matrix.last }} | grep -v '^Fra:'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Miami-${{ matrix.first }}
+          path: frames/*.png
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 2
