@@ -21,6 +21,7 @@
       }
     }
   </script>
+  <link rel="modulepreload" href="./kinematics.js" />
   <link rel="modulepreload" href="./story-engine.js" />
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js" crossorigin />
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.js" crossorigin />
@@ -905,6 +906,7 @@
           </div>
         </div>
         <div class="ch-actions">
+          <button type="button" class="btn-ghost" data-replay>Replay Pry &amp; Bore &#8634;</button>
           <button type="button" class="btn-ghost" data-jump="3">See the Pour &darr;</button>
         </div>
       </article>
@@ -932,6 +934,7 @@
           </div>
         </div>
         <div class="ch-actions">
+          <button type="button" class="btn-ghost" data-replay>Replay Pours &#8634;</button>
           <button type="button" class="btn-ghost" data-jump="4">Enter the Cold Chain &darr;</button>
         </div>
       </article>
@@ -1241,6 +1244,16 @@
     document.querySelectorAll('[data-jump]').forEach((btn) => {
       btn.addEventListener('click', () => jumpToChapter(Number(btn.dataset.jump)));
     });
+    document.querySelectorAll('[data-replay]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (isPaused) {
+          isPaused = false;
+          if (engine) engine.setPaused(false);
+          motionToggle.textContent = 'Pause';
+        }
+        if (engine) engine.replayCurrentChapter();
+      });
+    });
 
     // Keyboard chapter navigation (PageUp/PageDown or Up/Down when not in form inputs)
     window.addEventListener('keydown', (e) => {
@@ -1304,8 +1317,13 @@
     });
 
     // -----------------------------------------------------------------------
-    // Boot WebGPU 3D Story Engine (Instant Frame-1 Reveal + Failsafe)
+    // Boot WebGPU 3D Story Engine (Instant Frame-1 Reveal + Deep-Link Query Support)
     // -----------------------------------------------------------------------
+    const qs = new URLSearchParams(window.location.search);
+    const qCh = qs.has('ch') ? Number(qs.get('ch')) : null;
+    const qTime = qs.has('t') ? Number(qs.get('t')) : null;
+    const qPause = qs.get('pause') === '1';
+
     const bootFailsafe = window.setTimeout(() => {
       bootVeil.classList.add('is-done');
     }, 5500);
@@ -1319,10 +1337,35 @@
         },
         onReady() {
           window.clearTimeout(bootFailsafe);
+          if (qCh !== null && !Number.isNaN(qCh)) {
+            const stops = getChapterScrollStops();
+            const clamped = Math.max(0, Math.min(chapters.length - 1, qCh));
+            window.scrollTo({ top: stops[clamped], behavior: 'auto' });
+          }
           computeStoryPosFromScroll();
           bootVeil.classList.add('is-done');
         },
+        onAssetsLoaded() {
+          if (qCh !== null && !Number.isNaN(qCh)) {
+            const clamped = Math.max(0, Math.min(chapters.length - 1, qCh));
+            engine.snapTo(clamped, qTime !== null && !Number.isNaN(qTime) ? qTime : 0);
+            activeChapter = clamped;
+            updateActiveChapterUI(clamped);
+          } else if (qTime !== null && !Number.isNaN(qTime)) {
+            engine.setChapterClock(qTime);
+          }
+          if (qPause) {
+            requestAnimationFrame(() => {
+              requestAnimationFrame(() => {
+                isPaused = true;
+                engine.setPaused(true);
+                motionToggle.textContent = 'Play';
+              });
+            });
+          }
+        },
       });
+      window.__cocoEngine = engine;
     } catch (err) {
       window.clearTimeout(bootFailsafe);
       console.error('3D story engine failed:', err);
