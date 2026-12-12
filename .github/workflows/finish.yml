@@ -1,0 +1,96 @@
+name: Palm to glass • Finish
+on:
+  push:
+    branches: [render/palm-to-glass-v4]
+    paths: [studio/render/ffmpeg.sh]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  cycles:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 175
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        include: [{"cam": 7, "start": 340, "end": 345, "hero": 0, "key": "C7-0340"}, {"cam": 7, "start": 346, "end": 351, "hero": 0, "key": "C7-0346"}, {"cam": 7, "start": 352, "end": 357, "hero": 0, "key": "C7-0352"}, {"cam": 7, "start": 358, "end": 363, "hero": 0, "key": "C7-0358"}, {"cam": 7, "start": 364, "end": 369, "hero": 0, "key": "C7-0364"}, {"cam": 7, "start": 370, "end": 375, "hero": 0, "key": "C7-0370"}, {"cam": 7, "start": 376, "end": 377, "hero": 0, "key": "C7-0376"}, {"cam": 8, "start": 343, "end": 348, "hero": 0, "key": "C8-0343"}, {"cam": 8, "start": 349, "end": 354, "hero": 0, "key": "C8-0349"}, {"cam": 8, "start": 355, "end": 360, "hero": 0, "key": "C8-0355"}, {"cam": 8, "start": 361, "end": 366, "hero": 0, "key": "C8-0361"}, {"cam": 8, "start": 367, "end": 372, "hero": 0, "key": "C8-0367"}, {"cam": 8, "start": 373, "end": 378, "hero": 0, "key": "C8-0373"}, {"cam": 8, "start": 379, "end": 380, "hero": 0, "key": "C8-0379"}]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48927382940
+          name: Blender-source
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48927382940
+          name: blender-package
+      - name: Prepare runner
+        run: |
+          bash studio/render/ffmpeg.sh
+          tar xJf blender.tar.xz
+      - name: Render full resolution
+        run: |
+          ./blender-*/blender -b Ritual.blend --python-exit-code 1 -P studio/render/frames.py -- ${{ matrix.cam }} ${{ matrix.start }} ${{ matrix.end }} | grep --line-buffered -E '^Saved:|^Time:|Error|Traceback|Blender quit'
+          test "$(ls frames/*.png | wc -l)" = "$(( ${{ matrix.end }} - ${{ matrix.start }} + 1 ))"
+          mkdir pieces
+          hero=$(printf "%04d" ${{ matrix.hero }})
+          if test -f frames/$hero.png; then cp frames/$hero.png pieces/Cam0${{ matrix.cam }}-f$hero.png; fi
+          ffmpeg -loglevel error -framerate 30 -start_number ${{ matrix.start }} -i frames/%04d.png -vf "scale=out_color_matrix=bt709" -c:v prores_ks -profile:v 4 -pix_fmt yuv444p10le -colorspace bt709 -color_primaries bt709 -color_trc bt709 pieces/${{ matrix.key }}.mov
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.key }}
+          path: pieces/
+          compression-level: 0
+          retention-days: 2
+  finish:
+    runs-on: ubuntu-24.04
+    needs: cycles
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: part-*
+          merge-multiple: true
+          path: pieces
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48927382940
+          pattern: part-*
+          merge-multiple: true
+          path: pieces
+      - name: Conform and check
+        run: |
+          bash studio/render/ffmpeg.sh
+          python3 studio/render/cut.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Hero-stills
+          path: pieces/*.png
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Review
+          path: delivery/Review.mp4
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Directors-Cut
+          path: delivery/Directors-Cut.mov
+          compression-level: 0
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Eight-camera-masters
+          path: delivery/Camera*.mov
+          compression-level: 0
+          retention-days: 14

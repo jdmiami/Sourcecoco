@@ -68,7 +68,7 @@ jobs:
           name: blender-package
       - name: Prepare runner
         run: |
-          if ! command -v ffmpeg; then sudo apt-get update -qq && sudo apt-get install -y ffmpeg; fi
+          bash studio/render/ffmpeg.sh
           tar xJf blender.tar.xz
       - name: Render full resolution
         run: |
@@ -99,7 +99,7 @@ jobs:
           path: pieces
       - name: Conform and check
         run: |
-          if ! command -v ffmpeg; then sudo apt-get update -qq && sudo apt-get install -y ffmpeg; fi
+          bash studio/render/ffmpeg.sh
           python3 studio/render/cut.py
       - uses: actions/upload-artifact@v4
         with:
