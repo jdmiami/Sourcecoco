@@ -1575,7 +1575,7 @@ def apply_v4_physics(scene, palm_info, props_info, fps=DEFAULT_FPS, total_frames
 
     # --- 3. Adaptive Freefall Snap Frame (guarantees exact g=9.81 AND Cam_02 mid-air hero @ f18!) ---
     t_fall_nom = math.sqrt(2.0 * max(0.10, hang_pos.z) / GRAVITY)
-    f_snap = int(max(9, min(16, round(23.0 - t_fall_nom * fps))))
+    f_snap = int(props_info.get("snap_frame", max(9, min(16, round(23.0 - t_fall_nom * fps)))))
 
     spadix_world_origin = spadix_root.matrix_world.translation.copy() if spadix_root is not None else None
     spadix_rel_anchor = (stalk_anchor_w - spadix_world_origin) if spadix_world_origin is not None else None

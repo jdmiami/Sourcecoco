@@ -3,6 +3,12 @@ import bpy,math,os
 from mathutils import Vector
 s=bpy.context.scene
 s.timeline_markers.clear()
+nt=bpy.data.objects['BallJar_jar_glass'].data.materials[0].node_tree
+bs=next(n for n in nt.nodes if n.type=='BSDF_PRINCIPLED')
+tex=next(n for n in nt.nodes if n.type=='TEX_IMAGE' and 'emboss_nor' in n.image.name)
+normal=nt.nodes.new('ShaderNodeNormalMap')
+nt.links.new(tex.outputs['Color'],normal.inputs['Color'])
+nt.links.new(normal.outputs['Normal'],bs.inputs['Normal'])
 s.frame_end=451  # duplicate the last sample for exactly one display frame at the end
 # Add UVs for the split coconut shell, omitted by the web mesh.
 for obj in s.objects:

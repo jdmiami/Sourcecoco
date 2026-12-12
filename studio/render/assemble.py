@@ -28,7 +28,38 @@ bubbles=bpy.data.objects.new('Jar_MicroBubbles',mesh)
 fx_coll.objects.link(bubbles);bubbles.parent=jar_rig
 mesh.materials.append(water_material('Air in coconut water',.03))
 props_info['jar_bubbles']=bubbles
+# Move the entire cluster with the anchor so the fruit remains attached.
+socket=palm_info['hanging_coconuts'][0]['home_loc']
+palm_info['palm_root'].location.z+=.34-socket.z
+socket.z=.34
+props_info['snap_frame']=16
+bpy.context.view_layer.update()
 exec(animate)
+# Cylindrical UV projection of the repository's actual jar relief, in metres.
+glass=O('BallJar_jar_glass')
+uv=glass.data.uv_layers.new(name='Wide Mouth')
+for loop in glass.data.loops:
+    x,y,z=glass.data.vertices[loop.vertex_index].co
+    a=math.atan2(x,-y)
+    if abs(a)<1.4:
+        u=max(.002,min(.998,.5+a/1.60))
+        v=max(.002,min(.998,(z-.022)/.098))
+    else:u,v=.002,.002
+    uv.data[loop.index].uv=(u,v)
+nt=glass.data.materials[0].node_tree
+shader=next(n for n in nt.nodes if n.type=='BSDF_PRINCIPLED')
+def relief(suffix):
+    tex=nt.nodes.new('ShaderNodeTexImage')
+    tex.image=bpy.data.images.load(str(root/('preview-3d/assets/ball_emboss_'+suffix+'.png')))
+    tex.image.colorspace_settings.name='Non-Color'
+    return tex
+bump=nt.nodes.new('ShaderNodeBump')
+bump.inputs['Strength'].default_value=.83
+bump.inputs['Distance'].default_value=.002
+nt.links.new(relief('bump').outputs['Color'],bump.inputs['Height'])
+nt.links.new(bump.outputs['Normal'],shader.inputs['Normal'])
+relief('nor')
+
 assert rep['passed']
 Path('checks.json').write_text(json.dumps(dict(physics=phys_meta,verification=rep),default=str,indent=2))
 # Free surfaces shear at the top only. Cancel the pitcher bank in vessel space.
@@ -40,7 +71,7 @@ for obj,tracks,start in [(pitcher_liquid,v4_physics.surface[0],162),(cup_liquid,
     for axis in (0,1):
         k=obj.shape_key_add(name=('Surface X','Surface Y')[axis])
         k.slider_min=-10;k.slider_max=10
-        for p in k.data:p.co.z+=p.co[axis]*((p.co.z-lo)/(hi-lo))**4
+        for p in k.data:p.co.z+=10*p.co[axis]*((p.co.z-lo)/(hi-lo))**4
         keys.append(k)
     clips=[]
     if obj==pitcher_liquid:
@@ -67,7 +98,7 @@ for obj,tracks,start in [(pitcher_liquid,v4_physics.surface[0],162),(cup_liquid,
             obj.scale.z=(z-.0055)/(hi-lo);obj.location.z=.0055-lo*obj.scale.z
             obj.keyframe_insert('location',frame=f);obj.keyframe_insert('scale',frame=f)
         for j,k in enumerate(keys):
-            k.value=slope[j]*obj.scale.x/obj.scale.z
+            k.value=slope[j]*obj.scale.x/(10*obj.scale.z)
             k.keyframe_insert('value',frame=f)
         for k,pt in clips:
             h=z+pt.x*slope.x+pt.y*slope.y
@@ -123,6 +154,10 @@ for f in range(1,451):
     sea.keyframe_insert('location',index=2,frame=f)
     cams[0].location=(.004*math.sin(.033*f),-1.26,.335+.003*math.sin(.047*f))
     cams[0].keyframe_insert('location',frame=f)
+for f in (1,12,18):
+    scene.frame_set(f)
+    cams[1].rotation_euler.x+=.054 if f!=18 else .044
+    cams[1].keyframe_insert('rotation_euler',index=0,frame=f)
 for f in range(24,33):
     scene.frame_set(f)
     cams[1].rotation_euler.x+=.007*math.cos(2*(f-24))*math.exp(-.53*(f-24))

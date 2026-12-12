@@ -21,11 +21,13 @@ jobs:
           bash studio/render/prepare.sh
           curl -fsSL --retry 3 https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/umhlanga_sunrise_2k.hdr -o sky.hdr
           ./blender-*/blender -b --python-exit-code 1 -P studio/render/assemble.py
+          ./blender-*/blender -b Ritual.blend --python-exit-code 1 -P studio/render/web.py
       - uses: actions/upload-artifact@v4
         with:
           name: Blender-source
           path: |
             Ritual.blend
+            Ritual.glb
             checks.json
           retention-days: 14
       - uses: actions/upload-artifact@v4
@@ -40,8 +42,8 @@ jobs:
           import json
           parts=[]
           for i,(a,b,h) in enumerate([(1,450,1),(1,44,18),(45,72,58),(72,142,110),(142,236,185),(236,302,274),(302,450,384),(1,450,446)],1):
-              for f in range(a,b+1,36):
-                  e=min(b,f+35)
+              for f in range(a,b+1,38):
+                  e=min(b,f+37)
                   parts.append(dict(cam=i,start=f,end=e,hero=h,key=f'C{i}-{f:04}',priority=0 if f<=h<=e else 1 if 1<i<8 else 2))
           print('shots='+json.dumps(sorted(parts,key=lambda p:p['priority'])))
           PY
