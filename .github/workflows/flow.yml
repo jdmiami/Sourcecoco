@@ -1,0 +1,43 @@
+name: Source Coco • Jar and pours
+on:
+  push:
+    branches: [render/palm-to-glass-v4]
+    paths: [studio/render/film.py]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  crown:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        include: [{"first": 1, "last": 10}, {"first": 142, "last": 158}, {"first": 159, "last": 175}, {"first": 176, "last": 192}, {"first": 193, "last": 209}, {"first": 210, "last": 226}, {"first": 227, "last": 243}, {"first": 244, "last": 260}, {"first": 261, "last": 277}, {"first": 278, "last": 294}, {"first": 295, "last": 311}, {"first": 312, "last": 328}, {"first": 329, "last": 345}, {"first": 346, "last": 362}, {"first": 363, "last": 379}, {"first": 380, "last": 396}, {"first": 397, "last": 413}, {"first": 414, "last": 430}, {"first": 431, "last": 447}, {"first": 448, "last": 450}]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48927382940
+          name: Blender-source
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48927382940
+          name: blender-package
+      - name: Render pour and seal
+        shell: bash
+        run: |
+          tar xJf blender.tar.xz
+          ./blender-*/blender -b Ritual.blend --python-exit-code 1 -P studio/render/crown.py -P studio/render/pour.py -P studio/render/film.py -- ${{ matrix.first }} ${{ matrix.last }} | grep -v '^Fra:'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Flow-${{ matrix.first }}
+          path: frames/*.png
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 2
