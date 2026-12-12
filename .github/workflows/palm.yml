@@ -1,0 +1,40 @@
+name: Palm to glass • Cycles
+on:
+  push:
+    branches: [render/palm-to-glass-v4]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Render frame 185 and check the original physics
+        run: |
+          curl -fsSL --retry 3 https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz | tar xJ
+          curl -fsSL --retry 3 https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/umhlanga_sunrise_2k.hdr -o sky.hdr
+          sed -e "s|/home/antigravity/jdmiami/Sourcecoco|$PWD|g" -e '/# 5. Sample tracks/,$d' studio/player/bake_sequence.py > proof.py
+          cat >>proof.py <<'PY'
+          v4_scene.manifest_hdri_path=lambda *a:os.path.abspath('sky.hdr')
+          v4_scene.setup_golden_hour_lighting(scene,cam_coll,{})
+          scene.render.engine='CYCLES'
+          scene.cycles.samples=8
+          scene.cycles.use_denoising=True
+          scene.cycles.sample_clamp_indirect=3
+          scene.render.resolution_x=1080
+          scene.render.resolution_y=1920
+          scene.camera=list(cam_objs.values())[4]
+          scene.frame_set(185)
+          scene.render.filepath=os.path.abspath('proof.png')
+          bpy.ops.render.render(write_still=True)
+          PY
+          ./blender-*/blender -b --python-exit-code 1 -P proof.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pour-proof
+          path: proof.png
+          retention-days: 1
