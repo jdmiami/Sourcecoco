@@ -46,6 +46,7 @@ for loop in glass.data.loops:
         v=max(.002,min(.998,(z-.022)/.098))
     else:u,v=.002,.002
     uv.data[loop.index].uv=(u,v)
+glass.data.materials[0]=glass.data.materials[0].copy()
 nt=glass.data.materials[0].node_tree
 shader=next(n for n in nt.nodes if n.type=='BSDF_PRINCIPLED')
 def relief(suffix):

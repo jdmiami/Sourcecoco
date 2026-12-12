@@ -1,4 +1,4 @@
-"""Run in Blender with the packed Ritual.blend scene open, followed by -- camera start end."""
+"""Run in Blender with the packed scene Ritual.blend open, followed by -- camera start end."""
 import bpy,sys
 cam,start,end=map(int,sys.argv[-3:])
 s=bpy.context.scene
