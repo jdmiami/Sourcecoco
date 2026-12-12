@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Source Coco v4 — 3D Sequence Player</title>
+<style>
+  :root {
+    --bg: #0d0c0a; --panel: rgba(20, 18, 15, 0.86); --line: rgba(255, 244, 222, 0.12);
+    --ink: #f5ecdd; --dim: rgba(245, 236, 221, 0.6); --gold: #d9b26f; --gold2: #f3d8a2;
+    --font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --bar-h: 132px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: var(--font); overflow: hidden; }
+  #stage { position: fixed; inset: 0 0 var(--bar-h) 0; display: grid; place-items: center; }
+  #frame { position: relative; overflow: hidden; border-radius: 6px; box-shadow: 0 30px 80px rgba(0,0,0,.6); background: #000; }
+  #frame canvas { display: block; width: 100%; height: 100%; }
+  #frame.orbit { border-radius: 0; box-shadow: none; }
+  .hud { position: absolute; left: 14px; top: 12px; right: 14px; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; gap: 8px; }
+  .hud .beat { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold2); text-shadow: 0 1px 8px rgba(0,0,0,.7); }
+  .hud .beat b { display: block; font-size: 15px; letter-spacing: .02em; text-transform: none; color: #fff; font-weight: 600; margin-top: 3px; }
+  .hud .cam { font-family: var(--mono); font-size: 10.5px; color: rgba(255,255,255,.82); background: rgba(0,0,0,.35); padding: 4px 7px; border-radius: 4px; backdrop-filter: blur(6px); white-space: nowrap; }
+  .brand { position: absolute; left: 0; right: 0; bottom: 16px; text-align: center; font-size: 12px; letter-spacing: .38em; color: rgba(255,255,255,.75); pointer-events: none; text-shadow: 0 1px 10px rgba(0,0,0,.6); }
+
+  #bar { position: fixed; left: 0; right: 0; bottom: 0; height: var(--bar-h); background: var(--panel); border-top: 1px solid var(--line); backdrop-filter: blur(14px); padding: 12px 18px calc(10px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; }
+  .row { display: flex; align-items: center; gap: 12px; }
+  .btn { appearance: none; border: 1px solid var(--line); background: rgba(255,255,255,.04); color: var(--ink); height: 34px; min-width: 34px; padding: 0 12px; border-radius: 8px; font: 500 12.5px var(--font); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: background .15s, border-color .15s; }
+  .btn:hover { background: rgba(255,255,255,.09); }
+  .btn.on { border-color: var(--gold); color: var(--gold2); background: rgba(217,178,111,.12); }
+  .btn.play { width: 44px; height: 44px; border-radius: 50%; padding: 0; justify-content: center; background: var(--gold); color: #1a140b; border: none; }
+  .btn.play:hover { background: var(--gold2); }
+  .btn svg { width: 16px; height: 16px; }
+  .time { font-family: var(--mono); font-size: 12px; color: var(--dim); min-width: 132px; text-align: right; }
+  .time b { color: var(--ink); font-weight: 500; }
+
+  .scrub { position: relative; flex: 1; height: 44px; cursor: pointer; touch-action: none; user-select: none; }
+  .scrub .track { position: absolute; left: 0; right: 0; top: 24px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.1); overflow: hidden; }
+  .scrub .fill { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, var(--gold), var(--gold2)); }
+  .scrub .seg { position: absolute; top: 0; bottom: 0; border-left: 1px solid rgba(0,0,0,.55); }
+  .scrub .mk { position: absolute; top: 0; transform: translateX(0); font-size: 10.5px; letter-spacing: .06em; color: var(--dim); white-space: nowrap; padding-left: 4px; border-left: 1px solid rgba(255,255,255,.18); height: 22px; line-height: 14px; overflow: hidden; box-sizing: border-box; }
+  .scrub .mk.active { color: var(--gold2); border-left-color: var(--gold); overflow: visible; z-index: 2; }
+  .scrub .mk.active span { background: #14110e; padding-right: 4px; }
+  .scrub .head { position: absolute; top: 18px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px rgba(217,178,111,.35), 0 2px 8px rgba(0,0,0,.5); pointer-events: none; }
+  select.btn { padding-right: 8px; }
+  select.btn option { background: #1b1814; color: var(--ink); }
+  .spacer { flex: 1; }
+  .hint { font-size: 11px; color: var(--dim); }
+
+  #loader { position: fixed; inset: 0; display: grid; place-items: center; background: var(--bg); z-index: 10; transition: opacity .5s; }
+  #loader .box { width: min(360px, 80vw); text-align: center; }
+  #loader .t { letter-spacing: .32em; font-size: 12px; color: var(--gold2); margin-bottom: 14px; }
+  #loader .p { height: 3px; background: rgba(255,255,255,.1); border-radius: 2px; overflow: hidden; }
+  #loader .p i { display: block; height: 100%; width: 0; background: var(--gold); transition: width .2s; }
+  #loader .s { margin-top: 10px; font-size: 11px; color: var(--dim); font-family: var(--mono); }
+
+  @media (max-width: 720px) {
+    :root { --bar-h: 168px; }
+    .row.ctl { flex-wrap: wrap; gap: 8px; }
+    .hint, .spacer { display: none; }
+    #camSel { flex: 1 1 0; min-width: 0; }
+    .time { min-width: 0; }
+  }
+</style>
+</head>
+<body>
+<div id="loader"><div class="box"><div class="t">SOURCE COCO · v4</div><div class="p"><i id="lp"></i></div><div class="s" id="ls">Loading 3D scene…</div></div></div>
+
+<div id="stage">
+  <div id="frame">
+    <div class="hud">
+      <div class="beat" id="beatLbl">Beat<b>—</b></div>
+      <div class="cam" id="camLbl">—</div>
+    </div>
+    <div class="brand" id="brand">SOURCE COCO</div>
+  </div>
+</div>
+
+<div id="bar">
+  <div class="row">
+    <button class="btn play" id="playBtn" title="Play / Pause (Space)" aria-label="Play">
+      <svg id="icoPlay" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+      <svg id="icoPause" viewBox="0 0 24 24" fill="currentColor" style="display:none"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+    </button>
+    <div class="scrub" id="scrub" role="slider" aria-label="Timeline" tabindex="0">
+      <div id="marks"></div>
+      <div class="track"><div class="fill" id="fill"></div><div id="segs"></div></div>
+      <div class="head" id="head"></div>
+    </div>
+    <div class="time" id="timeLbl"><b>0.00s</b> / 15.00s · f001</div>
+  </div>
+  <div class="row ctl">
+    <button class="btn" id="stepBack" title="Previous frame (←)">◀︎ 1f</button>
+    <button class="btn" id="stepFwd" title="Next frame (→)">1f ▶︎</button>
+    <select class="btn" id="speedSel" title="Playback speed">
+      <option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option>
+    </select>
+    <button class="btn on" id="loopBtn" title="Loop">⟲ Loop</button>
+    <span class="spacer"></span>
+    <select class="btn" id="camSel" title="Camera (1–8, D, O)"></select>
+    <button class="btn" id="orbitBtn" title="Free orbit (O)">↻ Free Orbit</button>
+    <span class="hint">Space play · ←/→ frame · 1–8 cams · D director · O orbit</span>
+  </div>
+</div>
+
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const SCENE_URL = '../viewer/source_coco_scene_v4.glb';
+const FX_URL = './sequence_fx.glb';
+const TRACKS_URL = './sequence_tracks.json';
+
+const $ = (id) => document.getElementById(id);
+const frameEl = $('frame');
+
+// ---------------------------------------------------------------- renderer
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+frameEl.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+const skyTop = new THREE.Color('#9fc3d9'), skyHorizon = new THREE.Color('#f4d6a8');
+{ // soft golden-hour gradient sky
+  const c = document.createElement('canvas'); c.width = 4; c.height = 256;
+  const g = c.getContext('2d'); const gr = g.createLinearGradient(0, 0, 0, 256);
+  gr.addColorStop(0, '#7fb0d0'); gr.addColorStop(0.55, '#cfe0e2'); gr.addColorStop(0.8, '#f6dcb0'); gr.addColorStop(1, '#f2c98f');
+  g.fillStyle = gr; g.fillRect(0, 0, 4, 256);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; scene.background = tex;
+}
+scene.fog = new THREE.Fog(skyHorizon, 6, 60);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.55;
+
+const hemi = new THREE.HemisphereLight(skyTop, new THREE.Color('#6b5236'), 0.9);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight(new THREE.Color('#ffd9a6'), 3.4);
+sun.position.set(1.6, 2.4, -2.2); // back-right elevated golden-hour key (glTF Y-up)
+sun.target.position.set(-0.02, 0.1, 0);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -0.75, right: 0.75, top: 0.75, bottom: -0.75, near: 0.5, far: 7 });
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.012; sun.shadow.radius = 3;
+scene.add(sun, sun.target);
+const fill = new THREE.DirectionalLight(new THREE.Color('#cfe3ff'), 0.55);
+fill.position.set(-1.2, 1.0, 1.8); scene.add(fill);
+
+// ---------------------------------------------------------------- cameras
+const cineCam = new THREE.PerspectiveCamera(40, 9 / 16, 0.01, 400);
+const orbitCam = new THREE.PerspectiveCamera(40, 1, 0.01, 400);
+const controls = new OrbitControls(orbitCam, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.08;
+controls.target.set(-0.03, 0.12, 0.0); controls.minDistance = 0.12; controls.maxDistance = 12;
+controls.enabled = false;
+
+// ---------------------------------------------------------------- state
+const S = {
+  data: null, frames: 450, fps: 30,
+  t: 0, playing: false, speed: 1, loop: true,
+  mode: 'director', // 'director' | camera name | 'orbit'
+  tracks: [], streams: [], cams: {}, camList: [],
+};
+
+// ---------------------------------------------------------------- loading
+const loader = new GLTFLoader();
+const progress = { scene: 0, fx: 0, tracks: 0 };
+function setProgress() {
+  const p = progress.scene * 0.8 + progress.fx * 0.05 + progress.tracks * 0.15;
+  $('lp').style.width = `${Math.round(p * 100)}%`;
+}
+function loadGLB(url, key) {
+  return new Promise((res, rej) => loader.load(url, res, (e) => { if (e.total) { progress[key] = e.loaded / e.total; setProgress(); } }, rej));
+}
+async function loadJSON(url) {
+  const r = await fetch(url); if (!r.ok) throw new Error(`${url}: ${r.status}`);
+  const j = await r.json(); progress.tracks = 1; setProgress(); return j;
+}
+
+const sanitize = (n) => THREE.PropertyBinding.sanitizeNodeName(n);
+
+function prepMaterials(root) {
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    o.castShadow = true; o.receiveShadow = true;
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    for (const m of mats) {
+      if (!m) continue;
+      const n = (m.name || '').toLowerCase();
+      if (n.includes('flame') || n.includes('lantern_glow')) { o.castShadow = false; }
+      if (m.transmission > 0 || n.includes('glass')) { o.castShadow = false; }
+      if (n.includes('dew') || n.includes('condens')) { o.castShadow = false; o.receiveShadow = false; }
+    }
+  });
+}
+
+const waterMat = new THREE.MeshPhysicalMaterial({
+  color: new THREE.Color('#f3f4ec'), roughness: 0.05, metalness: 0, transparent: true, opacity: 0.62,
+  clearcoat: 1, clearcoatRoughness: 0.04, ior: 1.333, specularIntensity: 1, envMapIntensity: 1.4, depthWrite: false,
+});
+
+async function init() {
+  const [gScene, gFx, data] = await Promise.all([
+    loadGLB(SCENE_URL, 'scene'), loadGLB(FX_URL, 'fx'), loadJSON(TRACKS_URL),
+  ]);
+  $('ls').textContent = 'Preparing sequence…';
+  S.data = data; S.frames = data.frames; S.fps = data.fps;
+  scene.add(gScene.scene); scene.add(gFx.scene);
+  prepMaterials(gScene.scene); prepMaterials(gFx.scene);
+  scene.updateMatrixWorld(true);
+
+  // Water / liquid FX meshes -> lightweight non-transmissive water so they read inside the glass
+  gFx.scene.traverse((o) => {
+    if (!o.isMesh) return;
+    const nm = o.name.toLowerCase();
+    if (/liquid|splash|ripple|drip|meniscus/.test(nm) || /liquid|splash|ripple|drip|meniscus/.test((o.parent?.name || '').toLowerCase())) {
+      o.material = waterMat; o.castShadow = false; o.renderOrder = 2;
+    }
+  });
+
+  // Tracks: detach every animated node to world root and drive it with baked world TRS
+  const findNode = (name) => gFx.scene.getObjectByName(sanitize(name)) || gScene.scene.getObjectByName(sanitize(name));
+  let missing = [];
+  for (const [name, tr] of Object.entries(data.tracks)) {
+    const node = findNode(name);
+    if (!node) { missing.push(name); continue; }
+    S.tracks.push({ name, node, m: tr.m, v: tr.v });
+  }
+  for (const t of S.tracks) scene.attach(t.node);
+  if (missing.length) console.warn('[player] tracks without nodes:', missing);
+
+  // Lantern glow
+  const flame = gScene.scene.getObjectByName('Lantern_Flame_Mesh');
+  if (flame) {
+    const p = new THREE.PointLight(new THREE.Color('#ffab55'), 0.35, 1.4, 2);
+    flame.getWorldPosition(p.position); scene.add(p);
+  }
+
+  // Pour streams (baked NURBS control points + radii per frame)
+  for (const [name, frames] of Object.entries(data.streams)) S.streams.push(makeStream(name, frames));
+
+  // Cameras
+  for (const c of data.cameras) { S.cams[c.name] = c; S.camList.push(c); }
+  buildCamSelect();
+  buildTimeline();
+
+  // initial orbit pose
+  orbitCam.position.set(0.55, 0.42, 1.15);
+  controls.update();
+
+  layout();
+  setTime(0);
+  $('loader').style.opacity = 0; setTimeout(() => $('loader').remove(), 500);
+  const STATIC = new URLSearchParams(location.search).has('static');
+  S.playing = !STATIC; syncPlayBtn();
+  if (!STATIC) renderer.setAnimationLoop(tick);
+}
+
+// ---------------------------------------------------------------- streams
+const RINGS = 64, SIDES = 10;
+function makeStream(name, frames) {
+  const geo = new THREE.BufferGeometry();
+  const pos = new Float32Array((RINGS + 1) * (SIDES + 1) * 3);
+  const nor = new Float32Array(pos.length);
+  const idx = [];
+  for (let i = 0; i < RINGS; i++) for (let j = 0; j < SIDES; j++) {
+    const a = i * (SIDES + 1) + j, b = a + SIDES + 1;
+    idx.push(a, b, a + 1, b, b + 1, a + 1);
+  }
+  geo.setIndex(idx);
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+  const mesh = new THREE.Mesh(geo, waterMat);
+  mesh.frustumCulled = false; mesh.renderOrder = 3; mesh.visible = false;
+  scene.add(mesh);
+  return { name, frames, mesh, pts: [], curve: new THREE.CatmullRomCurve3([], false, 'centripetal') };
+}
+const _v = new THREE.Vector3(), _t = new THREE.Vector3(), _n = new THREE.Vector3(), _b = new THREE.Vector3(), _up = new THREE.Vector3();
+function updateStream(st, f0, f1, a) {
+  const A = st.frames[f0], B = st.frames[f1];
+  const P = A || B;
+  if (!P || (!A && a < 0.5) || (!B && a >= 0.5)) { st.mesh.visible = false; return; }
+  const n = P.length;
+  while (st.pts.length < n) st.pts.push(new THREE.Vector3());
+  st.pts.length = n;
+  const radii = new Array(n);
+  for (let k = 0; k < n; k++) {
+    const pa = (A || B)[k], pb = (B && B.length === n ? B : (A || B))[k];
+    const w = (A && B && A.length === B.length) ? a : 0;
+    st.pts[k].set(pa[0] + (pb[0] - pa[0]) * w, pa[1] + (pb[1] - pa[1]) * w, pa[2] + (pb[2] - pa[2]) * w);
+    radii[k] = pa[3] + (pb[3] - pa[3]) * w;
+  }
+  st.curve.points = st.pts;
+  const pos = st.mesh.geometry.attributes.position.array, nor = st.mesh.geometry.attributes.normal.array;
+  _up.set(0, 0, 1);
+  for (let i = 0; i <= RINGS; i++) {
+    const u = i / RINGS;
+    st.curve.getPointAt(u, _v); st.curve.getTangentAt(u, _t);
+    _n.crossVectors(_t, _up); if (_n.lengthSq() < 1e-8) _n.set(1, 0, 0); _n.normalize();
+    _b.crossVectors(_t, _n).normalize();
+    const ru = u * (n - 1), k0 = Math.min(n - 2, Math.floor(ru)), kw = ru - k0;
+    let r = radii[k0] * (1 - kw) + radii[k0 + 1] * kw;
+    r = Math.max(0.0004, r) * (1 + 0.08 * Math.sin(u * 38 + S.t * 9)); // Rayleigh-Plateau shimmer
+    for (let j = 0; j <= SIDES; j++) {
+      const th = (j / SIDES) * Math.PI * 2, c = Math.cos(th), s = Math.sin(th);
+      const o = (i * (SIDES + 1) + j) * 3;
+      const nx = _n.x * c + _b.x * s, ny = _n.y * c + _b.y * s, nz = _n.z * c + _b.z * s;
+      pos[o] = _v.x + nx * r; pos[o + 1] = _v.y + ny * r; pos[o + 2] = _v.z + nz * r;
+      nor[o] = nx; nor[o + 1] = ny; nor[o + 2] = nz;
+    }
+  }
+  st.mesh.geometry.attributes.position.needsUpdate = true;
+  st.mesh.geometry.attributes.normal.needsUpdate = true;
+  st.mesh.visible = true;
+}
+
+// ---------------------------------------------------------------- sampling
+const qa = new THREE.Quaternion(), qb = new THREE.Quaternion();
+function frameAt(t) {
+  const f = THREE.MathUtils.clamp(t * S.fps, 0, S.frames - 1); // 0-based float frame
+  const f0 = Math.floor(f), f1 = Math.min(S.frames - 1, f0 + 1);
+  return { f, f0, f1, a: f - f0 };
+}
+function applyTracks(fr) {
+  const { f0, f1, a } = fr;
+  for (const tr of S.tracks) {
+    const A = tr.m[f0], B = tr.m[f1], n = tr.node;
+    n.position.set(A[0] + (B[0] - A[0]) * a, A[1] + (B[1] - A[1]) * a, A[2] + (B[2] - A[2]) * a);
+    qa.set(A[3], A[4], A[5], A[6]); qb.set(B[3], B[4], B[5], B[6]);
+    n.quaternion.slerpQuaternions(qa, qb, a);
+    n.scale.set(A[7] + (B[7] - A[7]) * a, A[8] + (B[8] - A[8]) * a, A[9] + (B[9] - A[9]) * a);
+    n.visible = !!tr.v[a < 0.5 ? f0 : f1];
+  }
+  for (const st of S.streams) updateStream(st, f0, f1, a);
+}
+
+// Director's cut: camera per beat, matching the v4 shot plan / Reels edit
+const CUT = [
+  [1, 10, 'Cam_01_Hero_9x16'],
+  [11, 44, 'Cam_02_LowHero_PalmDrop'],
+  [45, 71, 'Cam_03_Macro_FlowerPry'],
+  [72, 141, 'Cam_04_Macro_CorkExtract'],
+  [142, 235, 'Cam_05_Backlit_CocoPour'],
+  [236, 301, 'Cam_06_TopDown_Editorial'],
+  [302, 437, 'Cam_07_Dolly_BallJarSeal'],
+  [438, 450, 'Cam_08_Wide_Grove_16x9'],
+];
+function directorCam(frame1) { for (const [s, e, c] of CUT) if (frame1 >= s && frame1 <= e) return c; return 'Cam_01_Hero_9x16'; }
+
+function stageAspect() {
+  if (S.mode === 'orbit') return null;
+  if (S.mode === 'director') return 9 / 16;
+  const c = S.cams[S.mode]; return c && c.aspect === '16:9' ? 16 / 9 : 9 / 16;
+}
+function applyCamera(fr) {
+  if (S.mode === 'orbit') return orbitCam;
+  const name = S.mode === 'director' ? directorCam(Math.round(fr.f) + 1) : S.mode;
+  const c = S.cams[name];
+  const { f0, f1, a } = fr;
+  const A = c.p[f0], B = c.p[f1];
+  cineCam.position.set(A[0] + (B[0] - A[0]) * a, A[1] + (B[1] - A[1]) * a, A[2] + (B[2] - A[2]) * a);
+  qa.set(...c.q[f0]); qb.set(...c.q[f1]); cineCam.quaternion.slerpQuaternions(qa, qb, a);
+  const lens = c.lens[f0] + (c.lens[f1] - c.lens[f0]) * a;
+  const half = Math.atan(c.sensor / 2 / lens); // Blender sensor_fit AUTO: sensor spans the larger side
+  let vfov;
+  if (c.aspect === '16:9') vfov = 2 * Math.atan(Math.tan(half) * 9 / 16); // horizontal fit -> vertical
+  else vfov = 2 * half; // 9:16 portrait: sensor spans height
+  cineCam.fov = THREE.MathUtils.radToDeg(vfov);
+  cineCam.aspect = stageAspect();
+  cineCam.updateProjectionMatrix();
+  $('camLbl').textContent = `${c.label} · ${lens.toFixed(0)}mm`;
+  return cineCam;
+}
+
+// ---------------------------------------------------------------- UI
+function buildCamSelect() {
+  const sel = $('camSel');
+  const opts = [['director', "🎬 Director's Cut"], ...S.camList.map((c, i) => [c.name, `${i + 1} · ${c.label}`])];
+  sel.innerHTML = opts.map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
+  sel.value = 'director';
+  sel.onchange = () => setMode(sel.value);
+}
+function buildTimeline() {
+  const beats = S.data.beats; const N = S.frames;
+  $('marks').innerHTML = beats.map((b, i) => {
+    const l = ((b.start - 1) / N) * 100, r = i + 1 < beats.length ? ((beats[i + 1].start - 1) / N) * 100 : 100;
+    return `<div class="mk" data-b="${b.id}" title="${b.label}" style="left:${l}%;width:${r - l}%"><span>${b.label}</span></div>`;
+  }).join('');
+  $('segs').innerHTML = beats.slice(1).map((b) => `<div class="seg" style="left:${((b.start - 1) / N) * 100}%"></div>`).join('');
+  $('marks').querySelectorAll('.mk').forEach((el) => {
+    el.style.pointerEvents = 'auto';
+    el.addEventListener('pointerdown', (e) => { e.stopPropagation(); const b = beats.find((x) => x.id === el.dataset.b); setTime((b.start - 1) / S.fps); });
+  });
+}
+function setMode(m) {
+  S.mode = m;
+  $('camSel').value = m === 'orbit' ? $('camSel').value : m;
+  $('orbitBtn').classList.toggle('on', m === 'orbit');
+  frameEl.classList.toggle('orbit', m === 'orbit');
+  controls.enabled = m === 'orbit';
+  if (m === 'orbit') {
+    orbitCam.position.copy(cineCam.position); orbitCam.quaternion.copy(cineCam.quaternion);
+    const dir = new THREE.Vector3(0, 0, -1).applyQuaternion(cineCam.quaternion);
+    controls.target.copy(cineCam.position).addScaledVector(dir, 0.8);
+    orbitCam.fov = Math.max(30, cineCam.fov); controls.update();
+    $('camLbl').textContent = 'Free orbit · drag to rotate · scroll to zoom';
+  }
+  layout();
+}
+let lastOrbitMode = 'director';
+$('orbitBtn').onclick = () => { if (S.mode === 'orbit') setMode(lastOrbitMode); else { lastOrbitMode = S.mode; setMode('orbit'); } };
+
+function syncPlayBtn() {
+  $('icoPlay').style.display = S.playing ? 'none' : '';
+  $('icoPause').style.display = S.playing ? '' : 'none';
+}
+$('playBtn').onclick = () => { if (!S.playing && S.t >= S.frames / S.fps - 1e-3) S.t = 0; S.playing = !S.playing; syncPlayBtn(); };
+$('loopBtn').onclick = () => { S.loop = !S.loop; $('loopBtn').classList.toggle('on', S.loop); };
+$('speedSel').onchange = (e) => { S.speed = parseFloat(e.target.value); };
+const stepFrames = (d) => { S.playing = false; syncPlayBtn(); setTime(Math.round(S.t * S.fps + d) / S.fps); };
+$('stepBack').onclick = () => stepFrames(-1);
+$('stepFwd').onclick = () => stepFrames(1);
+
+// scrubber
+const scrubEl = $('scrub');
+let dragging = false, wasPlaying = false;
+function scrubTo(clientX) {
+  const r = scrubEl.getBoundingClientRect();
+  const u = THREE.MathUtils.clamp((clientX - r.left) / r.width, 0, 1);
+  setTime(u * (S.frames - 1) / S.fps);
+}
+scrubEl.addEventListener('pointerdown', (e) => { dragging = true; wasPlaying = S.playing; S.playing = false; syncPlayBtn(); scrubEl.setPointerCapture(e.pointerId); scrubTo(e.clientX); });
+scrubEl.addEventListener('pointermove', (e) => { if (dragging) scrubTo(e.clientX); });
+const endDrag = () => { if (!dragging) return; dragging = false; if (wasPlaying) { S.playing = true; syncPlayBtn(); } };
+scrubEl.addEventListener('pointerup', endDrag); scrubEl.addEventListener('pointercancel', endDrag);
+
+window.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'SELECT') return;
+  if (e.code === 'Space') { e.preventDefault(); $('playBtn').click(); }
+  else if (e.code === 'ArrowLeft') stepFrames(e.shiftKey ? -10 : -1);
+  else if (e.code === 'ArrowRight') stepFrames(e.shiftKey ? 10 : 1);
+  else if (e.key === 'o' || e.key === 'O') $('orbitBtn').click();
+  else if (e.key === 'd' || e.key === 'D') setMode('director');
+  else if (/^[1-8]$/.test(e.key) && S.camList[+e.key - 1]) setMode(S.camList[+e.key - 1].name);
+});
+
+function setTime(t) {
+  const maxT = (S.frames - 1) / S.fps;
+  S.t = THREE.MathUtils.clamp(t, 0, maxT);
+  render();
+}
+
+function updateUI(fr) {
+  const N = S.frames - 1, u = fr.f / N;
+  $('fill').style.width = `${u * 100}%`;
+  $('head').style.left = `${u * 100}%`;
+  const f1 = Math.round(fr.f) + 1;
+  $('timeLbl').innerHTML = `<b>${S.t.toFixed(2)}s</b> / ${(S.frames / S.fps).toFixed(2)}s · f${String(f1).padStart(3, '0')}`;
+  const beat = S.data.beats.find((b) => f1 >= b.start && f1 <= b.end) || S.data.beats[0];
+  $('beatLbl').innerHTML = `${beat.label}<b>${beat.title}</b>`;
+  $('marks').querySelectorAll('.mk').forEach((el) => el.classList.toggle('active', el.dataset.b === beat.id));
+  $('brand').style.opacity = f1 > 432 ? Math.min(1, (f1 - 432) / 12) : 0;
+}
+
+// ---------------------------------------------------------------- layout & loop
+function layout() {
+  const st = $('stage').getBoundingClientRect();
+  const asp = stageAspect();
+  let w = st.width, h = st.height;
+  if (asp) {
+    const pad = 16; const aw = st.width - pad * 2, ah = st.height - pad * 2;
+    if (aw / ah > asp) { h = ah; w = h * asp; } else { w = aw; h = w / asp; }
+  }
+  w = Math.max(64, Math.floor(w)); h = Math.max(64, Math.floor(h));
+  frameEl.style.width = `${w}px`; frameEl.style.height = `${h}px`;
+  renderer.setSize(w, h, false);
+  orbitCam.aspect = w / h; orbitCam.updateProjectionMatrix();
+  if (S.data) render();
+}
+window.addEventListener('resize', layout);
+
+function render() {
+  if (!S.data) return;
+  const fr = frameAt(S.t);
+  applyTracks(fr);
+  const cam = applyCamera(fr);
+  updateUI(fr);
+  renderer.render(scene, cam);
+}
+
+let last = performance.now();
+function tick(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (S.playing) {
+    S.t += dt * S.speed;
+    const maxT = (S.frames - 1) / S.fps;
+    if (S.t > maxT) { if (S.loop) S.t = 0; else { S.t = maxT; S.playing = false; syncPlayBtn(); } }
+  }
+  if (S.mode === 'orbit') controls.update();
+  render();
+}
+
+init().catch((err) => { console.error(err); $('ls').textContent = `Failed to load: ${err.message}`; });
+window.__player = S;
+window.__setTime = (t) => { S.playing = false; setTime(t); };
+window.__setMode = (m) => setMode(m);
+</script>
+</body>
+</html>
