@@ -182,5 +182,6 @@ scene.render.resolution_x=1080;scene.render.resolution_y=1920
 scene.render.resolution_percentage=100
 scene.view_settings.look='AgX - Medium High Contrast'
 scene.view_settings.exposure=-.33
+exec((root/"studio/render/crown.py").read_text(), {"__name__":"__main__"})
 bpy.ops.file.pack_all()
 bpy.ops.wm.save_as_mainfile(filepath=str(root/'Ritual.blend'),compress=True)

@@ -1,0 +1,43 @@
+name: Source Coco • coconut crown
+on:
+  push:
+    branches: [render/palm-to-glass-v4]
+    paths: [studio/render/crown_pass.py]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  crown:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        include: [{"camera": 4, "first": 72, "last": 92}, {"camera": 4, "first": 93, "last": 109}, {"camera": 4, "first": 110, "last": 120}, {"camera": 4, "first": 121, "last": 132}, {"camera": 4, "first": 133, "last": 142}, {"camera": 3, "first": 45, "last": 72}, {"camera": 6, "first": 236, "last": 270}, {"camera": 6, "first": 271, "last": 302}, {"camera": 5, "first": 151, "last": 179}, {"camera": 5, "first": 180, "last": 202}, {"camera": 5, "first": 203, "last": 224}, {"camera": 2, "first": 1, "last": 44}, {"camera": 1, "first": 1, "last": 111}, {"camera": 1, "first": 112, "last": 176}, {"camera": 1, "first": 177, "last": 239}, {"camera": 1, "first": 240, "last": 292}, {"camera": 1, "first": 293, "last": 345}, {"camera": 1, "first": 346, "last": 397}, {"camera": 1, "first": 398, "last": 450}, {"camera": 8, "first": 1, "last": 105}, {"camera": 8, "first": 106, "last": 170}, {"camera": 8, "first": 171, "last": 232}, {"camera": 8, "first": 233, "last": 305}, {"camera": 8, "first": 306, "last": 378}, {"camera": 8, "first": 379, "last": 450}]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48927382940
+          name: Blender-source
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48927382940
+          name: blender-package
+      - name: Render revised crown and pith
+        shell: bash
+        run: |
+          tar xJf blender.tar.xz
+          ./blender-*/blender -b Ritual.blend --python-exit-code 1 -P studio/render/crown.py -P studio/render/crown_pass.py -- ${{ matrix.camera }} ${{ matrix.first }} ${{ matrix.last }} | grep -v '^Fra:'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Crown-${{ matrix.camera }}-${{ matrix.first }}
+          path: patches/*.png
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 2
