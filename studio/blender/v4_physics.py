@@ -2281,6 +2281,8 @@ def apply_v4_physics(scene, palm_info, props_info, fps=DEFAULT_FPS, total_frames
         jar_pos_list, jar_rot_list, [0.012 + 0.130 * jf for jf in jar_fill_list], jar_imp_list
     )
 
+    global surface
+    surface = (pit_slosh, cup_slosh, jar_slosh)
     # --- 12. Setup Dynamic Fluid FX Objects (11-pt NURBS Streams, Ripples, Capillary Meniscus, Splashes, Drips) ---
     fx_col = _get_or_create_collection(scene, "V4_Fluid_FX")
     water_mat = _get_or_create_water_material(props_info)

@@ -2,39 +2,113 @@ name: Palm to glass • Cycles
 on:
   push:
     branches: [render/palm-to-glass-v4]
+    paths: [studio/render/frames.py]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  proof:
+  assemble:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    outputs:
+      shots: ${{ steps.plan.outputs.shots }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Render frame 185 and check the original physics
+      - name: Build and verify the scene
         run: |
           curl -fsSL --retry 3 https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz | tar xJ
           curl -fsSL --retry 3 https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/umhlanga_sunrise_2k.hdr -o sky.hdr
-          sed -e "s|/home/antigravity/jdmiami/Sourcecoco|$PWD|g" -e '/# 5. Sample tracks/,$d' studio/player/bake_sequence.py > proof.py
-          cat >>proof.py <<'PY'
-          v4_scene.manifest_hdri_path=lambda *a:os.path.abspath('sky.hdr')
-          v4_scene.setup_golden_hour_lighting(scene,cam_coll,{})
-          scene.render.engine='CYCLES'
-          scene.cycles.samples=8
-          scene.cycles.use_denoising=True
-          scene.cycles.sample_clamp_indirect=3
-          scene.render.resolution_x=1080
-          scene.render.resolution_y=1920
-          scene.camera=list(cam_objs.values())[4]
-          scene.frame_set(185)
-          scene.render.filepath=os.path.abspath('proof.png')
-          bpy.ops.render.render(write_still=True)
-          PY
-          ./blender-*/blender -b --python-exit-code 1 -P proof.py
+          ./blender-*/blender -b --python-exit-code 1 -P studio/render/assemble.py
       - uses: actions/upload-artifact@v4
         with:
-          name: pour-proof
-          path: proof.png
-          retention-days: 1
+          name: Blender-source
+          path: |
+            Ritual.blend
+            checks.json
+          retention-days: 14
+      - id: plan
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          parts=[]
+          for i,(a,b,h) in enumerate([(1,450,1),(1,44,18),(45,72,58),(72,142,110),(142,236,185),(236,302,274),(302,450,384),(1,450,446)],1):
+              for f in range(a,b+1,36):
+                  e=min(b,f+35)
+                  parts.append(dict(cam=i,start=f,end=e,hero=h,key=f'C{i}-{f:04}',priority=0 if f<=h<=e else 1 if 1<i<8 else 2))
+          print('shots='+json.dumps(sorted(parts,key=lambda p:p['priority'])))
+          PY
+  cycles:
+    needs: assemble
+    runs-on: ubuntu-24.04
+    timeout-minutes: 175
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        include: ${{ fromJSON(needs.assemble.outputs.shots) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: Blender-source
+      - name: Prepare runner
+        run: |
+          if ! command -v ffmpeg; then sudo apt-get update -qq && sudo apt-get install -y ffmpeg; fi
+          curl -fsSL --retry 3 https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz | tar xJ
+      - name: Render full resolution
+        run: |
+          ./blender-*/blender -b Ritual.blend --python-exit-code 1 -P studio/render/frames.py -- ${{ matrix.cam }} ${{ matrix.start }} ${{ matrix.end }} | grep --line-buffered -E '^Saved:|^Time:|Error|Traceback|Blender quit'
+          test "$(ls frames/*.png | wc -l)" = "$(( ${{ matrix.end }} - ${{ matrix.start }} + 1 ))"
+          mkdir pieces
+          hero=$(printf "%04d" ${{ matrix.hero }})
+          if test -f frames/$hero.png; then cp frames/$hero.png pieces/Cam0${{ matrix.cam }}-f$hero.png; fi
+          ffmpeg -loglevel error -framerate 30 -start_number ${{ matrix.start }} -i frames/%04d.png -vf "scale=out_color_matrix=bt709" -c:v prores_ks -profile:v 4 -pix_fmt yuv444p10le -colorspace bt709 -color_primaries bt709 -color_trc bt709 pieces/${{ matrix.key }}.mov
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.key }}
+          path: pieces/
+          compression-level: 0
+          retention-days: 2
+  finish:
+    runs-on: ubuntu-24.04
+    needs: cycles
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: part-*
+          merge-multiple: true
+          path: pieces
+      - name: Conform and check
+        run: |
+          if ! command -v ffmpeg; then sudo apt-get update -qq && sudo apt-get install -y ffmpeg; fi
+          python3 studio/render/cut.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Hero-stills
+          path: pieces/*.png
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Review
+          path: delivery/Review.mp4
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Directors-Cut
+          path: delivery/Directors-Cut.mov
+          compression-level: 0
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Eight-camera-masters
+          path: delivery/Camera*.mov
+          compression-level: 0
+          retention-days: 14
