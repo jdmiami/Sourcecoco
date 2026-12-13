@@ -18,6 +18,12 @@ Render a frame range by opening the appropriate file and running film.py with in
 blender -b Trip.blend --python-exit-code 1 -P studio/render/film.py -- 481 495
 ```
 
+## Cooling
+
+The jar displaces 102 individually modeled ice pieces. Each piece has cut faces, rounded ridges, fine air pockets and an internal fracture. Meltwater and a cool strip reflection catch the edges. A shader approximates scattered light deep in the pile. The ice response is animated by hand.
+
+Nine groups of water beads grow against the glass from frame 480. Five larger drops travel down the wall. An animated glass shader adds fine mist from the base toward the neck, with a clearer patch around the embossing. The effect compresses cooling time to fit the edit. The GLB preserves the moving droplets and uses simpler glass and ice materials.
+
 ## Journey timing
 
 | Frame | Action |
@@ -30,8 +36,8 @@ blender -b Trip.blend --python-exit-code 1 -P studio/render/film.py -- 481 495
 | 528–540 | Jar rises 77 mm out of the cooler |
 | 536–549 | Cooler clears the center |
 | 543–556 | Residence slides in as the jar stays lifted |
-| 561–574 | Residence moves left to make way for the gym entrance |
-| 578–591 | Yoga studio entrance moves in from the right |
+| 559–575 | The lobby rotates 48° from the residence to the gym entrance |
+| 577–593 | A second 48° turn brings the yoga studio entrance forward |
 | 594–610 | Refrigerator slides in |
 | 628–634 | Jar rests on the shelf |
 | 634–646 | Jar lifts 55 mm |
@@ -41,7 +47,7 @@ blender -b Trip.blend --python-exit-code 1 -P studio/render/film.py -- 481 495
 | 688–706 | Gym rolls away to reveal the oak floor and yoga mat |
 | 741–750 | Jar comes to rest beside the mat |
 
-After the cooler, the jar stays at least 56 mm above the surfaces through frame 604. The three entrances pass behind it without a set-down. The six spaces sit side by side on a single animated track. The camera follows the jar throughout the five room changes. The wall panels, floors and props move together, with motion blur from a 0.32-frame shutter.
+After the cooler, the jar stays at least 56 mm above the surfaces through frame 604. The three entrances pass behind it without a set-down. The three entrances, fluted columns and floor inlays turn together on a circular stage. The last three destinations share a separate sliding track. The camera follows the jar throughout the five room changes. The wall panels, floors and props move together, with motion blur from a 0.32-frame shutter.
 
 The last three approaches advance 33, 34 and 42 mm away from camera. The lens moves down and angles up toward the jar. On contact it sits 23 mm above the fridge shelf, 12.6 mm above the rubber floor, and 11.8 mm above the oak floor. The camera follows the same point on the upright jar. Each surface and the objects immediately around the base are modeled in the 3D scene. Generated location backgrounds extend the rooms beyond them.
 
