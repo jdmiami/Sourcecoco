@@ -1,0 +1,43 @@
+name: Source Coco • Cooler and low-angle arrivals
+on:
+  push:
+    branches: [render/palm-to-glass-v4]
+    paths: [studio/render/delivery.py]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  arrival:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        include: [{"first": 451, "last": 460}, {"first": 461, "last": 470}, {"first": 471, "last": 480}, {"first": 481, "last": 490}, {"first": 491, "last": 500}, {"first": 501, "last": 510}, {"first": 511, "last": 520}, {"first": 521, "last": 530}, {"first": 531, "last": 540}, {"first": 541, "last": 550}, {"first": 551, "last": 560}, {"first": 561, "last": 570}, {"first": 571, "last": 580}, {"first": 581, "last": 590}, {"first": 591, "last": 600}, {"first": 601, "last": 610}, {"first": 611, "last": 620}, {"first": 621, "last": 630}, {"first": 631, "last": 640}, {"first": 641, "last": 650}, {"first": 651, "last": 660}, {"first": 661, "last": 670}, {"first": 671, "last": 680}, {"first": 681, "last": 690}, {"first": 691, "last": 700}, {"first": 701, "last": 710}, {"first": 711, "last": 720}, {"first": 721, "last": 730}, {"first": 731, "last": 740}, {"first": 741, "last": 750}]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48927382940
+          name: Blender-source
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49122985786
+          name: blender-package
+      - name: Render changed regions
+        shell: bash
+        run: |
+          tar xJf blender.tar.xz
+          ./blender-*/blender -b Ritual.blend --python-exit-code 1 -P studio/render/crown.py -P studio/render/pour.py -P studio/render/delivery.py -P studio/render/film.py -- ${{ matrix.first }} ${{ matrix.last }} | grep -v '^Fra:'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Stage-${{ matrix.first }}
+          path: frames/*.png
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 2
