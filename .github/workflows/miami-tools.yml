@@ -1,0 +1,22 @@
+name: Source Coco • Prepare Cycles
+on:
+  push:
+    branches: [render/palm-to-glass-v4]
+    paths: [.github/workflows/miami-tools.yml]
+permissions:
+  contents: read
+jobs:
+  blender:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: bash studio/render/prepare.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blender-package
+          path: blender.tar.xz
+          retention-days: 3
+          compression-level: 0
