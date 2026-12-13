@@ -1,6 +1,6 @@
 # Source Coco · Palm to Glass · Miami
 
-This cut runs 750 frames at 30 fps. Blender 4.3.2 and Cycles render the 15-second ritual and 10-second journey in two scenes. The matched jar close-up replaces the wide ending. The final pour uses a 4.25 mm nominal stream radius and a smaller detached drop. The rim and closure sit 4.95 mm lower. Its lid stays at the same height in the frame when the background cuts to ice.
+This cut runs 750 frames at 30 fps. Blender 4.3.2 and Cycles render the 15-second ritual and 10-second journey in two scenes. The matched jar close-up replaces the wide ending. The final pour uses a 4.25 mm nominal stream radius and a smaller detached drop. The rim and closure sit 4.95 mm lower. The jar stays upright on the optical axis through both transfers.
 
 ## Building the two scenes
 
@@ -8,7 +8,7 @@ From the repository root, use the packed Ritual.blend created by assemble.py wit
 
 ```sh
 blender -b Ritual.blend --python-exit-code 1 -P studio/render/pour.py --python-expr "import bpy; bpy.ops.wm.save_as_mainfile(filepath=bpy.path.abspath('//Flow.blend'),compress=True)"
-blender -b Flow.blend --python-exit-code 1 -P studio/render/trip.py -P studio/render/register.py --python-expr "import bpy; bpy.ops.file.pack_all(); bpy.ops.wm.save_as_mainfile(filepath=bpy.path.abspath('//Trip.blend'),compress=True)"
+blender -b Flow.blend --python-exit-code 1 -P studio/render/delivery.py --python-expr "import bpy; bpy.ops.file.pack_all(); bpy.ops.wm.save_as_mainfile(filepath=bpy.path.abspath('//Trip.blend'),compress=True)"
 blender -b Trip.blend --python-exit-code 1 -P studio/render/miami_web.py
 ```
 
@@ -22,15 +22,20 @@ blender -b Trip.blend --python-exit-code 1 -P studio/render/film.py -- 481 495
 
 | Frame | Action |
 | --- | --- |
-| 451 | Ice rises around the tracked jar |
-| 490 | Cooler travels down the boulevard |
-| 550 | Residence entrance |
+| 451–464 | Jar lifts 73 mm from the farmstand |
+| 457–470 | Table and dressing exit together |
+| 464–477 | Cooler slides beneath the jar |
+| 475–487 | Jar settles into ice |
+| 490 | Ride along the boulevard |
+| 528–540 | Jar rises 77 mm out of the cooler |
+| 536–549 | Cooler clears the center |
+| 543–564 | Residence entrance and stone landing move in, then the jar lowers |
 | 571 | Gym doorway |
 | 584 | Yoga studio |
-| 597 | Fridge shelf |
-| 646 | Next to a weight bench |
-| 695 | Beside a yoga mat |
+| 597–645 | Refrigerator shelf |
+| 646–694 | Gym bench |
+| 695–750 | Yoga mat |
 
-The location artwork in set/ is generated. The scene uses it as moving backgrounds with a 3D glass jar, fill, ice and cooler. The web export omits the Cycles diffusion card and contact shadow.
+The last three approaches advance 33, 34 and 42 mm away from camera. The lens moves down and angles up toward the jar. On contact it sits 23 mm above the fridge shelf, 12.6 mm above the rubber floor, and 11.8 mm above the oak floor. The camera follows the same point on the upright jar. Each surface and the objects immediately around the base are modeled in the 3D scene. Generated location backgrounds extend the rooms beyond them.
 
-The final three set-downs advance by 33, 34 and 42 mm into the scene. The glass and lid move together. Run register.py once on the second scene to center the tracked point before rendering. For the regional render workflow the equivalent small vertical offsets are applied during the edit.
+The web export simplifies materials and omits the Cycles diffusion card. It uses an animated camera and a single 10-second clip starting at time zero.
