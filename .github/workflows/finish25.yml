@@ -1,0 +1,45 @@
+name: Source Coco • Fine pour and landings
+on:
+  push:
+    branches: [render/palm-to-glass-v4]
+    paths: [studio/render/finish25.py]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  refine:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        include: [{"first": 653, "last": 666, "unit": "journey"}, {"first": 437, "last": 450, "unit": "ritual"}, {"first": 407, "last": 421, "unit": "ritual"}, {"first": 377, "last": 391, "unit": "ritual"}, {"first": 597, "last": 610, "unit": "journey"}, {"first": 392, "last": 406, "unit": "ritual"}, {"first": 737, "last": 750, "unit": "journey"}, {"first": 625, "last": 638, "unit": "journey"}, {"first": 347, "last": 361, "unit": "ritual"}, {"first": 317, "last": 331, "unit": "ritual"}, {"first": 723, "last": 736, "unit": "journey"}, {"first": 571, "last": 596, "unit": "journey"}, {"first": 695, "last": 708, "unit": "journey"}, {"first": 541, "last": 570, "unit": "journey"}, {"first": 511, "last": 540, "unit": "journey"}, {"first": 481, "last": 510, "unit": "journey"}, {"first": 667, "last": 680, "unit": "journey"}, {"first": 451, "last": 480, "unit": "journey"}, {"first": 422, "last": 436, "unit": "ritual"}, {"first": 639, "last": 652, "unit": "journey"}, {"first": 362, "last": 376, "unit": "ritual"}, {"first": 332, "last": 346, "unit": "ritual"}, {"first": 611, "last": 624, "unit": "journey"}, {"first": 302, "last": 316, "unit": "ritual"}, {"first": 709, "last": 722, "unit": "journey"}, {"first": 681, "last": 694, "unit": "journey"}, {"first": 1, "last": 10, "unit": "ritual"}]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48927382940
+          name: Blender-source
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49122985786
+          name: blender-package
+      - name: Render changed regions
+        shell: bash
+        run: |
+          tar xJf blender.tar.xz
+          opts=()
+          if [[ "${{ matrix.unit }}" == "journey" ]]; then opts=(-P studio/render/trip.py); fi
+          ./blender-*/blender -b Ritual.blend --python-exit-code 1 -P studio/render/crown.py -P studio/render/pour.py "${opts[@]}" -P studio/render/finish25.py -- ${{ matrix.first }} ${{ matrix.last }} | grep -v '^Fra:'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Arrive-${{ matrix.first }}
+          path: frames/*.png
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 2

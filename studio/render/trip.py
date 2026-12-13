@@ -19,7 +19,7 @@ camera.data.dof.aperture_fstop=8.5;camera.data.dof.focus_distance=.45
 s.frame_start=451
 s.view_settings.exposure=-.12
 s.render.use_persistent_data=True
-jar.location=(0,0,0);lid.location=(0,0,.1546)
+jar.location=(0,0,0);lid.location=(0,0,.14965)
 jar.rotation_euler=lid.rotation_euler=(0,0,0)
 camera.location=(0,-.474,.137)
 camera.rotation_euler=(Vector((0,0,.086))-camera.location).to_track_quat('-Z','Y').to_euler()
@@ -96,6 +96,12 @@ for j in range(7):
 # Set extensions stand behind the jar and are visible through the refractive surfaces.
 names=['Ice','Ocean Drive','Residence','Club','Studio','Fridge','Strength','Yoga']
 cuts=[451,490,550,571,584,597,646,695,751]
+# One depth move, staged in three consecutive legs. In each location the
+# surface is stationary at world zero. The optical axis has no lateral offset.
+legs=[0,.033,.067,.109]
+for f in (451,596):
+ for component in (jar,lid):key(component,'location')
+ camera.data.keyframe_insert('dof.focus_distance',frame=f)
 for idx,name in enumerate(names):
  start,end=cuts[idx],cuts[idx+1]-1
  s.timeline_markers.new(name,frame=start)
@@ -119,14 +125,34 @@ for idx,name in enumerate(names):
   if idx in (2,3,4):
    progress=(f-550)/47;scale=1.035+.29*progress;dx=.007*sin(progress*5);roll=.009*cos(progress*6)
   if idx>=5:
-   land=ease(t*1.85);dy=-.096*(1-land);roll=(.052 if idx==6 else -.041)*(1-land)
-   scale=1.245-.18*land;dx=.042*(1-land)*(-1 if idx==7 else 1)
-   shadow.location=(0,0,-.084*(1-land));shadow.scale=(.146*land+.001,.14*land+.001,1);key(shadow,'location','scale')
+   leg=idx-5;land=ease(t/.94)
+   progress=legs[leg]+(legs[leg+1]-legs[leg])*land
+   # The jar travels away from the viewer, with a small vertical release.
+   height=(.016 if leg==0 else .011)*(1-ease((t-.16)/.80))
+   jar.location=(0,progress,height);lid.location=(0,progress,height+.14965)
+   for component in (jar,lid):key(component,'location')
+   dx=roll=0
+   dy=(.015,0,0)[leg]
+   scale=(1.08,1.068,1.035)[leg]+.025*land
+   shadow.location=(0,progress,0)
+   size=.145-.9*height
+   shadow.scale=(size,size,1)
+   key(shadow,'location','scale')
   p.scale=(.75*d*36/55*scale,d*36/55*scale,1);p.location=(dx,dy,-d);p.rotation_euler.z=roll;key(p,'scale','location','rotation_euler')
   # Rig follows the jar. Only tiny residual road vibration reaches screen.
   jolt=.0011*sin(f*1.7) if ride else 0
   camera.location=(.0024*sin(.085*f),-.474,.137+jolt)
   camera.rotation_euler=(Vector((0,0,.086+jolt))-camera.location).to_track_quat('-Z','Y').to_euler()
+  if idx>=5:
+   # Keep the center of the glass on axis and preserve a level horizon.
+   # The camera follows a fraction of the movement; the jar recedes 16%.
+   dist=.474+progress*.84
+   angle=.106+.059*ease((f-597)/148)
+   focus=Vector((0,progress,.083+height*.6))
+   camera.location=focus+Vector((0,-dist,dist*math.tan(angle)))
+   camera.rotation_euler=(focus-camera.location).to_track_quat('-Z','Y').to_euler()
+   camera.data.dof.focus_distance=(focus-camera.location).length-.034
+   camera.data.keyframe_insert('dof.focus_distance',frame=f)
   key(camera,'location','rotation_euler')
   left.location.x=-.32+.073*sin(f*.094);left.rotation_euler=(Vector((0,0,.085))-left.location).to_track_quat('-Z','Y').to_euler()
   key(left,'location','rotation_euler')
@@ -140,9 +166,9 @@ for axis in range(2):
  for pt in k.data:pt.co.z+=pt.co[axis]*.093*ease((pt.co.z-.124)/.012)
  for f in range(451,751):
   val=0
-  for strike in [466,551,621,670,722]:
+  for strike in [466,551,642,691,746]:
    t=f-strike
-   if t>=0:val+=.78*exp(-.102*t)*sin(.56*t+axis)
+   if t>=0:val+=(.78 if strike<597 else .145)*exp(-.102*t)*sin(.56*t+axis)
   if 490<=f<=549:val+=.51*sin(.31*f+axis*2)+.21*sin(.83*f+axis)
   k.value=val;key(k,'value')
 s.frame_set(451)

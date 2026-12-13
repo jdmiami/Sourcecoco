@@ -1,8 +1,6 @@
 name: Source Coco • The Miami journey
 on:
-  push:
-    branches: [render/palm-to-glass-v4]
-    paths: [studio/render/trip.py]
+  workflow_dispatch:
 permissions:
   contents: read
   actions: read
@@ -27,7 +25,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 48927382940
+          run-id: 49122985786
           name: blender-package
       - name: Render jar journey
         shell: bash
