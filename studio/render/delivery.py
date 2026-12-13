@@ -86,26 +86,101 @@ r=new('ShaderNodeValToRGB');r.color_ramp.elements[0].color=(.07,.055,.045,1);r.c
 e=r.color_ramp.elements.new(.238);e.color=(.27,.255,.23,1)
 r.color_ramp.interpolation='EASE';link(dist.outputs['Value'],r.inputs[0]);link(r.outputs[0],a.inputs[0]);link(a.outputs[0],out.inputs[0])
 shadow=panel('Soft contact',m);shadow.scale=(.147,.143,1);shadow.hide_render=shadow.hide_viewport=True
-# Ice floats and settles around the base on the first impact. Leave a clear cylinder for glass.
-rng=random.Random(226)
-ice=mat('Glacier',(.81,.956,1),.077)
-bs=ice.node_tree.nodes.get('Principled BSDF')
-bs.inputs['Transmission Weight'].default_value=.87;bs.inputs['IOR'].default_value=1.31
-noise=ice.node_tree.nodes.new('ShaderNodeTexNoise');noise.inputs['Scale'].default_value=4
-bump=ice.node_tree.nodes.new('ShaderNodeBump');bump.inputs['Strength'].default_value=.28;bump.inputs['Distance'].default_value=.001
-ice.node_tree.links.new(noise.outputs[0],bump.inputs['Height']);ice.node_tree.links.new(bump.outputs[0],bs.inputs['Normal'])
-for n in range(32):
- layer=n//16;j=n%16
- ang=2*pi*(j+.35*layer)/16;rad=.065+layer*.03
- w=rng.uniform(.019,.027) if not layer else rng.uniform(.024,.033)
- cube=block('Wet ice %02d'%n,(w,w*.97,w*1.12),.0045,ice);show(cube,451,549)
- x,y,z=rad*sin(ang),rad*cos(ang),rng.uniform(.002,.026)
- rot=[rng.uniform(-.55,.55) for i in range(3)]
- for f in range(451,551):
-  t=f-451;hit=max(0,t-35-j%4);q=sin(.7*hit)*exp(-.15*hit);drop=1-ease(t/18)+ease((t-82)/16)
-  cube.location=(x*(1+.05*q),y*(1+.05*q),z-.154*drop+.008*q+.001*sin(t*.75+n))
-  cube.rotation_euler=(rot[0]+q*.42,rot[1]+.03*sin(t*.42+n),rot[2]+q*.25)
-  key(cube,'rotation_euler','location')
+# Wet fractured ice. Pinch and clip each chunk before rounding the exposed ridges.
+import bmesh
+from mathutils import Euler
+rng=random.Random(102)
+ice=mat('Clear glacial ice',(.78,.951,.99),.042)
+it=ice.node_tree
+ib=it.nodes.get('Principled BSDF')
+ib.inputs['IOR'].default_value=1.309
+ib.inputs['Transmission Weight'].default_value=.972
+ib.inputs['Coat Weight'].default_value=.32
+ib.inputs['Coat Roughness'].default_value=.022
+ico=it.nodes.new('ShaderNodeTexCoord')
+ino=it.nodes.new('ShaderNodeTexNoise')
+ino.inputs['Scale'].default_value=134;ino.inputs['Detail'].default_value=4
+it.links.new(ico.outputs['Object'],ino.inputs['Vector'])
+ibump=it.nodes.new('ShaderNodeBump')
+ibump.inputs['Strength'].default_value=.165;ibump.inputs['Distance'].default_value=.00048
+it.links.new(ino.outputs[0],ibump.inputs['Height'])
+it.links.new(ibump.outputs[0],ib.inputs['Normal'])
+# Rough inclusions at the heart of the cube, leaving clear outer edges.
+mist=mat('Air inside ice',(.75,.917,.975),.22)
+b=mist.node_tree.nodes.get('Principled BSDF')
+b.inputs['Transmission Weight'].default_value=.69;b.inputs['IOR'].default_value=1.12
+bubble=mat('Ice air pockets',(.88,.985,1),.061)
+b=bubble.node_tree.nodes.get('Principled BSDF')
+b.inputs['Transmission Weight'].default_value=.95;b.inputs['IOR'].default_value=.764
+def chunk(index,x,y,r,layer):
+ global f
+ bm=bmesh.new()
+ # Intersect a distorted block with sloping cleavage planes.
+ dims=Vector((r*rng.uniform(.76,1),r*rng.uniform(.7,.97),r*rng.uniform(.73,1.09)))
+ for sign in (-1,1):
+  for i in (-1,1):
+   for j in (-1,1):
+    bm.verts.new((i*dims.x*rng.uniform(.82,1.03),j*dims.y*rng.uniform(.85,1.06),sign*dims.z*rng.uniform(.77,1.04)))
+ bmesh.ops.convex_hull(bm,input=list(bm.verts))
+ for _ in range(rng.randint(3,6)):
+  n=Vector([rng.choice([-1,1])*rng.uniform(.29,1) for j in range(3)]).normalized()
+  dist=max(v.co.dot(n) for v in bm.verts)*rng.uniform(.68,.89)
+  cut=bmesh.ops.bisect_plane(bm,geom=list(bm.verts)+list(bm.edges)+list(bm.faces),dist=.000001,plane_co=n*dist,plane_no=n,clear_outer=True)
+  bmesh.ops.holes_fill(bm,edges=[e for e in bm.edges if e.is_boundary])
+ bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
+ bmesh.ops.bevel(bm,geom=list(bm.edges),offset=r*rng.uniform(.09,.22),segments=3,clamp_overlap=True)
+ bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
+ for p in bm.faces:p.smooth=True
+ # Fracture veils and fine bubbles are real internal surfaces.
+ for k in range(rng.randint(4,11)):
+  if k==0:
+   M=Euler((rng.uniform(-1,1),rng.uniform(-1,1),rng.uniform(-2,2))).to_matrix().to_4x4()@Matrix.Diagonal((.64,.48,rng.uniform(.04,.26),1))
+   rad=r
+  else:
+   M=Matrix.Translation(Vector([rng.uniform(-.43,.43)*r for i in range(3)]))
+   rad=r*rng.uniform(.014,.073)
+  vs=bmesh.ops.create_icosphere(bm,subdivisions=2 if k==0 else 1,radius=rad,matrix=M)['verts']
+  for v in vs:
+   if k==0:v.co*=rng.uniform(.74,1.12)
+   for face in v.link_faces:face.material_index=1 if k==0 else 2;face.smooth=True
+ mesh=bpy.data.meshes.new('Chipped ice');bm.to_mesh(mesh);bm.free()
+ for material in (ice,mist,bubble):mesh.materials.append(material)
+ o=bpy.data.objects.new('Wet ice %03d'%index,mesh);s.collection.objects.link(o)
+ o.parent=binrig
+ show(o,464,548)
+ rot=Euler((rng.uniform(-.57,.57),rng.uniform(-.57,.57),rng.uniform(-pi,pi)))
+ R=rot.to_matrix()
+ pts=[R@v.co for v in mesh.vertices]
+ # Each piece clears the body, including the small displacement on impact.
+ inward=Vector((x,y,0)).normalized()
+ radius=math.hypot(x,y)
+ delta=max(0,.0422-radius-min(pt.dot(inward) for pt in pts))
+ x+=delta*inward.x;y+=delta*inward.y
+ z=-min(v.z for v in pts)-.009+layer
+ delay=rng.uniform(0,2)+(radius-.06)*22
+ for f in range(475,550):
+  t=f-485-delay;hit=max(0,t)
+  q=math.sin(.85*hit)*math.exp(-.23*hit)
+  road=.00046*sin(f*.75+index)*ease((f-490)/5)*(1-ease((f-527)/7))
+  shift=.0019*q+.0024*ease(hit/4)
+  o.location=(x+shift*inward.x,y+shift*inward.y,z+.0032*q+road)
+  o.rotation_euler=(rot.x+.14*q,rot.y+.09*q,rot.z+.061*q)
+  key(o,'location','rotation_euler')
+binrig=bpy.data.objects.new('Cooler assembly',None);s.collection.objects.link(binrig)
+# A packed, staggered bed, then thinner chips wedged into the low spots.
+cells=[]
+for j in range(8):
+ for i in range(10):
+  x=(i-4.5)*.028+(-1)**j*.004+rng.uniform(-.002,.002)
+  y=(j-3.5)*.027+rng.uniform(-.002,.002)
+  if math.hypot(x,y)<.052:continue
+  cells.append((x,y,rng.uniform(.0122,.0157),rng.uniform(-.002,.002)))
+for j in range(7):
+ for i in range(9):
+  x=(i-4)*.028+rng.uniform(-.003,.003);y=(j-3)*.027+rng.uniform(-.004,.004)
+  if math.hypot(x,y)<.055 or rng.random()<.46:continue
+  cells.append((x,y,rng.uniform(.008,.0137),rng.uniform(.017,.021)))
+for i,xyz in enumerate(cells):chunk(i,*xyz)
 # Passing verticals at different depths sell the forward ride past palms.
 trunk=mat('Passing palm bark',(.091,.047,.019),.74)
 for j in range(7):
@@ -173,19 +248,24 @@ s.frame_set(451)
 lining=mat('Pearl liner',(.48,.58,.61),.24,.36)
 rail=mat('Steel trim',(.59,.66,.72),.185,.85)
 def carried(o,x,y,z):
- global f
- show(o,451,549)
- for f in range(451,551):
-  t=f-451;drop=1-ease(t/18)+ease((t-82)/16)
-  o.location=(x,y,z-.154*drop);key(o,'location')
+ o.location=(x,y,z);o.parent=binrig;show(o,464,548)
 for y in (-.124,.125):
  carried(block('Cooler wall',(.36,.012,.128),.003,lining),0,y,-.061)
  carried(block('Chill rail',(.36,.014,.007),.003,rail),0,y,.003)
 carried(block('Ice well',(.36,.245,.02),.003,lining),0,0,-.029)
-for j in range(8):
- o=block('Frost',(.026,.027,.026),.005,ice)
- o.rotation_euler=(rng.uniform(-.3,.3),rng.uniform(-.3,.3),rng.uniform(-.4,.4))
- carried(o,(j-3.5)*.028,-.107,.002+rng.uniform(0,.007))
+melt=mat('Meltwater',(.52,.83,.93),.021)
+b=melt.node_tree.nodes.get('Principled BSDF')
+b.inputs['Transmission Weight'].default_value=.88;b.inputs['IOR'].default_value=1.333
+carried(block('Meltwater bath',(.34,.232,.017),.003,melt),0,0,-.0103)
+carried(block('Ice bed',(.08,.08,.019),.008,ice),0,0,-.0095)
+# Low strip catches clear facets against the warm exterior.
+glint=light('Cooler rim reflection',(-.04,.18,.114),0,.34,.034,(.57,.86,1.0))
+glint.rotation_euler=(Vector((0,0,.013))-glint.location).to_track_quat('-Z','Y').to_euler()
+for f in range(464,550):
+ incoming=1-ease((f-464)/13);outgoing=ease((f-536)/13)
+ binrig.location=(.39*(incoming-outgoing),0,-.033*(incoming+outgoing))
+ key(binrig,'location')
+ glint.data.energy=2.6*(1-incoming)*(1-outgoing);key(glint.data,'energy')
 # The doorway cuts catch the bottle between pickup and set down.
 shadow.hide_render=shadow.hide_viewport=True
 for f in range(550,597):
@@ -223,23 +303,6 @@ for f in range(451,471):
  s.view_settings.exposure=-.33+.21*ramp(f,452,469)
  s.keyframe_insert('view_settings.exposure',frame=f)
 s.view_settings.exposure=-.12
-# Move the whole cooler including all loose ice. Face of the ice bed is
-# supported by submerged cubes so the jar can touch down at height zero.
-base=block('Ice bed',(.304,.215,.016),.004,ice)
-carried(base,0,0,-.008)
-cold=[o for o in s.objects if o.name.startswith(('Wet ice','Cooler wall','Chill rail','Ice well','Frost','Ice bed'))]
-for o in cold:
- for curve in list(o.animation_data.action.fcurves):
-  if curve.data_path in ('hide_render','hide_viewport'):o.animation_data.action.fcurves.remove(curve)
- show(o,464,548)
- for f in range(463,550):
-  t=f-451
-  src=Vector(tuple(o.animation_data.action.fcurves.find('location',index=i).evaluate(f) for i in range(3)))
-  src.z+=.154*(1-ease(t/18)+ease((t-82)/16))
-  incoming=1-ramp(f,464,477);outgoing=ramp(f,536,549)
-  src.x+=.39*incoming-.39*outgoing
-  src.z-=.033*(incoming+outgoing)
-  o.location=src;key(o,'location')
 # The hero mark remains on the optical axis through every approach.
 for f in range(451,550):
  h=lift(f)
@@ -285,12 +348,11 @@ pitch=.49
 track=bpy.data.objects.new("Location track",None)
 s.collection.objects.link(track)
 brass=mat("Champagne threshold",(.38,.235,.102),.26,.72)
-changes=[(561,574),(578,591),(594,610),(641,659),(688,706)]
+changes=[(559,575),(577,593),(594,610),(641,659),(688,706)]
 def travel(f,a,b):
  # Quintic starts and stops with a longer middle at cruising speed.
  u=(f-a)/(b-a)
  return sum(ease((u-i*.06)/.4) for i in range(11))/11
-def progress(f):return sum(travel(f,a,b) for a,b in changes)
 for idx in range(2,8):
  start,end=543,750
  name=names[idx];s.timeline_markers.new(name,frame=cuts[idx])
@@ -337,13 +399,35 @@ for idx in range(2,8):
   part(block('Bench foot',(.113,.061,.042),.007,graphite),(.1785,.291,.021))
   part(block('Bench upright',(.042,.054,.38),.004,steel),(.186,.306,.226))
 
+# Use a softly scattered return deep inside the pile, where a finite
+# bounce limit would otherwise turn adjacent pieces of clear ice black.
+for solid in (ice,mist,bubble,melt):
+ tree=solid.node_tree
+ nodes=tree.nodes
+ surf=nodes.get('Principled BSDF')
+ glow=nodes.new('ShaderNodeEmission')
+ glow.inputs[0].default_value=(.54,.736,.81,1)
+ variation=nodes.new('ShaderNodeObjectInfo')
+ amount=nodes.new('ShaderNodeMapRange')
+ amount.inputs[3].default_value=.19
+ amount.inputs[4].default_value=.98
+ tree.links.new(variation.outputs['Random'],amount.inputs[0])
+ tree.links.new(amount.outputs[0],glow.inputs[1])
+ path=nodes.new('ShaderNodeLightPath')
+ sat=nodes.new('ShaderNodeMapRange')
+ sat.inputs[1].default_value=1.7;sat.inputs[2].default_value=5.0
+ sat.inputs[3].default_value=.045 if solid==ice else .155
+ sat.inputs[4].default_value=.68
+ tree.links.new(path.outputs['Transmission Depth'],sat.inputs[0])
+ veil=nodes.new('ShaderNodeMixShader')
+ tree.links.new(sat.outputs[0],veil.inputs[0])
+ tree.links.new(surf.outputs[0],veil.inputs[1])
+ tree.links.new(glow.outputs[0],veil.inputs[2])
+ tree.links.new(veil.outputs[0],nodes.get('Material Output').inputs[0])
+
 # A single lift out of the ice carries the jar through all three entrances.
 # Only the three final destinations get a landing. Lift before moving a cart.
-for f in range(543,751):
- step=progress(f)
- track.location=(.58*(1-ramp(f,543,555))-pitch*step,0,-.083*(1-ramp(f,545,556)))
- key(track,'location')
- if f<550:continue
+for f in range(550,751):
  fridge=ramp(f,604,628)
  gym=ramp(f,658,676)
  yoga=ramp(f,706,741)
@@ -381,4 +465,171 @@ s.render.use_motion_blur=True
 for f,value in ((451,0),(538,0),(544,.32),(750,.32)):
  s.render.motion_blur_shutter=value
  s.render.keyframe_insert('motion_blur_shutter',frame=f)
+s.frame_set(451)
+
+# Cooling front. Soft micro-condensation starts low in the wall. Large
+# drops form in staggered cohorts, each growing about its own contact patch.
+glass=O('BallJar_jar_glass').active_material
+nt=glass.node_tree; shader=nt.nodes.get('Principled BSDF')
+def node(name):return nt.nodes.new('ShaderNode'+name)
+def calc(op,a,b):
+ n=node('Math');n.operation=op
+ for i,t in enumerate((a,b)):
+  if isinstance(t,(int,float)):n.inputs[i].default_value=t
+  else:nt.links.new(t,n.inputs[i])
+ return n.outputs[0]
+coords=node('TexCoord')
+local=coords.outputs['Object']
+axis=node('SeparateXYZ');nt.links.new(local,axis.inputs[0])
+grain=node('TexNoise');grain.inputs['Scale'].default_value=224;grain.inputs['Detail'].default_value=3.5
+nt.links.new(local,grain.inputs['Vector'])
+front=node('Value');front.label='Height of condensation'
+for f,h in [(451,-.09),(480,-.064),(496,.036),(525,.117),(565,.163),(628,.205),(750,.22)]:
+ front.outputs[0].default_value=h;key(front.outputs[0],'default_value')
+soft=calc('SUBTRACT',front.outputs[0],axis.outputs[2])
+soft=calc('ADD',soft,calc('MULTIPLY',calc('SUBTRACT',grain.outputs[0],.5),.046))
+soft=calc('MINIMUM',1,calc('MAXIMUM',0,calc('MULTIPLY',soft,17)))
+# The barrel retains a less fogged ellipse over the embossed mark.
+dx=calc('MULTIPLY',axis.outputs[0],33)
+dz=calc('MULTIPLY',calc('SUBTRACT',axis.outputs[2],.073),22)
+mark=calc('ADD',calc('MULTIPLY',dx,dx),calc('MULTIPLY',dz,dz))
+clear=calc('MINIMUM',1,calc('ADD',.12,calc('MULTIPLY',mark,.49)))
+soft=calc('MULTIPLY',soft,clear)
+patch=calc('MULTIPLY',soft,calc('ADD',.04,calc('MULTIPLY',grain.outputs[0],.115)))
+nt.links.new(calc('ADD',.036,patch),shader.inputs['Roughness'])
+nt.links.new(calc('SUBTRACT',1,calc('MULTIPLY',patch,.43)),shader.inputs['Transmission Weight'])
+for f,col in [(451,(.992,.998,.995,1)),(481,(.992,.998,.995,1)),(535,(.923,.978,1,1)),(629,(.896,.969,1,1)),(750,(.896,.969,1,1))]:
+ shader.inputs['Base Color'].default_value=col;key(shader.inputs['Base Color'],'default_value')
+# Keep the raised script readable. Irregular spacing and varied contact
+# angles avoid the appearance of equally sized beads printed on the glass.
+rng=random.Random(711)
+dew=O('Jar_Condensation_Dew')
+water=dew.active_material.copy();water.name='Cold beads'
+db=water.node_tree.nodes.get('Principled BSDF')
+db.inputs['Roughness'].default_value=.03
+db.inputs['Transmission Weight'].default_value=.92
+profile=[(.008,.04),(.011,.0408),(.015,.041),(.111,.041),(.116,.0408),(.119,.0403),(.1225,.0393),(.126,.038),(.13,.036),(.134,.0333),(.1375,.031),(.14,.030)]
+def radius_at(z):
+ for (lo,a),(hi,b) in zip(profile,profile[1:]):
+  if z<=hi:return a+(b-a)*(z-lo)/(hi-lo)
+ return .03
+# Reflected sky highlights with a narrow darker contact edge.
+dt=water.node_tree
+facing=dt.nodes.new('ShaderNodeLayerWeight')
+edge=dt.nodes.new('ShaderNodeValToRGB')
+edge.color_ramp.elements[0].color=(.98,.998,1,1)
+edge.color_ramp.elements[1].color=(.44,.55,.56,1)
+dt.links.new(facing.outputs['Facing'],edge.inputs[0])
+dt.links.new(edge.outputs[0],db.inputs['Base Color'])
+occupied=[]
+for batch in range(9):
+ bm=bmesh.new();centres=bm.verts.layers.float_vector.new('Center')
+ for i in range(171):
+  angle=rng.uniform(-1.71,1.71)
+  h=rng.uniform(.011,min(.137,.04+.021*batch))
+  if abs(angle)<.65 and .037<h<.107 and rng.random()<.79:continue
+  rad=.00025+rng.random()**3*.00132
+  if rng.random()<.025:rad*=1.5
+  if any((.04*(angle-a))**2+(h-b)**2<(.94*(rad+c))**2 for a,b,c in occupied):continue
+  occupied.append((angle,h,rad))
+  normal=Vector((sin(angle),-cos(angle),0))
+  center=normal*(radius_at(h)-.00004)+Vector((0,0,h))
+  aspect=1+rng.random()*.48
+  M=Matrix.Translation(center)@Matrix.Rotation(angle,4,'Z')@Matrix.Diagonal((1,.79,aspect,1))
+  verts=bmesh.ops.create_icosphere(bm,subdivisions=2 if rad>.00053 else 1,radius=rad,matrix=M)['verts']
+  for v in verts:
+   v.co+=(normal*.075*rad)
+   v.co+=normal*(radius_at(v.co.z)-radius_at(h))
+   for face in v.link_faces:face.smooth=True
+   v[centres]=center
+ bm.verts.index_update()
+ seed=[None]*len(bm.verts)
+ for v in bm.verts:seed[v.index]=v.co.copy()
+ for v in bm.verts:v.co=v[centres]+(v.co-v[centres])*.012
+ bm.verts.layers.float_vector.remove(centres)
+ me=bpy.data.meshes.new('Condensing water');bm.to_mesh(me);bm.free()
+ me.materials.append(water)
+ beads=bpy.data.objects.new('Dew wave %02d'%batch,me);s.collection.objects.link(beads);beads.parent=jar
+ beads.shape_key_add(name='Basis')
+ k=beads.shape_key_add(name='Condense')
+ for point,pos in zip(k.data,seed):point.co=pos
+ start=[480,487,493,502,512,524,539,565,604][batch]
+ for f,value in ((start,0),(start+20,.59),(start+46,.91),(start+80,1)):
+  k.value=value;key(k,'value')
+# A few larger drops gather and slip on the cold wall.
+for j,(a,z,start,dist) in enumerate([(-.81,.121,511,.032),(.68,.109,536,.046),(-.46,.051,558,.023),(1.13,.097,601,.055),(.24,.127,643,.019)]):
+ bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3,radius=.00134)
+ o=bpy.context.object;o.name='Runoff bead';o.parent=jar;o.data.materials.append(water)
+ for poly in o.data.polygons:poly.use_smooth=True
+ for f in range(start-25,start+54):
+  u=ease((f-start)/25)*.75+ease((f-start-30)/23)*.25
+  height=z-dist*u
+  r=radius_at(height)
+  v=a+.018*sin(u*7)
+  o.location=(r*sin(v),-r*cos(v),height)
+  o.rotation_euler.z=v
+  size=.01+ease((f-start+25)/28)
+  o.scale=(size,.78*size,size*(1.24+.68*sin(pi*u)))
+  key(o,'location','rotation_euler','scale')
+s.frame_set(451)
+
+# A radial foyer. Three tangent walls meet at two fluted bronze columns.
+# The outer drum, marble field and inlays rotate around the bottle's axis.
+hub=bpy.data.objects.new('Lobby turntable',None);s.collection.objects.link(hub)
+yaw=math.radians(48)
+half=.65*math.tan(yaw/2)
+def mount(obj):
+ obj.parent=hub
+ show(obj,543,610)
+ return obj
+for ix,name in enumerate(names[2:5]):
+ room=O(name+' set');room.parent=hub;room.location=(0,0,0);room.rotation_euler.z=-ix*yaw
+ for obj in list(room.children):
+  if obj.name.startswith(('Sill','Landing surface','Room jamb')):
+   bpy.data.objects.remove(obj,do_unlink=True)
+  else:
+   obj.scale.x=2*half+.00015
+   obj.animation_data_clear();show(obj,543,610)
+# Alternating columns appear in front of the next wall as it turns in.
+bronze=mat('Dark bronze',(.118,.061,.027),.25,.68)
+ivory=mat('Ivory marble',(.65,.5,.32),.33)
+for j in range(2):
+ angle=yaw*(j+.5)
+ def radial(r,a,z):return (r*sin(a),r*cos(a),z)
+ r=.65/cos(yaw/2)-.052
+ mount(cylinder('Rotunda column',.042,.735,radial(r,angle,.3675),(0,0,0),bronze,48))
+ for k in range(22):
+  a=k*pi/11
+  mount(cylinder('Fluted brass',.004,.68,(r*sin(angle)+.041*sin(a),r*cos(angle)+.041*cos(a),.36),(0,0,0),brass,10,.00045))
+ for height in [.015,.044,.535]:
+  mount(cylinder('Capital',.05,.013,radial(r,angle,height),(0,0,0),brass,48))
+# Inlaid floor below the product. Inset rays make the arc readable in the foreground.
+mount(cylinder('Rotunda stone',.723,.024,(0,0,-.014),(0,0,0),stone,152))
+def annulus(name,inner,outer,start,end,mat,z):
+ count=max(2,int(math.ceil((end-start)*36)))
+ verts=[];faces=[]
+ for i in range(count+1):
+  a=start+(end-start)*i/count
+  verts.extend([radial(r,a,z) for r in (inner,outer)])
+  k=2*i
+  if i:faces.append((k-2,k,k+1,k-1))
+ mesh=bpy.data.meshes.new(name);mesh.from_pydata(verts,[],faces);mesh.materials.append(mat)
+ o=bpy.data.objects.new(name,mesh);s.collection.objects.link(o);mount(o)
+for r in (.118,.128,.29,.425):
+ annulus('Round brass inlay',r,r+.003,0,2*pi,brass,-.0015)
+for k in range(24):
+ a=k*pi/12
+ if k%2==0:annulus('Travertine ray',.13,.424,a,a+pi/12,ivory,-.0018)
+ annulus('Marble joint',.129,.425,a-.006,a+.006,brass,-.0014)
+# As the last doorway faces the camera, the shelf meets the outer jamb.
+# All three landing sets continue along the original straight path.
+for j,name in enumerate(names[5:]):O(name+' set').location.x=pitch*j
+for f in range(543,751):
+ turn=travel(f,559,575)+travel(f,577,593)
+ handoff=travel(f,594,610)
+ hub.rotation_euler.z=yaw*turn
+ hub.location=(.81*(1-ramp(f,543,556))-(half+pitch/2)*handoff,0,-.083*(1-ramp(f,545,556)))
+ key(hub,'location','rotation_euler')
+ track.location=(half+pitch/2+.7*(1-ramp(f,585,593))-(half+pitch/2)*handoff-pitch*(travel(f,641,659)+travel(f,688,706)),0,0)
+ key(track,'location')
 s.frame_set(451)

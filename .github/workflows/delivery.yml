@@ -1,4 +1,4 @@
-name: Source Coco • Continuous location moves
+name: Source Coco • Chilled jar and rotating lobbies
 on:
   push:
     branches: [render/palm-to-glass-v4]
@@ -14,7 +14,7 @@ jobs:
       fail-fast: false
       max-parallel: 20
       matrix:
-        include: [{"first": 531, "last": 541}, {"first": 542, "last": 552}, {"first": 553, "last": 563}, {"first": 564, "last": 574}, {"first": 575, "last": 585}, {"first": 586, "last": 596}, {"first": 597, "last": 607}, {"first": 608, "last": 618}, {"first": 619, "last": 629}, {"first": 630, "last": 640}, {"first": 641, "last": 651}, {"first": 652, "last": 662}, {"first": 663, "last": 673}, {"first": 674, "last": 684}, {"first": 685, "last": 695}, {"first": 696, "last": 706}, {"first": 707, "last": 717}, {"first": 718, "last": 728}, {"first": 729, "last": 739}, {"first": 740, "last": 750}]
+        include: [{"first": 464, "last": 476}, {"first": 477, "last": 485}, {"first": 486, "last": 494}, {"first": 495, "last": 503}, {"first": 504, "last": 512}, {"first": 513, "last": 521}, {"first": 522, "last": 530}, {"first": 531, "last": 539}, {"first": 540, "last": 550}, {"first": 551, "last": 568}, {"first": 569, "last": 586}, {"first": 587, "last": 604}, {"first": 605, "last": 622}, {"first": 623, "last": 640}, {"first": 641, "last": 658}, {"first": 659, "last": 676}, {"first": 677, "last": 694}, {"first": 695, "last": 712}, {"first": 713, "last": 730}, {"first": 731, "last": 750}]
     steps:
       - uses: actions/checkout@v4
         with:
