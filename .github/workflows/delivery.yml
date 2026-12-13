@@ -1,4 +1,4 @@
-name: Source Coco • Cooler and low-angle arrivals
+name: Source Coco • Continuous location moves
 on:
   push:
     branches: [render/palm-to-glass-v4]
@@ -14,7 +14,7 @@ jobs:
       fail-fast: false
       max-parallel: 20
       matrix:
-        include: [{"first": 451, "last": 460}, {"first": 461, "last": 470}, {"first": 471, "last": 480}, {"first": 481, "last": 490}, {"first": 491, "last": 500}, {"first": 501, "last": 510}, {"first": 511, "last": 520}, {"first": 521, "last": 530}, {"first": 531, "last": 540}, {"first": 541, "last": 550}, {"first": 551, "last": 560}, {"first": 561, "last": 570}, {"first": 571, "last": 580}, {"first": 581, "last": 590}, {"first": 591, "last": 600}, {"first": 601, "last": 610}, {"first": 611, "last": 620}, {"first": 621, "last": 630}, {"first": 631, "last": 640}, {"first": 641, "last": 650}, {"first": 651, "last": 660}, {"first": 661, "last": 670}, {"first": 671, "last": 680}, {"first": 681, "last": 690}, {"first": 691, "last": 700}, {"first": 701, "last": 710}, {"first": 711, "last": 720}, {"first": 721, "last": 730}, {"first": 731, "last": 740}, {"first": 741, "last": 750}]
+        include: [{"first": 531, "last": 541}, {"first": 542, "last": 552}, {"first": 553, "last": 563}, {"first": 564, "last": 574}, {"first": 575, "last": 585}, {"first": 586, "last": 596}, {"first": 597, "last": 607}, {"first": 608, "last": 618}, {"first": 619, "last": 629}, {"first": 630, "last": 640}, {"first": 641, "last": 651}, {"first": 652, "last": 662}, {"first": 663, "last": 673}, {"first": 674, "last": 684}, {"first": 685, "last": 695}, {"first": 696, "last": 706}, {"first": 707, "last": 717}, {"first": 718, "last": 728}, {"first": 729, "last": 739}, {"first": 740, "last": 750}]
     steps:
       - uses: actions/checkout@v4
         with:

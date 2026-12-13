@@ -117,7 +117,7 @@ for j in range(7):
   o.rotation_euler.y=.07*sin(j);key(o,'location')
 # Set extensions stand behind the jar and are visible through the refractive surfaces.
 names=['Ice','Ocean Drive','Residence','Club','Studio','Fridge','Strength','Yoga']
-cuts=[451,490,550,571,584,597,646,695,751]
+cuts=[451,490,550,568,585,602,650,697,751]
 # One depth move, staged in three consecutive legs. In each location the
 # surface is stationary at world zero. The optical axis has no lateral offset.
 legs=[0,.033,.067,.109]
@@ -133,7 +133,7 @@ for idx,name in enumerate(names[:2]):
  tex.extension='EXTEND'
  em.inputs[1].default_value=1.19
  link(tex.outputs[0],em.inputs[0]);link(em.outputs[0],out.inputs[0])
- p=panel(name,m);show(p,490,552) if idx==1 else show(p,800,801)
+ p=panel(name,m);show(p,490,556) if idx==1 else show(p,800,801)
  for u in p.data.uv_layers.active.data:u.uv=(.008+.484*u.uv.x+.5*(idx%2),.008+.484*u.uv.y+.5*(1-(idx//2)%2))
  p.parent=camera
  if idx==1:p.location=(0,0,-1.1)
@@ -163,10 +163,10 @@ for axis in range(2):
  for pt in k.data:pt.co.z+=pt.co[axis]*.093*ease((pt.co.z-.124)/.012)
  for f in range(451,751):
   val=0
-  for strike in [486,563,642,691,746]:
+  for strike in [486,628,676,741]:
    t=f-strike
    if t>=0:val+=(.78 if strike<597 else .145)*exp(-.102*t)*sin(.56*t+axis)
-  if 490<=f<=549:val+=.51*sin(.31*f+axis*2)+.21*sin(.83*f+axis)
+  if 490<=f<=549:val+=(.51*sin(.31*f+axis*2)+.21*sin(.83*f+axis))*(1-ease((f-536)/13))
   k.value=val;key(k,'value')
 s.frame_set(451)
 # Insulated ice well, brushed rim and deeper bed in front of the camera.
@@ -203,7 +203,7 @@ s.frame_set(451)
 def ramp(f,a,b):return ease((f-a)/(b-a))
 def lift(f):
  return (.073*ramp(f,451,464)*(1-ramp(f,475,487))
-        +.077*ramp(f,528,540)*(1-ramp(f,551,564)))
+        +.077*ramp(f,528,540))
 for o in farm:show(o,451,469)
 for o in coast:show(o,451,489)
 for o in daylights:
@@ -279,91 +279,106 @@ def part(o,loc=None):
  if loc is not None:o.location=loc
  o.parent=room;show(o,start,end);return o
 photo=bpy.data.images.load(str(Path.cwd()/'studio/render/set/low.png'),check_existing=True)
+# Build six adjoining carts. The wall joints, thresholds and props move
+# in world space at a common speed, so the near floor crosses first.
+pitch=.49
+track=bpy.data.objects.new("Location track",None)
+s.collection.objects.link(track)
+brass=mat("Champagne threshold",(.38,.235,.102),.26,.72)
+changes=[(561,574),(578,591),(594,610),(641,659),(688,706)]
+def travel(f,a,b):
+ # Quintic starts and stops with a longer middle at cruising speed.
+ u=(f-a)/(b-a)
+ return sum(ease((u-i*.06)/.4) for i in range(11))/11
+def progress(f):return sum(travel(f,a,b) for a,b in changes)
 for idx in range(2,8):
- start,end=cuts[idx],cuts[idx+1]-1
- name=names[idx];s.timeline_markers.new(name,frame=start)
+ start,end=543,750
+ name=names[idx];s.timeline_markers.new(name,frame=cuts[idx])
  room=bpy.data.objects.new(name+' set',None);s.collection.objects.link(room)
+ room.parent=track;room.location.x=pitch*(idx-2)
  q=[3,1,2,0,1,2][idx-2]
  m,new,link=newmat(name+' backdrop')
  out=new('ShaderNodeOutputMaterial');em=new('ShaderNodeEmission');tex=new('ShaderNodeTexImage')
  tex.image=photo;tex.extension='EXTEND';em.inputs[1].default_value=[1.32,1.35,1.23,1.48,1.41,1.35][idx-2]
  link(tex.outputs[0],em.inputs[0]);link(em.outputs[0],out.inputs[0])
  # Set the near edge below the floor to hide the photo's original ground.
- y=[.8,.72,.72,.32,.65,.68][idx-2]
- tall=[.66,.67,.67,.545,.768,.765][idx-2]
- lower=[.11,.19,.21,.132,.217,.222][idx-2]
+ y=.65
+ tall=[.71,.72,.72,.77,.768,.765][idx-2]
+ lower=[.11,.19,.19,.13,.217,.222][idx-2]
  p=part(panel(name,m),(0,y,tall*(.5-lower)))
- p.scale=(.75*tall,tall,1);p.rotation_euler.x=pi/2
+ p.scale=(pitch,tall,1);p.rotation_euler.x=pi/2
+ if idx>2:
+  part(block('Room jamb',(.016,.026,.86),.003,brass),(-pitch/2,y-.009,.418))
+  part(block('Sill',(.005,.96,.001),.0003,brass),(-pitch/2,.17,.0001))
  for a in p.data.uv_layers.active.data:a.uv=(.008+.484*a.uv.x+.5*(q%2),.008+.484*a.uv.y+.5*(1-(q//2)))
  floor=[stone,rubber,wood,shelf,rubber,wood][idx-2]
  if idx==5:
-  part(block('Chilled shelf',(.72,.635,.013),.002,floor),(0,.01,-.0065))
-  part(block('Rolled front edge',(.72,.009,.017),.002,white),(0,-.306,-.009))
+  part(block('Chilled shelf',(pitch,.96,.013),.002,floor),(0,.17,-.0065))
+  part(block('Rolled front edge',(pitch,.009,.017),.002,white),(0,-.306,-.009))
   for side in (-1,1):
    part(block('Refrigerator rail',(.024,.465,.016),.004,steel),(side*.163,.074,.007))
  elif idx==7:
-  for j in range(-5,6):
-   part(block('Oak plank',(.094,1.52,.022),.00065,wood),(j*.0945,.11,-.011))
+  for j in range(-2,3):
+   part(block('Oak plank',(.0978,1.3,.022),.00065,wood),(j*.098,0,-.011))
   # The mat sits beside the glass, never beneath the base.
-  matpad=part(block('Yoga mat',(.45,.948,.0055),.002,sage),(.288,.182,.00275))
-  part(cylinder('Rolled end',.041,.45,(.288,.332,.0465),(0,pi/2,0),sage))
+  matpad=part(block('Yoga mat',(.182,1.28,.0055),.002,sage),(.154,0,.00275))
+  part(cylinder('Rolled end',.041,.182,(.154,.332,.0465),(0,pi/2,0),sage))
   part(cylinder('Mat core',.014,.002,(.062,.332,.0465),(0,pi/2,0),graphite))
   for z in (.024,.071):
    part(block('Cork yoga block',(.125,.18,.046),.005,stone),(-.155,.253,z))
  else:
-  part(block('Landing surface',(1.86,1.7,.036),.002,floor),(0,.26,-.018))
+  part(block('Landing surface',(pitch,1.3,.036),.002,floor),(0,0,-.018))
  if idx==6:
   # A hex dumbbell just left of the jar, its handle receding in perspective.
   for yp in (.134,.318):
    weight=part(cylinder('Hex head',.053,.055,(-.134,yp,.0459),(pi/2,0,0),graphite,6,.003))
    weight.rotation_euler.y=pi/6
   part(cylinder('Grip',.013,.18,(-.134,.226,.0459),(pi/2,0,0),steel))
-  part(block('Bench foot',(.21,.061,.042),.007,graphite),(.227,.291,.021))
+  part(block('Bench foot',(.113,.061,.042),.007,graphite),(.1785,.291,.021))
   part(block('Bench upright',(.042,.054,.38),.004,steel),(.186,.306,.226))
- # Receiver rises into the field as the jar leaves the cooler / previous room.
- if idx==2:
-  # The lobby stage passes in front of the departing street view.
-  # Slide the stone plinth and backdrop together, while the jar is held.
-  for piece in room.children:
-   show(piece,543,570)
-  for f in range(543,550):
-   room.location=(1.06*(1-ramp(f,543,554)),0,-.088*(1-ramp(f,543,556)))
-   key(room,'location')
- for f in range(start,end+1):
-  t=(f-start)/(end-start)
-  if idx==2:room.location=(1.06*(1-ramp(f,543,554)),0,-.088*(1-ramp(f,543,556)))
-  else:room.location=(0,0,0)
-  key(room,'location')
-  if idx<5:
-   h=lift(f)+.043*ramp(f,587,596)
-   pos=0;dip=.106-.075*ramp(f,550,566);dist=.474
-  else:
-   leg=idx-5;land=ease(t/.92)
-   pos=legs[leg]+(legs[leg+1]-legs[leg])*land
-   h=(.043 if leg==0 else .036)*(1-ease((t-.025)/.77))
-   if idx<7:h+=.036*ease((t-.825)/.175)
-   dist=.474+pos*.59
-   # Camera descends toward the ground as the jar arrives. The last
-   # 10-16 mm of lens height reveal the rolled heel and underside of the lid.
-   low=[-.127,-.142,-.137][leg]
-   onset=.031 if leg==0 else -.045
-   dip=onset+(low-onset)*ease(t/.82)
-   if idx<7:dip+=(-.045-low)*ease((t-.825)/.175)
-  jar.location=(0,pos,h);lid.location=(0,pos,.14965+h);key(jar,'location');key(lid,'location')
-  focus=Vector((0,pos,.086+h))
-  camera.location=focus+Vector((0,-dist,dist*math.tan(dip)))
-  camera.rotation_euler=(focus-camera.location).to_track_quat('-Z','Y').to_euler()
-  camera.data.dof.focus_distance=(focus-camera.location).length-.033
-  camera.data.dof.aperture_fstop=9.2
-  key(camera,'location','rotation_euler');key(camera.data,'dof.focus_distance','dof.aperture_fstop')
-  left.location=(-.31+.03*sin(f*.094),-.21+pos,.253+h)
-  left.rotation_euler=(focus-left.location).to_track_quat('-Z','Y').to_euler()
-  key(left,'location','rotation_euler')
-  left.data.color=(.77,.94,1) if idx==5 else (1,.895,.73)
-  left.data.energy=[3.15,3.3,3.8,3.45,3.1,3.6][idx-2]*(1+.05*cos(.09*f))
-  key(left.data,'energy','color')
-  right.location=(.235,pos+.16,.216+h)
-  right.rotation_euler=(focus-right.location).to_track_quat('-Z','Y').to_euler()
-  key(right,'location','rotation_euler')
-  card.location=(0,pos+.093,.072+h);key(card,'location')
+
+# A single lift out of the ice carries the jar through all three entrances.
+# Only the three final destinations get a landing. Lift before moving a cart.
+for f in range(543,751):
+ step=progress(f)
+ track.location=(.58*(1-ramp(f,543,555))-pitch*step,0,-.083*(1-ramp(f,545,556)))
+ key(track,'location')
+ if f<550:continue
+ fridge=ramp(f,604,628)
+ gym=ramp(f,658,676)
+ yoga=ramp(f,706,741)
+ lift1=ramp(f,634,646)
+ lift2=ramp(f,682,694)
+ h=(.077-.021*ramp(f,550,574)+.006*ramp(f,574,591))*(1-fridge)
+ h+=.055*(lift1-gym)+.055*(lift2-yoga)
+ pos=.033*fridge+.034*gym+.042*yoga
+ dist=.474+pos*.59
+ dip=.106-.054*ramp(f,550,587)-.179*fridge+.167*lift1-.182*gym+.182*lift2-.177*yoga
+ jar.location=(0,pos,h);lid.location=(0,pos,.14965+h);key(jar,'location');key(lid,'location')
+ focus=Vector((0,pos,.086+h))
+ camera.location=focus+Vector((0,-dist,dist*math.tan(dip)))
+ camera.rotation_euler=(focus-camera.location).to_track_quat('-Z','Y').to_euler()
+ camera.data.dof.focus_distance=(focus-camera.location).length-.033
+ camera.data.dof.aperture_fstop=9.2
+ key(camera,'location','rotation_euler');key(camera.data,'dof.focus_distance','dof.aperture_fstop')
+ left.location=(-.31+.03*sin(f*.094),-.21+pos,.253+h)
+ left.rotation_euler=(focus-left.location).to_track_quat('-Z','Y').to_euler()
+ key(left,'location','rotation_euler')
+ cool=travel(f,594,610)-travel(f,641,659)
+ left.data.color=(1-.23*cool,.895+.045*cool,.73+.27*cool)
+ energy=[3.15,3.3,3.8,3.45,3.1,3.6]
+ left.data.energy=(energy[0]+sum((energy[i+1]-energy[i])*travel(f,a,b) for i,(a,b) in enumerate(changes)))*(1+.05*cos(.09*f))
+ key(left.data,'energy','color')
+ right.location=(.235,pos+.16,.216+h)
+ right.rotation_euler=(focus-right.location).to_track_quat('-Z','Y').to_euler()
+ key(right,'location','rotation_euler')
+ card.location=(0,pos+.093,.072+h);key(card,'location')
+s.frame_set(451)
+
+# Short shutter across the moving thresholds. The matched camera and
+# product remain sharp while fast foreground edges sweep past the lens.
+s.render.use_motion_blur=True
+for f,value in ((451,0),(538,0),(544,.32),(750,.32)):
+ s.render.motion_blur_shutter=value
+ s.render.keyframe_insert('motion_blur_shutter',frame=f)
 s.frame_set(451)
