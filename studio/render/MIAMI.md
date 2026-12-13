@@ -29,12 +29,19 @@ blender -b Trip.blend --python-exit-code 1 -P studio/render/film.py -- 481 495
 | 490 | Ride along the boulevard |
 | 528–540 | Jar rises 77 mm out of the cooler |
 | 536–549 | Cooler clears the center |
-| 543–564 | Residence entrance and stone landing move in, then the jar lowers |
-| 571 | Gym doorway |
-| 584 | Yoga studio |
-| 597–645 | Refrigerator shelf |
-| 646–694 | Gym bench |
-| 695–750 | Yoga mat |
+| 543–556 | Residence slides in as the jar stays lifted |
+| 561–574 | Residence moves left to make way for the gym entrance |
+| 578–591 | Yoga studio entrance moves in from the right |
+| 594–610 | Refrigerator slides in |
+| 628–634 | Jar rests on the shelf |
+| 634–646 | Jar lifts 55 mm |
+| 641–659 | Shelf and rails leave as the bench and rubber floor move in |
+| 676–682 | Jar rests beside the bench |
+| 682–694 | Jar lifts 55 mm |
+| 688–706 | Gym rolls away to reveal the oak floor and yoga mat |
+| 741–750 | Jar comes to rest beside the mat |
+
+After the cooler, the jar stays at least 56 mm above the surfaces through frame 604. The three entrances pass behind it without a set-down. The six spaces sit side by side on a single animated track. The camera follows the jar throughout the five room changes. The wall panels, floors and props move together, with motion blur from a 0.32-frame shutter.
 
 The last three approaches advance 33, 34 and 42 mm away from camera. The lens moves down and angles up toward the jar. On contact it sits 23 mm above the fridge shelf, 12.6 mm above the rubber floor, and 11.8 mm above the oak floor. The camera follows the same point on the upright jar. Each surface and the objects immediately around the base are modeled in the 3D scene. Generated location backgrounds extend the rooms beyond them.
 
