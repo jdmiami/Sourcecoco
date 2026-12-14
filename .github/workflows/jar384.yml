@@ -1,0 +1,38 @@
+name: Source Coco • Frame 384 proof
+on:
+  push:
+    branches: [render/jar-proof-0384]
+    paths: [studio/render/jar384.py]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  still:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48927382940
+          name: Blender-source
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49122985786
+          name: blender-package
+      - name: Check Blender and render one still
+        run: |
+          echo '4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6  blender.tar.xz' | sha256sum -c -
+          tar -xJf blender.tar.xz
+          ./blender-4.3.2-linux-x64/blender -b -Y Ritual.blend --python-exit-code 1 \
+            -P studio/render/crown.py -P studio/render/pour.py -P studio/render/jar384.py -- --still
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Source-Coco-0384
+          path: proof/
+          if-no-files-found: error
+          retention-days: 1
