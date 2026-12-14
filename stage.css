@@ -230,3 +230,8 @@ main{box-shadow:none;overflow:visible;width:min(100vw,56.25dvh)}
 #game[data-decision="9"] #ask.done h2{font-size:8.5cqw;line-height:.96}
 #game[data-decision="9"] #ask.done .main{min-height:9.65cqw}
 #book a{color:inherit}
+.tag[data-action="destination"]{font-size:clamp(11px,3.1cqw,16px);padding-right:2.4cqw;gap:1.35cqw}
+.tag[data-action="destination"][aria-pressed="true"]{background:#fbf4d9;color:#21281a;box-shadow:0 4px 18px #1421155c}
+.tag[data-action="destination"][aria-pressed="true"] .fob{background:#344932;color:#fff}
+#game[data-decision="9"]:not(.preparing) #ask h2{font-size:8cqw;margin:1cqw 0}
+button.tag[data-action=destination][aria-pressed=true] .legend:after{color:#48532b;font-size:2cqw}
