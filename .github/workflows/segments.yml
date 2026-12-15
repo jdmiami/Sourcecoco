@@ -1,31 +1,50 @@
-name: Build interactive journey media
+name: Assemble website snippets
 on:
   push:
     branches: [render/material-pass]
 permissions:
-  contents: read
+  contents: write
+  actions: read
 jobs:
-  segments:
-    if: github.event.repository.private == false
+  collect:
     runs-on: ubuntu-24.04
-    timeout-minutes: 32
-    strategy:
-      fail-fast: false
-      matrix:
-        clip: ['open-0:0:155', 'open-0:155:310', 'strain-0', 'open-1:0:155', 'open-1:155:309', 'strain-1', 'open-2:0:155', 'open-2:155:309', 'strain-2']
+    timeout-minutes: 15
+    if: github.event.repository.private == false
     steps:
       - uses: actions/checkout@v4
+      - name: Wait for published renders from this build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for r in 49437388455 49437521995; do
+            until [ "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/$r --jq .status)" = completed ]; do sleep 15; done
+          done
+      - uses: actions/download-artifact@v4
         with:
-          persist-credentials: false
-      - run: |
+          github-token: ${{ github.token }}
+          run-id: 49437388455
+          path: clips
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49437521995
+          path: clips
+          merge-multiple: true
+      - name: Join adjacent frame ranges and save the media branch
+        run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg
-          python3 -m pip install playwright==1.51.0
-      - run: CHROME=$(which google-chrome) python3 -u capture.py "${{ matrix.clip }}"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: process-${{ strategy.job-index }}
-          path: clips/*.mp4
-          if-no-files-found: error
-          retention-days: 1
-          compression-level: 0
+          sudo apt-get install -qq -y ffmpeg
+          cd clips
+          for n in 0 1 2; do
+            if [ -e open-$n-0000.mp4 ] && [ -e open-$n-0155.mp4 ]; then
+              printf "file 'open-%s-0000.mp4'\nfile 'open-%s-0155.mp4'\n" "$n" "$n" >ranges
+              ffmpeg -v error -f concat -safe 0 -i ranges -c copy -movflags +faststart open-$n.mp4
+              rm open-$n-0000.mp4 open-$n-0155.mp4
+            fi
+          done
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add *.mp4
+          git commit -m 'Add portrait scene segments for the interactive site'
+          git push origin HEAD:refs/heads/render/segments-$GITHUB_RUN_ID
