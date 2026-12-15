@@ -1,55 +1,74 @@
-name: Build interactive journey media
+name: Assemble website snippets
 on:
   push:
     branches: [render/material-pass]
 permissions:
   contents: write
+  actions: read
 jobs:
-  segments:
-    permissions:
-      contents: read
+  collect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     if: github.event.repository.private == false
-    runs-on: ubuntu-24.04
-    timeout-minutes: 32
-    strategy:
-      fail-fast: false
-      matrix:
-        clip: ['strain-2:0:60','strain-2:60:120','strain-2:120:181']
     steps:
       - uses: actions/checkout@v4
         with:
-          persist-credentials: false
-      - run: |
-          sudo apt-get -o Acquire::Retries=1 -o Acquire::https::Timeout=15 update -qq || true
-          sudo apt-get install -y -qq ffmpeg
-          python3 -m pip install playwright==1.51.0
-      - run: CHROME=$(which google-chrome) python3 -u capture.py "${{ matrix.clip }}"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: process-${{ strategy.job-index }}
-          path: clips/*.mp4
-          if-no-files-found: error
-          retention-days: 1
-          compression-level: 0
-
-  publish:
-    runs-on: ubuntu-24.04
-    needs: segments
-    timeout-minutes: 8
-    steps:
-      - uses: actions/checkout@v4
+          ref: 80c7a6c4dc27b33ace2eef97bd390f8a0e53ec66
+      - name: Wait for published renders from this build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for r in 49438493190 49438192055; do
+            k=3; if [ "$r" = 49438192055 ]; then k=6; fi
+            until [ "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/$r/artifacts --jq .total_count)" = "$k" ]; do sleep 15; done
+          done
       - uses: actions/download-artifact@v4
         with:
+          github-token: ${{ github.token }}
+          run-id: 49437388455
           path: clips
           merge-multiple: true
-      - run: |
-          sudo apt-get -o Acquire::Retries=1 -o Acquire::https::Timeout=15 update -qq || true
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49437521995
+          path: clips
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49438493190
+          path: clips
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49438192055
+          path: clips
+          merge-multiple: true
+      - name: Join adjacent frame ranges and save the media branch
+        run: |
+          sudo apt-get update -qq
           sudo apt-get install -qq -y ffmpeg
           cd clips
+          for n in 0 1 2; do
+            if [ -e open-$n-0000.mp4 ] && [ -e open-$n-0155.mp4 ]; then
+              printf "file 'open-%s-0000.mp4'\nfile 'open-%s-0155.mp4'\n" "$n" "$n" >ranges
+              ffmpeg -v error -f concat -safe 0 -i ranges -c copy -movflags +faststart open-$n.mp4
+              rm open-$n-0000.mp4 open-$n-0155.mp4
+            fi
+          done
+          for n in 0 1 2; do
+            printf "file 'taste-%s-0000.mp4'\nfile 'taste-%s-0111.mp4'\n" "$n" "$n" >ranges
+            ffmpeg -v error -f concat -safe 0 -i ranges -c copy -movflags +faststart taste-$n.mp4
+            rm taste-$n-0000.mp4 taste-$n-0111.mp4
+          done
           printf "file 'strain-2-0000.mp4'\nfile 'strain-2-0060.mp4'\nfile 'strain-2-0120.mp4'\n" >ranges
           ffmpeg -v error -f concat -safe 0 -i ranges -c copy -movflags +faststart strain-2.mp4
-          git add strain-2.mp4
+          rm strain-2-0*.mp4
+          test "$(ls -1 *.mp4|wc -l)" = 19
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'Add final strain clip'
-          git push origin HEAD:refs/heads/render/final-pour-$GITHUB_RUN_ID
+          git add *.mp4
+          git commit -m 'Add portrait scene segments for the interactive site'
+          git push origin HEAD:refs/heads/render/segments-$GITHUB_RUN_ID
