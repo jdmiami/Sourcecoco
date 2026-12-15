@@ -1,0 +1,31 @@
+name: Build interactive journey media
+on:
+  push:
+    branches: [render/material-pass]
+permissions:
+  contents: read
+jobs:
+  segments:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 32
+    strategy:
+      fail-fast: false
+      matrix:
+        clip: [miami-0,miami-1,miami-2,miami-3,miami-4,grove,seal,home,gym,yoga]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python3 -m pip install playwright==1.51.0
+      - run: CHROME=$(which google-chrome) python3 -u capture.py "${{ matrix.clip }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scene-${{ matrix.clip }}
+          path: clips/*.mp4
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
