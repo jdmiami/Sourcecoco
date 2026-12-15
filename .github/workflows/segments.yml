@@ -14,13 +14,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        clip: ['taste-0:0:111', 'taste-0:111:222', 'taste-1:0:111', 'taste-1:111:222', 'taste-2:0:111', 'taste-2:111:222']
+        clip: ['strain-2:0:60','strain-2:60:120','strain-2:120:181']
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - run: |
-          sudo apt-get update -qq
+          sudo apt-get -o Acquire::Retries=1 -o Acquire::https::Timeout=15 update -qq || true
           sudo apt-get install -y -qq ffmpeg
           python3 -m pip install playwright==1.51.0
       - run: CHROME=$(which google-chrome) python3 -u capture.py "${{ matrix.clip }}"
@@ -43,15 +43,13 @@ jobs:
           path: clips
           merge-multiple: true
       - run: |
-          sudo apt-get update -qq
+          sudo apt-get -o Acquire::Retries=1 -o Acquire::https::Timeout=15 update -qq || true
           sudo apt-get install -qq -y ffmpeg
           cd clips
-          for n in 0 1 2; do
-            printf "file 'taste-%s-0000.mp4'\nfile 'taste-%s-0111.mp4'\n" "$n" "$n" >ranges
-            ffmpeg -v error -f concat -safe 0 -i ranges -c copy -movflags +faststart taste-$n.mp4
-            git add taste-$n.mp4
-          done
+          printf "file 'strain-2-0000.mp4'\nfile 'strain-2-0060.mp4'\nfile 'strain-2-0120.mp4'\n" >ranges
+          ffmpeg -v error -f concat -safe 0 -i ranges -c copy -movflags +faststart strain-2.mp4
+          git add strain-2.mp4
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'Add refined hand for each of the three tastings'
-          git push origin HEAD:refs/heads/render/tasting-$GITHUB_RUN_ID
+          git commit -m 'Add final strain clip'
+          git push origin HEAD:refs/heads/render/final-pour-$GITHUB_RUN_ID
