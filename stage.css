@@ -240,3 +240,8 @@ button.tag[data-action=destination][aria-pressed=true] .legend:after{color:#4853
 .dismissing *{pointer-events:none!important}
 #game[data-decision="6"] .tag{font-size:3cqw;padding-inline:2.4cqw}
 form .main:disabled{opacity:.68;cursor:progress}
+/* Same portrait gate on both sides of a live/rendered splice. */
+.sceneClip{pointer-events:none;position:fixed;inset:0;width:100vw;height:100dvh;object-fit:cover;opacity:0}
+@media(min-aspect-ratio:83/200) and (max-aspect-ratio:63/100){
+ #models{width:max(100vw,56.25dvh);height:max(100dvh,177.77778vw);left:50%;top:50%;transform:translate(-50%,-50%)}
+}

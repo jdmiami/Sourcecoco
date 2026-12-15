@@ -1,0 +1,3 @@
+Table diffuse and packed normal + roughness maps adapted from Wood Table 001
+https://polyhaven.com/a/wood_table_001 — CC0
+Photography Dimitrios Savva. Processing Rico Cilliers.
