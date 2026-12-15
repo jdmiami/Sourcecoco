@@ -34,6 +34,6 @@ with sync_playwright() as pw:
    if (i-a)%30==0:print(id,i,len(data),round(time.time()-t,2),flush=True)
   proc.stdin.close()
   assert proc.wait()==0
-  assert int(subprocess.check_output(['ffprobe','-v','error','-show_entries','stream=nb_frames','-of','csv=p=0',str(target)]))==z-a
+  assert int(subprocess.check_output(['ffprobe','-v','error','-show_entries','stream=nb_frames','-of','csv=p=0',str(target)]).split(b',')[0])==z-a
   print('finished',id,round(time.time()-t,1),flush=True)
  b.close()
