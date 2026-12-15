@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        clip: [miami-0,miami-1,miami-2,miami-3,miami-4,grove,seal,home,gym,yoga]
+        clip: ['open-0:0:155', 'open-0:155:310', 'strain-0', 'open-1:0:155', 'open-1:155:309', 'strain-1', 'open-2:0:155', 'open-2:155:309', 'strain-2']
     steps:
       - uses: actions/checkout@v4
         with:
@@ -24,7 +24,7 @@ jobs:
       - run: CHROME=$(which google-chrome) python3 -u capture.py "${{ matrix.clip }}"
       - uses: actions/upload-artifact@v4
         with:
-          name: scene-${{ matrix.clip }}
+          name: process-${{ strategy.job-index }}
           path: clips/*.mp4
           if-no-files-found: error
           retention-days: 1
