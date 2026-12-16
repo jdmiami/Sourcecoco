@@ -1,3 +1,4 @@
+import {wheelPose} from './barrow.js'
 import {farmStart,laneZ} from './drive-path.js'
 import {loadingAt,intoCooler,frameLoad,releaseAt} from './transfer.js'
 import {sealAt,waveOf,wave} from "./packing.js"
@@ -143,7 +144,8 @@ export function buildGrove(rig,tools){
     const x=i*5.15-1.21+(rand()-.5)*.32,z=j*5-.72+(rand()-.5)*.36
     if(i>0&&Math.abs(z-laneZ)<3.7||i>0&&i<3&&j===2)continue
     const h=3.55+rand()*3
-    rows.push([x,floor,z,h,1.1+rand()*.54,rand()*PI*2])
+    const flightLane=j===1&&(i===0||i===1)
+    rows.push([x,floor,z,flightLane?3.45:h,(1.1+rand()*.54)*(flightLane?.74:1),rand()*PI*2])
     for(let k=0;k<7;k++){
       const size=.45+rand()*.58
       const px=x+rand()*2-1,pz=z+rand()*4-2
@@ -245,6 +247,7 @@ export function buildGrove(rig,tools){
   const contactPoses=traySlots.map(slot=>new T.Quaternion().setFromEuler(new T.Euler(...slot.slice(2),'ZXY')))
   const floorAt=[],slots=[]
   let cuts=[]
+  const moveAlong=t=>walkingDistance((t-travelDelay-2.61)*walkDuration/(6.5-2.61))/cartEnd
   function trackFruit(t,wind){
     crop.forEach((fruit,i)=>{
       fruit.visible=false
@@ -257,7 +260,8 @@ export function buildGrove(rig,tools){
       const f=softLanding(delta,h,y0)
       const q=ramp(delta,0,.55)
       const hit=Math.max(0,delta-Math.sqrt(2*(h-y0)/gravity))
-      const rock=.13*sin(hit*29)*Math.exp(-9*hit)*(1-ramp(hit,.22,.47))
+      const rock=.19*sin(hit*24)*Math.exp(-7*hit)*(1-ramp(hit,.29,.59))
+          +.026*sin(PI*moveAlong(t))*sin(7.7*moveAlong(t)*cartEnd+2*i)
       const along=Math.min(1,Math.max(0,delta)/Math.sqrt(2*(h-y0)/gravity))
       fruit.position.set(mix(x+swing,tx,along),f.y,mix(z,tz,along))
       // Take the short rotation into the hollow in the pad. Interpolating
@@ -312,9 +316,11 @@ export function buildGrove(rig,tools){
     const travel=walkingDistance((travelTime-2.61)*walkDuration/(6.5-2.61))
     const move=travel/cartEnd
     const vibration=.0037*sin(PI*move)*sin(145*move)
-    cart.position.set(0,0,travel)
+    const wheel=wheelPose(travel,(travelTime-2.61)*walkDuration/(6.5-2.61),walkDuration)
+    cart.position.set(0,wheel.y,wheel.z)
+    cart.rotation.x=wheel.pitch
     contact.position.z=travel
-    wheelShadow.position.z=travel+.02
+    wheelShadow.position.z=travel+wheel.axleZ
     cart.add(fruitGroup,tray)
     carrier.trough.scale.set(lot.extra?1.28:1,1,lot.extra?1.55:1)
     pad.resize(lot.extra>0)
@@ -324,8 +330,9 @@ export function buildGrove(rig,tools){
       return s+(impact>0?.011*sin(30*impact)*Math.exp(-10*impact):0)
     },0)
     tray.rotation.z=impulse+vibration
+    fruitGroup.rotation.z=tray.rotation.z
     // Rotate the axle about world X with the hub on the dirt.
-    tyre.rotation.set(travel/.127,PI/2,0,'XYZ')
+    tyre.rotation.set(wheel.spin,PI/2,0,'XYZ')
     rig.parkTruck(farm,truckX,floor+truckAxleHeight,cartEnd-.72)
     fruitGroup.position.set(0,0,0)
     trackFruit(t,wind)
@@ -373,12 +380,17 @@ export function buildGrove(rig,tools){
     survey.visible=flight&&t< -1.35
     rig.scene.fog.density=flight?.018-.0165*ramp(-t,.85,1.9):.018
     if(flight){
-      const v=1-ramp(t,-2.72,0)
-      const overhead=ramp(v,.48,.99)
-      cam.position.add(V(0,190.5*v**5,2.16*v+4.5*v*v))
-      cam.position.x=mix(cam.position.x,target.x,overhead)
-      cam.position.z=mix(cam.position.z,target.z+.00001,overhead)
-      target.add(V(0,-.26*v,0))
+      // Interpolate angle independently of distance. The aerial stays
+      // north-up until the survey has resolved to real geometry.
+      const u=(t+2.72)/2.72
+      const end=cam.position.clone().sub(target)
+      const blend=ramp(u,0,.97)
+      const d=178.8*(end.length()/178.8)**blend
+      const pitch=(PI/2-Math.asin(end.y/end.length()))*ramp(u,.30,.93)
+      const bearing=Math.atan2(end.x,end.z)*ramp(u,.34,.84)
+      const reach=d*Math.sin(pitch)+1e-5
+      target.multiplyScalar(ramp(u,.20,.59))
+      cam.position.copy(target).add(V(reach*sin(bearing),d*cos(pitch),reach*cos(bearing)))
       survey.material.uniforms.blend.value=ramp(cam.position.y,63,151)
     }else if(!plan){
       // Stay with the crown for every earlier cut. Interpolate the focal
@@ -404,7 +416,7 @@ export function buildGrove(rig,tools){
         const travelFocus=V(0,.062,0)
         const lock=impact.clone().lerp(travelFocus,brake)
         target.lerp(lock,ramp(age,0,.15))
-        const tilt=V(-.23,.994,1.08*narrow)
+        const tilt=V(-.54,.89,1.27*narrow)
         const endEye=V(.18,1.179+(lot.extra?.31:0),(1.046+(lot.extra?.23:0))*narrow)
         cam.position.lerp(tilt,descend).lerp(endEye,brake)
         const out=ramp(age,.91,2.19)
@@ -414,7 +426,7 @@ export function buildGrove(rig,tools){
         const lockBin=ramp(travelTime,8.45,9.34)
         const here=rig.tail.getWorldPosition(V())
         const iceFocus=here.add(V(0,.055+.105*shut+.046*ramp(filling,-.55,.45)*(1-shut),0))
-        const centers=crop.slice(0,3+lot.extra).map(nut=>nut.position.clone().add(V(0,0,travel)).lerp(iceFocus,lockBin))
+        const centers=crop.slice(0,3+lot.extra).map(nut=>nut.getWorldPosition(V()).lerp(iceFocus,lockBin))
         // Track later lifts without pulling back to the empty cart between waves.
         if(filling>0&&lot.extra){
           const now=Math.floor(filling/wave)+1
@@ -426,8 +438,8 @@ export function buildGrove(rig,tools){
           }
         }
         const saved=cam.position.clone()
-        const yaw=-.39*orbit+.665*load+.026*sin(wind*.85)-.38*load*(1-shut)
-        const pitch=.44+.22*orbit+.12*sin(PI*load)+.669*load-.359*shut
+        const yaw=-.94*orbit+.665*load+.026*sin(wind*.85)-.38*load*(1-shut)
+        const pitch=.51-.17*orbit+.12*sin(PI*load)+.669*load-.359*shut
         // Show the equipment chest and the receiving rim together during the carry.
         const wide=ramp(lidTime,-.32,.11)*(1-ramp(lidTime,.52,1.14))
         if(wide){
@@ -435,7 +447,7 @@ export function buildGrove(rig,tools){
           middle.lerp(carrier.lid.getWorldPosition(V()),.35)
           for(const c of centers)c.lerp(middle,wide)
         }
-        const focus=frameLoad(rig,centers,yaw,pitch-.17*wide,.454+.061*orbit+.32*load+.05*shut+.44*wide)
+        const focus=frameLoad(rig,centers,yaw,pitch-.17*wide,.538+.126*orbit+.32*load+.05*shut+.44*wide)
         const eye=cam.position.clone()
         cam.position.copy(saved).lerp(eye,out)
         target.lerp(focus,out)

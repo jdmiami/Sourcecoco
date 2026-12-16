@@ -1,3 +1,4 @@
+import {barrow} from './barrow.js'
 import {oak,brushed,plank} from './finishes.js'
 import {loadDynamics,bindDynamics} from './dynamics.js'
 import {seatPetals,flowerMaterial} from './botany.js'
@@ -193,23 +194,7 @@ export class Rig{
    this.makeFruit(pivot).position.y=-.066
    return pivot
  })
- const tyre=tor(tray,.101,.026,mat(0x332b21),0,-.28,.02);tyre.rotation.y=pi/2
- rod(tray,[-.09,-.28,.02],[.09,-.28,.02],.025,metal)
- for(let j=0;j<12;j++){
-  const angle=j*pi/6
-  rod(tyre,[0,0,0],[.09*Math.cos(angle),.09*Math.sin(angle),0],.0035,metal)
- }
- const trough=group(tray)
- box(trough,.325,.022,.36,.011,metal,0,-.075,0)
- for(let sign of [-1,1]){
-  rod(tray,[sign*.068,-.279,.02],[sign*.107,-.085,-.101],.012,metal)
-  box(trough,.013,.136,.48,.006,metal,.188*sign,-.008,0).rotation.z=-sign*.38
-  box(trough,.378,.121,.011,.005,metal,0,-.011,.205*sign).rotation.x=sign*.44
-  rod(trough,[sign*.216,.058,-.243],[sign*.216,.058,.243],.007,steel)
-  rod(trough,[-.218,.058,sign*.24],[.218,.058,sign*.24],.007,steel)
-  rod(tray,[sign*.072,-.28,.03],[sign*.208,.07,-.71],.017,wood)
-  rod(tray,[sign*.073,-.277,.03],[sign*.13,-.078,.165],.012,metal)
- }
+ const {tyre,trough}=barrow(tray,{add,box,tor,rod,mat,wood,steel,group})
  const {cold,lid:coolerLid,ice}=makeBox(props.pack,{box,rod,metal,steel,mat,shadow})
  // Moisture belongs to the fruit shader. Detached beads on a generic
  // sphere made a bright halo around smaller and more oval husks.

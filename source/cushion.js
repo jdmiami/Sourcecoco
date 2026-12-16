@@ -4,17 +4,21 @@ import {nest,padTop,padLoad,trayFloor} from './physics.js'
 
 // Fitted natural canvas over a compressible insert, edged with a welt.
 export function cushion(tray,{box,mat}){
- const fabric=mat(0xc7ad7b,0,.93)
+ const fabric=mat(0xb8a788,0,.93)
  fabric.onBeforeCompile=s=>{
   s.vertexShader='varying vec3 flax;\n'+s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nflax=position;')
   s.fragmentShader='varying vec3 flax;\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
-    vec2 thread=flax.xz*5350.;
+    float coarse=sin(112.*flax.z+3.*sin(24.*flax.x));
+    float hem=smoothstep(.00008,.00035,abs(abs(flax.x)-.139));
+    float trim=smoothstep(.001,.00165,abs(abs(flax.x)-.14))*smoothstep(.0006,.0011,abs(abs(flax.x)-.145));
+    diffuseColor.rgb*=mix(vec3(.18,.31,.22),vec3(1.),trim)*(.982+.024*coarse);
+    vec2 thread=flax.xz*5220.;
     vec2 weave=sin(thread+.25*sin(thread.yx));
-    diffuseColor.rgb*=.98+.05*weave.x+.052*weave.y+.03*sin(490.*flax.z);
+    diffuseColor.rgb*=1.+(.19*weave.x+.16*weave.y)*(1.-smoothstep(.65,3.,length(fwidth(thread))))+.037*sin(490.*flax.z);
   `)
  }
- box(tray,.339,.049,.374,.011,fabric,0,trayFloor+.0245,0)
- const side=45
+ box(tray,.316,.049,.35,.023,fabric,0,trayFloor+.0245,0)
+ const side=90
  const top=new T.PlaneGeometry(.341,.375,side,side)
  top.rotateX(-PI/2)
  const p=top.attributes.position
@@ -22,7 +26,10 @@ export function cushion(tray,{box,mat}){
  for(let k=0;k<p.count;k++){
    const x=p.getX(k),z=p.getZ(k)
    const edge=Math.max(Math.abs(x/.1705),Math.abs(z/.1875))
-   base.push(padTop-.038*edge**12-.002*sin(137*x+17*z)*cos(102*z)*edge**2)
+   const round=1-.125*Math.abs(x/.1705*z/.1875)**4
+   p.setX(k,x*round);p.setZ(k,z*round)
+   const crease=sin(137*x+21*z)*cos(109*z)+.61*sin(381*x+60*z)*cos(319*z)
+   base.push(padTop-.041*edge**14-.002*crease*edge**4)
 
  }
  const cover=mesh(tray,top,fabric)
@@ -30,18 +37,18 @@ export function cushion(tray,{box,mat}){
  const points=[]
  for(let i=0;i<64;i++){
    const theta=i*PI/32
-   const corner=u=>Math.sign(u)*Math.abs(u)**.22
-   points.push(V(.169*corner(cos(theta)),padTop-.028,.186*corner(sin(theta))))
+   const corner=u=>Math.sign(u)*Math.abs(u)**.34
+   points.push(V(.169*corner(cos(theta)),padTop-.034,.186*corner(sin(theta))))
  }
  const welt=new T.CatmullRomCurve3(points,true)
- mesh(tray,new T.TubeGeometry(welt,112,.0031,6,true),mat(0xb88f54))
+ mesh(tray,new T.TubeGeometry(welt,112,.0019,6,true),mat(0xb88f54))
  const load=Array(9).fill(0)
  let dirty=true,slots=nest,large=null
  const tint=new T.BufferAttribute(new Float32Array(p.count*3).fill(1),3)
  fabric.vertexColors=true
  top.setAttribute('color',tint)
  const inset=tray.children.find(o=>o.material===fabric&&o!==cover)
- inset.material=mat(0xc7ad7b,0,.93)
+ inset.material=mat(0xb8a788,0,.93)
  return {
    configure(points){slots=points},
    resize(extended){
@@ -67,7 +74,7 @@ export function cushion(tray,{box,mat}){
       let depth=0
       for(let i=0;i<w.length;i++)depth=Math.max(depth,w[i]*load[i])
       p.setY(k,base[k]-depth)
-      const value=Math.max(.12,1.-depth*78.)
+      const value=Math.max(.093,1.-depth*74.)
       tint.setXYZ(k,value,value,value)
     }
     tint.needsUpdate=p.needsUpdate=true

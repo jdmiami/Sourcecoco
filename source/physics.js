@@ -8,9 +8,9 @@ export const endOfHarvest=6.53+2.81+2.4+lidSeconds+.46, caseTime=1.86, endOfTabl
 export const packedAt=lot=>endOfHarvest+.8*(lot?.extra||0)
 export const harvestAt=1.18
 export const nest=[
-  [-.088,-.04,-.27,.58,-.79],
-  [.078,-.056,.61,2.22,.38],
-  [.009,.078,-.66,4.38,-.32]
+  [-.088,-.04,-.47,.58,-1.12],
+  [.078,-.056,1.02,2.22,.51],
+  [.009,.078,-1.29,4.38,-.46]
 ]
 // World support distance along -Y. The convex hull has the same support
 // function as the source mesh, so the contact plane works at any tilt.

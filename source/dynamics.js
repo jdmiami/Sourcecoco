@@ -75,10 +75,15 @@ export function bindDynamics(R,rig){
  const saw=track(rig.pruner,'orchard')
  for(const o of rig.pruner.children)if(o.isMesh&&o.geometry.type!=='BufferGeometry')
    bind('pruner',saw,hull(o.geometry.clone().applyQuaternion(o.quaternion),o.scale,o.position))
- for(const part of trough.children.filter(m=>m.isMesh&&m.geometry.isBufferGeometry&&m.geometry.type==='BoxGeometry')){
-   bind('basin',track(part,'orchard'),hull(part.geometry),.6,.1)
- }
- bind('cushion',track(tray,'orchard'),C.cuboid(.16,.04,.185).setTranslation(0,-.022,0),.71,.05)
+ // Use the open pan itself. A single convex hull would seal its mouth.
+ const pan=trough.getObjectByName('pressed basin').geometry
+ const pads=[false,true].map(large=>{
+   const x=large?1.28:1,z=large?1.55:1
+   const body=track(tray,'orchard')
+   const shell=bind('basin',body,C.trimesh(points(pan,V(x,1,z)),new Uint32Array(pan.index.array)),.60,.1)
+   const pad=bind('cushion',body,C.cuboid(.16*x,.04,.185*z).setTranslation(0,-.022,0),.71,.05)
+   return {shell,pad,large}
+ })
  const surface=track(table.top,'bench unfold')
  bind('table',surface,C.cuboid(.407,.0185,.314),.56,.1)
  for(const [key,model,prop] of [['jar','ball_jar',table.jar],['pitcher','pitcher',table.pitcher],['cup','tasting_cup',table.cup],['opener','furador_de_coco',table.tool]]){
@@ -163,6 +168,10 @@ export function bindDynamics(R,rig){
    const inTruck=mode==='arrival'||mode==='drive'
    const inBox=inTruck||mode==='unfold'||mode==='orchard'&&t>8.6
    if(!inBox&&mode!=='orchard'&&mode!=='bench')return
+   if(mode==='orchard')for(const {shell,pad,large} of pads){
+     const selected=large===(trough.scale.x>1)
+     shell.setEnabled(selected);pad.setEnabled(selected)
+   }
    for(const entry of paths){
      const {node,body,p,q,locate}=entry
      const on=entry.mode.includes(mode)&&(node.visible||locate&&mode==="orchard")&&(!locate||inBox)
