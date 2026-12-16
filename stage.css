@@ -299,3 +299,35 @@ header .brand,#ritual,.preparing .pending{transition:opacity .26s ease}
 @media(prefers-reduced-motion:reduce){
  #game[data-decision="5"] button[data-action=destination]{transition:none}
 }
+body.macro #models{display:none}
+body:has(#loading) #game{visibility:hidden}
+#loading{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;background:#111910}
+body.macro #game:not(.preparing) header .brand{opacity:1}
+body.macro #game:not(.preparing) #veil{background:linear-gradient(#08120f66,transparent 24% 55%,#08120fac 85%,#08120fe8)}
+#game.overCase button[data-i="0"]{top:51%!important}
+#game.overCase button[data-i="1"]{top:61%!important}
+#game.overCase button[data-i="2"]{top:71%!important}
+#game.overCase button[data-i="3"]{top:81%!important}
+#filmRetry{position:fixed;z-index:1000;top:46%;left:50%;transform:translateX(-50%);background:var(--milk);color:#142115;padding:1rem 2rem;border-radius:2rem}
+@media(prefers-reduced-motion:reduce){.sceneClip.holding{animation:none}}
+/* The opening uses one uninterrupted decoder and a separate editorial title. */
+.sceneClip.holding{animation:none}
+body.macro #game.flight #ask{bottom:13%;text-align:left;left:7%;right:6%;animation:flight-title 3.8s ease both}
+#game.flight #ask h2{font:400 14.8cqw/.98 In;letter-spacing:-.044em;margin:2cqw 0}
+#game.flight #ask small{display:inline-flex;align-items:center;gap:2.7cqw;font-size:2.55cqw;letter-spacing:.24em;color:#f5ebcd}
+#game.flight #ask small:before{content:"";width:11cqw;height:1px;background:#ede2c1}
+@keyframes flight-title{0%{opacity:0;transform:translateY(15px)}18%,79%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
+@media(prefers-reduced-motion:reduce){#game.flight #ask{animation:none!important}}
+#game[data-decision="3"] .tag{font-size:clamp(12px,3.4cqw,18px)}
+#game[data-decision="3"] #ask p{line-height:1.48}
+#sunlight,#sunlight:before,#sunlight:after{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity 1.05s ease}
+#sunlight{background:linear-gradient(150deg,#ffdf9b1c,transparent 55%);mix-blend-mode:screen}
+#sunlight:before,#sunlight:after{content:""}
+#sunlight:before{background:radial-gradient(ellipse 85% 64% at 12% 0%,#ffd59791,#ffb96522 62%,transparent)}
+#sunlight:after{background:linear-gradient(172deg,#393d80b3 0%,#c5663450 35%,transparent 70%)}
+body[data-light] #sunlight{opacity:1}
+body[data-light="morning"] #sunlight:before,body[data-light="evening"] #sunlight:after{opacity:1}
+.sceneClip{transition:filter 1.08s ease}
+body[data-light="morning"] .sceneClip{filter:sepia(.19) saturate(1.13) brightness(.94) contrast(.98)}
+body[data-light="noon"] .sceneClip{filter:brightness(1.14) saturate(1.06) contrast(1.04)}
+body[data-light="evening"] .sceneClip{filter:brightness(.71) saturate(1.21) contrast(1.09)}
