@@ -171,18 +171,59 @@ def sample(i):
  cup.rotation_euler=(.022*arc+.71*(ramp(t,4.84,5.20)-ramp(t,5.38,5.65)),0,-.21*lift)
  if t>5.1:
   water.animation_data_clear();water.hide_render=True
+def lever(i):
+ # Seat the blade edge under the rising lip. Measure the bract underside
+ # at a point on the steel's path instead of aiming at the fruit centre.
+ rig=O('Furador_Rig');rig.delta_location=(0,0,0)
+ if i<31 or i>44:return
+ bpy.context.view_layer.update()
+ from mathutils.bvhtree import BVHTree
+ from fruit import shoulder
+ B=husk.matrix_world
+ T=B.inverted()@O('Furador_Rig_Blade').matrix_world
+ tip=min((T@v.co for v in O('Furador_Rig_Blade').data.vertices),key=lambda x:x.xy.length)
+ ob=O('Coco_Flower_Cap_Rig_BractRosette')
+ M=B.inverted()@ob.matrix_world
+ shell=BVHTree.FromPolygons([M@v.co for v in ob.data.vertices],[p.vertices[:] for p in ob.data.polygons])
+ amount=ramp(i,31,35)*(1-ramp(i,40,44))
+ p=ramp(i,35,41)
+ target=Vector((.025-.016*p,-.010+.006*p,0))
+ point=shell.ray_cast(target,Vector((0,0,1)))[0]
+ floor=shoulder(target.xy.length)+.00029
+ target.z=max(floor,point.z-.00032 if point else floor+.002)
+ if i>=41:target.z=min(target.z,.162)
+ target.z+=.003*(1-ramp(i,31,35))
+ offset=B.to_3x3()@(target-tip)*amount
+ if rig.parent:offset=rig.parent.matrix_world.to_3x3().inverted()@offset
+ rig.delta_location=offset
 def capContact():
- # The broken stalk travels and settles with the old cut face.
+ # The outer edge hinges against the shoulder, then the whole cap is free.
+ # Evaluate from the original rig each time so distributed chunks agree.
+ from fruit import shoulder
  cap=O('Coco_Flower_Cap_Rig')
  M=cap.matrix_world
- if M.translation.z>.052:return
  shapes=[O('Coco_Flower_Cap_Rig_'+k) for k in ('BractRosette','CutUnderside')]
- low=min((M@v.co).z for ob in shapes for v in ob.data.vertices)
- offset=M.to_3x3().inverted()@Vector((0,0,max(0,.00018-low)))
+ level=0
+ B=husk.matrix_world
+ if M.translation.z<.052:
+  low=min((M@v.co).z for ob in shapes for v in ob.data.vertices)
+  level=max(0,.00018-low)
+ elif s.frame_current<=66:
+  R=B.inverted()@M
+  for ob in shapes:
+   for v in ob.data.vertices:
+    pt=R@v.co
+    if pt.xy.length>.058:continue
+    level=max(level,shoulder(pt.xy.length)+.00012-pt.z)
+ rise=Vector((0,0,level))
+ if s.frame_current<=66 and M.translation.z>=.052:rise=B.to_3x3()@rise
+ offset=M.to_3x3().inverted()@rise
  for ob in shapes:ob.location=offset
+ return level
 for i in range(int(start),int(end)):
  if clip=='open':openFruit(i)
  else:sample(i)
  bpy.context.view_layer.update();capContact()
+ if clip=='open':lever(i)
  s.render.filepath=os.path.abspath(f'frames/{clip}-{i:04}.png')
  bpy.ops.render.render(write_still=True)

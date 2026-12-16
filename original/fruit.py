@@ -22,8 +22,16 @@ def coloured(mesh,mat):
  t.links.new(noise.outputs[0],bump.inputs['Height']);t.links.new(bump.outputs[0],bs.inputs['Normal'])
  bs.inputs['Roughness'].default_value=.50
  mesh.materials.append(m)
+def shoulder(r):
+ return .13346-12.9*max(0,r-.016)**2
 def bracts(ob,n):
  v,c,tri=cap(n)
+ # Tuck the edges down the shoulder. Leave a slight, irregular rolled edge.
+ for i,(x,y,z) in enumerate(v):
+  r=sqrt(x*x+y*y)
+  if z<.007:
+   floor=shoulder(r)-.1334
+   v[i][2]=floor+.00049+max(0,z-.00196)*.84
  mesh=bpy.data.meshes.new('Sheathing green calyx')
  mesh.from_pydata(v,[],[t[::-1] for t in tri])
  colors=mesh.color_attributes.new(name='Pigment',type='FLOAT_COLOR',domain='POINT')
@@ -77,6 +85,11 @@ def skin(ob,n,hero):
   k+=.022*sin(3*a+2*h+n)+.008*cos(7*a-h)
   v.co.x=x*(1+f*(k-1))+.0029*sin(pi*h)*f*cos(n+h*2)
   v.co.y=y*(1+f*(k-1-.025*cos(n)))+.0021*sin(pi*h)*f*sin(n+h*2)
+  # Match the pith height at the inner boundary and remove the raised torus.
+  newR=sqrt(v.co.x**2+v.co.y**2)
+  if z>.10 and newR<.045:
+   t=max(0,min(1,(.045-newR)/.012))
+   z+=(shoulder(newR)-z)*t*t*(3-2*t)
   v.co.z=z if hero else z*[.927,1,1.046][n]
   us.append((.5+a/(2*pi),1-acos(max(-1,min(1,2*h-1)))/pi))
  uv=data.uv_layers.new(name='Rind')
