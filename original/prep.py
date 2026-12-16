@@ -53,6 +53,57 @@ link(src,mul.inputs[1]);link(patina.outputs[0],mul.inputs[2]);link(mul.outputs[0
 bump=node('Bump');bump.inputs['Strength'].default_value=.24;bump.inputs['Distance'].default_value=.00014
 if bs.inputs['Normal'].links:link(bs.inputs['Normal'].links[0].from_socket,bump.inputs['Normal'])
 link(n.outputs['Fac'],bump.inputs['Height']);link(bump.outputs[0],bs.inputs['Normal'])
+# Variation lives in object coordinates, including when the fruit tips over.
+# One low-frequency warp for the longitudinal bundles, with narrower highlights
+# on the raised fibres and matte, chestnut-coloured pressure scuffs.
+def noise(vector,scale,detail,warp):
+ tex=node('TexNoise')
+ tex.inputs['Scale'].default_value=scale
+ tex.inputs['Detail'].default_value=detail
+ tex.inputs['Distortion'].default_value=warp
+ link(vector,tex.inputs['Vector'])
+ return tex.outputs['Fac']
+def scaleVector(xyz):
+ scale=node('VectorMath');scale.operation='MULTIPLY'
+ link(coords.outputs['Generated'],scale.inputs[0]);scale.inputs[1].default_value=xyz
+ return scale.outputs[0]
+def band(value,low,a,high,b):
+ r=node('ValToRGB')
+ for elem,at,col in zip(r.color_ramp.elements,[low,high],[a,b]):
+  elem.position=at;elem.color=(*col,1)
+ link(value,r.inputs[0])
+ return r.outputs['Color']
+def blendSurf(a,b,amount,kind='MULTIPLY'):
+ k=node('MixRGB');k.blend_type=kind
+ link(a,k.inputs[1])
+ if isinstance(b,tuple):k.inputs[2].default_value=(*b,1)
+ else:link(b,k.inputs[2])
+ if isinstance(amount,float):k.inputs[0].default_value=amount
+ else:link(amount,k.inputs[0])
+ return k.outputs[0]
+def relief(signal,prev,height,amt):
+ b=node('Bump')
+ b.inputs['Strength'].default_value=amt;b.inputs['Distance'].default_value=height
+ link(signal,b.inputs['Height']);link(prev,b.inputs['Normal'])
+ return b.outputs['Normal']
+bundles=noise(scaleVector((52,52,3)),1,3.2,.52)
+wax=noise(scaleVector((6.8,6.8,4.6)),1,3,.28)
+spot=noise(scaleVector((17,17,10)),1,3.5,.42)
+pits=noise(scaleVector((230,230,108)),1,1.8,.31)
+wear=band(spot,.645,(0,0,0),.76,(.94,.94,.94))
+abraded=blendSurf(wear,band(n.outputs['Fac'],.38,(.24,.24,.24),.58,(1,1,1)),1.)
+fibres=band(bundles,.29,(.59,.62,.49),.67,(1.25,1.20,1.14))
+tone=band(wax,.29,(.57,.62,.36),.75,(1.04,.88,.71))
+green=blendSurf(blendSurf(mul.outputs[0],fibres,.63),tone,.94)
+dry=blendSurf(green,(.114,.052,.012),abraded,'MIX')
+dust=band(pits,.691,(1,1,1),.774,(.20,.108,.057))
+link(blendSurf(dry,dust,.89),base)
+normal=relief(bundles,bump.outputs[0],.00032,.37)
+link(relief(pits,normal,.000078,.36),bs.inputs['Normal'])
+rough=band(wax,.26,(.46,.46,.46),.7,(.295,.295,.295))
+link(blendSurf(rough,(.84,.84,.84),abraded,'MIX'),bs.inputs['Roughness'])
+bs.inputs['Coat Weight'].default_value=.115
+bs.inputs['Coat Roughness'].default_value=.324
 # Do not show another jar, only the work area.
 for ob in [O('Ball_Jar_Rig'),O('Ball_Lid_Rig')]:
  for child in ob.children_recursive:

@@ -1,0 +1,47 @@
+name: Source Coco • fresh husk macro
+on:
+  push:
+    branches: [render/website-journey]
+    paths: [.github/workflows/husk.yml]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  cycles:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{"clip": "open", "a": 0, "b": 15, "scene": "Flow"}, {"clip": "open", "a": 15, "b": 31, "scene": "Flow"}, {"clip": "open", "a": 31, "b": 46, "scene": "Flow"}, {"clip": "open", "a": 46, "b": 62, "scene": "Flow"}, {"clip": "open", "a": 62, "b": 77, "scene": "Flow"}, {"clip": "open", "a": 77, "b": 93, "scene": "Flow"}, {"clip": "open", "a": 93, "b": 108, "scene": "Flow"}, {"clip": "open", "a": 108, "b": 124, "scene": "Flow"}, {"clip": "open", "a": 124, "b": 139, "scene": "Flow"}, {"clip": "open", "a": 139, "b": 155, "scene": "Flow"}, {"clip": "open", "a": 155, "b": 170, "scene": "Flow"}, {"clip": "open", "a": 170, "b": 186, "scene": "Flow"}, {"clip": "open", "a": 186, "b": 201, "scene": "Flow"}, {"clip": "open", "a": 201, "b": 217, "scene": "Flow"}, {"clip": "open", "a": 217, "b": 232, "scene": "Flow"}, {"clip": "open", "a": 232, "b": 248, "scene": "Flow"}, {"clip": "open", "a": 248, "b": 263, "scene": "Flow"}, {"clip": "open", "a": 263, "b": 279, "scene": "Flow"}, {"clip": "open", "a": 279, "b": 294, "scene": "Flow"}, {"clip": "open", "a": 294, "b": 310, "scene": "Flow"}]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: original
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49818891568
+          name: renderer
+      - name: Render the original production assets
+        env:
+          PART: ${{ matrix.clip }}
+          SCENE: ${{ matrix.scene }}
+          A: ${{ matrix.a }}
+          B: ${{ matrix.b }}
+        run: |
+          test -f blender.tar.xz || curl -fsSL --retry 2 https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz -o blender.tar.xz
+          echo '4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6  blender.tar.xz' | sha256sum -c -
+          tar xf blender.tar.xz
+          which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          ./blender-*/blender -b -Y original/$SCENE.blend --python-exit-code 1 -P original/prep.py -- "$PART" "$A" "$B" 810 10 | grep -v '^Fra:'
+          test $(ls frames/*.png |wc -l) -eq $((B-A))
+          ffmpeg -v error -framerate 30 -start_number "$A" -i "frames/$PART-%04d.png" -vf 'scale=1080:1920:out_color_matrix=bt709:flags=lanczos,format=yuv420p' -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:v libx264 -crf 15 -g 30 -preset veryfast -video_track_timescale 30000 "${PART}_$(printf %04d $A).mp4"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: master-${{ matrix.clip }}-${{ matrix.a }}
+          path: '*_*.mp4'
+          compression-level: 0
+          retention-days: 2
