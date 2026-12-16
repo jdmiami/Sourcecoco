@@ -1,0 +1,39 @@
+name: Curbside view at the delivery choice
+on:
+  push:
+    branches: [render/website-journey]
+    paths: [.github/workflows/places.yml]
+permissions:
+  contents: read
+jobs:
+  film:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 47
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{"clip": "place-home-gym", "start": 0, "end": 30}, {"clip": "place-home-gym", "start": 30, "end": 60}, {"clip": "place-home-gym", "start": 60, "end": 90}, {"clip": "place-home-yoga", "start": 0, "end": 30}, {"clip": "place-home-yoga", "start": 30, "end": 60}, {"clip": "place-home-yoga", "start": 60, "end": 90}, {"clip": "place-home-office", "start": 0, "end": 30}, {"clip": "place-home-office", "start": 30, "end": 60}, {"clip": "place-home-office", "start": 60, "end": 90}, {"clip": "place-gym-yoga", "start": 0, "end": 30}, {"clip": "place-gym-yoga", "start": 30, "end": 60}, {"clip": "place-gym-yoga", "start": 60, "end": 90}, {"clip": "place-gym-office", "start": 0, "end": 30}, {"clip": "place-gym-office", "start": 30, "end": 60}, {"clip": "place-gym-office", "start": 60, "end": 90}, {"clip": "place-yoga-office", "start": 0, "end": 30}, {"clip": "place-yoga-office", "start": 30, "end": 60}, {"clip": "place-yoga-office", "start": 60, "end": 90}]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            assets
+      - name: Capture continuous 3D frames
+        run: |
+          which google-chrome
+          python3 -m pip install -q playwright
+          if ! which ffmpeg; then
+            python3 -m pip install --only-binary :all: imageio-ffmpeg==0.6.0
+            mkdir -p "$RUNNER_TEMP/encode"
+            ln -s "$(python3 -c 'import imageio_ffmpeg as ff;print(ff.get_ffmpeg_exe())')" "$RUNNER_TEMP/encode/ffmpeg"
+            export PATH="$RUNNER_TEMP/encode:$PATH"
+          fi
+          python3 -m http.server 3070 --bind 127.0.0.1 >/tmp/http.log 2>&1 &
+          python3 shots.py "${{ matrix.clip }}" "${{ matrix.start }}" "${{ matrix.end }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: take-${{ matrix.clip }}-${{ matrix.start }}
+          path: '*_*.mp4'
+          retention-days: 2
+          compression-level: 0

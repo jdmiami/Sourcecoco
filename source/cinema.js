@@ -14,6 +14,17 @@ window.ready=(async()=>{
  r.r.setPixelRatio(1);r.r.setSize(1080,1920,false);r.cam.aspect=9/16
  window.frame=(id,i)=>{
   const c=segments[id],q=i/fps
+  if(id.startsWith('place-')){
+    r.zone=4;r.focus=1;r.approachAt=12
+    if(r.mode!=='unfold')r.prepare('unfold')
+    const [,from,to]=id.split('-')
+    r.turn.reset(from==='home'?0:from==='gym'?1:2)
+    r.turn.choose(to==='yoga'||from==='gym'?2:1)
+    r.turn.advance(q)
+    r.frameClock=5+338/fps+q
+    r.show('unfold',338/fps+q)
+    return canvas.toDataURL('image/jpeg',.977).split(',')[1]
+  }
   const view=c?(c.mode==='finish'?'bench':c.mode):['pick','walk','pack'].includes(id)?'orchard':id
   const t=c?(c.start+i)/fps:id==='walk'?rollAt+q*(6.5-2.61)/walkDuration:id==='pack'?6.5+travelDelay+q:q
   r.zone=view==='bay'?c.choice:4

@@ -144,15 +144,37 @@ function yoga(room,{box,rod,tor,mat}){
  b.finish()
 }
 
-// Both alternate stops face the same outdoor paving as the apartment.
+function office(room){
+ const b=batch(room)
+ const ash=0x372e2a, bronze=0xb98a4d
+ b.block(0x39524f,0,1.6,-2.77,9.6,3.4,.1)
+ for(let i=-24;i<=24;i++){
+   b.block(Math.abs(i)<6?0x95755c:ash,i*.094,1.44,-2.68,.085,2.9,.063)
+   if(i%6===0)b.shine(0xffdfa0,i*.094,1.44,-2.61,.014,2.9,.032)
+ }
+ b.block(0x987150,0,.48,-1.78,2.14,.96,.66)
+ for(let k=0;k<58;k++)b.block(ash,k*.036-1.026,.48,-1.432,.023,.95,.045)
+ b.block(0xe5d6bc,0,.982,-1.78,2.22,.056,.72)
+ b.shine(0xffdd9c,0,.94,-1.4,2.14,.012,.01)
+ for(let x of [-.552,.552]){
+   b.block(bronze,x,1.09,-1.8,.04,.162,.046)
+   b.block(0x242729,x,1.246,-1.8,.464,.267,.027)
+   b.cylinder(bronze,x,2.52,-1.84,.006,1.22,.006)
+   b.cylinder(0x343833,x,1.91,-1.84,.088,.14,.13)
+   b.shine(0xffdfa4,x,1.833,-1.84,.19,.014,.19)
+ }
+ b.finish()
+}
+// All alternate stops face the same outdoor paving as the apartment.
 // Everything used for tasting stays in front of the closed storefront.
-function storefront(face,studio,tools){
+function storefront(face,studio,tools,work=false){
  const {mat,rod,box}=tools
  const indoor=group(face,0,.049,-3.10)
- if(studio)yoga(indoor,tools)
+ if(work)office(indoor)
+ else if(studio)yoga(indoor,tools)
  else training(indoor,tools)
- const trim=studio?0x94683e:0x202d2e
- const stone=studio?0xe1c6a5:0x55625e
+ const trim=work?0x805931:studio?0x94683e:0x202d2e
+ const stone=work?0xc6b99d:studio?0xe1c6a5:0x55625e
  const bronze=mat(studio?0xbc814b:0xd3af75,.78,.28)
  const front=group(face,.365,0,-3.18)
  const b=batch(front)
@@ -215,11 +237,11 @@ function storefront(face,studio,tools){
  ctx.strokeStyle='#c8a678';ctx.lineWidth=5;ctx.strokeRect(16,16,1504,240)
  ctx.fillStyle='#fff3d3';ctx.textBaseline='middle';ctx.textAlign='center'
  ctx.font=studio?'142px Georgia,serif':'bold 134px Arial,sans-serif'
- ctx.fillText(studio?'Y O G A   S T U D I O':'G Y M',768,146)
+ ctx.fillText(work?'O F F I C E':studio?'Y O G A   S T U D I O':'G Y M',768,146)
  const sign=new T.CanvasTexture(c)
  sign.colorSpace=T.SRGBColorSpace
  sign.anisotropy=4
- const width=studio?.607:.447
+ const width=work?.564:studio?.607:.447
  box(front,width+.009,width*.177+.009,.031,.003,bronze,-.492,.903,.029)
  mesh(front,new T.PlaneGeometry(width,width*.177),new T.MeshBasicMaterial({map:sign}),-.492,.903,.045)
 }
@@ -231,7 +253,7 @@ export function buildPlaces(rig,tools){
  const rooms=[group(set),group(set)]
  rooms[0].rotation.y=sector
  rooms[1].rotation.y=-sector
- rooms.forEach((face,i)=>storefront(face,i===1,tools))
+ rooms.forEach((face,i)=>storefront(face,i===1&&!location.search.includes("gym-office"),tools,location.search.includes("office")&&i===(location.search.includes("gym-office")?1:0)))
  const turn=rig.turn=createTurn()
  rig.placeScene=active=>{
    const angle=active?turn.angle:0
