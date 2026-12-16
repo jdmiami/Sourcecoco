@@ -1,3 +1,6 @@
+import {fallback} from './cinema-fallback.js'
+import {makeScore} from './score.js'
+const score=makeScore()
 import {makeSplice} from './splice.js'
 import {addressAt,departureTime,arrivalTime} from './drive-path.js'
 import {walkDuration,packedAt,endOfTable,lotsFor,rollAt,travelDelay,harvestAt,strokeGap} from './physics.js'
@@ -27,6 +30,7 @@ const deliveryTitles={
 }
 function spokenPrompt(){
  if(step===5)return {address:'What is the street address?',contact:'May we have your name and mobile for the arrival text?',entrance:'Is this for home, the gym, or your yoga studio?'}[delivery]
+ if(step===8)return 'From the palms of Homestead, to the heart of Miami.'
  if(step===7)return {review:'May we review your selection?',method:'Would you prefer Apple Pay or a card?',confirm:'Shall we complete your reservation?'}[payment]
  return voiceLines[step]
 }
@@ -67,11 +71,12 @@ function buttons(){
  }
 }
 function top(){
- $('left').innerHTML=icon(step===0?'M12 2 4 21l8-5 8 5Z':step===8?'M4 5v14M9 12l10-7v14Z':'M19 12H4m7-7-7 7 7 7')
- $('left').setAttribute('aria-label',step===0?'About Source Coco':step===8?'Previous choice':'Back')
+ $('left').innerHTML=icon(step===9?'M5 3h14v18l-3-2-4 2-4-2-3 2ZM8 8h8M8 12h7':step===0?'M12 2 4 21l8-5 8 5Z':step===8?'M4 5v14M9 12l10-7v14Z':'M19 12H4m7-7-7 7 7 7')
+ $('left').setAttribute('aria-label',step===0?'About Source Coco':step===8?'Previous choice':step===9?'Receipt':'Back')
  $('where').textContent=step===0?'Miami, FL':step<4?'Homestead':zones[s.zone]
  $('progress').innerHTML=Array.from({length:9},(_,j)=>'<b class="'+(j===Math.min(step,8)?'active':'')+'"></b>').join('')
  $('index').textContent=step===8?'Skip':step===9?'Receipt':'Journal'
+
 }
 // Decisions 6, 7 and 9 share one service clock. Changing a selection
 // swaps UI only. An early order cannot fast-forward the cocoman.
@@ -83,6 +88,7 @@ function serviceFrame(delta){
  serviceTime=advanceService(serviceTime,delta,confirmed)
  if(before===serviceTime)idleTime+=delta
  const {n,phase,jarFill}=portionAt(serviceTime)
+ score.follow((phase==='full'&&!confirmed)||finishClock>=4.19?null:'open-0',serviceTime+finishClock)
  const field=$('ritual')
  const key=n+'-'+phase
  if(field.dataset.key!==key){
@@ -96,7 +102,7 @@ function serviceFrame(delta){
     rig.ending=finishClock
     field.textContent='64 fl oz · '+destinations[s.destination]
    }
-   const finished=finishClock>=3.58
+   const finished=finishClock>=4.18
   game.classList.toggle('preparing',!finished)
   if(finished&&$('confirmation'))$('confirmation').hidden=false
  }
@@ -151,7 +157,7 @@ function beginDecision(){
    rig.destination=s.destination
    return animate((age,dt)=>serviceFrame(dt))
  }
- media.hide()
+ if(!(step===5&&delivery!=='entrance'&&driveTime<12&&s.qty===1))media.hide()
  if(step===5&&delivery==='entrance'){
    media.prime("open-0")
    rig.turn.reset(setupClock>=endOfTable?s.destination:0)
@@ -160,23 +166,34 @@ function beginDecision(){
    rig.prepare('unfold')
    return animate((age,dt)=>{
      setupClock+=dt
+     score.follow(setupClock<endOfTable?'unfold':null,setupClock)
      if(setupClock>=endOfTable){
        if(reduced())rig.turn.reset(s.destination)
        else rig.turn.advance(Math.min(dt,setupClock-endOfTable))
      }
-     rig.show('unfold',setupClock)
+     if(!(s.qty===1&&s.zone===4&&setupClock<endOfTable&&media.clip('unfold',setupClock,'open-0'))){
+       media.hide();rig.show('unfold',setupClock)
+     }
      handoffStatus()
      canvas.dataset.time=setupClock.toFixed(2)
    })
  }
+ if(step===2&&s.qty===1)media.prime('pick')
+ if(step===4&&s.qty===1)media.prime('drive')
  const view=step===0?'bay':step<=4?'orchard':'drive'
  rig.prepare(view)
  animate((age,dt)=>{
   canvas.dataset.time=age.toFixed(2)
+  if(view==='drive'&&driveTime<12)score.follow('drive',driveTime)
+  else score.follow('miami-4',.28+age%1.56)
   if(view==='drive')driveTime+=dt
   const focus=step===2?1:0
   rig.focus+=(focus-rig.focus)*(1-Math.exp(-dt*4))
-  if(view==='drive')rig.show(view,driveTime)
+  if(view==='drive'){
+    if(s.qty===1&&driveTime<12&&media.clip('drive',driveTime))return
+    media.hide()
+    rig.show(view,driveTime)
+  }
   else {
     rig.lot=step===4?lotsFor(s.qty).at(-1):lotsFor(1)[0]
     rig.show(view,step===4?packedAt(rig.lot)+travelDelay+age:0)
@@ -290,7 +307,7 @@ function fadeMenu(){
 }
 function nav(next){
  fadeMenu()
- if(![6,7,9].includes(next))media.hide()
+ if(![6,7,9].includes(next)&&!(next===5&&delivery!=='entrance'&&driveTime<12&&s.qty===1))media.hide()
  if(next===0)rig.focus=0
  if(next<6){serviceTime=0;idleTime=0}
  if(next!==9){finishClock=0;rig.ending=0}
@@ -324,9 +341,10 @@ function checkout(){
 }
 const flight=[
  ['bay',4.65,0,'Miami','Southbound'],
- ['orchard',2.72,-2.72,'Homestead','The grove']
+ ['orchard',2.72,-2.72,'Homestead','The grove'],
+ ['crown',3,0,'Homestead','The bunch']
 ]
-const harvest=()=>lotsFor(s.qty).flatMap(lot=>[
+const harvest=()=>lotsFor(rig.limited?1:s.qty).flatMap(lot=>[
  ['orchard',lot.offset+rollAt,-lot.offset,'Homestead','The harvest',lot],
  ['orchard',walkDuration,rollAt,'Homestead','Through the grove'],
  ['orchard',packedAt(lot)-6.5,6.5+travelDelay,'Homestead','On ice']
@@ -365,10 +383,13 @@ function chapter(index){
  rig.zone=s.zone
  if(model==='orchard'&&nextStop===1)rig.focus=0
  if(model==='arrival')rig.approachAt=driveTime
- if(rig.mode!==model)rig.prepare(model)
+ if(model!=='crown'&&rig.mode!==model)rig.prepare(model)
  animate((age)=>{
+   const soundKey=nextStop===1?(model==='bay'?'miami-4':model==='orchard'?'grove':'crown'):pick?'pick':model==='orchard'?(caption==='On ice'?'pack':'walk'):model
+   const where=model==='drive'?offset+age:age
+   score.follow(model==='drive'&&where>12?null:soundKey,pick&&age<duration-1.06?age%(3*strokeGap):pick?age-pick.offset:where)
    if(age>=duration){
-     if(model==='orchard'&&caption==='On ice')rig.show(model,offset+duration)
+     if(model==='orchard'&&caption==='On ice'&&nextStop===6)rig.show(model,offset+duration)
      return chapter(index+1)
    }
    if(model==='orchard'&&caption==='On ice'){
@@ -379,14 +400,27 @@ function chapter(index){
    }
    if(pick){
      const cut=1+pick.start+Math.max(0,Math.min(2+pick.extra,Math.floor((age-harvestAt+strokeGap-.427)/strokeGap)))
-     const label='Coconut '+cut+' of '+pick.total
+     const label=rig.limited?'The harvest':'Coconut '+cut+' of '+pick.total
      if(ask.firstChild?.textContent!==label)ask.firstChild.textContent=label
    }
    const delta=model==='orchard'&&duration===walkDuration?age*(6.5-2.61)/walkDuration:age
-   if(!(nextStop===1&&media.present(model,offset+delta,s))){
-     if(nextStop!==1)media.hide()
-     rig.show(model,offset+delta)
+   if(model==='crown'){
+     if(rig.limited){rig.show('crown',age);return}
+     if(!media.clip('crown',age)){
+       rig.focus=Math.sin(Math.PI*age/3)**2;rig.show('orchard',0)
+     }
+     return
    }
+   if(nextStop===1&&media.present(model,offset+delta,s))return
+   if(s.qty===1){
+     const cut=pick?'pick':model==='orchard'?(caption==='On ice'?'pack':'walk'):model
+     const after={pick:'walk',walk:'pack',pack:'drive',arrival:'unfold'}
+     const match=model==='orchard'||(model==='drive'&&offset+age<12)||
+        (s.zone===4&&(model==='unfold'||(model==='arrival'&&Math.abs(driveTime-12)<.15)))
+     if(nextStop!==1&&match&&media.clip(cut,model==='drive'?offset+age:age,after[cut]))return
+   }
+   media.hide()
+   rig.show(model,offset+delta)
  })
 }
 game.addEventListener('input',e=>{if(e.target.dataset.key)s[e.target.dataset.key]=e.target.value})
@@ -465,22 +499,32 @@ $('left').onclick=()=>{
  nav(step-1)
 }
 $('index').onclick=()=>step===8?nav(nextStop):journal(step===9)
-$('sound').onclick=()=>{sound=!sound;$('sound').setAttribute('aria-pressed',sound);$('sound').setAttribute('aria-label',sound?'Mute voice':'Enable voice');if(sound)voice(spokenPrompt());else window.speechSynthesis?.cancel()}
+$('sound').onclick=()=>{sound=!sound;score.enable(sound);$('sound').setAttribute('aria-pressed',sound);$('sound').setAttribute('aria-label',sound?'Mute sound and voice':'Enable sound and voice');if(sound)voice(spokenPrompt());else window.speechSynthesis?.cancel()}
 
 async function start(){
  try{
-   rig=await Rig.load(canvas,game)
+   try{
+     if(!window.WebGL2RenderingContext)throw new Error('WebGL 2 unavailable')
+     rig=await Rig.load(canvas,game)
+   }catch(err){
+     console.warn('Using the filmed chapters',err.message)
+     rig=fallback(canvas)
+   }
    new ResizeObserver(()=>rig.resize()).observe(document.body)
    $('loading').remove()
    game.hidden=false
    rig.resize()
    const preview=new URLSearchParams(location.search).get('scene')
+   if(preview==='seal'){
+     s={...fresh(),name:'Alex',zone:4,plan:1};serviceTime=sealedAt-3
+     return checkout()
+   }
    if(preview==='flight'){
      s.zone=1
      media.prime('miami-1')
      return travel(1,flight)
    }
-   if(preview==='sample'){
+   if(preview==='sample'&&!rig.limited){
      // Dedicated one-pass review, independent of order state and media decoders.
      game.hidden=true
      rig.zone=4
@@ -527,7 +571,7 @@ async function start(){
      }
      if(['home','gym','yoga'].includes(preview)){
        s.destination=['home','gym','yoga'].indexOf(preview)
-       serviceTime=sealedAt-2.34
+       serviceTime=sealedAt-3
        return checkout()
      }
      if(preview==='places'){delivery='entrance';setupClock=endOfTable;return nav(5)}
@@ -548,7 +592,7 @@ async function start(){
    game.hidden=true
    const message=document.createElement('section')
    message.id='failure'
-   message.innerHTML='<h2>Source <i>Coco</i></h2><p>Open this journey in a browser with WebGL 2 enabled.</p><button>Try again</button>'
+   message.innerHTML='<h2>Source <i>Coco</i></h2><p>The interactive experience needs WebGL 2.</p><button>Try again</button><a href="journey.mp4">Open the full film</a>'
    message.querySelector('button').onclick=()=>location.reload()
    $('loading')?.remove()
    document.body.append(message)
