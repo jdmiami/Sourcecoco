@@ -1,0 +1,47 @@
+name: One uninterrupted symbolic fill
+on:
+  push:
+    branches: [render/website-journey]
+    paths: [.github/workflows/single.yml]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  cycles:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{"clip": "strain-0", "a": 0, "b": 15, "scene": "Flow"}, {"clip": "strain-0", "a": 15, "b": 30, "scene": "Flow"}, {"clip": "strain-0", "a": 30, "b": 45, "scene": "Flow"}, {"clip": "strain-0", "a": 45, "b": 60, "scene": "Flow"}, {"clip": "strain-0", "a": 60, "b": 75, "scene": "Flow"}, {"clip": "strain-0", "a": 75, "b": 90, "scene": "Flow"}, {"clip": "strain-0", "a": 90, "b": 105, "scene": "Flow"}, {"clip": "strain-0", "a": 105, "b": 120, "scene": "Flow"}, {"clip": "strain-0", "a": 120, "b": 135, "scene": "Flow"}, {"clip": "strain-0", "a": 135, "b": 150, "scene": "Flow"}, {"clip": "strain-0", "a": 150, "b": 165, "scene": "Flow"}, {"clip": "strain-0", "a": 165, "b": 181, "scene": "Flow"}]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: original
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49818891568
+          name: renderer
+      - name: Render the original production assets
+        env:
+          PART: ${{ matrix.clip }}
+          SCENE: ${{ matrix.scene }}
+          A: ${{ matrix.a }}
+          B: ${{ matrix.b }}
+        run: |
+          test -f blender.tar.xz || curl -fsSL --retry 2 https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz -o blender.tar.xz
+          echo '4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6  blender.tar.xz' | sha256sum -c -
+          tar xf blender.tar.xz
+          which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          ./blender-*/blender -b -Y original/$SCENE.blend --python-exit-code 1 -P original/take.py -- "$PART" "$A" "$B" 810 10 | grep -v '^Fra:'
+          test $(ls frames/*.png |wc -l) -eq $((B-A))
+          ffmpeg -v error -framerate 30 -start_number "$A" -i "frames/$PART-%04d.png" -vf 'scale=1080:1920:out_color_matrix=bt709:flags=lanczos,format=yuv420p' -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:v libx264 -crf 15 -g 30 -preset veryfast -video_track_timescale 30000 "${PART}_$(printf %04d $A).mp4"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: master-${{ matrix.clip }}-${{ matrix.a }}
+          path: '*_*.mp4'
+          compression-level: 0
+          retention-days: 2

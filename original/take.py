@@ -71,7 +71,7 @@ if serving:
   paths.append([(.0255*cos(a),.0255*sin(a),0),(.03*cos(a),.03*sin(a),.002)])
  wires(.00013,paths)
  # Subframe sampling between consecutive baked liquid profiles, by actual
- # surface height. Each glass gets three independent portions.
+ # surface height. One continuous symbolic fill per order.
  levels=[.0125+.126*smooth(i/59) for i in range(60)]
  def fill(h):
   body.hide_render=h<=.0125
@@ -82,17 +82,16 @@ if serving:
   keys.key_blocks[str(354+j)].value=a
  def pour(i):
   seal=clip=='seal'
-  n=2 if seal else int(clip[-1])
   t=i/30
   f=436 if seal else (321+31*ramp(t,0,1.78) if t<1.78 else 352+(t-1.78)*60/2.56 if t<4.34 else 412+24*ramp(t,4.34,5.99))
   frame(f)
-  phase=1 if seal else ramp(t,2.07,4.42)
-  fill(.0125+.126*(n+phase)/3)
+  phase=1 if seal else ramp(f,354,413)
+  fill(.0125+.126*phase)
   # The mesh receives the original stream. Continue the falling ribbon
   # from the mesh to this portion's current surface.
   flow=O('Flow Pitcher_To_Jar')
   if 352<=f<=412:
-   h=.0125+.126*(n+phase)/3
+   h=.0125+.126*phase
    bottom=.0125+.126*smooth((f-354)/59)
    scale=(.15-h)/(.15-bottom)
    # Retarget only vertices under the bowl, keeping the original spout contact.
@@ -102,7 +101,7 @@ if serving:
     src=clean[k.name]
     for j,v in enumerate(k.data):
      z=src[j];v.co.z=z if z>.15 else .15+(z-.15)*scale
-  seat=0 if seal else (ramp(t,.08,1.12) if n==0 else 1)*(1-ramp(t,4.88,5.98) if n==2 else 1)
+  seat=0 if seal else ramp(t,.08,1.12)*(1-ramp(t,4.88,5.98))
   sieve.location=(.168+.19*(1-seat),.005,.1626+.041*(1-ramp(seat,.58,1)))
   sieve.rotation_euler.z=.33;sieve.hide_render=seat<.001
   x=t if seal else -1
@@ -111,7 +110,7 @@ if serving:
   lid.location=(.168+.192*(1-carry),.005,.14965+.012/s.unit_settings.scale_length*(1-turn)+.079*(1-ramp(x,.78,1.30)))
   lid.rotation_euler.z=3*pi*(1-turn)
   jar.rotation_euler.z=-.015*ramp(x,2.48,2.57)*(1-ramp(x,2.57,3))
-  close=1 if seal else ramp(t,4.38,6.04) if n==2 else .34*ramp(t,3,6.04)
+  close=1 if seal else ramp(t,4.38,6.04)
   dolly=ramp(x,0,2.82)
   target=Vector((.168,.005,.14-.042*close-.012*dolly))
   cam.location=(.203-.035*close,-.657+.151*close+.037*dolly,.203-.061*close-.005*dolly)
