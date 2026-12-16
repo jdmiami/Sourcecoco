@@ -8,7 +8,7 @@ Math.random=random(67918)
 window.spec=segments
 window.ready=(async()=>{
  const canvas=document.querySelector('canvas'),r=await Rig.load(canvas,document.body)
- if(window.trace)r.expose=()=>{}
+ if(globalThis.trace)r.expose=()=>{}
  r.lot=lotsFor()[0]
  const gl=r.r.getContext()
  r.sun.shadow.mapSize.set(2048,2048)
@@ -33,7 +33,7 @@ window.ready=(async()=>{
     r.turn.advance(q)
     r.frameClock=5+338/fps+q
     r.show('unfold',338/fps+q)
-    return window.trace?negative(r):canvas.toDataURL('image/jpeg',.977).split(',')[1]
+    return globalThis.trace?negative(r):canvas.toDataURL('image/jpeg',.977).split(',')[1]
   }
   r.approach=id==='miami-4'&&i>=118?q:null
   const view=r.approach!==null?'orchard':c?(c.mode==='finish'?'bench':c.mode):['pick','walk','pack'].includes(id)?'orchard':id
@@ -47,7 +47,7 @@ window.ready=(async()=>{
   r.ending=Math.max(0,t-sealedAt)
   r.frameClock=r.approach!==null?q+5:t+5
   r.show(view,Math.min(t,sealedAt),r.ending)
-  return window.trace?negative(r):canvas.toDataURL('image/jpeg',.977).split(',')[1]
+  return globalThis.trace?negative(r):canvas.toDataURL('image/jpeg',.977).split(',')[1]
  }
  return gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL)
 })()

@@ -1,12 +1,23 @@
 // Export the evaluated shot rather than rebuilding animation tracks in a DCC.
 // Geometry buffers are transmitted only on first use or deformation.
 import * as T from 'three'
-const previous=new Map()
+const previous=new Map(),printed=new Set()
+function printMap(m,meta){
+ if(m.map?.image instanceof HTMLCanvasElement){
+   const path='print-'+m.id+'.png'
+   if(!printed.has(path)){
+     printed.add(path)
+     meta.prints[path]=m.map.image.toDataURL().split(',')[1]
+   }
+   return path
+ }
+ return uvFile(m.map)
+}
 const uvFile=tex=>tex?.image?.src?.split('/').pop()
 export async function negative(r){
  const {scene,cam}=r
  scene.updateMatrixWorld(true);cam.updateMatrixWorld(true)
- const meta={camera:cam.matrixWorld.elements,fov:cam.fov,focus:r.distance,objects:[],shapes:{}}
+ const meta={camera:cam.matrixWorld.elements,fov:cam.fov,focus:r.distance,objects:[],shapes:{},prints:{}}
  const payload=[]
  let bytes=0
  const block=a=>{
@@ -33,7 +44,7 @@ export async function negative(r){
    meta.objects.push({id:o.id,shape,tag,matrix:o.matrixWorld.elements,count:o.isInstancedMesh?o.count:1,
      transforms:block(o.instanceMatrix?.array),colors:block(o.instanceColor?.array),mat:m.id,
      base:m.color?.toArray()||[1,1,1],rough:m.roughness,metal:m.metalness,alpha:m.opacity,glass:m.transmission,glow:m.emissive?.toArray(),
-     file:uvFile(m.map),bump:uvFile(m.bumpMap),repeat:m.map?.repeat?.toArray()})
+     file:printMap(m,meta),bump:uvFile(m.bumpMap),repeat:m.map?.repeat?.toArray()})
  })
  // Render the georeferenced survey and cloud transmission on transparent film.
  if(r.parcel.visible&&cam.position.y>37){

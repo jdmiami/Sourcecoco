@@ -1,0 +1,54 @@
+name: Source Coco • Waterfront circuit and arrival
+on:
+  push:
+    branches: [render/website-journey]
+    paths: [.github/workflows/biscayne.yml]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  cycles:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 99
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{"clip": "drive", "start": 0, "end": 15}, {"clip": "drive", "start": 15, "end": 31}, {"clip": "drive", "start": 31, "end": 46}, {"clip": "drive", "start": 46, "end": 62}, {"clip": "drive", "start": 62, "end": 78}, {"clip": "drive", "start": 78, "end": 93}, {"clip": "drive", "start": 93, "end": 109}, {"clip": "drive", "start": 109, "end": 125}, {"clip": "drive", "start": 125, "end": 140}, {"clip": "drive", "start": 140, "end": 156}, {"clip": "drive", "start": 156, "end": 172}, {"clip": "drive", "start": 172, "end": 187}, {"clip": "drive", "start": 187, "end": 203}, {"clip": "drive", "start": 203, "end": 219}, {"clip": "drive", "start": 219, "end": 234}, {"clip": "drive", "start": 234, "end": 250}, {"clip": "drive", "start": 250, "end": 266}, {"clip": "drive", "start": 266, "end": 281}, {"clip": "drive", "start": 281, "end": 297}, {"clip": "drive", "start": 297, "end": 313}, {"clip": "drive", "start": 313, "end": 328}, {"clip": "drive", "start": 328, "end": 344}, {"clip": "drive", "start": 344, "end": 360}, {"clip": "cruise", "start": 0, "end": 14}, {"clip": "cruise", "start": 14, "end": 28}, {"clip": "cruise", "start": 28, "end": 42}, {"clip": "cruise", "start": 42, "end": 57}, {"clip": "cruise", "start": 57, "end": 71}, {"clip": "cruise", "start": 71, "end": 85}, {"clip": "cruise", "start": 85, "end": 100}, {"clip": "arrival", "start": 0, "end": 15}, {"clip": "arrival", "start": 15, "end": 31}, {"clip": "arrival", "start": 31, "end": 46}, {"clip": "arrival", "start": 46, "end": 62}, {"clip": "arrival", "start": 62, "end": 77}, {"clip": "arrival", "start": 77, "end": 93}, {"clip": "arrival", "start": 93, "end": 108}, {"clip": "arrival", "start": 108, "end": 124}, {"clip": "arrival", "start": 124, "end": 139}, {"clip": "arrival", "start": 139, "end": 155}, {"clip": "arrival", "start": 155, "end": 170}, {"clip": "arrival", "start": 170, "end": 186}, {"clip": "unfold", "start": 0, "end": 15}, {"clip": "unfold", "start": 15, "end": 30}, {"clip": "unfold", "start": 30, "end": 46}, {"clip": "unfold", "start": 46, "end": 61}, {"clip": "unfold", "start": 61, "end": 77}, {"clip": "unfold", "start": 77, "end": 92}, {"clip": "unfold", "start": 92, "end": 107}, {"clip": "unfold", "start": 107, "end": 123}, {"clip": "unfold", "start": 123, "end": 138}, {"clip": "unfold", "start": 138, "end": 154}, {"clip": "unfold", "start": 154, "end": 169}, {"clip": "unfold", "start": 169, "end": 184}, {"clip": "unfold", "start": 184, "end": 200}, {"clip": "unfold", "start": 200, "end": 215}, {"clip": "unfold", "start": 215, "end": 231}, {"clip": "unfold", "start": 231, "end": 246}, {"clip": "unfold", "start": 246, "end": 261}, {"clip": "unfold", "start": 261, "end": 277}, {"clip": "unfold", "start": 277, "end": 292}, {"clip": "unfold", "start": 292, "end": 308}, {"clip": "unfold", "start": 308, "end": 323}, {"clip": "unfold", "start": 323, "end": 339}, {"clip": "natural-unfold", "start": 0, "end": 15}, {"clip": "natural-unfold", "start": 15, "end": 30}, {"clip": "natural-unfold", "start": 30, "end": 46}, {"clip": "natural-unfold", "start": 46, "end": 61}, {"clip": "natural-unfold", "start": 61, "end": 77}, {"clip": "natural-unfold", "start": 77, "end": 92}, {"clip": "natural-unfold", "start": 92, "end": 107}, {"clip": "natural-unfold", "start": 107, "end": 123}, {"clip": "natural-unfold", "start": 123, "end": 138}, {"clip": "natural-unfold", "start": 138, "end": 154}, {"clip": "natural-unfold", "start": 154, "end": 169}, {"clip": "natural-unfold", "start": 169, "end": 184}, {"clip": "natural-unfold", "start": 184, "end": 200}, {"clip": "natural-unfold", "start": 200, "end": 215}, {"clip": "natural-unfold", "start": 215, "end": 231}, {"clip": "natural-unfold", "start": 231, "end": 246}, {"clip": "natural-unfold", "start": 246, "end": 261}, {"clip": "natural-unfold", "start": 261, "end": 277}, {"clip": "natural-unfold", "start": 277, "end": 292}, {"clip": "natural-unfold", "start": 292, "end": 308}, {"clip": "natural-unfold", "start": 308, "end": 323}, {"clip": "natural-unfold", "start": 323, "end": 339}]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: assets
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49818891568
+          name: renderer
+      - name: Trace daylight and reflections
+        env:
+          PART: ${{ matrix.clip }}
+          A: ${{ matrix.start }}
+          B: ${{ matrix.end }}
+        run: |
+          python3 -m pip install -q playwright numpy pillow
+          test -f blender.tar.xz || curl -fsSL --retry 2 https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz -o blender.tar.xz
+          echo '4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6  blender.tar.xz' | sha256sum -c -
+          tar xf blender.tar.xz
+          if ! which ffmpeg; then
+            python3 -m pip install --only-binary :all: imageio-ffmpeg==0.6.0
+            mkdir -p "$RUNNER_TEMP/encode"
+            ln -s "$(python3 -c 'import imageio_ffmpeg as ff;print(ff.get_ffmpeg_exe())')" "$RUNNER_TEMP/encode/ffmpeg"
+            export PATH="$RUNNER_TEMP/encode:$PATH"
+          fi
+          python3 spool.py "$PART:$A:$B"
+          ./blender-*/blender -b -Y --python-exit-code 1 -P trace.py -- 900 14 roll/*.bin | grep -v '^Fra:'
+          python3 plate.py
+          test $(ls frames/*.png |wc -l) -eq $((B-A))
+          ffmpeg -v error -framerate 30 -start_number "$A" -i "frames/$PART-%04d.png" -vf 'scale=1080:1920:out_color_matrix=bt709:flags=lanczos,format=yuv420p' -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:v libx264 -crf 13 -g 30 -preset veryfast -video_track_timescale 30000 "${PART}_$(printf %04d $A).mp4"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: take-${{ matrix.clip }}-${{ matrix.start }}
+          path: '*_*.mp4'
+          compression-level: 0
+          retention-days: 4

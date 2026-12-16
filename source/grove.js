@@ -88,7 +88,7 @@ function crown(detail,seed){
 }
 const leaves=new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true})
 leaves.userData.stock='foliage'
-const canopy=crown(!!window.trace,45)
+const canopy=crown(!!globalThis.trace,45)
 export function palmRow(root,layout){
   const stems=batch(root)
   const tops=[]
@@ -131,11 +131,16 @@ export function buildGrove(rig,tools){
     if(key!=='trunk-n')map.colorSpace=T.SRGBColorSpace
     return map
   }
-  const soil=surface('soil',1,46),grass=surface('meadow',window.trace?115:48,window.trace?58:82)
+  const soil=surface('soil',1,46),grass=surface('meadow',globalThis.trace?115:48,globalThis.trace?58:82)
   const soilPatches=[]
-  for(const [map,w,d,x,y,tint] of [window.trace?[grass,460,232,34,-.005,0xfffee5]:[grass,192,330,-67,-.005,0xfffee5],[soil,2.21,135,0,0,0x9da883]]){
+  for(const [map,w,d,x,y,tint] of [globalThis.trace?[grass,460,232,34,-.005,0xfffee5]:[grass,192,330,-67,-.005,0xfffee5],[soil,2.21,135,0,0,0x9da883]]){
     const patch=mesh(farm,new T.PlaneGeometry(w,d),new T.MeshLambertMaterial({map,color:tint,emissive:map===soil?0x262a16:0x393f26,emissiveMap:map,emissiveIntensity:3.6}),x,floor+y,0)
     patch.rotation.x=-PI/2
+    if(map===grass&&globalThis.trace){
+      // The plantation stops before the harbour, even in reflections.
+      // Keep a matching UV origin as the lens crosses the fence.
+      patch.userData.field=true
+    }
     soilPatches.push(patch)
     patch.receiveShadow=true
   }
@@ -176,7 +181,7 @@ export function buildGrove(rig,tools){
   for(let j=0;j<40;j++)b.block(0x91612d,0,2.64,10.5+j*.15,4.16,.08,.047)
   b.finish()
   instances(farm,clump,leaves,shrubs)
-  if(window.trace){
+  if(globalThis.trace){
     // Each tuft is an instance of bent blades, with clear lanes at the gate.
     const field=[],turf=random(470)
     for(let j=0;j<3600;j++){
@@ -474,7 +479,7 @@ export function buildGrove(rig,tools){
     outer.userData.aerial.opacity=ramp(cam.position.y,24,81)
     // Identical high-canopy detail across the entire parcel until the
     // descending camera can resolve individual pinnae and leaf veins.
-    const detailWeight=flight&&!window.trace?1-ramp(cam.position.y,39,109):1
+    const detailWeight=flight&&!globalThis.trace?1-ramp(cam.position.y,39,109):1
     for(const material of [leaves,leaf]){
       const fading=detailWeight<1
       if(material.transparent!==fading){
@@ -483,7 +488,7 @@ export function buildGrove(rig,tools){
       material.opacity=detailWeight
     }
     trees.visible=fronds.visible=detailWeight>0
-    soilPatches[0].visible=window.trace||cam.position.y<55
+    soilPatches[0].visible=globalThis.trace||cam.position.y<55
     if(flight){
       rig.scene.fog.density*=1-.91*ramp(cam.position.y,60,320)
       if(cam.position.y>15){
@@ -495,12 +500,12 @@ export function buildGrove(rig,tools){
       const m=patch.material
       m.emissive.setRGB(.017+.045*air,.022+.064*air,.008+.041*air)
       if(m===soilPatches[0].material){
-        m.transparent=!window.trace;m.opacity=window.trace?1:1-ramp(cam.position.y,21,54);m.depthWrite=cam.position.y<=21
+        m.transparent=!globalThis.trace;m.opacity=globalThis.trace?1:1-ramp(cam.position.y,21,54);m.depthWrite=cam.position.y<=21
       }
       m.emissiveMap=null
       m.emissiveIntensity=1
     }
-    leaf.color.setScalar(window.trace?1:1-.19*air)
+    leaf.color.setScalar(globalThis.trace?1:1-.19*air)
     leaves.color.setRGB(1-.49*air,1-.39*air,1-.14*air)
     if(rig.approach==null)cam.lookAt(target)
     rig.distance=cam.position.distanceTo(target)

@@ -73,6 +73,23 @@ function launch(parent,style){
    trim.block(0xf7eacd,side*1.39,1.49,0,.046,.038,3.68)
    for(let j=-1;j<=1;j++)trim.ball(0x162732,side*(1.436+j*.053),.63,j*.61,.069,.097,.157)
  }
+ // Flying bridge, stainless rails, rub strakes and a teak swim platform.
+ for(const s of [-1,1]){
+   for(let j=0;j<9;j++){
+     const z=(j-4)*.93
+     const x=1.49*Math.sqrt(1-(z/5.15)**2)*(1+.28*z/5.15)
+     trim.cylinder(0xacc3c5,s*x,1.272,z,.017,.49,.017)
+     if(j>0){
+       const prev=z-.93,px=1.49*Math.sqrt(1-(prev/5.15)**2)*(1+.28*prev/5.15)
+       trim.block(0xe8ebe2,s*(x+px)*.5,1.516,z-.465,.032,.032,Math.hypot(x-px,.93)+.03,s*Math.atan2(x-px,.93))
+     }
+   }
+   trim.block(0xfcf4e0,.69*s,2.41,.86,.081,.6,.173,0,.36)
+   trim.cylinder(0x94b1b0,.67*s,2.412,-.85,.026,.51,.026)
+   trim.block(0x192e36,.58*s,2.36,-1.15,.4,.242,.061,0,-.33)
+ }
+ trim.block(0xfff6e7,0,2.67,.12,1.87,.087,2.49)
+ trim.block(0x9c6646,0,.20,4.83,1.68,.11,.49)
  trim.cylinder(0xf7eed9,0,2.55,.46,.066,.78,.11)
  trim.cylinder(0xe6eae1,0,2.96,.46,.319,.19,.319)
  trim.cylinder(0x506868,0,3.25,1.18,.012,2.15,.036)
@@ -83,6 +100,7 @@ function launch(parent,style){
 export function waterfront(skyline,clock){
  const rng=random(473)
  const mats=[0,1,2,3].map(glazing)
+ for(const mat of mats)mat.userData.stock='tower'
  const city=batch(skyline)
  // Space the blocks by their actual parcel widths. Near and far rows are
  // disjoint in both the travel direction and at the corner of the bay.
@@ -93,8 +111,19 @@ export function waterfront(skyline,clock){
    if(parcel===5||parcel===9)continue
    const w=6.3+1.52*sin(parcel*4.3),d=6.35+.97*cos(1.71*parcel)
    const x=-37-3.3*cos(4.12*parcel),z=i*8.4,h=9.4+18*(.52+.46*cos(parcel*7))
-   towers[parcel%4].push([x,h/2-1,z,w,h,d])
    const trim=parcel%2?0xffefd7:0xcbd4ca
+   // Real fins, slab returns and balcony glass break the tower reflections.
+   for(let level=1;level<16;level++){
+     const y=-1+h*level/16,facex=x+w*.5
+     ledges.block(trim,facex+.11,y,z,.24,.051,d+.13)
+     if((level+parcel)%3===0){
+       ledges.block(trim,facex+.36,y,z,.78,.088,d*.93)
+       ledges.block(0x416575,facex+.736,y+.292,z,.038,.491,d*.93)
+       ledges.block(0xc3cebd,facex+.736,y+.547,z,.052,.031,d*.93)
+     }
+   }
+   for(let n=1;n<8;n++)ledges.block(0x445659,x+w*.5+.023,h/2-1,z+d*(n/8-.5),.057,h,.037)
+   towers[parcel%4].push([x,h/2-1,z,w,h,d])
    ledges.block(trim,x,h-.9,z,w+.56,.20,d+.56)
    ledges.block(0x869398,x,h-.41,z,w*.62,.78,d*.49)
    for(let k=1;k<16;k+=parcel%4===2?4:2)ledges.block(trim,x,h*k/16-1,z,w+.43,.118,d+.43)
@@ -141,14 +170,20 @@ export function waterfront(skyline,clock){
  }),-56,-1.004,-19)
  bay.userData.stock='lagoon'
  bay.rotation.x=-PI*.5
- const boats=[launch(skyline,0),launch(skyline,1)]
- return offset=>{
-   const time=clock.value
-   blocks.position.z=(offset*.31+42)%84-42
+ const boats=[]
+ for(let k=-3;k<=3;k++){
+   const j=(k+4)%2
+   const boat=launch(skyline,j)
+   boats.push({boat,j,k})
+ }
+ return (offset,phase)=>{
+   // A fixed shore, with floating craft spaced a block apart. Exactly
+   // one physical wave cycle per 100 camera samples.
+   blocks.position.z=1.14*sin(phase-.17)
    bay.material.uniforms.shift.value=offset
-   boats.forEach((boat,j)=>{
-     boat.position.set(-18.1-j*5.8,-1.004+.047*sin(time*1.37+j),(offset*.63+32*j+35)%64-46)
-     boat.rotation.set(.018*cos(1.83*time+j),j?PI-.19:.16,.022*sin(time*1.47))
-   })
+   for(const {boat,j,k} of boats){
+     boat.position.set(-17.25-j*6.22,-1.004+.056*sin(phase+j),offset%24+k*12-11)
+     boat.rotation.set(.016*cos(phase*2+j),j?PI-.19:.16,.025*sin(phase))
+   }
  }
 }

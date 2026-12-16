@@ -71,14 +71,14 @@ export function buildAvenue(rig,tools){
   const b=batch(road)
   const palms=[]
   // Repeat the avenue in world space so address entry can last indefinitely.
-  const length=66
+  const length=24
   b.block(0x4e514c,0,-.975,-54,22,.15,150)
   for(let i=-2;i<23;i++){
     const z=-i*6
     b.block(0xffecbd,1.82,-.895,z,.093,.011,3.3)
     b.block(0xf8c886,-1.8,-.891,z,.095,.016,6.04)
     for(const s of [-1,1]){
-      const j=(i+11)%11
+      const j=(i+12)%4
       const h=6+21*(.5+.5*sin(j*641.1+s*3))
       const tint=[0xb37855,0xf6d8ac,0xbaadb0,0xb9c9c2,0xc9a270][(j+1+s)%5]
       b.block(0xd3b690,s*(s<0?10.7:7.3),-.84,z,4.2,.29,5.998)
@@ -203,17 +203,22 @@ export function buildAvenue(rig,tools){
   function travel(t,arrival=0){
     latch()
     const p=routePose(t,arrival),time=t+arrival
-    const clock=rig.weather.clock.value,u=ramp(t,1.2,6.7)
+    const phase=(time-12)*2*PI*30/100,u=ramp(t,1.2,6.7)
     const stop=ramp(arrival,.24,arrivalTime),quiet=ramp(arrival,3.7,arrivalTime)
-    farm.visible=p.x<109
+    farm.visible=p.x<40
+    if(globalThis.trace)for(const field of farm.children)if(field.userData.field){
+      field.scale.x=222/460;field.position.x=-85
+      field.material.map.repeat.x=55.5
+      field.material.map.needsUpdate=true
+    }
     drive.visible=true
-    // Each successive 66 m of avenue repeats behind the lens. The actual
+    // Each successive 24 m of avenue repeats behind the lens. The actual
     // truck, camera and rigid bodies never wrap, even on long form entries.
     const offset=Math.max(0,p.x-44)
     road.position.z=-length*Math.floor(offset/length)
     skyline.position.z=-offset
-    sail(offset)
-    cars.forEach((c,i)=>c.position.z=-offset+(i===0?-59+(time*12)%75:-13-i*12+5*sin(.51*time+i)))
+    sail(offset,phase)
+    cars.forEach((c,i)=>c.position.z=-offset+(-13-i*12+3.2*sin(phase+i)))
     rig.parkTruck(drive,p.x,farmStart.ground+truckAxleHeight,p.z)
     truck.rotation.y=p.yaw
     for(const {hub,swivel,front} of tyres){
@@ -225,9 +230,11 @@ export function buildAvenue(rig,tools){
     const reveal=ramp(t,.24,2.37)-ramp(t,4.02,6.79)
     const pull=ramp(arrival,2.62,arrivalTime)
     const yaw=p.yaw+mix(rig.loadYaw??.665,1.073,u)+(.18+.69*sin(PI*ramp(t,1.8,4.65)))*reveal
-      +u*(1-stop)*(.041*sin(clock*.77)+.047*sin(time*.43))-3.35*ramp(arrival,arrivalTime-3.4,arrivalTime+1.36)
+      +u*(1-stop)*(.051*sin(phase)+.011*sin(2*phase+.9))-3.35*ramp(arrival,arrivalTime-3.4,arrivalTime+1.36)
     const pitch=mix(.75,.264,u)+.33*pull-.31*reveal*(1-u)
     rig.cam.fov=36+13*u*(1-pull)+(41-10*u)*reveal
+    const vista=ramp(t,7.45,10)*(1-ramp(arrival,0,2.95))
+    rig.cam.fov+=vista*5
     rig.cam.updateProjectionMatrix()
 
     // Briefly include the nose of the truck and the gate during the turn.
@@ -237,9 +244,9 @@ export function buildAvenue(rig,tools){
 
     const front=V(-sin(p.yaw),0,-cos(p.yaw))
     for(const v of targets)v.addScaledVector(front,(tail.position.z+.87)*reveal)
-    const shake=moving*(.0026*sin(time*17)+.0012*sin(time*37))
-    frameLoad(rig,targets,yaw,pitch,.824-.082*u+3.94*reveal+.14*pull,shake)
-    rig.cam.rotateZ(moving*(.0077*sin(time*2.57)+.031*reveal+.015*sin(.76*clock)))
+    const shake=moving*(.0026*sin(phase*9)+.0012*sin(phase*20))
+    frameLoad(rig,targets,yaw,pitch-.084*vista,.824-.082*u+3.94*reveal+.14*pull+.153*vista,shake+.151*vista)
+    rig.cam.rotateZ(moving*(.0069*sin(phase*2)+.031*reveal+.012*sin(phase-.46)))
     rig.aperture=mix(.006,.0031,u)+.0025*pull
     rig.scene.fog.density=mix(.018,.0071,u)+.0199*pull
   }

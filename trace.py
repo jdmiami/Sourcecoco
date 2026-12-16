@@ -1,4 +1,5 @@
 """Render the evaluated physical animation, keeping all transforms in metres."""
+import base64
 import bpy as B,sys,os,struct,json,math,time
 from mathutils import Matrix,Vector
 import numpy as np
@@ -108,12 +109,14 @@ def shader(o,kind,vertex):
   p=scale(tc.outputs['UV'],(u,v,1))
   tex=scan(name,p)
   mul(tex)
+  if tag=='tower':
+   mul(1.51);rough=.164;metal=.41;prop('Coat Weight',.34)
   if name=='meadow.webp':mul(1.05)
   if name=='soil.webp':mul(1.18)
   if tag=='fruit':
    mul(1.02);rough=.345;prop('Coat Weight',.14);prop('Coat Roughness',.27)
    bump(scan(o['bump'],p) if o.get('bump') else tex,.00064,.48)
-  else:bump(tex,.008 if name in ['soil.webp','meadow.webp','trunk.webp'] else .0013,.48)
+  elif not name.startswith('print-'):bump(tex,.008 if name in ['soil.webp','meadow.webp','trunk.webp'] else .0013,.48)
  elif tag=='lagoon':
   color=(.017,.175,.202,1);metal=.15;rough=.092
   prop('IOR',1.335);prop('Coat Weight',.64)
@@ -134,12 +137,18 @@ def shader(o,kind,vertex):
  elif tag=='tower':
   metal=.58;rough=.154;color=(.18,.358,.397,1)
  elif tag=='terrace':
-  mul(scan('concrete_floor_02.jpg',scale(world,(.41,)*3),True));mul(1.38)
+  # Use the object coordinates of the set to keep grain registered on turns.
+  stone=scan('concrete_floor_02.jpg',scale(world,(.41,)*3),True)
+  asphalt=scan('asphalt_02.jpg',scale(world,(.48,)*3),True)
+  dark=node('MapRange',0,(0,node('RGBToBW',0,(0,color))),('From Min',.068),('From Max',.15))
+  mul(node('MixRGB',0,(0,dark),(1,asphalt),(2,stone)));mul(2.17)
   bump(noise(world,132),.0018,.39)
  elif metal>.46:
   rough=max(.19,rough)
   bump(noise(scale(tc.outputs['Generated'],(1,8,1)),88,2),.000065,.235)
  elif metal>.1:prop('Coat Weight',.47)
+ if tag=="portal":
+  prop("Alpha",.254);rough=.083;metal=.73
  prop('Base Color',color);prop('Metallic',metal);prop('Roughness',rough)
  if max(o.get('glow',[0]))>.03:
   prop('Emission Color',(*o['glow'],1));prop('Emission Strength',1.2)
@@ -172,6 +181,9 @@ for f in args[2:]:
  data=Path(f).read_bytes()
  ptr=4+struct.unpack('I',data[:4])[0]
  doc=json.loads(data[4:ptr])
+ for label,blob in doc.get('prints',{}).items():
+  if Path(label).name==label and label.startswith('print-') and label.endswith('.png'):
+   (Path('assets')/label).write_bytes(base64.b64decode(blob))
  cam.matrix_world=R@mat(doc['camera'])
  cam.data.lens=18/math.tan(math.radians(doc['fov']*.5))
  cam.data.dof.focus_distance=max(.1,doc['focus'])
@@ -195,7 +207,7 @@ for f in args[2:]:
    k=(o['id'],i);active.add(k)
    if k not in objects:
     a=objects[k]=obj(o['tag'] or 'stage',mesh)
-    if M is None:a.material_slots[0].link="OBJECT"
+    if M is None or o['tag']!='foliage':a.material_slots[0].link="OBJECT"
    else:a=objects[k]
    if a.data!=mesh:a.data=mesh
    if a.active_material!=m:a.active_material=m

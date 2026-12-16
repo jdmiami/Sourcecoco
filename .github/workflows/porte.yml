@@ -1,0 +1,54 @@
+name: Source Coco • Outside the four entrances
+on:
+  push:
+    branches: [render/website-journey]
+    paths: [.github/workflows/porte.yml]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  cycles:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 99
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{"clip": "place-home-gym", "start": 0, "end": 15}, {"clip": "place-home-gym", "start": 15, "end": 30}, {"clip": "place-home-gym", "start": 30, "end": 45}, {"clip": "place-home-gym", "start": 45, "end": 60}, {"clip": "place-home-gym", "start": 60, "end": 75}, {"clip": "place-home-gym", "start": 75, "end": 90}, {"clip": "place-home-yoga", "start": 0, "end": 15}, {"clip": "place-home-yoga", "start": 15, "end": 30}, {"clip": "place-home-yoga", "start": 30, "end": 45}, {"clip": "place-home-yoga", "start": 45, "end": 60}, {"clip": "place-home-yoga", "start": 60, "end": 75}, {"clip": "place-home-yoga", "start": 75, "end": 90}, {"clip": "place-home-office", "start": 0, "end": 15}, {"clip": "place-home-office", "start": 15, "end": 30}, {"clip": "place-home-office", "start": 30, "end": 45}, {"clip": "place-home-office", "start": 45, "end": 60}, {"clip": "place-home-office", "start": 60, "end": 75}, {"clip": "place-home-office", "start": 75, "end": 90}, {"clip": "place-gym-yoga", "start": 0, "end": 15}, {"clip": "place-gym-yoga", "start": 15, "end": 30}, {"clip": "place-gym-yoga", "start": 30, "end": 45}, {"clip": "place-gym-yoga", "start": 45, "end": 60}, {"clip": "place-gym-yoga", "start": 60, "end": 75}, {"clip": "place-gym-yoga", "start": 75, "end": 90}, {"clip": "place-gym-office", "start": 0, "end": 15}, {"clip": "place-gym-office", "start": 15, "end": 30}, {"clip": "place-gym-office", "start": 30, "end": 45}, {"clip": "place-gym-office", "start": 45, "end": 60}, {"clip": "place-gym-office", "start": 60, "end": 75}, {"clip": "place-gym-office", "start": 75, "end": 90}, {"clip": "place-yoga-office", "start": 0, "end": 15}, {"clip": "place-yoga-office", "start": 15, "end": 30}, {"clip": "place-yoga-office", "start": 30, "end": 45}, {"clip": "place-yoga-office", "start": 45, "end": 60}, {"clip": "place-yoga-office", "start": 60, "end": 75}, {"clip": "place-yoga-office", "start": 75, "end": 90}]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: assets
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49818891568
+          name: renderer
+      - name: Trace daylight and reflections
+        env:
+          PART: ${{ matrix.clip }}
+          A: ${{ matrix.start }}
+          B: ${{ matrix.end }}
+        run: |
+          python3 -m pip install -q playwright numpy pillow
+          test -f blender.tar.xz || curl -fsSL --retry 2 https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz -o blender.tar.xz
+          echo '4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6  blender.tar.xz' | sha256sum -c -
+          tar xf blender.tar.xz
+          if ! which ffmpeg; then
+            python3 -m pip install --only-binary :all: imageio-ffmpeg==0.6.0
+            mkdir -p "$RUNNER_TEMP/encode"
+            ln -s "$(python3 -c 'import imageio_ffmpeg as ff;print(ff.get_ffmpeg_exe())')" "$RUNNER_TEMP/encode/ffmpeg"
+            export PATH="$RUNNER_TEMP/encode:$PATH"
+          fi
+          python3 spool.py "$PART:$A:$B"
+          ./blender-*/blender -b -Y --python-exit-code 1 -P trace.py -- 900 14 roll/*.bin | grep -v '^Fra:'
+          python3 plate.py
+          test $(ls frames/*.png |wc -l) -eq $((B-A))
+          ffmpeg -v error -framerate 30 -start_number "$A" -i "frames/$PART-%04d.png" -vf 'scale=1080:1920:out_color_matrix=bt709:flags=lanczos,format=yuv420p' -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:v libx264 -crf 13 -g 30 -preset veryfast -video_track_timescale 30000 "${PART}_$(printf %04d $A).mp4"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: take-${{ matrix.clip }}-${{ matrix.start }}
+          path: '*_*.mp4'
+          compression-level: 0
+          retention-days: 4

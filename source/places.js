@@ -198,6 +198,7 @@ function storefront(face,studio,tools,work=false){
  const pane=new T.MeshStandardMaterial({color:studio?0x619595:0x598496,transparent:true,opacity:.61,
    metalness:.56,roughness:.09,depthWrite:false,envMapIntensity:1.32})
  const glazing=mesh(front,new T.PlaneGeometry(6.8,2.34),pane,0,1.18,-.046)
+ glazing.userData.stock="portal"
  glazing.renderOrder=1
  const rand=random(studio?1546:422)
  for(const side of [-1,1]){
