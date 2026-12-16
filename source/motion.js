@@ -249,23 +249,21 @@ export class Rig{
  this.unfold=clock=>{
    const t=clock-caseTime
    if(folds.parent!==table)table.add(folds)
-   const open=ramp(t,1.36,2.36),lower=ramp(t,2.34,3.01),carry=ramp(t,.42,1.53)
+   const open=ramp(t,1.36,2.36),lower=ramp(t,2.34,3.01)
    const lift=this.turn.lift,rise=.126*lift,hover=.161*lift
    this.aperture=.0053
    this.setTable(t,rise,hover)
-   // Same case throughout the ride, extraction, and unfolding.
-   table.add(caseTray)
-   const mount=V(0,boxFloor,caseZ).applyQuaternion(this.truck.quaternion).add(this.truck.position)
-   const out=ramp(clock,.42,1.42),away=ramp(t,1.34,2.24)
-   const clearance=1.231
-   caseTray.position.set(mount.x*(1-out)-.962*away,
-      mount.y+(clearance-mount.y)*ramp(clock,0,.52)-(clearance+.028)*ramp(clock,1.33,caseTime),
-      mount.z*(1-out)+.075*Math.sin(pi*out))
-   caseTray.rotation.y=-pi/2*(1-ramp(clock,.62,1.53))
-   lid.rotation.x=-1.79*ramp(t,0,.63)
-   folds.position.y=.234+.809*carry-.30*lower+rise
-   folds.position.z=.154*(1-open)
-   folds.visible=t>=0
+   // Both cases remain attached to the truck. The rack and tool poses
+   // inherit the parked truck's quarter turn until they clear its sides.
+   lid.rotation.x=-1.62*ramp(clock,.12,1.03)
+   const mount=this.truck.localToWorld(V(0,boxFloor,caseZ))
+   const over=ramp(t,-.23,1.28),up=ramp(t,-.78,.09)
+   const yaw=-pi/2*(1-ramp(t,-.1,1.28))
+   folds.rotation.y=yaw
+   folds.position.set(mount.x*(1-over)+Math.sin(yaw)*.154*(1-open),
+      mount.y+.231+(1.32-mount.y-.231)*up-.277*ramp(t,.76,1.53)-.30*lower+rise,
+      mount.z*(1-over)+Math.cos(yaw)*.154*(1-open))
+   folds.visible=true
    this.stageService(t,rise,hover)
    this.placeScene(true)
    leaves[1].rotation.x=-pi*(1-open)
@@ -276,7 +274,7 @@ export class Rig{
     const extend=ramp(t,1.57,2.45)
     g.rotation.z=sign*(pi/2+(angle-pi/2)*extend)
     g.position.y=-.051+(mid-.743+.051)*extend
-    g.position.z=Math.sign(g.position.z)*(.048+.172*extend)+sign*.019
+    g.position.z=(i%2?1:-1)*(.048+.172*extend)+sign*.019-.154*(1-open)
     feet[i].position.set(sign*(half*Math.sin(angle)-edge*Math.cos(angle)),-.028,g.position.z)
     feet[i].material.opacity=lower*(1-lift)
    })

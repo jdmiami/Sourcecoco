@@ -17,7 +17,7 @@ function crown(detail,seed){
     xyz.push(...a,...b,...c)
     rgb.push(...col,...col,...col)
   }
-  const count=detail?25:16
+  const count=detail?25:20
   for(let f=0;f<count;f++){
     const age=f/(count-1),az=f*2.39996+.16*rand()+.96+(detail&&f===0?-.52:0)+(detail&&f===8?.43:0)
     const length=(2.64-1.48*age**4)*(.94+.18*rand())
@@ -30,7 +30,7 @@ function crown(detail,seed){
       const z=w+crook*length*t*t
       return [x*cos(az)-z*sin(az),y,x*sin(az)+z*cos(az)]
     }
-    const n=detail?65:23
+    const n=detail?65:26
     const c=new T.Color([0x728735,0x9a9b44,0x597832,0x608432,0x849533,0x506e23][f%6])
     if(f<2)c.set(f===0?0x8f6834:0x967c35)
     const mid=new T.Color(f<=2?0xb68746:0xa7ad54)
@@ -130,9 +130,11 @@ export function buildGrove(rig,tools){
     return map
   }
   const soil=surface('soil',1,46),grass=surface('meadow',48,82)
-  for(const [map,w,d,x,y,tint] of [[grass,192,330,-67,-.005,0xb0e47f],[soil,2.45,135,0,0,0xd4b690]]){
-    const patch=mesh(farm,new T.PlaneGeometry(w,d),new T.MeshLambertMaterial({map,color:tint}),x,floor+y,0)
+  const soilPatches=[]
+  for(const [map,w,d,x,y,tint] of [[grass,192,330,-67,-.005,0xfffee5],[soil,2.21,135,0,0,0x9da883]]){
+    const patch=mesh(farm,new T.PlaneGeometry(w,d),new T.MeshLambertMaterial({map,color:tint,emissive:map===soil?0x262a16:0x393f26,emissiveMap:map,emissiveIntensity:3.6}),x,floor+y,0)
     patch.rotation.x=-PI/2
+    soilPatches.push(patch)
     patch.receiveShadow=true
   }
   for(let i=0;i<850;i++){
@@ -143,9 +145,9 @@ export function buildGrove(rig,tools){
     if(!i&&(!j||j===2||j===3))continue
     const x=i*5.15-1.21+(rand()-.5)*.32,z=j*5-.72+(rand()-.5)*.36
     if(i>0&&Math.abs(z-laneZ)<3.7||i>0&&i<3&&j===2)continue
-    const h=3.55+rand()*3
+    const h=2.32+rand()*1.06
     const flightLane=j===1&&(i===0||i===1)
-    rows.push([x,floor,z,flightLane?3.45:h,(1.1+rand()*.54)*(flightLane?.74:1),rand()*PI*2])
+    rows.push([x,floor,z,flightLane?2.43:h,(1.06+rand()*.16)*(flightLane?.96:1),rand()*PI*2])
     for(let k=0;k<7;k++){
       const size=.45+rand()*.58
       const px=x+rand()*2-1,pz=z+rand()*4-2
@@ -159,7 +161,7 @@ export function buildGrove(rig,tools){
     b.ball(i%5?0x536a24:0x8eac2c,x,floor+.08,z,.078,.15+rand()*.32,.088,rand()*6,rand()*.87,rand()*1.25)
   }
   for(let i=0;i<8;i++){
-    const x=-13-i*6
+    const x=-31-i*6
     b.block(0xbac15c,x,floor,42,5.9,.01,58)
     for(let k=0;k<5;k++)b.block(0x547029,x-2+k,floor+.12,42,.72,.24,58)
   }
@@ -178,6 +180,19 @@ export function buildGrove(rig,tools){
   b.finish()
   instances(farm,clump,leaves,shrubs)
   const trees=palmRow(farm,rows)
+  // Put a canopy footprint under every palm, beyond the near shadow cascade.
+  const shadeMap=new T.CanvasTexture((()=>{
+    const t=document.createElement('canvas');t.width=t.height=128
+    const ctx=t.getContext('2d'),g=ctx.createRadialGradient(64,64,0,64,64,64)
+    g.addColorStop(0,'rgba(16,27,10,.72)');g.addColorStop(.63,'rgba(20,27,10,.46)');g.addColorStop(1,'rgba(20,27,10,0)')
+    ctx.fillStyle=g;ctx.fillRect(0,0,128,128);return t
+  })())
+  const groundShade=new T.MeshBasicMaterial({map:shadeMap,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3})
+  const footprint=new T.PlaneGeometry(5.25,5.25)
+  for(const [x,y,z,h,k] of [...rows,[-1.21,floor,-.72,2.3,1]]){
+    const patch=mesh(farm,footprint,groundShade,x+h*.39,y+.013,z+h*.27)
+    patch.rotation.x=-PI/2;patch.scale.setScalar(k)
+  }
   const curve=new T.CatmullRomCurve3([V(-1.21,floor,-.72),V(-.89,.23,-.655),V(-.39,.85,-.59),V(-.028,1.34,-.49),V(.035,1.766,-.438)])
   const bark=new T.TubeGeometry(curve,210,.080,32,false)
   const barkPos=bark.attributes.position
@@ -279,21 +294,6 @@ export function buildGrove(rig,tools){
       shade.material.opacity=1-ramp(fruit.position.y,y0,.154)
     })
   }
-  // Carry the innermost 160 m survey tile into metre coordinates. As the
-  // canopy resolves below it, the terrain takes over at the same nadir.
-  const survey=mesh(farm,new T.PlaneGeometry(160,160),new T.ShaderMaterial({
-    uniforms:{tile:{value:terrain.close},blend:{value:1}},
-    transparent:true,depthWrite:false,
-    vertexShader:`varying vec2 v; void main(){ v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-    fragmentShader:`varying vec2 v; uniform sampler2D tile; uniform float blend;
-     void main(){vec3 c=pow(texture2D(tile,v).rgb*vec3(1.12,1.03,.895),vec3(2.17))*1.42;
-       float border=1.-smoothstep(.445,.498,max(abs(v.x-.5),abs(v.y-.5)));
-       gl_FragColor=vec4(c+vec3(.012,.024,.023),blend*border);
-       #include <colorspace_fragment>
-     }`
-  }),0,12,0)
-  survey.rotation.x=-PI/2
-  survey.renderOrder=40
   rig.orchard=(t)=>{
     const wind=rig.weather.clock.value
     const plan=t===0&&!rig.cutting,flight=t<0&&!rig.cutting
@@ -377,21 +377,24 @@ export function buildGrove(rig,tools){
     const x=.038*sin(wind*.53)*(flight?ramp(t,-.42,0):1),y=.018*cos(wind*.71)
     const target=focus.clone().add(V(.035,-.056+.019*detail,-.036))
     cam.position.copy(target).addScaledVector(V(.70628687,-.258,.65902569).normalize(),zoom).add(V(x,y,0))
-    survey.visible=flight&&t< -1.35
-    rig.scene.fog.density=flight?.018-.0165*ramp(-t,.85,1.9):.018
+    rig.parcel.visible=flight&&t< -1.35
+    rig.scene.fog.density=flight?.018-.01745*ramp(-t,.85,1.9):.018
     if(flight){
       // Interpolate angle independently of distance. The aerial stays
       // north-up until the survey has resolved to real geometry.
       const u=(t+2.72)/2.72
       const end=cam.position.clone().sub(target)
       const blend=ramp(u,0,.97)
-      const d=178.8*(end.length()/178.8)**blend
+      const d=145.9*(end.length()/145.9)**blend*Math.exp(-.94*Math.max(0,u)*(1-blend))
       const pitch=(PI/2-Math.asin(end.y/end.length()))*ramp(u,.30,.93)
       const bearing=Math.atan2(end.x,end.z)*ramp(u,.34,.84)
-      const reach=d*Math.sin(pitch)+1e-5
+      const reach=d*Math.sin(pitch)+.000001
       target.multiplyScalar(ramp(u,.20,.59))
       cam.position.copy(target).add(V(reach*sin(bearing),d*cos(pitch),reach*cos(bearing)))
-      survey.material.uniforms.blend.value=ramp(cam.position.y,63,151)
+      if(rig.approach!=null){
+        rig.bay(rig.approach)
+        cam.position.sub(V(-28.119971,0,31.850009)).multiplyScalar(1000)
+      }
     }else if(!plan){
       // Stay with the crown for every earlier cut. Interpolate the focal
       // point on the stalks, never toward a fruit already falling below.
@@ -456,7 +459,15 @@ export function buildGrove(rig,tools){
         cam.position.y+=.005*sin(h*53)*Math.exp(-14*h)
       }
     }
-    cam.lookAt(target)
+    const air=ramp(cam.position.y,7,54)
+    for(const patch of soilPatches){
+      const m=patch.material
+      m.emissive.setRGB(.017+.078*air,.022+.094*air,.008+.062*air)
+      m.emissiveMap=null
+      m.emissiveIntensity=1
+    }
+    leaf.color.setScalar(1-.19*air)
+    if(rig.approach==null)cam.lookAt(target)
     rig.distance=cam.position.distanceTo(target)
     if(flight)rig.aperture*=ramp(t,-2.2,-.2)
   }

@@ -197,6 +197,24 @@ export function createBay(rig){
       }`
   }))
   ground.rotation.x=-PI/2
+  // Reproject the Miami material in local metres, with a hole cut in the
+  // survey at the parcel. The orchard is already underneath it at altitude.
+  const map=ground.material.clone()
+  map.uniforms=uniforms
+  map.transparent=true;map.depthTest=false;map.depthWrite=false
+  map.vertexShader=map.vertexShader.replace('pos=world.xz;',`pos=(world.xz-cameraPosition.xz)*cameraPosition.y/(cameraPosition.y-world.y)+cameraPosition.xz;
+    pos=pos*.001+vec2(-28.119971,31.850009);`)
+  map.fragmentShader=map.fragmentShader.replaceAll('cameraPosition','eye').replace('vec3 survey(', 'vec3 eye; vec3 survey(')
+    .replace('void main(){',`void main(){
+      eye=cameraPosition*.001+vec3(-28.119971,0.,31.850009);`)
+    .replace('gl_FragColor=vec4(light,1.);',`
+      vec2 m=abs(g*1000.);
+      float parcel=1.-smoothstep(.53,1.,max(m.x/25.,m.y/36.));
+      float reveal=1.-smoothstep(.245,.43,eye.y);
+      gl_FragColor=vec4(light,(1.-parcel*reveal)*smoothstep(.038,.076,eye.y));`)
+  rig.parcel=mesh(rig.roots.orchard.root,new T.PlaneGeometry(600,600),map,0,0,0)
+  rig.parcel.rotation.x=-PI/2;rig.parcel.renderOrder=100
+  
   for(const [height,scale,seed] of [[.31,7.6,4],[.67,3.9,3],[1.05,3.55,3.1],[2.2,1,0],[5.25,.78,9]]){
     const bank=mesh(root,new T.PlaneGeometry(120,120),new T.ShaderMaterial({
       uniforms:{...uniforms,scale:{value:scale},seed:{value:seed},level:{value:height}},
@@ -243,6 +261,8 @@ export function createBay(rig){
     const flight=new T.CubicBezierCurve3(a,V(east,altitude+3,south),
       V(-28.12,7.6,31.85),V(-28.119971,.180,31.850009))
     flight.getPoint(u,cam.position)
+    // A shallow log-speed tail keeps the lens travelling across the edit.
+    if(t>4.27)cam.position.y-=.046*ramp(t,4.27,4.88)
     cam.rotation.set(-PI/2,0,0)
 
   }

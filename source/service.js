@@ -319,7 +319,7 @@ export function makeService(rig,tools){
      const age=t-start
      const across=ramp(age,.39,1.02),height=ramp(age,0,.59),down=ramp(age,.95,1.25)
      if(item.parent!==staging)staging.add(item,shade)
-     item.visible=t>=0
+     item.visible=true
      shade.visible=down>0
      if(item===tool)restTool(44)
      else if(item===sieve)restMesh()
@@ -330,14 +330,15 @@ export function makeService(rig,tools){
        if(item===cup)tasteWater.visible=false
        if(item===jar){water.visible=surface.visible=bubbles.visible=droplets.visible=false;for(const ring of rings)ring.visible=false}
      }
-     const origin=rig.gear.gear.position,point=item.position
-     const deck=origin.y+base-standTop
-     point.x=blend(origin.x+bay,point.x,across)
-     point.z=blend(origin.z+depth,point.z,across)+.035*sin(PI*across)
-     const above=item===jar?.207:.286
+     const origin=rig.gear.gear.localToWorld(V(bay,base,depth)),point=item.position
+     const deck=origin.y-standTop
+     point.x=blend(origin.x,point.x,across)
+     point.z=blend(origin.z,point.z,across)+.035*sin(PI*across)
+     const above=item===jar?.569:.54
      point.y=blend(deck,above,height)+(point.y-above)*down+hover
-     if(item===jar||item===pitcher)item.rotateX((item===jar?-1:1)*PI/2*(1-ramp(age,.31,.65)))
-     if(item===sieve)item.rotation.y=blend(-PI/2,.33,ramp(age,.33,.73))
+     if(item===sieve)item.rotation.y=blend(-PI/2,.33,ramp(age,.44,.82))
+     item.rotateOnWorldAxis(V(0,1,0),-PI/2*(1-ramp(age,.41,.83)))
+     if(item===jar||item===pitcher)item.rotateX((item===jar?-1:1)*PI/2*(1-ramp(age,.47,.82)))
      shade.material.opacity=down*(1-.95*ramp(hover,0,.124))
    }
  }

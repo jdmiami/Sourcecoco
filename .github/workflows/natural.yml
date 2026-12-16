@@ -1,4 +1,4 @@
-name: Natural • preserve contact shadows on the steel floor
+name: Natural • locked equipment tray and clean green fruit
 on:
   push:
     branches: [render/website-journey]

@@ -4,7 +4,7 @@ import {boxFloor} from './physics.js'
 
 // Tightest bed envelope is 1.061 by 1.39 m. One bay per group of 9,
 // filled from the bulkhead back. The final bay is nearest the tailgate.
-export const caseZ=-.464,caseHeight=.325,caseDepth=.387,binZ=.458
+export const caseZ=-.012,caseHeight=.325,caseDepth=.387,binZ=.458
 export function bays(lot){
  const count=Math.ceil((lot?.total||3)/9)
  return count===1?[[0,binZ]]:[[.259,-.018],[-.259,-.018],[.259,binZ],[-.259,binZ]].slice(4-count)
@@ -213,7 +213,7 @@ export function installCargo(rig,tools){
    box(ties,.032,.022,.423,.004,steelGreen,s*.478,-.125,caseZ)
    box(ties,.024,.048,.088,.005,steel,s*.479,-.094,caseZ)
  }
- // A dedicated latched equipment chest against the cab. The folded
+ // A dedicated latched equipment chest directly beside the cooler. The folded
  // table fits the upper tray, over a separate utensil compartment.
  const gear=group(truck,0,boxFloor,caseZ),cover=group(gear,0,caseHeight,-caseDepth/2)
  box(gear,.918,.016,caseDepth,.005,metal,0,.008,0)
@@ -264,12 +264,15 @@ export function installCargo(rig,tools){
  rig.packLid=(amount,stowed=false)=>{
    // A linear clock, one minimum-jerk ramp per gesture. Never ease the
    // whole shot twice, which compresses the entire traverse into a blink.
-   const carry=ramp(amount,.18,.78),up=ramp(amount,0,.32),down=ramp(amount,.68,.965)
-   const base=stowed?boxFloor+.232:boxFloor+caseHeight+.030
-   const h=base+(.463-base)*up-(.463-.196)*down
+   const carry=ramp(amount,.28,.73),up=ramp(amount,0,.32),down=ramp(amount,.68,.965)
+   // The cover rides on the forward deck, then goes edge-on into the
+   // side slot at the curb, clear of the open utensil chest.
+   const base=stowed?boxFloor+.253:boxFloor+.002
+   const h=base+(.479-base)*up-(.479-.196)*down
    const tap=.0016*sin(PI*ramp(amount,.965,1))
-   lid.position.set(-tail.position.x*(1-carry),h+tap,((stowed?-.585:-.49)-tail.position.z)*(1-carry))
-   lid.rotation.set(.129*sin(PI*carry)+(stowed?PI/2*(1-ramp(amount,.24,.49)):0),.041*sin(PI*carry),-.061*sin(PI*carry))
+   const dock=1-carry
+   lid.position.set(((stowed?-.362:0)-tail.position.x)*dock,h+tap,stowed?0:(-.457-tail.position.z)*dock)
+   lid.rotation.set(.035*sin(PI*carry),.023*sin(PI*carry),stowed?-PI/2*(1-ramp(amount,.29,.58)):-.035*sin(PI*carry))
  }
  rig.packIce=ice
  rig.gear={gear,cover,toolBed}

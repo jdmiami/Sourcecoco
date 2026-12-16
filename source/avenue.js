@@ -36,7 +36,7 @@ export function buildAvenue(rig,tools){
   // The paired verges follow the same curve as the rear axle.
   const gate=batch(farm)
   const verts=[],colors=[],indices=[]
-  const dirt=new T.Color(0x99714a),tarmac=new T.Color(0x5c5951)
+  const dirt=new T.Color(0x918669),tarmac=new T.Color(0x5c5951)
   for(let i=0;i<=138;i++){
     const p=atDistance(i*.235),s=ramp(i,37,122)
 
@@ -402,21 +402,23 @@ export function buildAvenue(rig,tools){
     const move=ramp(t,3.06,6.47)
     const setup=ramp(t,-caseTime,-caseTime+.78)*(1-ramp(t,.89,2.89))
     const focusAt=tail.getWorldPosition(V()).add(V(0,.151,0))
-    const carried=ramp(t,-caseTime+.42,-caseTime+1.42)
-    const target=V(1.82*(1-carried),.824+.605*ramp(t,-caseTime,-caseTime+.52)-1.259*ramp(t,-caseTime+1.33,0)+.68*ramp(t,.45,1.27),parkZ*(1-carried))
+    const carried=ramp(t,-.23,1.28)
+    const target=rig.gear.gear.localToWorld(V(0,.225,0))
+    target.lerp(V(0,.91,0),carried)
+    target.y+=.306*sin(PI*carried)
     const points=centers().map(p=>p.lerp(focusAt,1-ramp(t,2.0,3.21)).lerp(target,setup))
     const start=1.073-PI/2-3.35*ramp(3.4,0,4.76)
     const turn=ramp(t,-caseTime,-.99)
     const yaw=mix(start,-1.02,turn)+.93*move
     const center=frameLoad(rig,points,yaw,.594+.43*turn-.55*move+.115*sin(move*PI),
-      .882+.52*setup-.279*move)
+      .882+.68*setup-.279*move)
     // Match the initial preparation camera once the coconuts have settled.
     // Look down the long axis from the open case to the table, holding
     // both in the portrait safe area until the last implement clears.
     const unpack=ramp(t,4.02,5.40)
-    const vantage=V(-.444,.575,0)
-    const arm=3.87*Math.max(1,.542/rig.cam.aspect)
-    rig.cam.position.lerp(vantage.clone().addScaledVector(V(-.536,.84,.078),arm),unpack)
+    const vantage=V(.686,.892,-.469)
+    const arm=4.57*Math.max(1,.542/rig.cam.aspect)
+    rig.cam.position.lerp(vantage.clone().addScaledVector(V(-.637,.691,.344),arm),unpack)
     center.lerp(vantage,unpack)
     const prep=ramp(t,8.42,9.43)
     const focus=V(.044,standTop+.176,.055)
