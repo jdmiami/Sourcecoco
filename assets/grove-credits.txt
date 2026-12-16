@@ -1,0 +1,11 @@
+Aerial photography © Miami-Dade County | GIS Groups
+https://gisweb.miamidade.gov/arcgis/rest/services/MapCache/MDCImagery_WebMercator/MapServer
+The crops share EPSG:3857 survey coordinates.
+
+Poly Haven surface scans, CC0
+Palm Tree Bark — Dimitrios Savva and Rico Cilliers
+https://polyhaven.com/a/palm_tree_bark
+Grass Path 2 — Rob Tuytel
+https://polyhaven.com/a/grass_path_2
+Sparse Grass — Amal Kumar
+https://polyhaven.com/a/sparse_grass
