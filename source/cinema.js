@@ -41,7 +41,7 @@ window.ready=(async()=>{
     r.carrier.chill=()=>{}
     id=id.slice(8)
   }
-  if(id==="approach"){id="miami-4";i+=118}
+  if(id==="approach"||id==="headland"){id="miami-4";i+=118}
   if(id==='cruise'){id='drive';i+=360}
   const c=segments[id],q=i/fps
   if(id.startsWith('place-')){

@@ -37,17 +37,20 @@ export function buildAvenue(rig,tools){
   const gate=batch(farm)
   const verts=[],colors=[],indices=[]
   const dirt=new T.Color(0x918669),tarmac=new T.Color(0x5c5951)
-  for(let i=0;i<=138;i++){
+  // From overhead the exit lane reaches the east headland. Carry the
+  // shoulders across the entire field and stop at the real right of way.
+  const end=1124
+  for(let i=0;i<=end;i++){
     const p=atDistance(i*.235),s=ramp(i,37,122)
 
     for(const side of [-1,1]){
       const w=side*(1.61+1.6*s)
       verts.push(p.x+w*cos(p.yaw),farmStart.ground+.0015,p.z-w*sin(p.yaw))
       colors.push(...dirt.clone().lerp(tarmac,ramp(i,65,105)).multiplyScalar(1+.019*sin(i*57+side)).toArray())
-      if(i>24)gate.block(i<89?0xc7a87b:0xf8dda5,p.x+w*cos(p.yaw),farmStart.ground+.003,p.z-w*sin(p.yaw),.074,.01,.43,p.yaw)
+      if(i>24&&i<=138)gate.block(i<89?0xc7a87b:0xf8dda5,p.x+w*cos(p.yaw),farmStart.ground+.003,p.z-w*sin(p.yaw),.074,.01,.43,p.yaw)
     }
   }
-  for(let i=0;i<276;i+=2)indices.push(i,i+1,i+2,i+1,i+3,i+2)
+  for(let i=0;i<end*2;i+=2)indices.push(i,i+1,i+2,i+1,i+3,i+2)
   const lane=new T.BufferGeometry()
   lane.setAttribute('position',new T.Float32BufferAttribute(verts,3))
   lane.setAttribute('color',new T.Float32BufferAttribute(colors,3))
