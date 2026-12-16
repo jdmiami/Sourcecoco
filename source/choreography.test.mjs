@@ -66,4 +66,4 @@ for(let active=0;active<3;active++){
      assert.ok(centers[a].distanceTo(centers[b])>.13,'clearance '+JSON.stringify(centers))
  }
 }
-console.log('PASS · curved stems, pitcher clearance and all three opened shells supported through the set-aside')
+console.log('PASS · curved stems, pitcher clearance and shell support for all three possible positions through the set-aside')

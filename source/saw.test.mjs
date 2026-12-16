@@ -107,4 +107,4 @@ for(const n of picking){
 }
 assert.equal(bendShape(.138),0)
 assert.ok(flex(-.28)*flex(-.193)<0)
-console.log('PASS · 36 cutting planes, lateral flex, release and recovery')
+console.log('PASS · three symbolic cuts across 12 order quantities, lateral flex, release and recovery')

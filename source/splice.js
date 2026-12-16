@@ -1,3 +1,4 @@
+import {filledAt} from './service.js'
 import {shotAt,playlist} from './segments.js'
 
 // Only pictures of the world live here. DOM controls never enter the media surface.
@@ -101,7 +102,7 @@ export function makeSplice(canvas){
      // Cycles view under the controls. On confirmation stay in the
      // chosen room, including when the receipt is open.
      if(mode==='bench'&&shown&&shown===active&&
-       ((!confirmed&&shown.dataset.clip==='strain-2'&&t>=71.28-1e-7)||
+       ((!confirmed&&shown.dataset.clip==='strain-0'&&t>=filledAt-1e-7)||
         (confirmed&&ending>=4.2&&shown.dataset.clip===['home','gym','yoga'][state.destination]))){
        shown.classList.add('holding')
        if(!confirmed)prime('seal')

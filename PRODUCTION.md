@@ -1,29 +1,40 @@
-# Source Coco · continuity plan
+# Source Coco · Miami to glass
 
-The film follows one Brickell delivery to a home. The site selects the neighborhood, harvest size, route and last location during playback. Every movie is a clean plate. Buttons, order details and voice guidance stay in the web layer.
+The example film follows one Brickell delivery to a home. The website selects among five neighborhoods and three destinations, with live motion for the time spent making decisions. The website alone owns text, price, quantity, prompts and payment state. The shots contain no interface elements.
 
-| Existing section | Source | Continuity check |
-| --- | --- | --- |
-| Miami to Homestead | Five aerial clips, then the working grove | Keep north up over the survey. Descend on a logarithmic distance curve and aim at the same bunch used for cutting. Omit the separate crown insert. |
-| Cut, carry and pack | Live grove, new pressed steel barrow, padded lining and original Rapier packing tracks | Follow the last fruit into the cushion. The rear feet clear the ground during the walk. Wheel travel follows the axle distance. Carry the group right up to the truck. |
-| Departure and curbside | Existing Acty, road and folding table | Keep the address and handoff steps. Set up outdoors. Alternate loads and destinations still use live geometry. |
-| Opening and sample | Flow.blend from the original Miami source package | Use the original tool, skin, wood, light rig and cameras. Leave the opened coconut on the worktop. The 3 oz cup clears the frame for tasting and returns before straining. No hand. |
-| Three pours and seal | Flow.blend with a steel mesh strainer and cumulative fill | Preserve the original embossed geometry and glass shader. Use three different water ranges and one threaded closure. Hold the full jar when checkout is pending. |
-| Home, gym or yoga | Trip.blend from the same original package | Sample only the selected set. Keep its final frame below the receipt. Never append the other destinations. |
+## Story and timing
 
-## Sources
+A fixed three-fruit harvest stands for the whole order. One fruit supplies the sample and the uninterrupted symbolic 64 fl oz fill. The other two stay on the table. This does not specify the actual yield of one fruit. Quantity 1–12 affects the price and the receipt, with the $50 addition applied only once. Confirmation unlocks the seal. The selected room stays in view through the receipt.
 
-The packed scenes are in original/. Blender 4.3.2 and Cycles reproduce the commercial plates at 720 by 1280 and 8 samples with OpenImageDenoise, followed by a Lanczos scale to the 1080 by 1920 delivery raster. The production jar uses the original profile and the original Ball bump texture. The scene unit multiplier comes from integration of the liquid profile to the final fill, scaled to 64 US fl oz. This is a visual calibration. It does not certify either the capacity of a real retail vessel or the yield of three coconuts.
+The table lists first frames counting from zero. Use the frame numbers for editing. Times are rounded to hundredths. The separate review PDF includes matched frames against the previous release and a contact sheet at one-second intervals.
 
-The service has one shared macro action for opening and tasting. The second and third views use modest crop variations, with their own clocks. The three straining shots are separate renders. The live WebGL fallback uses the exported lathe profile and relief map, with simpler materials. The environment behind the table changes from a street exterior to the warm coastal backdrop for the original macro photography.
+| First frame | Seconds | Section | Material and motion checks |
+| --- | --- | --- | --- |
+| 0 | 0.00 | Miami | Miami-Dade aerials and moving cloud cover. Keep north up. |
+| 140 | 4.67 | Homestead | Descend into the working grove without a second establishing shot. |
+| 222 | 7.40 | Harvest | Check the shade beneath the calyx, long fibers and pale shoulders. Three cuts at every quantity. |
+| 383 | 12.77 | Wheelbarrow | Verify the rim, warm interior reflections, cushion contact, axle travel and raised feet. |
+| 580 | 19.33 | Packing | Track the three fruit through pebble ice and a complete lid closure. Watch the steel brushing direction. |
+| 830 | 27.67 | Truck | Compare curved clear coat, weather strips and tread profile. Follow moving reflection on the steel against the skyline. |
+| 1190 | 39.67 | Arrival | Check the facade return, glass, cast shadows and paving scale. |
+| 1376 | 45.87 | Table | Inspect the grain along real plank lengths, edges, folding seams and hardware. Follow the three to their resting positions. |
+| 1715 | 57.17 | Opening | The Cycles macro uses object-space bundles, scuffs and a variable cuticle. Check texture adhesion while the coconut rotates. |
+| 2025 | 67.50 | Tasting | Use one offscreen taste. Cup down before pitcher rises. No visible hand. |
+| 2247 | 74.90 | Fill | Start empty. Seat the strainer once. Advance the water continuously to the final shoulder height, remove the strainer and hold for checkout. |
+| 2428 | 80.93 | Seal | Start only after confirmation. Preserve the original threaded lid and the raised glass lettering. |
+| 2518 | 83.93 | Placement | Home, gym or yoga only. End at 2644 exclusive, 88.13 seconds. |
 
-## Rebuild
+## Finishes and limits
 
-1. Install with `npm install --prefix source`. Refresh the glass data with `blender -b -Y original/Flow.blend --python-exit-code 1 -P original/extract.py`.
-2. Run `node source/run-tests.cjs`. The suite checks quantities 1–12, 36 individual releases, tool paths, barrow contact and transfer, the confirmation gate and route timing.
-3. Use `sh build.sh` for the canvas capture and site bundles. The browser renderer in capture.html has no form or menu elements. Run only the relevant work listed in the carriage, return and worktop workflow matrices. Keep existing neighborhood, street, arrival and setup plates.
-4. Extract verified MP4 takes into a fresh folder. Run `python original/conform.py TAKES`. The script expects every assigned interval and checks frame counts at assembly. The old root conform.py is for the earlier all-browser capture only.
-5. Run `python sound.py TAKES/edit`, convert effects.wav to assets/harvest.m4a as 144 kbps AAC, copy mix.json to source/cues.json and rebuild. Use `python release.py TAKES/edit` for the manifest and the stereo review movie.
-6. Check the master contains 4,069 frames at 30 fps. Verify all 25 scene files are silent H.264 video and the 15 routes have one destination apiece. Check both pause points and the return from confirmation in a mobile browser.
+Prioritize the fruit, then the Acty and steel, then the waterfront and curb, then wood and glass. Use the close-up as a reference for the hue and gloss of the fruit. Check the transition from an exterior setup to the original coastal tabletop separately. They are distinct sets. Ambient occlusion in the browser uses nearby depth samples, so the contact pass depends on what is visible from the camera. The outdoor lighting panorama is used for reflections, not a claim about a street location. See assets/grove-credits.txt and assets/wood-license.txt for the surface scans and survey sources.
 
-Publish only assets/, clips/, bundle.js, stage.css, index.html, vercel.json and journey.mp4 to the source-coco-interactive Vercel project. The demo does not collect payment, contact a courier or send text messages.
+Three.js supplies the grove through the curb. GitHub captures the 1080 × 1920 portrait clips via WebGL. Blender 4.3.2 Cycles uses the original packed Flow and Trip scenes. The opening and fill are rendered at 810 × 1440 with 10 samples and denoising. The retained tasting, seal and room clips use 720 × 1280 and 8 samples. They are scaled to the delivery size with Lanczos filtering. The 64 fl oz jar is calibrated from the original liquid profile and uses the original glass and Ball relief. This is a cinematic scale calibration.
+
+## Reproduction
+
+1. Install the source dependencies and set NODE_PATH to the absolute path of source/node_modules. Run `node source/run-tests.cjs`.
+2. Generate the stereo stem with `python sound.py WORK`, copy WORK/mix.json to source/cues.json and encode WORK/effects.wav to assets/harvest.m4a with AAC at 192 kb/s. Run `sh build.sh`.
+3. Use the outdoor, single and husk workflow matrices for the new takes. Keep the five map clips, tasting, seal and room plates. The capture page contains only the renderer. Retrieve verified MP4 intervals into a fresh TAKES folder.
+4. Run `python original/conform.py TAKES`, then `python release.py TAKES/edit`. Verify all 19 clips, all 15 routes and the 2,644-frame master. The root conform.py is for the legacy browser-only pipeline.
+5. Use `python original/review.py PREVIOUS_CLIPS EMPTY_SCRATCH review.pdf` for producer review against the previous static release at 23344d2. Use a fresh scratch directory per release. The PDF is separate from playback.
+6. Exercise a multi-jar order on mobile and verify the checkout hold, correct totals, single seal, one destination and reset with and without WebGL.

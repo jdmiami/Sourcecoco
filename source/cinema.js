@@ -7,7 +7,7 @@ Math.random=random(67918)
 window.spec=segments
 window.ready=(async()=>{
  const canvas=document.querySelector('canvas'),r=await Rig.load(canvas,document.body)
- r.lot=lotsFor(1)[0]
+ r.lot=lotsFor()[0]
  const gl=r.r.getContext()
  r.sun.shadow.mapSize.set(2048,2048)
  r.r.shadowMap.enabled=true

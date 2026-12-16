@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {tasteMotion} from './tasting.js'
 import {portionAt,cycle,sipStart,strainStart} from './service.js'
-for(let n=0;n<3;n++){
+for(let n=0;n<1;n++){
  const rest={x:0,y:0,z:0,roll:0,twist:0}
  assert.deepEqual(tasteMotion(0,n),rest)
  assert.deepEqual(tasteMotion(strainStart-sipStart,n),rest)
@@ -18,4 +18,4 @@ for(let n=0;n<3;n++){
   }
  }
 }
-console.log('PASS · three cup lifts, offscreen tasting, empty return before each strain')
+console.log('PASS · single lift, offscreen tasting, empty return before straining')

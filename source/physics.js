@@ -89,14 +89,10 @@ export const strokeGap=1.57, lastCut=harvestAt+2*strokeGap
 export const rollAt=lastCut+1.06, travelDelay=rollAt-2.61
 export const traySlots=[...nest,[-.149,.148,.68,1,-.73],[-.026,.216,-.52,2.14,.78],[.126,.18,-.71,-1.5,-.11],
     [.154,-.174,.61,.48,.62],[.006,-.195,.37,.72,-.71],[-.15,-.174,-.62,1,-.52]]
-export function lotsFor(quantity){
- const groups=[]
- for(let start=0;start<quantity;start+=3){
-   const count=Math.min(3,quantity-start)
-   const extra=(count-1)*3
-   groups.push({start:3*start,extra,total:quantity*3,final:start+count===quantity,offset:extra*strokeGap})
- }
- return groups
+// One fixed visual harvest for every sales quantity. The pitch and volume
+// in the glass are cinematic storytelling, not a yield calculation.
+export function lotsFor(){
+ return [{start:0,extra:0,total:3,final:true,offset:0}]
 }
 export function cutTimes(extra){
  // Route each trajectory through an open part of the cluster. IDs are

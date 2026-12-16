@@ -6,7 +6,7 @@ root=Path(sys.argv[1])
 out=root/'edit'
 out.mkdir(exist_ok=True)
 parts=defaultdict(list)
-for batch in ('carriage','return','worktop'):
+for batch in ('outdoor','single','husk'):
  manifest=Path('.github/workflows/'+batch+'.yml').read_text().split('include: ')[1].splitlines()[0]
  for item in json.loads(manifest):
   parts[item['clip']].append((item.get('start',item.get('a')),item.get('end',item.get('b'))))
@@ -17,7 +17,7 @@ def run(*args):
  sp.run(['ffmpeg','-loglevel','error','-threads','2','-y',*args],check=True)
 def encode(inputs,path,frames,view=''):
  stage=out/'stage.mp4'
- run(*inputs,'-filter_threads','2','-an','-vf',view+'scale=1080:1920:out_color_matrix=bt709:flags=lanczos,setsar=1,format=yuv420p','-frames:v',str(frames),'-colorspace','bt709','-color_trc','bt709','-color_primaries','bt709','-c:v','libx264','-crf','17','-maxrate','4600k','-bufsize','5700k','-preset','veryfast','-threads','2','-g','30','-video_track_timescale','30000','-movflags','+faststart',stage)
+ run(*inputs,'-filter_threads','2','-an','-vf',view+'scale=1080:1920:out_color_matrix=bt709:flags=lanczos,setsar=1,format=yuv420p','-frames:v',str(frames),'-colorspace','bt709','-color_trc','bt709','-color_primaries','bt709','-c:v','libx264','-crf','15','-maxrate','6750k','-bufsize','8100k','-preset','veryfast','-threads','2','-g','30','-video_track_timescale','30000','-movflags','+faststart',stage)
  assert count(stage)==frames
  stage.replace(path)
 def join(sources):
@@ -37,19 +37,13 @@ while waiting:
    assert n==a and count(p)==b-a,p
    n=b
   src=join(paths)
-  # Shared macro action across three independent portions. Reframe
-  # the second and third passes slightly, without changing their clocks.
-  if key in ('open','taste'):
-   crops=['','crop=1044:1856:12:28,','crop=1008:1792:46:60,']
-   for i,view in enumerate(crops):
-    encode(src,Path(f'clips/{key}-{i}.mp4'),n-int(key=='open' and i>0),view)
-  else:
-   encode(src,Path(f'clips/{key}.mp4'),n)
+  release_key='open-0' if key=='open' else key
+  encode(src,Path(f'clips/{release_key}.mp4'),n)
   print('Probed',key,n,flush=True)
   (out/(key+'.ok')).touch()
   waiting.remove(key)
  if waiting:time.sleep(5)
-order=['miami-4','grove','pick','walk','pack','drive','arrival','unfold',*[f'{a}-{i}' for i in range(3) for a in ['open','taste','strain']],'seal','home']
+order=['miami-4','grove','pick','walk','pack','drive','arrival','unfold','open-0','taste-0','strain-0','seal','home']
 paths=[];timeline=[];cursor=0
 for name in order:
  path=Path(f'clips/{name}.mp4')
@@ -59,7 +53,7 @@ for name in order:
  frames=count(path)
  timeline.append(dict(id=name,at=cursor,frames=frames))
  paths.append(path);cursor+=frames
-assert cursor==4069,cursor
+assert cursor==2644,cursor
 (out/'edit.json').write_text(json.dumps(timeline,indent=2))
 run(*join(paths),'-c','copy','-movflags','+faststart',out/'master.mp4')
 assert count(out/'master.mp4')==cursor

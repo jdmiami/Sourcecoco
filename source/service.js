@@ -12,17 +12,16 @@ const V=(...p)=>new T.Vector3(...p)
 const blend=(a,b,t)=>a+(b-a)*t
 const ramp=(t,a,b)=>{let k=Math.max(0,Math.min(1,(t-a)/(b-a)));return k*k*k*(10+k*(-15+6*k))}
 const arc=t=>16*t*t*(1-t)*(1-t)
-// Each fruit has its own pitcher, sample, taste and drain phases.
-// The liquid already in the Mason jar survives every camera cut.
+// One coconut is sampled and fills the glass while two stay closed.
 export const sampleStart=10.32, sipStart=sampleStart+2.8, strainStart=sipStart+4.6
-export const cycle=strainStart+6.04, filledAt=3*cycle, sealedAt=filledAt+3
+export const cycle=strainStart+6.04, filledAt=cycle, sealedAt=filledAt+3
 export function portionAt(time){
  const t=Math.max(0,Math.min(time,sealedAt))
- const n=Math.min(2,Math.floor(t/cycle))
- const a=t-n*cycle,b=a-sampleStart,u=a-strainStart,e=t-filledAt
+ const n=0
+ const a=t,b=a-sampleStart,u=a-strainStart,e=t-filledAt
  const inCup=ramp(b,.92,2.09)*(1-ramp(a,sipStart+2.08,sipStart+2.81))
  const portion=ramp(u,2.07,4.42)
- const jarFill=(n+portion)/3
+ const jarFill=portion
  const inPitcher=ramp(a,4.93,7.34)-.1*ramp(b,.86,2.09)-.9*ramp(u,1.78,4.34)
  const phase=t>=sealedAt?'sealed':e>0?'seal':e===0?'full':u>=0?'strain':
    a>=sipStart?'taste':b>=0?'sample':a>=4.15?'collect':'open'
@@ -386,7 +385,7 @@ export function makeService(rig,tools){
      const tone=member.surface.material.uniforms.tone.value
      body.material.color.setRGB(.8+.72*tone.r,.81+.61*tone.g,.74+7.1*tone.b)
    }
-   const q=t-j*cycle
+   const q=j===n?t:0
    const f=filmFrame(q)
    const pick=q<8.91?ramp(q,0,.85):0
    // Start at the true resting pose, then pick up around the mass centre.
@@ -520,11 +519,10 @@ export function makeService(rig,tools){
   const sampleAim=[-.01-.002*closeup,.103-.046*closeup,.151+.04*closeup,.74-.26*closeup,.56-.44*closeup]
   const close=ramp(u,4.4,6.04)
   const glass=[J-.049*(1-close),.207-.044*close-.077*ramp(e,0,2),Z,1.25-.32*close-.154*ramp(e,0,2),.16+.028*cos(drift*.66)]
-  const first=[.008,.176,.055,1.82,.21]
   const frameAim=opening.map((v,i)=>{
     const sample=blend(v,sampleAim[i],ramp(b,-.1,.57))
     const jar=blend(sample,glass[i],ramp(u,-.37,.64))
-    return n===2?jar:blend(jar,first[i],ramp(u,5.06,6.04))
+    return jar
   })
   aim(...frameAim,drift)
   if(e>=3-1e-6)ending(rig.ending||0,drift,jarShadow,lip)

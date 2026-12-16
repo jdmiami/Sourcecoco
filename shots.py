@@ -1,7 +1,7 @@
 import json, math, os, subprocess as sp, pathlib, sys
 def chunks():
  for name,count in [('grove',82),('pick',161),('walk',197),('pack',250),('drive',360),('arrival',186),('unfold',339),
-    ('open-0',310),('taste-0',222),('strain-0',181),('open-1',309),('taste-1',222),('strain-1',182),('open-2',309),('taste-2',222),('strain-2',181),('home',126),('gym',126),('yoga',126)]:
+    ('open-0',310),('taste-0',222),('strain-0',181),('home',126),('gym',126),('yoga',126)]:
   parts=math.ceil(count/133)
   for i in range(parts):
    yield dict(clip=name,start=i*count//parts,end=(i+1)*count//parts)

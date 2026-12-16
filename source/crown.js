@@ -376,7 +376,7 @@ function fruitPaint(n,terrain){
     diffuseColor.rgb*=mix(vec3(.96,1.01,.86),vec3(1.19,.98,.69),amber)*(.92+.166*fibre);
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.178,.088,.022),.55*abrasion);
     diffuseColor.rgb*=occ*(1.-.045*chill)*(1.-.36*neck);
-    
+
    `).replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
       roughnessFactor=clamp(.30+.11*stria+.13*fibre+.17*scuff+.067*abrasion-.092*chill,.21,.78);`)
  }

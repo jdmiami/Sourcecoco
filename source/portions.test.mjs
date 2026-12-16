@@ -2,15 +2,15 @@ import assert from 'node:assert/strict'
 import {advanceService,portionAt,cycle,filledAt,sealedAt,sipStart,strainStart} from './service.js'
 
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,a+' vs '+b)
-for(let n=0;n<3;n++){
+for(let n=0;n<1;n++){
  const start=cycle*n
- near(portionAt(start).jarFill,n/3)
+ near(portionAt(start).jarFill,0)
  near(portionAt(start).inCup,0)
  near(portionAt(start).inPitcher,0)
  near(portionAt(start+sipStart+.01).inCup,1)
  near(portionAt(start+strainStart+.01).inCup,0)
- near(portionAt(start+strainStart+.01).jarFill,n/3)
- near(portionAt(start+cycle-.01).jarFill,(n+1)/3)
+ near(portionAt(start+strainStart+.01).jarFill,0)
+ near(portionAt(start+cycle-.01).jarFill,1)
  near(portionAt(start+cycle-.01).inPitcher,0)
 }
 for(const confirmedAt of [0,12,30,80]){
@@ -28,10 +28,10 @@ for(const confirmedAt of [0,12,30,80]){
   let id=n+':'+phase
   if(phases.at(-1)!==id)phases.push(id)
  }
- assert.deepEqual(phases.filter(p=>p!=='2:full'),[
-   ...[0,1,2].flatMap(n=>['open','collect','sample','taste','strain'].map(phase=>n+':'+phase)),
-   '2:seal','2:sealed'
+ assert.deepEqual(phases.filter(p=>p!=='0:full'),[
+   ...[0].flatMap(n=>['open','collect','sample','taste','strain'].map(phase=>n+':'+phase)),
+   '0:seal','0:sealed'
  ])
  near(t,sealedAt)
 }
-console.log('PASS · three samples, three tastes, three cumulative fills and one seal')
+console.log('PASS · one sample, one taste, one complete fill and one seal')

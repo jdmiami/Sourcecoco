@@ -5,7 +5,7 @@ import {lotsFor} from './physics.js'
 const all=new Set()
 for(let z=0;z<5;z++)for(let d=0;d<3;d++){
  const list=playlist(z,d)
- assert.equal(list.length,13)
+ assert.equal(list.length,7)
  list.forEach(c=>all.add(c.id))
  assert.equal(list[0].choice,z)
  assert.equal(list.at(-1).choice,d)
@@ -19,7 +19,7 @@ for(let z=0;z<5;z++)for(let d=0;d<3;d++){
    assert.equal(Math.round(result.local*fps),f-c.start)
   }
  }
- for(let n=0;n<3;n++){
+ for(let n=0;n<1;n++){
   assert.equal(segments['taste-'+n].start,Math.round(fps*(n*cycle+sampleStart)))
   assert.equal(segments['strain-'+n].start,Math.round(fps*(n*cycle+strainStart)))
  }
@@ -29,15 +29,15 @@ for(let z=0;z<5;z++)for(let d=0;d<3;d++){
  assert.equal(shotAt('bench',sealedAt,z,d,true,4.25),null)
  for(let q=1;q<=12;q++){
   const lots=lotsFor(q)
-  assert.ok(lots.every(l=>l.extra<=6))
-  assert.equal(lots.reduce((a,b)=>a+b.extra+3,0),3*q)
+  assert.deepEqual(lots,[{start:0,extra:0,total:3,final:true,offset:0}])
+  assert.equal(lots.reduce((a,b)=>a+b.extra+3,0),3)
  }
 }
 assert.equal(Object.keys(segments).length,all.size)
-console.log('PASS · all 19 assets, 15 routes, 12 quantities, no skipped or repeated frame indices, confirmation gate')
+console.log('PASS · all 13 assets, 15 routes, 12 quantities, no skipped or repeated frame indices, confirmation gate')
 
 for(let i=1;i<40;i++){
   const offset=i*.001
-  assert.equal(shotAt('bench',filledAt-offset,0,0,false).shot.id,'strain-2')
+  assert.equal(shotAt('bench',filledAt-offset,0,0,false).shot.id,'strain-0')
   assert.equal(shotAt('bench',sealedAt-offset,0,0,true).shot.id,'seal')
 }

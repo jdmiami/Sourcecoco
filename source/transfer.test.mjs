@@ -18,8 +18,8 @@ const camera=rig.cam
 const pack=tracks(new Int16Array(gunzipSync(readFileSync('assets/pack.bin')).buffer))
 for(let qty=1;qty<=12;qty++){
  const lots=lotsFor(qty),layout=bays(lots.at(-1))
- assert.equal(layout.length,Math.ceil(qty/3))
- assert.equal(lots.reduce((a,l)=>a+l.extra+3,0),qty*3)
+ assert.equal(layout.length,1)
+ assert.equal(lots.reduce((a,l)=>a+l.extra+3,0),3)
  layout.forEach(([x,z],i)=>{
    assert.ok(Math.abs(x)+.257<.53&&z+.231<.70)
    assert.ok(z-.231>caseZ+caseDepth/2)

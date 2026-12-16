@@ -1,3 +1,4 @@
+import {sampleStart,strainStart,filledAt,sealedAt} from './service.js'
 // A half-open interval [start, stop) in a single clock for each scene.
 // Round absolute boundaries once so fractional frame errors never accrue.
 export const fps=30
@@ -8,14 +9,11 @@ function part(id,mode,from,to,choice=0){
 }
 for(let i=0;i<5;i++)part('miami-'+i,'bay',0,4.65,i)
 part('grove','orchard',-2.72,0)
-for(let i=0;i<3;i++){
- const at=i*23.76
- part('open-'+i,'bench',at,at+10.32)
- part('taste-'+i,'bench',at+10.32,at+17.72)
- part('strain-'+i,'bench',at+17.72,at+23.76)
-}
-part('seal','bench',71.28,74.28)
-for(let i=0;i<3;i++)part(['home','gym','yoga'][i],'finish',74.28,78.48,i)
+part('open-0','bench',0,sampleStart)
+part('taste-0','bench',sampleStart,strainStart)
+part('strain-0','bench',strainStart,filledAt)
+part('seal','bench',filledAt,sealedAt)
+for(let i=0;i<3;i++)part(['home','gym','yoga'][i],'finish',sealedAt,sealedAt+4.2,i)
 export function playlist(zone,destination){
  return [segments['miami-'+zone],segments.grove,...Object.values(segments).filter(c=>c.mode==='bench'||(c.mode==='finish'&&c.choice===destination))]
 }
@@ -27,12 +25,12 @@ export function shotAt(mode,t,zone,destination,confirmed,ending=0){
  if(mode==='bay'&&t>=0)key='miami-'+zone
  if(mode==='orchard'&&t<0)key='grove'
  if(mode==='bench'){
-   if(t>=74.28-1e-7){
+   if(t>=sealedAt-1e-7){
     if(!confirmed||ending>=4.2)return null
     const shot=segments[['home','gym','yoga'][destination]]
     return {shot,local:ending}
    }
-   if(!confirmed&&t>=71.28-1e-7)return null
+   if(!confirmed&&t>=filledAt-1e-7)return null
    // Keep the outgoing shot until its continuous clock reaches the gate.
    // Rounding to 30 fps alone can cross it 30 ms before the order state.
    const index=Math.min(frame,(confirmed?segments.seal.stop:segments.seal.start)-1)

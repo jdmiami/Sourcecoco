@@ -93,7 +93,7 @@ function serviceFrame(delta){
  const key=n+'-'+phase
  if(field.dataset.key!==key){
   field.dataset.key=key
-  field.textContent=(['full','seal','sealed'].includes(phase)?'64 fl oz':'Coconut '+(n+1)+' of 3')+' · '+phaseText[phase]
+  field.textContent=(['full','seal','sealed'].includes(phase)?'64 fl oz':'Curbside')+' · '+phaseText[phase]
  }
  if(confirmed){
   if(phase==='sealed'){
@@ -157,7 +157,7 @@ function beginDecision(){
    rig.destination=s.destination
    return animate((age,dt)=>serviceFrame(dt))
  }
- if(!(step===5&&delivery!=='entrance'&&driveTime<12&&s.qty===1))media.hide()
+ if(!(step===5&&delivery!=='entrance'&&driveTime<12))media.hide()
  if(step===5&&delivery==='entrance'){
    media.prime("open-0")
    rig.turn.reset(setupClock>=endOfTable?s.destination:0)
@@ -171,15 +171,15 @@ function beginDecision(){
        if(reduced())rig.turn.reset(s.destination)
        else rig.turn.advance(Math.min(dt,setupClock-endOfTable))
      }
-     if(!(s.qty===1&&s.zone===4&&setupClock<endOfTable&&media.clip('unfold',setupClock,'open-0'))){
+     if(!(s.zone===4&&setupClock<endOfTable&&media.clip('unfold',setupClock,'open-0'))){
        media.hide();rig.show('unfold',setupClock)
      }
      handoffStatus()
      canvas.dataset.time=setupClock.toFixed(2)
    })
  }
- if(step===2&&s.qty===1)media.prime('pick')
- if(step===4&&s.qty===1)media.prime('drive')
+ if(step===2)media.prime('pick')
+ if(step===4)media.prime('drive')
  const view=step===0?'bay':step<=4?'orchard':'drive'
  rig.prepare(view)
  animate((age,dt)=>{
@@ -190,12 +190,12 @@ function beginDecision(){
   const focus=step===2?1:0
   rig.focus+=(focus-rig.focus)*(1-Math.exp(-dt*4))
   if(view==='drive'){
-    if(s.qty===1&&driveTime<12&&media.clip('drive',driveTime))return
+    if(driveTime<12&&media.clip('drive',driveTime))return
     media.hide()
     rig.show(view,driveTime)
   }
   else {
-    rig.lot=step===4?lotsFor(s.qty).at(-1):lotsFor(1)[0]
+    rig.lot=lotsFor()[0]
     rig.show(view,step===4?packedAt(rig.lot)+travelDelay+age:0)
   }
  })
@@ -215,7 +215,7 @@ function draw(){
   game.className='spatial choose'
   floating(27.5,60.5,'Elite Reserve · $299.99','plan',0)
   floating(76,61,'Single · $99.99','plan',1)
-  ask.innerHTML=head('Your private harvest','Once or <i>weekly?</i>')+'<p>One 64 oz jar per delivery. Elite Reserve sets aside four weekly harvests for athletes and their families.</p><p class="fine">Morning priority · 6–9 AM</p>'
+  ask.innerHTML=head('Your private harvest','Once or <i>weekly?</i>')+'<p>Each jar holds 64 fl oz. Elite Reserve sets aside four weekly harvests for athletes and their families.</p><p class="fine">Morning priority · 6–9 AM</p>'
  }else if(step===2){
   floating(20,17,'Fewer','less');floating(80,18,'More','more');floating(50,17.5,s.qty+' × 64 fl oz')
   ask.innerHTML=head(plans[s.plan],'How many <i>jars?</i>')+main('Reserve '+jars()+' · '+money(base()))+'<p>64 fl oz per jar '+(s.plan?'':'each week for 4 weeks')+'</p>'
@@ -307,7 +307,7 @@ function fadeMenu(){
 }
 function nav(next){
  fadeMenu()
- if(![6,7,9].includes(next)&&!(next===5&&delivery!=='entrance'&&driveTime<12&&s.qty===1))media.hide()
+ if(![6,7,9].includes(next)&&!(next===5&&delivery!=='entrance'&&driveTime<12))media.hide()
  if(next===0)rig.focus=0
  if(next<6){serviceTime=0;idleTime=0}
  if(next!==9){finishClock=0;rig.ending=0}
@@ -343,7 +343,7 @@ const flight=[
  ['bay',4.65,0,'Miami','Southbound'],
  ['orchard',2.72,-2.72,'Homestead','The grove']
 ]
-const harvest=()=>lotsFor(rig.limited?1:s.qty).flatMap(lot=>[
+const harvest=()=>lotsFor().flatMap(lot=>[
  ['orchard',lot.offset+rollAt,-lot.offset,'Homestead','The harvest',lot],
  ['orchard',walkDuration,rollAt,'Homestead','Through the grove'],
  ['orchard',packedAt(lot)-6.5,6.5+travelDelay,'Homestead','On ice']
@@ -369,7 +369,7 @@ function chapter(index){
  if(index>=seq.length)return nav(nextStop)
  const [model,duration,offset,location,caption,pick]=seq[index]
  if(pick)rig.lot=pick
- if(nextStop===1)rig.lot=lotsFor(1)[0]
+ if(nextStop===1)rig.lot=lotsFor()[0]
  rig.cutting=!!pick
  fadeMenu()
  delete game.dataset.decision
@@ -404,7 +404,7 @@ function chapter(index){
    }
    const delta=model==='orchard'&&duration===walkDuration?age*(6.5-2.61)/walkDuration:age
    if(nextStop===1&&media.present(model,offset+delta,s))return
-   if(s.qty===1){
+   {
      const cut=pick?'pick':model==='orchard'?(caption==='On ice'?'pack':'walk'):model
      const after={pick:'walk',walk:'pack',pack:'drive',arrival:'unfold'}
      const match=model==='orchard'||(model==='drive'&&offset+age<12)||
@@ -520,7 +520,7 @@ async function start(){
      // Dedicated one-pass review, independent of order state and media decoders.
      game.hidden=true
      rig.zone=4
-     rig.lot=lotsFor(1)[0]
+     rig.lot=lotsFor()[0]
      rig.prepare('bench')
      const panel=document.createElement('div')
      panel.id='reviewBar'
@@ -553,7 +553,7 @@ async function start(){
      s={...fresh(),zone:4,plan:1,address:'1200 Sample Ave',name:'Alex',phone:'305 555 0100'}
      if(preview==='packing'){
        s.qty=Math.min(12,Math.max(1,Math.floor(Number(new URLSearchParams(location.search).get('qty'))||3)))
-       rig.lot=lotsFor(s.qty).at(-1)
+       rig.lot=lotsFor()[0]
        return travel(4,harvest().slice(-1))
      }
      if(preview==='harvest'){
@@ -570,7 +570,7 @@ async function start(){
      if(preview==='handoff'){delivery='entrance';return travel(5,arrival().slice(0,1))}
      if(preview==='transfer'){
        delivery='entrance'
-       rig.lot=lotsFor(1)[0]
+       rig.lot=lotsFor()[0]
        return travel(6,[...harvest().slice(-2),...route(departureTime),...arrival()])
      }
      if(preview==='taste'){delivery='entrance';serviceTime=sampleStart;return nav(6)}

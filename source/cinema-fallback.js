@@ -43,7 +43,7 @@ export function fallback(canvas){
    if(mode==='unfold')return show('unfold',Math.min(t,11.25),t>=endOfTable)
    if(mode==='arrival')return show('arrival',t)
    if(mode==='bench'){
-    if(t===filledAt)return show('strain-2',5.97,true)
+    if(t===filledAt)return show('strain-0',5.97,true)
     if(t===sealedAt&&this.ending>=4.17)return show(['home','gym','yoga'][this.destination],4.14,true)
     const shot=shotAt('bench',t,this.zone,this.destination,true,this.ending)
     if(shot)show(shot.shot.id,shot.local)
