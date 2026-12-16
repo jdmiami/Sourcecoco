@@ -2,6 +2,8 @@
 import bpy,sys,math,os
 from mathutils import Vector
 from math import sin,cos,pi
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from curb import exterior
 s=bpy.context.scene
 O=bpy.data.objects.get
 clip,start,end,width,samples=sys.argv[-5:]
@@ -104,10 +106,10 @@ rough=band(wax,.26,(.46,.46,.46),.7,(.295,.295,.295))
 link(blendSurf(rough,(.84,.84,.84),abraded,'MIX'),bs.inputs['Roughness'])
 bs.inputs['Coat Weight'].default_value=.115
 bs.inputs['Coat Roughness'].default_value=.324
-# Do not show another jar, only the work area.
-for ob in [O('Ball_Jar_Rig'),O('Ball_Lid_Rig')]:
- for child in ob.children_recursive:
-  child.animation_data_clear();child.hide_render=True
+exterior()
+# The open jar stays on its mark throughout the tasting.
+O('Ball_Lid_Rig').animation_data_clear()
+O('Ball_Lid_Rig').location=(.266,-.09,.00005)
 for ob in s.objects:
  if ob.name.startswith(('Cup_Capillary','Splash_Cup','Ripple_Cup','Spout_Drip_Cup')):
   ob.animation_data_clear();ob.hide_render=True

@@ -2,6 +2,8 @@
 import bpy,sys,math,os
 from math import sin,cos,pi
 from mathutils import Vector
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from curb import exterior
 s=bpy.context.scene
 O=bpy.data.objects.get
 clip,start,end,width,samples=sys.argv[-5:]
@@ -33,10 +35,9 @@ jar=O('Ball_Jar_Rig');lid=O('Ball_Lid_Rig')
 serving=clip.startswith('strain') or clip=='seal'
 if serving:
  frame(384)
- # Keep the wood, the warm exposure and all the studio's original light cards.
- # Frame the jar tight, leaving the farmstand set dressing out of curbside.
+ exterior()
  for o in s.objects:
-  if o.name.startswith(('Coastal_Lambis','Lantern_','Wicker_Harvest','BG_Coco_InBasket','Wick','Splash_Jar','Jar_MicroBubbles')):
+  if o.name.startswith(('Splash_Jar','Jar_MicroBubbles','Cup_Capillary','Ripple_Cup','Cup_Liquid')):
    o.animation_data_clear();o.hide_render=True
  for o in (jar,lid):
   o.animation_data_clear()
@@ -80,11 +81,27 @@ if serving:
   a=min(1,max(0,(h-levels[j-1])/(levels[j]-levels[j-1])))
   keys.key_blocks[str(353+j)].value=1-a
   keys.key_blocks[str(354+j)].value=a
+ # Preserve the baked solve on a driver. Blender reevaluates animated
+ # properties when rendering a still, so corrections go on the unkeyed rig.
+ jug=O('Pitcher_Rig')
+ driver=jug.copy()
+ s.collection.objects.link(driver)
+ jug.animation_data_clear()
  def pour(i):
   seal=clip=='seal'
   t=i/30
   f=436 if seal else (321+31*ramp(t,0,1.78) if t<1.78 else 352+(t-1.78)*60/2.56 if t<4.34 else 412+24*ramp(t,4.34,5.99))
   frame(f)
+  jug.location=driver.location
+  jug.rotation_euler=driver.rotation_euler
+  if not seal and t<1.78:
+   # Start at the exact taste return. Rise before turning the spout.
+   base=ramp(t,.24,1.29)
+   angle=ramp(t,.81,1.78)
+   jug.location.x=.008+(jug.location.x-.008)*base
+   jug.location.y=.002+(jug.location.y-.002)*base
+   jug.location.z*=base
+   jug.rotation_euler=(jug.rotation_euler.x*angle,jug.rotation_euler.y*angle,pi+(jug.rotation_euler.z-pi)*ramp(t,.54,1.36))
   phase=1 if seal else ramp(f,354,413)
   fill(.0125+.126*phase)
   # The mesh receives the original stream. Continue the falling ribbon
@@ -102,18 +119,24 @@ if serving:
     for j,v in enumerate(k.data):
      z=src[j];v.co.z=z if z>.15 else .15+(z-.15)*scale
   seat=0 if seal else ramp(t,.08,1.12)*(1-ramp(t,4.88,5.98))
-  sieve.location=(.168+.19*(1-seat),.005,.1626+.041*(1-ramp(seat,.58,1)))
-  sieve.rotation_euler.z=.33;sieve.hide_render=seat<.001
+  across=ramp(seat,.28,.81)
+  sieve.location=(.265-.097*across,.105-.1*across,.01264+.201*ramp(seat,0,.48)-.05104*ramp(seat,.77,1))
+  sieve.rotation_euler.z=.33
   x=t if seal else -1
   turn=.54*ramp(x,1.30,1.90)+.024*ramp(x,1.90,2)+.436*ramp(x,2,2.567)
-  carry=ramp(x,0,.78)
-  lid.location=(.168+.192*(1-carry),.005,.14965+.012/s.unit_settings.scale_length*(1-turn)+.079*(1-ramp(x,.78,1.30)))
+  carry=ramp(x,.37,.93)
+  lid.location=(.266-.098*carry,-.09+.095*carry,.00005+.222*ramp(x,0,.57)-(.07240-.012/s.unit_settings.scale_length)*ramp(x,.93,1.30)-.012/s.unit_settings.scale_length*turn)
   lid.rotation_euler.z=3*pi*(1-turn)
   jar.rotation_euler.z=-.015*ramp(x,2.48,2.57)*(1-ramp(x,2.57,3))
   close=1 if seal else ramp(t,4.38,6.04)
   dolly=ramp(x,0,2.82)
   target=Vector((.168,.005,.14-.042*close-.012*dolly))
   cam.location=(.203-.035*close,-.657+.151*close+.037*dolly,.203-.061*close-.005*dolly)
+  # Show the pickup marks and follow each implement back to the jar.
+  wide=(1-ramp(t,.14,1.62)+.62*ramp(t,4.48,6)) if not seal else .62*(1-ramp(t,.35,1.55))
+  target.x+=.023*wide
+  cam.location.y-=.218*wide
+  cam.location.z+=.259*wide
   cam.rotation_euler=(target-cam.location).to_track_quat('-Z','Y').to_euler()
   cam.data.dof.focus_distance=(target-cam.location).length-.034
   cam.data.dof.aperture_fstop=4.8
