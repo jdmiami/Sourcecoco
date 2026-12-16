@@ -48,7 +48,7 @@ jobs:
           ffmpeg -v error -framerate 30 -start_number "$A" -i "frames/$PART-%04d.png" -vf 'scale=1080:1920:out_color_matrix=bt709:flags=lanczos,format=yuv420p' -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:v libx264 -crf 13 -g 30 -preset veryfast -video_track_timescale 30000 "${PART}_$(printf %04d $A).mp4"
       - uses: actions/upload-artifact@v4
         with:
-          name: take-${{ matrix.clip }}-${{ matrix.a }}
+          name: take-${{ matrix.clip }}-${{ matrix.start }}
           path: '*_*.mp4'
           compression-level: 0
           retention-days: 4
