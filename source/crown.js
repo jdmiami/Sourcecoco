@@ -333,8 +333,8 @@ function fruitPaint(n,terrain){
  const map=terrain?.['skin'+id],bumpMap=terrain?.['pore'+id]
  if(map)map.colorSpace=T.SRGBColorSpace
  for(const t of [map,bumpMap])if(t){t.wrapS=T.RepeatWrapping;t.anisotropy=4}
- const m=new T.MeshStandardMaterial({color:map?0xe8e7d4:color,roughness:.47,
-    map:map||null,bumpMap:bumpMap||null,bumpScale:.00011})
+ const m=new T.MeshStandardMaterial({color:map?0xedf1d2:color,roughness:.47,
+    map:map||null,bumpMap:bumpMap||null,bumpScale:.000205})
  m.uniforms={nearFruit:{value:Array.from({length:7},()=>new T.Vector4())},
    chill:{value:0},tone:{value:color},seed:{value:n*2.399}}
  m.onBeforeCompile=s=>{
@@ -355,6 +355,13 @@ function fruitPaint(n,terrain){
     float pore=organic(skinPos.xy*951.+skinPos.z*745.+seed);
     float scuff=smoothstep(.88,1.,rub+.16*(fine-.5))*smoothstep(.45,.75,broad);
     float dots=smoothstep(.899,.99,pore)*smoothstep(.24,.79,rub);
+    // Pressure rubs and hairline fibres split along the long axis.
+    float level=skinPos.y+.004*sin(az*4.+seed);
+    float fibre=organic(vec2(az*252.+stria*1.8+level*33.,level*38.)+seed);
+    float socket=length(skinPos.xz)+.0019*fibre;
+    float neck=smoothstep(.031,.059,level)*(1.-smoothstep(.017,.045,socket));
+    float amber=smoothstep(.45,.97,broad+.21*fine);
+    float abrasion=smoothstep(.84,.98,rub+.22*stria)*smoothstep(.41,.76,broad);
     float tip=length(skinPos.xz)+.0015*fine;
     float dry=skinPos.y<0.?1.-smoothstep(.002,.004,tip):0.;
     diffuseColor.rgb*=.77+.21*broad+.12*stria+.037*fine;
@@ -366,9 +373,12 @@ function fruitPaint(n,terrain){
      float f=nearFruit[j].w/max(.0001,length(d));
      occ*=1.-.61*min(1.,f*f)*max(0.,dot(normalize(skinN),normalize(d)));
     }
-    diffuseColor.rgb*=occ*(1.-.045*chill);
+    diffuseColor.rgb*=mix(vec3(.96,1.01,.86),vec3(1.19,.98,.69),amber)*(.92+.166*fibre);
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.178,.088,.022),.55*abrasion);
+    diffuseColor.rgb*=occ*(1.-.045*chill)*(1.-.36*neck);
+    
    `).replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-      roughnessFactor=clamp(.39+.109*stria+.075*fine+.17*scuff-.11*chill,.21,.78);`)
+      roughnessFactor=clamp(.30+.11*stria+.13*fibre+.17*scuff+.067*abrasion-.092*chill,.21,.78);`)
  }
  return m
 }

@@ -108,9 +108,11 @@ function mark(parent,text,w,z){
  map.anisotropy=4;map.colorSpace=T.SRGBColorSpace
  mesh(parent,new T.PlaneGeometry(w,w*192/1024),new T.MeshStandardMaterial({map,roughness:.46,metalness:.32}),0,.0235,z).rotation.x=-PI/2
 }
+import {satin as satinFinish} from './finishes.js'
 export function makeBox(pack,{box,rod,metal,steel,mat,shadow}){
  const cold=new T.Group(),lid=group(cold)
- const satin=mat(0xb4c2bd,.76,.3), gunmetal=mat(0x435354,.86,.34)
+ const satin=mat(0xc3cdcc,.79,.285), gunmetal=mat(0x435354,.86,.34)
+ satinFinish(satin);satinFinish(gunmetal)
  box(cold,.502,.016,.458,.005,metal,0,boxFloor+.008,0)
  box(cold,.478,.002,.434,.0008,satin,0,-.119,0)
  const contacts=Array.from({length:9},()=>shadow(cold,.083,-.1176))
@@ -130,7 +132,8 @@ export function makeBox(pack,{box,rod,metal,steel,mat,shadow}){
  }
 
  for(const s of [-1,1]){
-   box(cold,.502,.317,.012,.004,satin,0,.0355,s*.223)
+   satinFinish(satin);satinFinish(gunmetal)
+ box(cold,.502,.317,.012,.004,satin,0,.0355,s*.223)
    box(cold,.012,.317,.434,.004,satin,s*.245,.0355,0)
    rod(cold,[-.245,.19,s*.223],[.245,.19,s*.223],.0055,steel)
    rod(cold,[s*.245,.19,-.221],[s*.245,.19,.221],.0055,steel)

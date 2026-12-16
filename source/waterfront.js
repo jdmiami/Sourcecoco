@@ -39,7 +39,7 @@ function glazing(index){
  }
  const map=new T.CanvasTexture(c)
  map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
- return new T.MeshBasicMaterial({map})
+ return new T.MeshStandardMaterial({map,roughness:.19,metalness:.44,envMapIntensity:1.23})
 }
 // A chine hull with a raked bow and a cabin built in alternating solid
 // and glazed bands. Adjacent rings meet at their edges, never overlap.
@@ -126,9 +126,15 @@ export function waterfront(skyline,clock){
    fragmentShader:`varying vec2 p; uniform float clock,shift;
    void main(){
      vec2 v=p+vec2(0.,shift);
-     float ripple=sin(v.x*9.+v.y*1.48+clock*1.66)+.5*sin(17.*v.x-3.1*v.y-clock*1.24);
-     vec3 water=mix(vec3(.018,.22,.24),vec3(.074,.47,.45),.48+.22*ripple+.13*sin(v.y*.51+ripple));
-     gl_FragColor=vec4(water+vec3(.97,.77,.48)*smoothstep(1.25,1.51,ripple),1.);
+     float swell=sin(dot(v,vec2(.72,.42))+clock*.69)+.51*sin(dot(v,vec2(-1.21,.17))-clock*.84);
+     float wake=sin(v.x*6.1+v.y*1.48+clock*1.66+swell)+.41*sin(13.*v.x-2.4*v.y-clock*1.24+swell);
+     float flutter=sin(v.x*27.14+3.4*v.y+.57*clock+3.*wake);
+     float ripple=.19*swell+.38*wake+.17*flutter;
+     float band=smoothstep(.23,.94,sin(v.y*.592+swell*.44+ripple)*.7+.39);
+     vec3 water=mix(vec3(.015,.103,.133),vec3(.149,.352,.38),clamp(.6+ripple*.66-.35*band,0.,1.));
+     vec3 reflected=mix(vec3(.16,.24,.253),vec3(.88,.724,.543),smoothstep(.06,.87,ripple+.27*swell));
+     float glint=smoothstep(.63,.94,ripple)*(.68+.32*sin(v.y*6.));
+     gl_FragColor=vec4(mix(water,reflected,.29)+vec3(1.,.82,.56)*glint,1.);
      #include <tonemapping_fragment>
      #include <colorspace_fragment>
    }`

@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
+import {enamel} from './finishes.js'
 import {V,mesh,material,group,PI,sin,cos} from './scenery.js'
 import {truckAxleHeight,boxFloor} from './physics.js'
 
@@ -20,8 +21,8 @@ function lettering(parent,text,w,x,y,z,yaw=0,ink='#163c32',bg=null){
 export function acty(truck,tools){
  const {metal,wood,steel}=tools
  const shell=group(truck),frame=group(shell,0,-truckAxleHeight,0)
- const paint=material(0xf5f1df,.32,.22),green=material(0x174337,.36,.32)
- const black=material(0x171f1f,.69),glass=material(0x213e46,.17,.44),rim=material(0xa6b2af,.35,.82)
+ const paint=enamel(0xf1eee2,.96,.268),green=enamel(0x154238,.94,.25)
+ const black=material(0x171f1f,.69),glass=new T.MeshPhysicalMaterial({color:0x365357,roughness:.095,metalness:.51,clearcoat:1,clearcoatRoughness:.053,envMapIntensity:1.4}),rim=material(0xa6b2af,.35,.82)
  const red=material(0xbf2114,.31),orange=material(0xff8832,.31),lamp=material(0xffedc2,.18,.25)
  // Bake static coachwork by finish to keep all the trim to a few draw calls.
  const batches=new Map()
@@ -29,6 +30,10 @@ export function acty(truck,tools){
    if(g.index)g=g.toNonIndexed()
    g.applyMatrix4(new T.Matrix4().makeRotationFromEuler(new T.Euler(rx,ry,rz)))
    g.translate(x,y,z)
+   if(mat===wood){
+    const {position:p,uv}=g.attributes
+    for(let i=0;i<p.count;i++)uv.setXY(i,p.getX(i)/.81+.36,p.getZ(i)/1.27+p.getY(i)*.81)
+   }
    if(!batches.has(mat))batches.set(mat,[])
    batches.get(mat).push(g)
  }
@@ -113,6 +118,13 @@ export function acty(truck,tools){
    box(orange,s*.674,.848,-2.519,.061,.165,.022,.01)
    box(black,s*.693,1.38,-1.731,.031,.562,1.095,.015)
    box(glass,s*.711,1.381,-1.736,.012,.506,1.032,.006)
+   // Rain rail, weatherstrips, vent glass divider and recessed door seams.
+   box(rim,s*.731,1.638,-1.739,.016,.013,1.166,.004)
+   box(black,s*.725,1.122,-1.733,.014,.024,1.118,.004)
+   box(black,s*.721,1.377,-2.033,.012,.524,.022,.004)
+   box(rim,s*.73,1.377,-2.033,.004,.517,.007,.002)
+   box(black,s*.729,.946,-2.229,.004,.332,.007)
+   for(let d=0;d<8;d++)box(rim,s*(.411+d*.029),.848,-2.532,.003,.134,.005)
    box(paint,s*.691,1.371,-1.181,.072,.581,.123,.023)
    box(paint,s*.683,1.35,-2.39,.083,.63,.117,.03,.34)
    box(paint,s*.67,1.379,-1.06,.041,.611,.041,.016)
@@ -143,9 +155,14 @@ export function acty(truck,tools){
      mesh(hub,new T.CylinderGeometry(r,r,w,32),mat,x*s,y,d).rotation.z=PI/2
    }
    axial(wheelRadius,.144,0,rubber)
+   for(let i=0;i<5;i++){
+     const rib=mesh(hub,new T.TorusGeometry(.258,.008,6,48),rubber,(i-2)*.027,0,0)
+     rib.rotation.y=PI/2
+   }
    axial(.164,.019,.075,rim)
    axial(.072,.024,.092,steel)
    for(let j=0;j<10;j++)axial(.018,.006,.085,black,.121*sin(j*PI/5),.121*cos(j*PI/5))
+   for(let j=0;j<4;j++)axial(.011,.014,.108,rim,.052*sin(j*PI/2),.052*cos(j*PI/2))
    tyres.push({swivel,hub,front:z<0})
  }
  return tyres

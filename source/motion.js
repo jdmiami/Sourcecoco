@@ -1,5 +1,5 @@
 import {barrow} from './barrow.js'
-import {oak,brushed,plank} from './finishes.js'
+import {oak,brushed,plank,satin} from './finishes.js'
 import {loadDynamics,bindDynamics} from './dynamics.js'
 import {seatPetals,flowerMaterial} from './botany.js'
 import {poleSaw} from './pruner.js'
@@ -14,7 +14,7 @@ import {buildPlaces} from './places.js'
 import {makeService} from './service.js'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
-import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js'
+import {RGBELoader} from 'three/addons/loaders/RGBELoader.js'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 const pi=Math.PI,V=(...p)=>new T.Vector3(...p),Q=()=>new T.Quaternion()
 const ease=x=>x<=0?0:x>=1?1:x*x*x*(10+x*(-15+6*x))
@@ -72,21 +72,22 @@ export class Rig{
   const physics=loadDynamics()
   const loader=new GLTFLoader()
   const files=['film','pitcher','furador_de_coco','tasting_cup']
-  const [pack,tracks,aerial,route,terrain,walnut,grain,...models]=await Promise.all([fetchPack(),
+  const [pack,tracks,aerial,route,terrain,walnut,grain,exterior,...models]=await Promise.all([fetchPack(),
     fetch('assets/motion.json').then(response=>response.json()),
     ...['miami-aerial','route'].map(name=>new T.TextureLoader().loadAsync('assets/'+name+'.jpg')),
-    Promise.all(['relief','dadeland','redland','nursery','orchard','field','groves','close','trunk','trunk-n','soil','meadow',...Array.from({length:5},(_,i)=>['skin'+i,'pore'+i]).flat()].map(async name=>{
-      const tex=await new T.TextureLoader().loadAsync('assets/'+name+(name==='relief'?'.png':'.webp'))
+    Promise.all(['concrete_floor_02','asphalt_02','relief','dadeland','redland','nursery','orchard','field','groves','close','trunk','trunk-n','soil','meadow',...Array.from({length:5},(_,i)=>['skin'+i,'pore'+i]).flat()].map(async name=>{
+      const tex=await new T.TextureLoader().loadAsync('assets/'+name+(name.endsWith('_02')?'.jpg':name==='relief'?'.png':'.webp'))
       return [name,tex]
     })).then(Object.fromEntries),
     ...['table','pores'].map(n=>new T.TextureLoader().loadAsync('assets/'+n+'.webp')),
+    new RGBELoader().loadAsync('assets/miami-light.hdr'),
     ...files.map(file=>loader.loadAsync('assets/'+file+'.glb'))
   ])
   const art={}
   models[0].scene.traverse(o=>{if(o.isMesh)art[o.name]=o.geometry})
   art.originalCap=art.rosette;art.rosette=seatPetals(art.rosette);art.underside=seatPetals(art.underside)
   const props=Object.fromEntries(files.map((name,index)=>[name,models[index].scene]))
-  const rig=new Rig(canvas,game,art,tracks,{...props,aerial,route,terrain,walnut,grain,pack})
+  const rig=new Rig(canvas,game,art,tracks,{...props,exterior,aerial,route,terrain,walnut,grain,pack})
   rig.dynamics=bindDynamics(await physics,rig)
   return rig
  }
@@ -110,23 +111,24 @@ export class Rig{
  this.scene=new T.Scene()
  this.weather=daylight(this)
  const env=new T.PMREMGenerator(this.r)
- const studio=new RoomEnvironment()
- this.scene.environment=env.fromScene(studio,.028).texture
+ const studio=props.exterior
+ this.scene.environment=env.fromEquirectangular(studio).texture
+ this.scene.environmentRotation.y=-.86
  studio.dispose()
  env.dispose()
- this.scene.environmentIntensity=.54
- const key=new T.DirectionalLight(0xffe6b6,3.35),rim=new T.DirectionalLight(0xffcd92,1.82)
+ this.scene.environmentIntensity=.72
+ const key=new T.DirectionalLight(0xffe6b6,3.35),rim=new T.DirectionalLight(0xffd6b4,1.23)
  this.sun=key
  key.position.set(-3,4,-2)
  rim.position.set(3,1,-4)
  key.castShadow=true
  key.shadow.mapSize.set(1024,1024)
- key.shadow.bias=-.00036
+ key.shadow.bias=-.00012
  key.shadow.normalBias=.001
- this.scene.add(key,key.target,rim,new T.HemisphereLight(0xf3faff,0xd3b59d,.92))
+ this.scene.add(key,key.target,rim,new T.HemisphereLight(0xfffcf4,0xe2b491,.64))
  this.roots={}
- const steel=mat(0xc6c6bd,.97,.16),gold=mat(0xbd8442,.88,.28),metal=mat(0x79786d,.77,.42)
- let wood=mat(0xffffff,.02,.41);oak(wood,props.walnut,props.grain);brushed(steel)
+ const steel=mat(0xc6c6bd,.97,.16),gold=mat(0xbd8442,.88,.28),metal=mat(0xa7adae,.81,.305);satin(metal)
+ let wood=mat(0xffffff,.01,.47);oak(wood,props.walnut,props.grain);brushed(steel)
  let skin=mat(0xffffff,.015,.37);skin.map=texture('fruit');skin.bumpMap=skin.map;skin.bumpScale=.00032
  // Husk colour varies along the vascular fibres, with rubbed ochre patches,
  // lenticels, a paler shoulder and a dark contact ring under the calyx.
@@ -249,7 +251,7 @@ export class Rig{
    if(folds.parent!==table)table.add(folds)
    const open=ramp(t,1.36,2.36),lower=ramp(t,2.34,3.01),carry=ramp(t,.42,1.53)
    const lift=this.turn.lift,rise=.126*lift,hover=.161*lift
-   this.aperture=.00135
+   this.aperture=.0053
    this.setTable(t,rise,hover)
    // Same case throughout the ride, extraction, and unfolding.
    table.add(caseTray)
@@ -327,9 +329,9 @@ export class Rig{
    const key=this.sun
    Object.assign(key.shadow.camera,{left:-radius,right:radius,top:radius,bottom:-radius,near:.1,far:radius*6+10})
    key.shadow.camera.updateProjectionMatrix()
-   key.shadow.normalBias=radius*.00135
+   key.shadow.normalBias=radius*.00065
    key.position.set(-radius*1.3,radius*2.1,-radius*.92)
-   key.intensity=city?3:3.28
+   key.intensity=city?3:3.95
    if(tabletop)key.position.set(-1.04,1.35,.46)
    this.weather.sky.scale.setScalar(this.cam.far*.79)
  }

@@ -1,0 +1,34 @@
+name: Miami • outdoor materials and contact light
+on:
+  push:
+    branches: [render/website-journey]
+    paths: [.github/workflows/outdoor.yml]
+permissions:
+  contents: read
+jobs:
+  film:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 47
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{"clip": "grove", "start": 0, "end": 41}, {"clip": "grove", "start": 41, "end": 82}, {"clip": "pick", "start": 0, "end": 40}, {"clip": "pick", "start": 40, "end": 80}, {"clip": "pick", "start": 80, "end": 120}, {"clip": "pick", "start": 120, "end": 161}, {"clip": "walk", "start": 0, "end": 39}, {"clip": "walk", "start": 39, "end": 78}, {"clip": "walk", "start": 78, "end": 118}, {"clip": "walk", "start": 118, "end": 157}, {"clip": "walk", "start": 157, "end": 197}, {"clip": "pack", "start": 0, "end": 41}, {"clip": "pack", "start": 41, "end": 83}, {"clip": "pack", "start": 83, "end": 125}, {"clip": "pack", "start": 125, "end": 166}, {"clip": "pack", "start": 166, "end": 208}, {"clip": "pack", "start": 208, "end": 250}, {"clip": "drive", "start": 0, "end": 45}, {"clip": "drive", "start": 45, "end": 90}, {"clip": "drive", "start": 90, "end": 135}, {"clip": "drive", "start": 135, "end": 180}, {"clip": "drive", "start": 180, "end": 225}, {"clip": "drive", "start": 225, "end": 270}, {"clip": "drive", "start": 270, "end": 315}, {"clip": "drive", "start": 315, "end": 360}, {"clip": "arrival", "start": 0, "end": 37}, {"clip": "arrival", "start": 37, "end": 74}, {"clip": "arrival", "start": 74, "end": 111}, {"clip": "arrival", "start": 111, "end": 148}, {"clip": "arrival", "start": 148, "end": 186}, {"clip": "unfold", "start": 0, "end": 42}, {"clip": "unfold", "start": 42, "end": 84}, {"clip": "unfold", "start": 84, "end": 127}, {"clip": "unfold", "start": 127, "end": 169}, {"clip": "unfold", "start": 169, "end": 211}, {"clip": "unfold", "start": 211, "end": 254}, {"clip": "unfold", "start": 254, "end": 296}, {"clip": "unfold", "start": 296, "end": 339}]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            assets
+      - name: Capture continuous 3D frames
+        run: |
+          which google-chrome
+          python3 -m pip install -q playwright
+          which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          python3 -m http.server 3070 --bind 127.0.0.1 >/tmp/http.log 2>&1 &
+          python3 shots.py "${{ matrix.clip }}" "${{ matrix.start }}" "${{ matrix.end }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: take-${{ matrix.clip }}-${{ matrix.start }}
+          path: '*_*.mp4'
+          retention-days: 2
+          compression-level: 0

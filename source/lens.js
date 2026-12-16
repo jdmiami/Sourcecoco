@@ -26,6 +26,23 @@ export function makeLens(renderer){
     float depthAt(vec2 p){
       return planes.x*planes.y/mix(planes.y,planes.x,texture2D(depthMap,p).x);
     }
+    // Symmetric pairs cancel a planar slope. Restrict occlusion to nearby
+    // geometry so a passing palm can never darken the distant horizon.
+    float contact(float z){
+      float r=clamp(.038/z,.0018,.032);
+      vec2 d=vec2(.921,.389);
+      float sum=0.;
+      for(int j=0;j<7;j++){
+        float scale=.13+.134*float(j);
+        vec2 off=d*vec2(size.y/size.x,1.)*(r*scale);
+        vec2 v=z-vec2(depthAt(coord-off),depthAt(coord+off));
+        float h=max(.0025,z*r*scale);
+        vec2 angle=clamp((v-.001)/h,-.72,.72)*(1.-smoothstep(vec2(.044),vec2(.114),abs(v)));
+        sum+=max(0.,angle.x+angle.y);
+        d=mat2(.362,.932,-.932,.362)*d;
+      }
+      return min(.54,.135*sum);
+    }
     void main(){
       float z=depthAt(coord);
       float blur=clamp(abs(1.-focus/z)*aperture,0.,.021);
@@ -45,13 +62,15 @@ export function makeLens(renderer){
         }
         col/=weight;
       }
+      if(aperture>.0006&&z<8.)col*=1.-contact(z)*(1.-smoothstep(4.,8.,z));
       vec2 p=coord-.5;
       float grain=fract(52.982*fract(dot(gl_FragCoord.xy+floor(time*15.),vec2(.06711,.005837))))-.5;
-      col*=vec3(1.023,1.,.986)*(1.03-.63*dot(p,p));
+      col*=vec3(1.081,1.018,.969)*(1.057-.69*dot(p,p));
       gl_FragColor=vec4(col,1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
-      gl_FragColor.rgb+=grain*.025;
+      float l=dot(gl_FragColor.rgb,vec3(.21,.715,.075));
+      gl_FragColor.rgb=mix(vec3(l),gl_FragColor.rgb,.93)+vec3(.021,.016,.017)*(1.-smoothstep(.015,.41,l))+grain*.018;
     }`
   }))
   quad.frustumCulled=false

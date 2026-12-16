@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {brushed} from './finishes.js'
+import {brushed,satin} from './finishes.js'
 import {V,ramp} from './scenery.js'
 
 const {cos,sin,PI}=Math
@@ -47,7 +47,7 @@ export function panGeometry(){
 }
 export function barrow(tray,{add,box,tor,rod,mat,wood,steel,group}){
  const pan=group(tray)
- const pewter=mat(0x939d97,.78,.4);pewter.vertexColors=true
+ const pewter=mat(0x939d97,.78,.4);pewter.vertexColors=true;satin(pewter)
  const chassis=mat(0x243a32,.61,.39)
  const alloy=mat(0xbbc3bc,.86,.31);brushed(alloy)
  const rubber=mat(0x211f19,.01,.86)

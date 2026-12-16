@@ -1,3 +1,4 @@
+import {streetscape} from './finishes.js'
 import {waterfront} from './waterfront.js'
 import {acty,wheelRadius} from './acty.js'
 import {frameLoad,curbOrder,ontoTable} from './transfer.js'
@@ -122,6 +123,7 @@ export function buildAvenue(rig,tools){
     }
   }
   b.finish()
+  streetscape(road,rig.props.terrain)
   palmRow(road,palms)
   // A distant skyline fixes the vanishing point while the foreground moves.
   const skyline=group(boulevard)
@@ -238,21 +240,22 @@ export function buildAvenue(rig,tools){
     const shake=moving*(.0026*sin(time*17)+.0012*sin(time*37))
     frameLoad(rig,targets,yaw,pitch,.824-.082*u+3.94*reveal+.14*pull,shake)
     rig.cam.rotateZ(moving*(.0077*sin(time*2.57)+.031*reveal+.015*sin(.76*clock)))
-    rig.aperture=mix(.006,.00135,u)+.00145*pull
+    rig.aperture=mix(.006,.0031,u)+.0025*pull
     rig.scene.fog.density=mix(.018,.0071,u)+.0199*pull
   }
   rig.drive=t=>travel(t)
   const curb=rig.roots.arrival.root
   const plaza=batch(curb)
   // The truck and table occupy the same stretch of travertine in every close-up.
-  plaza.block(0xa28b6b,0,-.238,-1,24,.42,8.3)
+  plaza.block(0xb8a893,0,-.238,-1,24,.42,8.3)
   for(let i=-12;i<=12;i++){
     plaza.block(0x756657,i,-.025,-1,.009,.012,8.3)
     if(i>=-5&&i<=3)plaza.block(0x756657,0,-.025,i,24,.012,.009)
   }
-  const glass=material(0x203c3d,.23,.49)
+  const glass=new T.MeshPhysicalMaterial({color:0x59838a,roughness:.143,metalness:.51,clearcoat:1,envMapIntensity:1.42})
   const warm=material(0xd29b67,.27,.52)
   const wall=material(0xeee0ce)
+  wall.map=rig.props.terrain.concrete_floor_02;wall.bumpMap=wall.map;wall.bumpScale=.0025
   const tints=[0xe1bb8a,0x91b5b6,0xc67150,0xbca084,0x57413a]
   const facade=group(curb,0,0,-4.4)
   for(const sign of [-1,1]){
@@ -306,6 +309,7 @@ export function buildAvenue(rig,tools){
     }
   }
   plaza.finish()
+  streetscape(curb,rig.props.terrain)
   for(const side of [-1,1]){
     for(const [x,z,r] of [[1.48,-3.08,.52],[3,-2.6,.54],[4.1,-2.34,.58],[2.16,-3.31,.74]]){
       const shade=tools.shadow(curb,r,-.028)
@@ -328,6 +332,29 @@ export function buildAvenue(rig,tools){
     interior.block(0xc8a668,s*.972,3.65,.125,1.91,.072,.08)
   }
   interior.finish()
+  // Continue the colonnade around both exposed ends of the facade.
+  // The camera travels along this return before it sees the main doors.
+  const bronze=material(0xb98f60,.24,.72)
+  const graphite=material(0x25322e,.38,.38)
+  const lobbyGlass=new T.MeshPhysicalMaterial({color:0x416669,metalness:.55,roughness:.137,clearcoat:1,envMapIntensity:1.35})
+  for(const s of [-1,1]){
+    const wing=group(facade,s*10.91,0,.18)
+    wing.rotation.y=s*PI/2
+    for(const obj of [wing,group(facade,s*6.43,0,.208)]){
+      const w=obj===wing?3.95:8.81
+      const mid=obj===wing?2:0,count=obj===wing?5:11
+      box(obj,w,.32,.09,.009,graphite,mid,.158,.068)
+      box(obj,w,2.92,.066,.009,lobbyGlass,mid,1.8,.059)
+      for(let k=0;k<=count;k++){
+        const x=mid+w*(k/count-.5)
+        box(obj,.054,3.28,.166,.009,bronze,x,1.64,.119)
+        box(obj,.012,3.22,.009,.001,graphite,x,1.64,.205)
+      }
+      for(const y of [.32,2.65,3.25])box(obj,w,.048,.028,.005,bronze,mid,y,.122)
+      box(obj,w,.179,.53,.023,graphite,mid,3.383,.276)
+      box(obj,w,.025,.018,.004,bronze,mid,3.36,.549)
+    }
+  }
   const styles=Array.from({length:5},()=>group(facade))
   mesh(styles[0],new T.TorusGeometry(1.96,.13,10,54,PI),wall,0,1.79,.18)
   for(let i=0;i<11;i++)box(styles[1],5.4,.053,.07,.004,steel,0,4.19+.22*i,.29)
