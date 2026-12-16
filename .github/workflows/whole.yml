@@ -1,0 +1,51 @@
+name: Miami to seal • responsive film
+on:
+  push:
+    branches: [render/website-journey]
+    paths: [shots.py, .github/workflows/whole.yml]
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.segments.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            source
+            assets
+      - id: segments
+        run: |
+          echo "matrix=$(python3 shots.py)" >> "$GITHUB_OUTPUT"
+          npm install --prefix source --no-audit --no-fund
+          node source/run-tests.cjs
+  film:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            assets
+      - name: Capture continuous 3D frames
+        run: |
+          which google-chrome
+          python3 -m pip install -q playwright
+          which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          python3 -m http.server 3070 --bind 127.0.0.1 >/tmp/http.log 2>&1 &
+          python3 shots.py "${{ matrix.clip }}" "${{ matrix.start }}" "${{ matrix.end }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: take-${{ matrix.clip }}-${{ matrix.start }}
+          path: '*_*.mp4'
+          retention-days: 2
+          compression-level: 0

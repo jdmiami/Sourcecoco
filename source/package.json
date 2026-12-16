@@ -1,0 +1,17 @@
+{
+  "name": "source-coco-private-harvest",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "sh build.sh",
+    "physics": "node table-dynamics.cjs",
+    "test": "node run-tests.cjs"
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "@dimforge/rapier3d-compat": "0.19.3"
+  }
+}
