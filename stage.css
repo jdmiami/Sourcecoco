@@ -245,3 +245,6 @@ form .main:disabled{opacity:.68;cursor:progress}
 @media(min-aspect-ratio:83/200) and (max-aspect-ratio:63/100){
  #models{width:max(100vw,56.25dvh);height:max(100dvh,177.77778vw);left:50%;top:50%;transform:translate(-50%,-50%)}
 }
+#reviewBar{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;width:min(89vw,460px);padding:4px 16px;border:1px solid #fffa;border-radius:40px;background:#0a1b16bf;backdrop-filter:blur(12px)}
+#reviewBar input{min-width:0;flex:1;accent-color:var(--milk);height:42px}
+#reviewBar button{height:42px;min-width:36px;font-size:14px}

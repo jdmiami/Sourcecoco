@@ -12,7 +12,10 @@
     "ice",
     "drive",
     "curb",
-    "handoff"
+    "handoff",
+    "taste-0",
+    "taste-1",
+    "taste-2"
   ],
   "clips": [
     {
@@ -79,15 +82,6 @@
       "url": "open-0.mp4"
     },
     {
-      "id": "taste-0",
-      "mode": "bench",
-      "start": 310,
-      "stop": 532,
-      "frames": 222,
-      "choice": 0,
-      "url": "taste-0.mp4"
-    },
-    {
       "id": "strain-0",
       "mode": "bench",
       "start": 532,
@@ -106,15 +100,6 @@
       "url": "open-1.mp4"
     },
     {
-      "id": "taste-1",
-      "mode": "bench",
-      "start": 1022,
-      "stop": 1244,
-      "frames": 222,
-      "choice": 0,
-      "url": "taste-1.mp4"
-    },
-    {
       "id": "strain-1",
       "mode": "bench",
       "start": 1244,
@@ -131,15 +116,6 @@
       "frames": 309,
       "choice": 0,
       "url": "open-2.mp4"
-    },
-    {
-      "id": "taste-2",
-      "mode": "bench",
-      "start": 1735,
-      "stop": 1957,
-      "frames": 222,
-      "choice": 0,
-      "url": "taste-2.mp4"
     },
     {
       "id": "strain-2",
@@ -195,6 +171,18 @@
         "miami-0",
         "grove",
         "open-0",
+        "strain-0",
+        "open-1",
+        "strain-1",
+        "open-2",
+        "strain-2",
+        "seal",
+        "home"
+      ],
+      "sequence": [
+        "miami-0",
+        "grove",
+        "open-0",
         "taste-0",
         "strain-0",
         "open-1",
@@ -211,6 +199,18 @@
       "neighborhood": "Morningside",
       "destination": "Gym",
       "clips": [
+        "miami-0",
+        "grove",
+        "open-0",
+        "strain-0",
+        "open-1",
+        "strain-1",
+        "open-2",
+        "strain-2",
+        "seal",
+        "gym"
+      ],
+      "sequence": [
         "miami-0",
         "grove",
         "open-0",
@@ -233,6 +233,18 @@
         "miami-0",
         "grove",
         "open-0",
+        "strain-0",
+        "open-1",
+        "strain-1",
+        "open-2",
+        "strain-2",
+        "seal",
+        "yoga"
+      ],
+      "sequence": [
+        "miami-0",
+        "grove",
+        "open-0",
         "taste-0",
         "strain-0",
         "open-1",
@@ -249,6 +261,18 @@
       "neighborhood": "Edgewater",
       "destination": "Home",
       "clips": [
+        "miami-1",
+        "grove",
+        "open-0",
+        "strain-0",
+        "open-1",
+        "strain-1",
+        "open-2",
+        "strain-2",
+        "seal",
+        "home"
+      ],
+      "sequence": [
         "miami-1",
         "grove",
         "open-0",
@@ -271,6 +295,18 @@
         "miami-1",
         "grove",
         "open-0",
+        "strain-0",
+        "open-1",
+        "strain-1",
+        "open-2",
+        "strain-2",
+        "seal",
+        "gym"
+      ],
+      "sequence": [
+        "miami-1",
+        "grove",
+        "open-0",
         "taste-0",
         "strain-0",
         "open-1",
@@ -287,6 +323,18 @@
       "neighborhood": "Edgewater",
       "destination": "Yoga studio",
       "clips": [
+        "miami-1",
+        "grove",
+        "open-0",
+        "strain-0",
+        "open-1",
+        "strain-1",
+        "open-2",
+        "strain-2",
+        "seal",
+        "yoga"
+      ],
+      "sequence": [
         "miami-1",
         "grove",
         "open-0",
@@ -309,6 +357,18 @@
         "miami-2",
         "grove",
         "open-0",
+        "strain-0",
+        "open-1",
+        "strain-1",
+        "open-2",
+        "strain-2",
+        "seal",
+        "home"
+      ],
+      "sequence": [
+        "miami-2",
+        "grove",
+        "open-0",
         "taste-0",
         "strain-0",
         "open-1",
@@ -325,6 +385,18 @@
       "neighborhood": "Wynwood",
       "destination": "Gym",
       "clips": [
+        "miami-2",
+        "grove",
+        "open-0",
+        "strain-0",
+        "open-1",
+        "strain-1",
+        "open-2",
+        "strain-2",
+        "seal",
+        "gym"
+      ],
+      "sequence": [
         "miami-2",
         "grove",
         "open-0",
@@ -347,6 +419,18 @@
         "miami-2",
         "grove",
         "open-0",
+        "strain-0",
+        "open-1",
+        "strain-1",
+        "open-2",
+        "strain-2",
+        "seal",
+        "yoga"
+      ],
+      "sequence": [
+        "miami-2",
+        "grove",
+        "open-0",
         "taste-0",
         "strain-0",
         "open-1",
@@ -363,6 +447,18 @@
       "neighborhood": "Downtown",
       "destination": "Home",
       "clips": [
+        "miami-3",
+        "grove",
+        "open-0",
+        "strain-0",
+        "open-1",
+        "strain-1",
+        "open-2",
+        "strain-2",
+        "seal",
+        "home"
+      ],
+      "sequence": [
         "miami-3",
         "grove",
         "open-0",
@@ -385,6 +481,18 @@
         "miami-3",
         "grove",
         "open-0",
+        "strain-0",
+        "open-1",
+        "strain-1",
+        "open-2",
+        "strain-2",
+        "seal",
+        "gym"
+      ],
+      "sequence": [
+        "miami-3",
+        "grove",
+        "open-0",
         "taste-0",
         "strain-0",
         "open-1",
@@ -401,6 +509,18 @@
       "neighborhood": "Downtown",
       "destination": "Yoga studio",
       "clips": [
+        "miami-3",
+        "grove",
+        "open-0",
+        "strain-0",
+        "open-1",
+        "strain-1",
+        "open-2",
+        "strain-2",
+        "seal",
+        "yoga"
+      ],
+      "sequence": [
         "miami-3",
         "grove",
         "open-0",
@@ -423,6 +543,18 @@
         "miami-4",
         "grove",
         "open-0",
+        "strain-0",
+        "open-1",
+        "strain-1",
+        "open-2",
+        "strain-2",
+        "seal",
+        "home"
+      ],
+      "sequence": [
+        "miami-4",
+        "grove",
+        "open-0",
         "taste-0",
         "strain-0",
         "open-1",
@@ -439,6 +571,18 @@
       "neighborhood": "Brickell",
       "destination": "Gym",
       "clips": [
+        "miami-4",
+        "grove",
+        "open-0",
+        "strain-0",
+        "open-1",
+        "strain-1",
+        "open-2",
+        "strain-2",
+        "seal",
+        "gym"
+      ],
+      "sequence": [
         "miami-4",
         "grove",
         "open-0",
@@ -461,6 +605,18 @@
         "miami-4",
         "grove",
         "open-0",
+        "strain-0",
+        "open-1",
+        "strain-1",
+        "open-2",
+        "strain-2",
+        "seal",
+        "yoga"
+      ],
+      "sequence": [
+        "miami-4",
+        "grove",
+        "open-0",
         "taste-0",
         "strain-0",
         "open-1",
@@ -472,6 +628,32 @@
         "seal",
         "yoga"
       ]
+    }
+  ],
+  "liveIntervals": [
+    {
+      "id": "taste-0",
+      "mode": "bench",
+      "start": 310,
+      "stop": 532,
+      "frames": 222,
+      "choice": 0
+    },
+    {
+      "id": "taste-1",
+      "mode": "bench",
+      "start": 1022,
+      "stop": 1244,
+      "frames": 222,
+      "choice": 0
+    },
+    {
+      "id": "taste-2",
+      "mode": "bench",
+      "start": 1735,
+      "stop": 1957,
+      "frames": 222,
+      "choice": 0
     }
   ]
 }
