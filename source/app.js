@@ -112,8 +112,8 @@ function serviceFrame(delta){
  canvas.dataset.fill=jarFill.toFixed(5)
  canvas.dataset.time=(serviceTime+idleTime).toFixed(3)
  if(rig.mode!=='bench'){
-   // Macro coverage faces one consistent bank of curbside timber slats.
-   rig.zone=4;rig.destination=0;rig.prepare('bench')
+   // Preserve the storefront the customer just turned toward.
+   rig.zone=s.zone;rig.destination=s.destination;rig.prepare('bench')
  }
  rig.destination=s.destination
  if(!media.present('bench',serviceTime,s,confirmed,finishClock))
@@ -137,6 +137,11 @@ function animate(update){
  tick(performance.now())
 }
 function handoffStatus(){
+ // Leave the lower half clear until the opener has cleared the case.
+ const unpacking=setupClock<endOfTable-.38
+ game.classList.toggle('unpacking',unpacking)
+ game.classList.toggle('overCase',setupClock>5.92&&setupClock<10.63)
+ ask.inert=unpacking
  const confirm=ask.querySelector('form .main')
  const status=setupClock<endOfTable?'Setting the table…':rig.turn.busy?
     ['Returning home…','Moving to the gym…','Moving to the studio…'][s.destination]:''
@@ -201,6 +206,7 @@ function beginDecision(){
  })
 }
 function draw(){
+ ask.inert=false
  overlay.innerHTML=''
  ask.className=''
  top()
@@ -323,7 +329,7 @@ function nav(next){
    b.animate([{opacity:0,scale:'.78',translate:'0 10px'},{opacity:1,scale:'1',translate:'0 0'}],timing)
   })
  }
- if(!reduced())ask.animate([{opacity:0,transform:'translateY(13px)'},{opacity:1,transform:'none'}],{duration:460,easing:'ease-out'})
+ if(!ask.inert&&!reduced())ask.animate([{opacity:0,transform:'translateY(13px)'},{opacity:1,transform:'none'}],{duration:460,easing:'ease-out'})
  voice(spokenPrompt())
 }
 function travel(stop,shots){
@@ -377,7 +383,7 @@ function chapter(index){
  ask.className=''
  overlay.innerHTML=''
  ask.innerHTML='<small>'+caption+'</small>'
- if(!reduced())ask.animate([{opacity:0},{opacity:1}],{duration:320})
+ if(!ask.inert&&!reduced())ask.animate([{opacity:0},{opacity:1}],{duration:320})
  $('where').textContent=location
  rig.zone=s.zone
  if(model==='orchard'&&nextStop===1)rig.focus=0

@@ -18,7 +18,7 @@ for key,name in [('Sans','dmsansnormal400'),('Medium','dmsansnormal500'),('Serif
  pdfmetrics.registerFont(TTFont(key,str(dest)))
 W,H=720,972
 c=Canvas(str(output),pagesize=(W,H))
-c.setTitle('Source Coco   /   Miami to glass   /   Material and motion review')
+c.setTitle('Source Coco   /   From case to glass   /   Curbside continuity')
 c.setAuthor('Source Coco')
 green='#112F25';ink='#19332B';light='#F6F5EC';muted='#516658';gold='#C6CFA4';pale='#DCDDCA'
 def label(x,y,txt,font='Sans',size=12,colour=ink,right=False):
@@ -48,19 +48,19 @@ def sample(root,key,index):
 def stamp(s):
  return f'{int(s)//60:02d}:{int(s)%60:02d}'
 now=Path('clips')
-page(1,'MATERIAL & MOTION REVIEW     /     BRICKELL TO HOME',True)
-label(34,126,'Miami to glass','Serif',64,light)
+page(1,'CURBSIDE CONTINUITY     /     BRICKELL TO HOME',True)
+label(34,126,'From case to glass','Serif',64,light)
 label(34,161,'Three harvested. One opened. One taste. One full jar.','Sans',17,gold)
-for i,(clip,k) in enumerate([('pick',37),('drive',283),('open-0',118),('seal',85)]):
+for i,(clip,k) in enumerate([('unfold',218),('taste-0',106),('strain-0',82),('seal',85)]):
  still(sample(now,clip,k),190,34+164*i,159)
 label(34,517,'Review order','Serif',33,light)
 label(686,514,'TIME IN THE CLEAN FILM','Medium',10,gold,True)
 rows=[
- ('01','Fruit and light','Follow the same satin green from the palm to the opening.','00:07–00:19   /   00:57–01:07'),
- ('02','Truck and cooler','Check the metal grain, road reflections and tire contact.','00:19–00:34'),
- ('03','Street and entrance','Watch the glazing, water and paving during the turn.','00:34–00:46'),
- ('04','Wood and steel','Compare the moving worktop to the close-up planks.','00:46–00:57   /   01:07–01:15'),
- ('05','Fill and finish','Follow the rising surface, seal and selected room.','01:15–01:28')]
+ ('01','Open the case','The folding table clears the lower tool compartments.','00:46–00:53'),
+ ('02','Set the table','Follow all six items from the tray to the wood.','00:53–00:57'),
+ ('03','Open one coconut','Keep two companions on the same worktop.','00:57–01:07'),
+ ('04','Taste and fill','Follow the cup down, then the mesh to the jar.','01:07–01:21'),
+ ('05','Seal and deliver','The location changes once the jar is closed.','01:21–01:28')]
 for i,(n,key,detail,ts) in enumerate(rows):
  y=536+i*60;rule(y,'#426255')
  label(34,y+23,n,'Medium',12,gold);label(71,y+23,key,'Medium',15,light)
@@ -69,18 +69,18 @@ label(34,867,'The harvest represents an order. Actual fruit yield varies.','Ital
 label(34,894,'Interactive pauses extend these times. Customer controls stay in the website layer.','Sans',12,gold)
 c.showPage()
 checks=[
- ('pick',69,'In the canopy','Read the three lobes in the shade.','Watch the light break across the fibers.'),
- ('walk',90,'The padded tray','Look for weight in the cushion contact.','Compare the shadow under the steel lip.'),
- ('pack',69,'Over the bed','Compare the grain direction in the deck.','Check reflected light inside the cooler.'),
- ('drive',69,'Leaving the farm','Check the roof, window seals and tires.','The cab should stay grounded in the turn.'),
- ('drive',298,'Across the bay','Look for moving reflections on steel.','Check the glass and wake behind the load.'),
- ('arrival',69,'The lobby corner','The wall now turns into a glazed frontage.','Follow the bronze trim behind the cooler.'),
- ('unfold',326,'At the worktop','Follow the grain across each bevel.','Look for contact at the base of each fruit.'),
- ('open-0',120,'The first opening','Check the pressure marks and sheen.','The fibers should stay fixed as the fruit tilts.'),
- ('strain-0',139,'The symbolic fill','The previous cut held one third here.','The new jar reaches its full level in one pass.')]
+ ('unfold',218,'The open case','The jar lies in the far compartment.','The cup and opener share the near end.'),
+ ('unfold',247,'Glass, then steel','The jar crosses above the worktop.','The pitcher follows from the middle bay.'),
+ ('unfold',311,'The last tool','The opener clears the side of the case.','The lid sits beside the empty jar.'),
+ ('open-0',83,'On the curb','The two untouched fruits stay on the wood.','The old harvest basket is gone.'),
+ ('open-0',178,'The first pour','Follow the bronze lines behind the stream.','They belong to the glazed entrance.'),
+ ('taste-0',103,'The sample','The old bowl and split shell are gone.','The cup returns before the next lift.'),
+ ('strain-0',0,'Before the fill','Find the strainer behind the jar on the right.','The lid rests closer to the camera.'),
+ ('strain-0',84,'Through the glass','The entrance stays behind the running water.','There is no cut to the coastal horizon.'),
+ ('seal',79,'Closing the jar','The strainer returns to the back of the table.','The same doorway stays through the seal.')]
 for pn in [2,3,4]:
- page(pn,'MATCHED FRAMES     /     '+['FRUIT & HANDLING','TRUCK & CITY','PREPARATION & FILL'][pn-2])
- label(34,112,'Surface comparison','Serif',43)
+ page(pn,'MATCHED FRAMES     /     '+['THE SERVICE CASE','THE TASTE','THE FILL & SEAL'][pn-2])
+ label(34,112,'Continuity check','Serif',43)
  label(34,142,'PREVIOUS','Medium',10,muted);label(184,142,'CURRENT','Medium',10,muted)
  label(345,142,'SAME CLIP AND FRAME','Medium',10,muted)
  for j in range(3):
@@ -100,7 +100,7 @@ chapters=[
  ('Arrival in the grove','Follow the north-up descent and three releases. Only the final fruit leads the camera down.'),
  ('From cushion to ice','Check the fork, tire contact, husk shadows and the moment the metal lid closes.'),
  ('From farm to curb','Watch the truck turn. Follow the shifting horizon across the box and the waterfront windows.'),
- ('Setting the table','Look for a steady case hinge, continuous grain and the contact under each fruit.'),
+ ('Setting the table','Track the folded table and all six pieces of the service kit from the same case.'),
  ('One taste','Watch the cork lift and the sample leave frame. The cup must land before the pitcher moves.'),
  ('One uninterrupted fill','Follow the rising water to the shoulder. Check the seal and the final shelf contact.')]
 for j,(title,check) in enumerate(chapters):

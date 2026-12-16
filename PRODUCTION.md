@@ -24,17 +24,32 @@ The table lists first frames counting from zero. Use the frame numbers for editi
 | 2428 | 80.93 | Seal | Start only after confirmation. Preserve the original threaded lid and the raised glass lettering. |
 | 2518 | 83.93 | Placement | Home, gym or yoga only. End at 2644 exclusive, 88.13 seconds. |
 
+## Curbside inventory
+
+The folding table lifts out first. Three whole coconuts come from the cooler. The six items below travel from the lower metal tray in the same continuous shot. Contact times are measured from the start of unfold, rounded to 0.01 s.
+
+| Piece | Tray bay | Contact | Next action |
+|---|---|---|---|
+| Ball jar | Far | 8.54 s | Receives the strainer |
+| Pitcher | Center | 9.09 s | Collects coconut water |
+| Mesh strainer | Center | 9.64 s | Rises from behind the jar and returns there |
+| Lid | Center | 10.19 s | Rises from the near edge after confirmation |
+| Cup | Near | 10.74 s | One offscreen taste |
+| Opener | Near | 11.29 s | Lifts the calyx and extracts the plug |
+
+The cap and plug originate on the opened fruit. No additional service props come from the harvest set. Keep the water, camera, and dynamic lighting independent of checkout progress.
+
 ## Finishes and limits
 
-Prioritize the fruit, then the Acty and steel, then the waterfront and curb, then wood and glass. Use the close-up as a reference for the hue and gloss of the fruit. Check the transition from an exterior setup to the original coastal tabletop separately. They are distinct sets. Ambient occlusion in the browser uses nearby depth samples, so the contact pass depends on what is visible from the camera. The outdoor lighting panorama is used for reflections, not a claim about a street location. See assets/grove-credits.txt and assets/wood-license.txt for the surface scans and survey sources.
+Prioritize the fruit, then the Acty and steel, then the waterfront and curb, then wood and glass. Use the close-up as a reference for the hue and gloss of the fruit. Check the bronze uprights and paving through the glass in all four macro clips. The browser keeps the chosen exterior during the handoff. The shared Cycles inserts isolate the worktop against a neutral glazed frontage. The destination branch starts after sealing. Ambient occlusion in the browser uses nearby depth samples, so the contact pass depends on what is visible from the camera. The outdoor lighting panorama is used for reflections, not a claim about a street location. See assets/grove-credits.txt and assets/wood-license.txt for the surface scans and survey sources.
 
-Three.js supplies the grove through the curb. GitHub captures the 1080 × 1920 portrait clips via WebGL. Blender 4.3.2 Cycles uses the original packed Flow and Trip scenes. The opening and fill are rendered at 810 × 1440 with 10 samples and denoising. The retained tasting, seal and room clips use 720 × 1280 and 8 samples. They are scaled to the delivery size with Lanczos filtering. The 64 fl oz jar is calibrated from the original liquid profile and uses the original glass and Ball relief. This is a cinematic scale calibration.
+Three.js supplies the grove through the curb. GitHub captures the 1080 × 1920 portrait clips via WebGL. Blender 4.3.2 Cycles uses the original packed Flow and Trip scenes. The opening, tasting, filling and sealing clips use 810 × 1440 with 13 samples and denoising. The retained room clips use 720 × 1280 and 8 samples. They are scaled to the delivery size with Lanczos filtering. The 64 fl oz jar is calibrated from the original liquid profile and uses the original glass and Ball relief. This is a cinematic scale calibration.
 
 ## Reproduction
 
 1. Install the source dependencies and set NODE_PATH to the absolute path of source/node_modules. Run `node source/run-tests.cjs`.
 2. Generate the stereo stem with `python sound.py WORK`, copy WORK/mix.json to source/cues.json and encode WORK/effects.wav to assets/harvest.m4a with AAC at 192 kb/s. Run `sh build.sh`.
-3. Use the outdoor, single and husk workflow matrices for the new takes. Keep the five map clips, tasting, seal and room plates. The capture page contains only the renderer. Retrieve verified MP4 intervals into a fresh TAKES folder.
+3. Use the unpack and curb workflow matrices for the five revised takes. Keep the existing clips from map through arrival and the three room plates. The capture page contains only the renderer. Retrieve verified MP4 intervals into a fresh TAKES folder.
 4. Run `python original/conform.py TAKES`, then `python release.py TAKES/edit`. Verify all 19 clips, all 15 routes and the 2,644-frame master. The root conform.py is for the legacy browser-only pipeline.
-5. Use `python original/review.py PREVIOUS_CLIPS EMPTY_SCRATCH review.pdf` for producer review against the previous static release at 23344d2. Use a fresh scratch directory per release. The PDF is separate from playback.
+5. Use `python original/review.py PREVIOUS_CLIPS EMPTY_SCRATCH review.pdf` for producer review against the previous static release at 583e51d. Use a fresh scratch directory per release. The PDF is separate from playback.
 6. Exercise a multi-jar order on mobile and verify the checkout hold, correct totals, single seal, one destination and reset with and without WebGL.

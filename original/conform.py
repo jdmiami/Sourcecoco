@@ -6,7 +6,7 @@ root=Path(sys.argv[1])
 out=root/'edit'
 out.mkdir(exist_ok=True)
 parts=defaultdict(list)
-for batch in ('outdoor','single','husk'):
+for batch in ('curb','unpack'):
  manifest=Path('.github/workflows/'+batch+'.yml').read_text().split('include: ')[1].splitlines()[0]
  for item in json.loads(manifest):
   parts[item['clip']].append((item.get('start',item.get('a')),item.get('end',item.get('b'))))
@@ -37,7 +37,7 @@ while waiting:
    assert n==a and count(p)==b-a,p
    n=b
   src=join(paths)
-  release_key='open-0' if key=='open' else key
+  release_key=key+'-0' if key in ('open','taste') else key
   encode(src,Path(f'clips/{release_key}.mp4'),n)
   print('Probed',key,n,flush=True)
   (out/(key+'.ok')).touch()
