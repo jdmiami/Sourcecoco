@@ -2,7 +2,7 @@
 from pathlib import Path
 import json,subprocess as sp,sys,hashlib
 from shots import chunks
-tmp=Path(sys.argv[1])/'edit'
+tmp=Path(sys.argv[1])
 active=json.loads((tmp/'edit.json').read_text())
 score=json.load(open('source/cues.json'))
 assert all(abs(score[s['id']]-s['at']/30)<.0001 for s in active)

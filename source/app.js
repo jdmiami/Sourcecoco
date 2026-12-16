@@ -504,7 +504,7 @@ $('sound').onclick=()=>{sound=!sound;score.enable(sound);$('sound').setAttribute
 async function start(){
  try{
    try{
-     if(!window.WebGL2RenderingContext)throw new Error('WebGL 2 unavailable')
+     if(!window.WebGL2RenderingContext||!canvas.getContext('webgl2',{powerPreference:'high-performance',alpha:true,antialias:false}))throw new Error('WebGL 2 unavailable')
      rig=await Rig.load(canvas,game)
    }catch(err){
      console.warn('Using the filmed chapters',err.message)
