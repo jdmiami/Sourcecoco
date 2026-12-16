@@ -1,0 +1,47 @@
+name: Original glass and three deliveries
+on:
+  push:
+    branches: [render/website-journey]
+    paths: [.github/workflows/return.yml]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  cycles:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{"clip":"seal","a":0,"b":22,"scene":"Flow"},{"clip":"seal","a":22,"b":45,"scene":"Flow"},{"clip":"seal","a":45,"b":67,"scene":"Flow"},{"clip":"seal","a":67,"b":90,"scene":"Flow"},{"clip":"strain-0","a":0,"b":25,"scene":"Flow"},{"clip":"strain-0","a":25,"b":51,"scene":"Flow"},{"clip":"strain-0","a":51,"b":77,"scene":"Flow"},{"clip":"strain-0","a":77,"b":103,"scene":"Flow"},{"clip":"strain-0","a":103,"b":129,"scene":"Flow"},{"clip":"strain-0","a":129,"b":155,"scene":"Flow"},{"clip":"strain-0","a":155,"b":181,"scene":"Flow"},{"clip":"strain-1","a":0,"b":26,"scene":"Flow"},{"clip":"strain-1","a":26,"b":52,"scene":"Flow"},{"clip":"strain-1","a":52,"b":78,"scene":"Flow"},{"clip":"strain-1","a":78,"b":104,"scene":"Flow"},{"clip":"strain-1","a":104,"b":130,"scene":"Flow"},{"clip":"strain-1","a":130,"b":156,"scene":"Flow"},{"clip":"strain-1","a":156,"b":182,"scene":"Flow"},{"clip":"strain-2","a":0,"b":25,"scene":"Flow"},{"clip":"strain-2","a":25,"b":51,"scene":"Flow"},{"clip":"strain-2","a":51,"b":77,"scene":"Flow"},{"clip":"strain-2","a":77,"b":103,"scene":"Flow"},{"clip":"strain-2","a":103,"b":129,"scene":"Flow"},{"clip":"strain-2","a":129,"b":155,"scene":"Flow"},{"clip":"strain-2","a":155,"b":181,"scene":"Flow"},{"clip":"home","a":0,"b":31,"scene":"Trip"},{"clip":"home","a":31,"b":63,"scene":"Trip"},{"clip":"home","a":63,"b":94,"scene":"Trip"},{"clip":"home","a":94,"b":126,"scene":"Trip"},{"clip":"gym","a":0,"b":31,"scene":"Trip"},{"clip":"gym","a":31,"b":63,"scene":"Trip"},{"clip":"gym","a":63,"b":94,"scene":"Trip"},{"clip":"gym","a":94,"b":126,"scene":"Trip"},{"clip":"yoga","a":0,"b":31,"scene":"Trip"},{"clip":"yoga","a":31,"b":63,"scene":"Trip"},{"clip":"yoga","a":63,"b":94,"scene":"Trip"},{"clip":"yoga","a":94,"b":126,"scene":"Trip"}]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: original
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49818891568
+          name: renderer
+      - name: Render the original production assets
+        env:
+          PART: ${{ matrix.clip }}
+          SCENE: ${{ matrix.scene }}
+          A: ${{ matrix.a }}
+          B: ${{ matrix.b }}
+        run: |
+          test -f blender.tar.xz || curl -fsSL --retry 2 https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz -o blender.tar.xz
+          echo '4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6  blender.tar.xz' | sha256sum -c -
+          tar xf blender.tar.xz
+          which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          ./blender-*/blender -b -Y original/$SCENE.blend --python-exit-code 1 -P original/take.py -- "$PART" "$A" "$B" 720 8 | grep -v '^Fra:'
+          test $(ls frames/*.png |wc -l) -eq $((B-A))
+          ffmpeg -v error -framerate 30 -start_number "$A" -i "frames/$PART-%04d.png" -vf 'scale=1080:1920:out_color_matrix=bt709:flags=lanczos,format=yuv420p' -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:v libx264 -crf 15 -g 30 -preset veryfast -video_track_timescale 30000 "${PART}_$(printf %04d $A).mp4"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: master-${{ matrix.clip }}-${{ matrix.a }}
+          path: '*_*.mp4'
+          compression-level: 0
+          retention-days: 2
