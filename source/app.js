@@ -126,7 +126,7 @@ function animate(update){
   if(token!==ticket)return
   if(!document.hidden){
    if(!last||time-last>=(rig.soft?65:16)){
-    const dt=last===undefined?0:media.delta(Math.min((time-last)*.001,.22))
+    const dt=last===undefined?0:(rig.limited?rig.delta:media.delta)(Math.min((time-last)*.001,.22))
     last=time
     age+=dt
     update(age,dt)

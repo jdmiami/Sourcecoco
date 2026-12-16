@@ -42,6 +42,7 @@ export function makeSplice(canvas){
    if(v&&hero(v.dataset.clip))wash()
  }
  function hide(){
+   if(!active&&!shown)return
    active?.pause();active=null;waiting=false;reveal(null)
  }
  function prime(id){

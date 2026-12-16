@@ -10,11 +10,28 @@ export function fallback(canvas){
  v.className='cinemaBackup'
  canvas.after(v)
  document.body.classList.add('limited')
- let last='',pending=null
+ let last='',pending=null,stamp=0,moving=false,changed=0
+ // A new decoder needs time to seek before the service clock can run.
+ // Once the last frame lands, let the scene clock finish any small tail.
+ const delta=dt=>{
+   if(!dt||!moving||v.ended||v.error)return dt
+   const now=performance.now()
+   if(v.readyState>=2&&!v.seeking&&pending===null){
+     const elapsed=v.currentTime-stamp
+     if(elapsed>0){
+       stamp=v.currentTime;changed=now
+       return Math.min(elapsed,.35)
+     }
+   }
+   return now-changed<4200?0:dt
+ }
  const show=(name,t,hold=false)=>{
    t=Math.max(0,t)
+   canvas.dataset.clip=name
+   if(name!==last||moving===hold){stamp=t;changed=performance.now()}
+   moving=!hold
    if(name!==last){
-     last=name;canvas.dataset.clip=name;v.hidden=false;v.src='clips/'+name+'.mp4'
+     last=name;v.hidden=false;v.src='clips/'+name+'.mp4'
      pending=t;v.load()
    }
    if(v.readyState>=1&&pending!==null){
@@ -29,7 +46,7 @@ export function fallback(canvas){
  v.addEventListener('loadedmetadata',()=>{if(pending!==null){v.currentTime=Math.min(v.duration-.05,pending);pending=null}})
  v.addEventListener('error',()=>{v.hidden=true;document.body.classList.add('offline')})
  const turn={busy:false,reset(){},choose(){},advance(){}}
- return {focus:0,limited:true,turn,resize(){},prepare(view){this.mode=view},
+ return {focus:0,limited:true,turn,delta,resize(){},prepare(view){this.mode=view},
   show(mode,t){
    if(mode==='bay')return show('miami-'+this.zone,t,t===0)
    if(mode==='orchard'){
