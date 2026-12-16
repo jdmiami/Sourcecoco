@@ -8,7 +8,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 82,
-      "sha256": "16a8e125d8b7914771ece1026ce93c5a9b9515543e6c30f9e703a18ca60d2e21"
+      "sha256": "f129b66db649f552b9c404a2b1281308412cbb9fa5339f71c5ff29c8a12f3cca"
     },
     {
       "id": "pick",
@@ -16,7 +16,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 161,
-      "sha256": "c294d241ccc7affd517dc3d4f50cd1a726aec2423da467aceee6c3057584a272"
+      "sha256": "4738f5e1acd18a71d7f0b4eb1aa9939c01456368d9ae9c461728c3dd6d976958"
     },
     {
       "id": "walk",
@@ -24,7 +24,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 197,
-      "sha256": "4a637ed79f9598c6bcbfe92ec2af63166d8d1599d7945b9b9e6686e94aea862a"
+      "sha256": "12493378b9e83c69ce1f6fa6f7371ed20041031db0fa7e3d4c52a7d8b86b2bb4"
     },
     {
       "id": "pack",
@@ -32,7 +32,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 250,
-      "sha256": "807121ff18bf6d9dfbd382b375e3af64ab95c7093d11264e239459bb5d88df6f"
+      "sha256": "6596c06fff95dccbeabaf9d5d6348897e72085ab4d8c781159795d4339434f22"
     },
     {
       "id": "drive",
@@ -64,7 +64,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 310,
-      "sha256": "802143e2e2981bd21615932d70f5ae2910da7dcc736cf03350f8166beb7a26a9"
+      "sha256": "c11681489f532ae415beae1ebc64bdf9f60df6d6fa2fecb88fd69bf5673c660d"
     },
     {
       "id": "taste-0",
@@ -72,7 +72,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 222,
-      "sha256": "2f2a612e1c8c260aa27c8834cd66a6fa4ad0289c0140025a083faa6378483d0e"
+      "sha256": "ead399c21450142d79e2dd19bc48a75d361f11f3723d82c2d3899f09a293560a"
     },
     {
       "id": "strain-0",
@@ -80,7 +80,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 181,
-      "sha256": "f45d541c69f7d42f69339cf35240dd98e6cf994e1a31e0a573bcf718a8876789"
+      "sha256": "410d7b7b073cb6fa2aee422c4bfc70abe3fdbfa9a4b3a79cd9c391d68d924ddd"
     },
     {
       "id": "open-1",
@@ -88,7 +88,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 309,
-      "sha256": "2922c09f371b36fba7eb4c638892cc974e158636ad42569ad3e12f49c67b65dc"
+      "sha256": "1dc1cbb561133eb63cad0e5cd0a3ff7cdd3685116282485ba72fae15688346d2"
     },
     {
       "id": "taste-1",
@@ -96,7 +96,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 222,
-      "sha256": "38bf759c0a757651b22003014fd09edb12667571d0a7f5788205a735d665f4a6"
+      "sha256": "498f93af28576419e3544f9dc2f0744e9b297f9e0b623ff2886b556c80ab5b34"
     },
     {
       "id": "strain-1",
@@ -104,7 +104,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 182,
-      "sha256": "25f8e3b15737c1b49b600dd16cd83159612b1c507210ed5a3a823202af7d95f7"
+      "sha256": "dcfeb9a76693b83fcb6a2a81f98396f472281651f765d8aa69dbdade57f35d3a"
     },
     {
       "id": "open-2",
@@ -112,7 +112,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 309,
-      "sha256": "104164f1ee2ece04f003a66df219df5af384a91c5c293ebda84c0edbeaff9a3e"
+      "sha256": "ed5133c42009ee5c51bd92e74c1fc27a1b83c2b234b4a826710f73a6d9882983"
     },
     {
       "id": "taste-2",
@@ -120,7 +120,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 222,
-      "sha256": "70cd3308dae8b2ef6a73291f51b30398fc8da1ca260ad402849a6d9e40c54b60"
+      "sha256": "897277d4cf3e466e006032ee3ef8f17b03f5f13840a66d931de54c7d52e8f04c"
     },
     {
       "id": "strain-2",
@@ -128,7 +128,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 181,
-      "sha256": "21a5bcee8ed75e4b4b3ca50f3b6a4ad77bb884c3aa2e29e9cc70a7d72972110d"
+      "sha256": "59a62cd66a19f1e5d69f17f77ce4a22206207b997295066e1fa1050f12c5950d"
     },
     {
       "id": "home",
@@ -136,7 +136,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 126,
-      "sha256": "7bd3360e4fa0021bfab477613413fdcd7f3b2d5114453a61000aa47ee210d7be"
+      "sha256": "8a04da1ab520204d84187e75d45c659f1039027534158991726f586a0da12dd2"
     },
     {
       "id": "gym",
@@ -144,7 +144,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 126,
-      "sha256": "b83d5c5a4d152f9929ab66e3e3aabe5d4231eb70f0cf2289cf5daf9a94766714"
+      "sha256": "de01006478a3dfb02ad7aefb3de9a578a9e3dbf314770061164fc765dd87f1ec"
     },
     {
       "id": "yoga",
@@ -152,7 +152,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 126,
-      "sha256": "7fc1fb68e09560823fa4b6e2b832ec2c9d14f8ee7a22b917fe771ac1102950d1"
+      "sha256": "758379cda718a4a9bcc99cba77c98e0265dee44189795041fa53d9d18a64b855"
     },
     {
       "id": "miami-0",
@@ -195,20 +195,12 @@
       "sha256": "9a492306099654fba72ec9933d15bfaf9dac6c76f19d89a9c26c7e324d9c1815"
     },
     {
-      "id": "crown",
-      "url": "crown.mp4",
-      "width": 480,
-      "height": 600,
-      "frames": 90,
-      "sha256": "48bdc9145468c32e1573855a798a2e4e6e780d606bfed0af335b7870dd86d921"
-    },
-    {
       "id": "seal",
       "url": "seal.mp4",
       "width": 1080,
-      "height": 1440,
+      "height": 1920,
       "frames": 90,
-      "sha256": "49ba733b18cfc43542bd57536cf6b2a8f412ee2e400b01ce1c19f118db671ef1"
+      "sha256": "de595396b1f28e2956944052cce44067534354989447961736ac285ce474740c"
     }
   ],
   "routes": {
@@ -216,7 +208,6 @@
       "home": [
         "miami-0",
         "grove",
-        "crown",
         "pick",
         "walk",
         "pack",
@@ -238,7 +229,6 @@
       "gym": [
         "miami-0",
         "grove",
-        "crown",
         "pick",
         "walk",
         "pack",
@@ -260,7 +250,6 @@
       "yoga": [
         "miami-0",
         "grove",
-        "crown",
         "pick",
         "walk",
         "pack",
@@ -284,7 +273,6 @@
       "home": [
         "miami-1",
         "grove",
-        "crown",
         "pick",
         "walk",
         "pack",
@@ -306,7 +294,6 @@
       "gym": [
         "miami-1",
         "grove",
-        "crown",
         "pick",
         "walk",
         "pack",
@@ -328,7 +315,6 @@
       "yoga": [
         "miami-1",
         "grove",
-        "crown",
         "pick",
         "walk",
         "pack",
@@ -352,7 +338,6 @@
       "home": [
         "miami-2",
         "grove",
-        "crown",
         "pick",
         "walk",
         "pack",
@@ -374,7 +359,6 @@
       "gym": [
         "miami-2",
         "grove",
-        "crown",
         "pick",
         "walk",
         "pack",
@@ -396,7 +380,6 @@
       "yoga": [
         "miami-2",
         "grove",
-        "crown",
         "pick",
         "walk",
         "pack",
@@ -420,7 +403,6 @@
       "home": [
         "miami-3",
         "grove",
-        "crown",
         "pick",
         "walk",
         "pack",
@@ -442,7 +424,6 @@
       "gym": [
         "miami-3",
         "grove",
-        "crown",
         "pick",
         "walk",
         "pack",
@@ -464,7 +445,6 @@
       "yoga": [
         "miami-3",
         "grove",
-        "crown",
         "pick",
         "walk",
         "pack",
@@ -488,7 +468,6 @@
       "home": [
         "miami-4",
         "grove",
-        "crown",
         "pick",
         "walk",
         "pack",
@@ -510,7 +489,6 @@
       "gym": [
         "miami-4",
         "grove",
-        "crown",
         "pick",
         "walk",
         "pack",
@@ -532,7 +510,6 @@
       "yoga": [
         "miami-4",
         "grove",
-        "crown",
         "pick",
         "walk",
         "pack",
@@ -563,7 +540,7 @@
   ],
   "master": {
     "url": "journey.mp4",
-    "frames": 4159,
+    "frames": 4069,
     "timeline": [
       {
         "id": "miami-4",
@@ -576,93 +553,88 @@
         "frames": 82
       },
       {
-        "id": "crown",
-        "at": 222,
-        "frames": 90
-      },
-      {
         "id": "pick",
-        "at": 312,
+        "at": 222,
         "frames": 161
       },
       {
         "id": "walk",
-        "at": 473,
+        "at": 383,
         "frames": 197
       },
       {
         "id": "pack",
-        "at": 670,
+        "at": 580,
         "frames": 250
       },
       {
         "id": "drive",
-        "at": 920,
+        "at": 830,
         "frames": 360
       },
       {
         "id": "arrival",
-        "at": 1280,
+        "at": 1190,
         "frames": 186
       },
       {
         "id": "unfold",
-        "at": 1466,
+        "at": 1376,
         "frames": 339
       },
       {
         "id": "open-0",
-        "at": 1805,
+        "at": 1715,
         "frames": 310
       },
       {
         "id": "taste-0",
-        "at": 2115,
+        "at": 2025,
         "frames": 222
       },
       {
         "id": "strain-0",
-        "at": 2337,
+        "at": 2247,
         "frames": 181
       },
       {
         "id": "open-1",
-        "at": 2518,
+        "at": 2428,
         "frames": 309
       },
       {
         "id": "taste-1",
-        "at": 2827,
+        "at": 2737,
         "frames": 222
       },
       {
         "id": "strain-1",
-        "at": 3049,
+        "at": 2959,
         "frames": 182
       },
       {
         "id": "open-2",
-        "at": 3231,
+        "at": 3141,
         "frames": 309
       },
       {
         "id": "taste-2",
-        "at": 3540,
+        "at": 3450,
         "frames": 222
       },
       {
         "id": "strain-2",
-        "at": 3762,
+        "at": 3672,
         "frames": 181
       },
       {
         "id": "seal",
-        "at": 3943,
+        "at": 3853,
         "frames": 90
       },
       {
         "id": "home",
-        "at": 4033,
+        "at": 3943,
         "frames": 126
       }
     ]
