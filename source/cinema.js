@@ -13,6 +13,12 @@ window.ready=(async()=>{
  r.r.shadowMap.enabled=true
  r.r.setPixelRatio(1);r.r.setSize(1080,1920,false);r.cam.aspect=9/16
  window.frame=(id,i)=>{
+  if(id.startsWith('natural-')){
+    r.packIce=()=>{}
+    r.scoop=()=>{}
+    r.carrier.chill=()=>{}
+    id=id.slice(8)
+  }
   const c=segments[id],q=i/fps
   if(id.startsWith('place-')){
     r.zone=4;r.focus=1;r.approachAt=12

@@ -1,0 +1,39 @@
+name: Natural temperature • clean dry transport
+on:
+  push:
+    branches: [render/website-journey]
+    paths: [.github/workflows/natural.yml]
+permissions:
+  contents: read
+jobs:
+  film:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 47
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{"clip": "natural-pack", "start": 0, "end": 41}, {"clip": "natural-pack", "start": 41, "end": 83}, {"clip": "natural-pack", "start": 83, "end": 125}, {"clip": "natural-pack", "start": 125, "end": 166}, {"clip": "natural-pack", "start": 166, "end": 208}, {"clip": "natural-pack", "start": 208, "end": 250}, {"clip": "natural-unfold", "start": 0, "end": 42}, {"clip": "natural-unfold", "start": 42, "end": 84}, {"clip": "natural-unfold", "start": 84, "end": 127}, {"clip": "natural-unfold", "start": 127, "end": 169}, {"clip": "natural-unfold", "start": 169, "end": 211}, {"clip": "natural-unfold", "start": 211, "end": 254}, {"clip": "natural-unfold", "start": 254, "end": 296}, {"clip": "natural-unfold", "start": 296, "end": 339}]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            assets
+      - name: Capture continuous 3D frames
+        run: |
+          which google-chrome
+          python3 -m pip install -q playwright
+          if ! which ffmpeg; then
+            python3 -m pip install --only-binary :all: imageio-ffmpeg==0.6.0
+            mkdir -p "$RUNNER_TEMP/encode"
+            ln -s "$(python3 -c 'import imageio_ffmpeg as ff;print(ff.get_ffmpeg_exe())')" "$RUNNER_TEMP/encode/ffmpeg"
+            export PATH="$RUNNER_TEMP/encode:$PATH"
+          fi
+          python3 -m http.server 3070 --bind 127.0.0.1 >/tmp/http.log 2>&1 &
+          python3 shots.py "${{ matrix.clip }}" "${{ matrix.start }}" "${{ matrix.end }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: take-${{ matrix.clip }}-${{ matrix.start }}
+          path: '*_*.mp4'
+          retention-days: 2
+          compression-level: 0
