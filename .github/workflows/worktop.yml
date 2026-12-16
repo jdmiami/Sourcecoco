@@ -1,0 +1,47 @@
+name: Restore the original prep assets
+on:
+  push:
+    branches: [render/website-journey]
+    paths: [.github/workflows/worktop.yml]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  cycles:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{"clip":"open","a":0,"b":25,"scene":"Flow"},{"clip":"open","a":25,"b":51,"scene":"Flow"},{"clip":"open","a":51,"b":77,"scene":"Flow"},{"clip":"open","a":77,"b":103,"scene":"Flow"},{"clip":"open","a":103,"b":129,"scene":"Flow"},{"clip":"open","a":129,"b":155,"scene":"Flow"},{"clip":"open","a":155,"b":180,"scene":"Flow"},{"clip":"open","a":180,"b":206,"scene":"Flow"},{"clip":"open","a":206,"b":232,"scene":"Flow"},{"clip":"open","a":232,"b":258,"scene":"Flow"},{"clip":"open","a":258,"b":284,"scene":"Flow"},{"clip":"open","a":284,"b":310,"scene":"Flow"},{"clip":"taste","a":0,"b":24,"scene":"Flow"},{"clip":"taste","a":24,"b":49,"scene":"Flow"},{"clip":"taste","a":49,"b":74,"scene":"Flow"},{"clip":"taste","a":74,"b":98,"scene":"Flow"},{"clip":"taste","a":98,"b":123,"scene":"Flow"},{"clip":"taste","a":123,"b":148,"scene":"Flow"},{"clip":"taste","a":148,"b":172,"scene":"Flow"},{"clip":"taste","a":172,"b":197,"scene":"Flow"},{"clip":"taste","a":197,"b":222,"scene":"Flow"}]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: original
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49818891568
+          name: renderer
+      - name: Render the original production assets
+        env:
+          PART: ${{ matrix.clip }}
+          SCENE: ${{ matrix.scene }}
+          A: ${{ matrix.a }}
+          B: ${{ matrix.b }}
+        run: |
+          test -f blender.tar.xz || curl -fsSL --retry 2 https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz -o blender.tar.xz
+          echo '4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6  blender.tar.xz' | sha256sum -c -
+          tar xf blender.tar.xz
+          which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          ./blender-*/blender -b -Y original/$SCENE.blend --python-exit-code 1 -P original/prep.py -- "$PART" "$A" "$B" 720 8 | grep -v '^Fra:'
+          test $(ls frames/*.png |wc -l) -eq $((B-A))
+          ffmpeg -v error -framerate 30 -start_number "$A" -i "frames/$PART-%04d.png" -vf 'scale=1080:1920:out_color_matrix=bt709:flags=lanczos,format=yuv420p' -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:v libx264 -crf 15 -g 30 -preset veryfast -video_track_timescale 30000 "${PART}_$(printf %04d $A).mp4"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: master-${{ matrix.clip }}-${{ matrix.a }}
+          path: '*_*.mp4'
+          compression-level: 0
+          retention-days: 2

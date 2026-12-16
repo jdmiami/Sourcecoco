@@ -1,0 +1,121 @@
+"""One reusable workbench motion. Use only the commercial's actual models and world."""
+import bpy,sys,math,os
+from mathutils import Vector
+from math import sin,cos,pi
+s=bpy.context.scene
+O=bpy.data.objects.get
+clip,start,end,width,samples=sys.argv[-5:]
+width=int(width)
+s.render.resolution_x=width;s.render.resolution_y=width*16//9;s.render.resolution_percentage=100
+s.cycles.samples=int(samples);s.cycles.use_denoising=bool(os.getenv('GITHUB_ACTIONS'))
+if s.cycles.use_denoising:s.cycles.denoiser='OPENIMAGEDENOISE'
+s.render.use_persistent_data=True
+s.render.image_settings.file_format='PNG';s.render.image_settings.color_mode='RGB'
+s.render.image_settings.color_depth='8';s.render.image_settings.compression=10
+def ramp(t,a,b):
+ t=min(1,max(0,(t-a)/(b-a)))
+ return t**3*(10+t*(-15+6*t))
+def frame(f):s.frame_set(int(f),subframe=f-int(f))
+frame(236)
+s.timeline_markers.clear()
+for o in O('Hero_Palm_And_Cluster').children_recursive:o.visible_camera=False
+cam6=O('Cam_06_TopDown_Editorial')
+cam6.animation_data_clear();cam6.data.animation_data_clear()
+cam6.data.lens=62
+# The opening shot eases in while the pod comes to rest at the tool.
+frame(45)
+cam3=O('Cam_03_Macro_FlowerPry')
+initialY=cam3.location.y;initialFocus=cam3.data.dof.focus_distance
+
+fruit=O('Hero_Coconut_Rig');husk=O('Hero_Coconut_Body')
+cup=O('Tasting_Cup_Rig');jug=O('Pitcher_Rig');water=O('Cup_Liquid')
+# Short frustum with two broad cut faces.
+cork=O('Coconut_Conical_Cork_Body')
+for v in cork.data.vertices:
+ r=math.hypot(v.co.x,v.co.y)
+ if .00012<r<.00725:
+  v.co.xy=v.co.xy*(.00725/r)
+# Weathered satin skin and irregular longitudinal fibers.
+m=husk.active_material;tree=m.node_tree
+def node(n):return tree.nodes.new('ShaderNode'+n)
+def link(a,b):tree.links.new(a,b)
+bs=next(n for n in tree.nodes if n.type=='BSDF_PRINCIPLED')
+base=bs.inputs['Base Color'];src=base.links[0].from_socket
+coords=node('TexCoord');stretch=node('VectorMath');stretch.operation='MULTIPLY'
+stretch.inputs[1].default_value=(13,13,1.3);link(coords.outputs['Generated'],stretch.inputs[0])
+n=node('TexNoise');n.inputs['Scale'].default_value=9;n.inputs['Detail'].default_value=3
+link(stretch.outputs[0],n.inputs['Vector'])
+patina=node('ValToRGB');patina.color_ramp.elements[0].position=.265;patina.color_ramp.elements[0].color=(.26,.14,.034,1)
+patina.color_ramp.elements[1].position=.52;patina.color_ramp.elements[1].color=(1.05,.81,.57,1)
+link(n.outputs['Fac'],patina.inputs[0])
+mul=node('MixRGB');mul.blend_type='MULTIPLY';mul.inputs[0].default_value=.87
+link(src,mul.inputs[1]);link(patina.outputs[0],mul.inputs[2]);link(mul.outputs[0],base)
+bump=node('Bump');bump.inputs['Strength'].default_value=.24;bump.inputs['Distance'].default_value=.00014
+if bs.inputs['Normal'].links:link(bs.inputs['Normal'].links[0].from_socket,bump.inputs['Normal'])
+link(n.outputs['Fac'],bump.inputs['Height']);link(bump.outputs[0],bs.inputs['Normal'])
+# Do not show another jar, only the work area.
+for ob in [O('Ball_Jar_Rig'),O('Ball_Lid_Rig')]:
+ for child in ob.children_recursive:
+  child.animation_data_clear();child.hide_render=True
+for ob in s.objects:
+ if ob.name.startswith(('Cup_Capillary','Splash_Cup','Ripple_Cup','Spout_Drip_Cup')):
+  ob.animation_data_clear();ob.hide_render=True
+# Keep the camera on the task and the consumed fruit on the worktop.
+def aim(cam,target,eye,focus,stop=5.2):
+ s.camera=cam
+ cam.location=eye;cam.rotation_euler=(Vector(target)-cam.location).to_track_quat('-Z','Y').to_euler()
+ cam.data.dof.focus_distance=(Vector(focus)-cam.location).length;cam.data.dof.aperture_fstop=stop
+def spent(u):
+ fruit.animation_data_clear()
+ fruit.rotation_euler=(.1484+.143*u,-.64*u,0)
+ fruit.location.x=-.2119-.063*u;fruit.location.y=-.0466+.069*u
+ R=fruit.rotation_euler.to_matrix()
+ fruit.location.z=-min((R@v.co).z for v in husk.data.vertices)
+def openFruit(i):
+ t=i/30
+ f=45+115*max(t-.85,0)/4 if t<4.85 else 160+54*(t-4.85)/2.49 if t<7.34 else min(236,214+(t-7.34)*27)
+ frame(f)
+ if f<72:
+  cam=O('Cam_03_Macro_FlowerPry');s.camera=cam
+  q=1-ramp(t,0,.85)
+  if q>0:cam.location.y=initialY-.129*q
+  if q>0:cam.data.dof.focus_distance=initialFocus+.112*q
+ elif f<142:s.camera=O('Cam_04_Macro_CorkExtract')
+ elif f<219:s.camera=O('Cam_05_Backlit_CocoPour')
+ else:
+  r=ramp(t,8.18,9.74)
+  if f>=236:spent(r)
+  q=ramp(t,7.48,10.32)
+  x=-.203-.059*r+.165*ramp(t,9.37,10.32)
+  z=.08+.076*(1-ramp(t,7.49,8.04))
+  aim(O('Cam_06_TopDown_Editorial'),(x,-.024,z),(x+.11*(1-q),-.54+.036*q,.423+.096*q),(x,-.06,z),6)
+def sample(i):
+ t=i/30
+ f=236+22*ramp(t,0,.86) if t<.86 else 258+(t-.86)*40/1.23 if t<2.09 else min(302,298+30*(t-2.09))
+ frame(f)
+ spent(1)
+ # Return the jug to the wood before lifting the sample.
+ if f>=302:
+  jug.animation_data_clear()
+  d=ramp(t,2.224,2.78);r=ramp(t,2.224,2.5)
+  jug.rotation_euler.y=.4189*(1-r)
+  jug.location.x=.008+.0621*(1-d);jug.location.y=.002-.0454*(1-d)
+  jug.location.z=.1135*(1-d)+.036*sin(pi*d)
+ s.camera=O('Cam_06_TopDown_Editorial')
+ focus=ramp(t,.15,.91)-ramp(t,2.09,3.31)
+ close=ramp(t,2.09,3.31)
+ target=Vector((-.098+.026*focus,-.036,.08-.026*close))
+ eye=Vector((-.098-.047*focus,-.504+.048*close,.519-.232*focus-.347*close))
+ aim(s.camera,target,eye,(-.098,-.057,.062),5.6)
+ lift=ramp(t,3.38,4.84)-ramp(t,5.65,6.89);arc=4*lift*(1-lift)
+ cup.animation_data_clear()
+ cup.scale.x=cup.scale.y=1.096
+ cup.location=(-.098-.16*lift,-.042-.066*arc,.418*lift+.0008*max(0,1-((t-6.92)/.03)**2))
+ cup.rotation_euler=(.022*arc+.71*(ramp(t,4.84,5.20)-ramp(t,5.38,5.65)),0,-.21*lift)
+ if t>5.1:
+  water.animation_data_clear();water.hide_render=True
+for i in range(int(start),int(end)):
+ if clip=='open':openFruit(i)
+ else:sample(i)
+ s.render.filepath=os.path.abspath(f'frames/{clip}-{i:04}.png')
+ bpy.ops.render.render(write_still=True)
