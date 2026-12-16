@@ -258,7 +258,7 @@ export class Rig{
    const mount=V(0,boxFloor,caseZ).applyQuaternion(this.truck.quaternion).add(this.truck.position)
    const out=ramp(clock,.42,1.42),away=ramp(t,1.34,2.24)
    const clearance=1.231
-   caseTray.position.set(mount.x*(1-out)-1.17*away,
+   caseTray.position.set(mount.x*(1-out)-.962*away,
       mount.y+(clearance-mount.y)*ramp(clock,0,.52)-(clearance+.028)*ramp(clock,1.33,caseTime),
       mount.z*(1-out)+.075*Math.sin(pi*out))
    caseTray.rotation.y=-pi/2*(1-ramp(clock,.62,1.53))

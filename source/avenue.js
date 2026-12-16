@@ -411,13 +411,20 @@ export function buildAvenue(rig,tools){
     const center=frameLoad(rig,points,yaw,.594+.43*turn-.55*move+.115*sin(move*PI),
       .882+.52*setup-.279*move)
     // Match the initial preparation camera once the coconuts have settled.
-    const prep=ramp(t,7.2,9.43)
-    const focus=V(.008,standTop+.176,.055)
+    // Look down the long axis from the open case to the table, holding
+    // both in the portrait safe area until the last implement clears.
+    const unpack=ramp(t,4.02,5.40)
+    const vantage=V(-.444,.575,0)
+    const arm=3.87*Math.max(1,.542/rig.cam.aspect)
+    rig.cam.position.lerp(vantage.clone().addScaledVector(V(-.536,.84,.078),arm),unpack)
+    center.lerp(vantage,unpack)
+    const prep=ramp(t,8.42,9.43)
+    const focus=V(.044,standTop+.176,.055)
     const wait=Math.max(0,t-9.43)
     focus.x+=.004*sin(.81*wait);focus.y+=.002*sin(1.13*wait)
     focus.y+=rise+hover*.39
     const pitch=.21-.066*rig.turn.lift
-    const distance=(1.82+.109*rig.turn.lift)*Math.max(1,.54/rig.cam.aspect)
+    const distance=(2.12+.109*rig.turn.lift)*Math.max(1,.54/rig.cam.aspect)
     rig.cam.position.lerp(focus.clone().add(V(0,sin(pitch)*distance,cos(pitch)*distance)),prep)
     center.lerp(focus,prep)
     rig.cam.lookAt(center)

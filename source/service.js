@@ -298,7 +298,7 @@ export function makeService(rig,tools){
    follow(tool,'opener',frame)
    const rest=1-ramp(frame,46,53)+ramp(frame,121,135)
    tool.position.x+=.071*rest
-   tool.position.z+=.018*rest
+   tool.position.z+=.003*rest
    // Keep the U-channel clear of the tasting cup. Find the lowest vertex of
    // the channel, weld, and handle, including their local transforms.
    if(rest>.97){
@@ -311,35 +311,50 @@ export function makeService(rig,tools){
    }
    toolShade.material.opacity=1-ramp(tool.position.y,0,.054)
  }
- // Move each setting into place once. At the cut these exact objects change
- // coordinate frames from pavement height to the top of the planks.
+ // Six pieces, six fixed tray pockets. Reuse the same objects and
+ // tabletop positions through the hold, turn, pour and seal.
+ const screenX=.238,screenZ=-.105,lidX=.307,lidZ=.219
+ const meshShadow=contact(screenX,screenZ,.086)
+ const lidShadow=contact(lidX,lidZ,.083)
+ const places=[
+   [jar,jarShadow,J,Z,5.43,.326,.077,.117],
+   [pitcher,jugShadow,.087,Z,5.98,.101,.065,.085],
+   [sieve,meshShadow,screenX,screenZ,6.53,-.148,.033,-.112],
+   [lid,lidShadow,lidX,lidZ,7.08,-.071,.016,.108],
+   [cup,cupShadow,-.012,.191,7.63,-.313,.016,-.086],
+   [tool,toolShade,.068,.207,8.18,-.393,.023,.052]
+ ]
+ function restMesh(){
+   sieve.scale.set(.684,.72,.684)
+   sieve.rotation.set(0,.33,0)
+   sieve.position.set(screenX,.023*.72,screenZ)
+ }
  rig.stageService=(t,rise=0,hover=0)=>{
    staging.position.y=standTop+rise
-   const places=[[jar,jarShadow,J,Z,6.65,.324,.083,.119],[pitcher,jugShadow,.087,Z,7.19,.034,.07,.078],
-     [cup,cupShadow,-.012,.191,7.73,-.306,.017,-.083],[tool,toolShade,.068,.207,8.27,-.328,.038,.051]]
    for(const [item,shade,x,z,start,bay,base,depth] of places){
      const age=t-start
-     const across=ramp(age,.33,.93),height=ramp(age,0,.485),down=ramp(age,.86,1.16)
-     const h=1-down
+     const across=ramp(age,.39,1.02),height=ramp(age,0,.59),down=ramp(age,.95,1.25)
      if(item.parent!==staging)staging.add(item,shade)
      item.visible=t>=0
-     shade.visible=h<1
+     shade.visible=down>0
      if(item===tool)restTool(44)
+     else if(item===sieve)restMesh()
      else {
        item.position.set(x,0,z)
-       item.rotation.set(0,item===pitcher?PI:0,0)
+       item.rotation.set(0,item===pitcher?PI:item===lid?3*PI:0,0)
        if(item===pitcher)jugWater.visible=false
        if(item===cup)tasteWater.visible=false
        if(item===jar){water.visible=surface.visible=bubbles.visible=droplets.visible=false;for(const ring of rings)ring.visible=false}
      }
-     const origin=rig.gear.gear.position
-     const point=item.position
-     point.x+=(origin.x+bay-point.x)*(1-across)
-     point.z+=(origin.z+depth-point.z)*(1-across)+.085*sin(PI*across)
+     const origin=rig.gear.gear.position,point=item.position
      const deck=origin.y+base-standTop
-     point.y=deck+(.31-deck)*height+(point.y-.31)*down+hover
-     if(item===jar||item===pitcher)item.rotateX(-PI/2*(1-ramp(age,.18,.49)))
-     shade.material.opacity=(1-ramp(h,0,.29))*(1-.95*ramp(hover,0,.124))
+     point.x=blend(origin.x+bay,point.x,across)
+     point.z=blend(origin.z+depth,point.z,across)+.035*sin(PI*across)
+     const above=item===jar?.207:.286
+     point.y=blend(deck,above,height)+(point.y-above)*down+hover
+     if(item===jar||item===pitcher)item.rotateX((item===jar?-1:1)*PI/2*(1-ramp(age,.31,.65)))
+     if(item===sieve)item.rotation.y=blend(-PI/2,.33,ramp(age,.33,.73))
+     shade.material.opacity=down*(1-.95*ramp(hover,0,.124))
    }
  }
  const ending=buildEnding(rig,root,tools,jar,lid,J,Z)
@@ -353,7 +368,7 @@ export function makeService(rig,tools){
   }
   if(staging.children.length>0){
    root.add(...staging.children.slice())
-   for(const o of [jar,pitcher,cup,tool,jarShadow,jugShadow,cupShadow,toolShade])o.visible=true
+   for(const [piece,shade] of places)piece.visible=shade.visible=true
    jar.position.set(J,0,Z)
    cup.position.set(-.012,0,.191)
    jarShadow.material.opacity=cupShadow.material.opacity=1
@@ -470,12 +485,20 @@ export function makeService(rig,tools){
     }
     droplets.instanceMatrix.needsUpdate=true
   }
-  const seat=ramp(t,strainStart,strainStart+1.11)-ramp(e,-.90,-.02)
-  sieve.scale.set(.684,.72,.684);sieve.visible=seat>0;sieve.position.set(J+.34*(1-seat),lip+.086*(1-ramp(seat,.65,1)),Z)
-  sieve.rotation.y=-.31*seat
+  const seat=ramp(u,.08,1.12)*(1-ramp(u,4.88,5.98))
+  restMesh()
+  const across=ramp(seat,.28,.81)
+  sieve.visible=true
+  sieve.position.x=blend(screenX,J,across)
+  sieve.position.z=blend(screenZ,Z,across)
+  sieve.position.y=blend(sieve.position.y,lip+.068,ramp(seat,0,.48))-.068*ramp(seat,.77,1)
+  sieve.rotation.y=.33-.64*across
+  meshShadow.material.opacity=1-ramp(seat,0,.27)
   const thread=.54*ramp(e,1.3,1.9)+.024*ramp(e,1.9,2)+.436*ramp(e,2,2.567)
-  lid.position.set(J+.29*(1-ramp(e,0,.74)),lip-bandDepth+.012*(1-thread)+.083*(1-ramp(e,.74,1.30)),Z)
-  lid.rotation.y=3*PI*(1-thread);lid.visible=e>0
+  const carry=ramp(e,.37,.93)
+  lid.position.set(blend(lidX,J,carry),(lip+.074)*ramp(e,0,.57)-(.074+bandDepth-.012)*ramp(e,.93,1.30)-.012*thread,blend(lidZ,Z,carry))
+  lid.rotation.y=3*PI*(1-thread);lid.visible=true
+  lidShadow.material.opacity=1-ramp(e,0,.26)
   jar.rotation.y=-.015*ramp(e,2.48,2.57)*(1-ramp(e,2.57,3))
   const left=u<0
   const {tilt,height,yaw,angle}=pitcherPose(b,u)
@@ -512,9 +535,9 @@ export function makeService(rig,tools){
   const place=ramp(a,8.05,8.97)-ramp(a,10.19,10.92)
   const wide=1-ramp(a,0,1.21)+ramp(a,7.51,8.98)
   const peek=ramp(frame,89,111)-ramp(frame,118,135)
-  const opening=[blend(.008,desk,prep)-.205*place,
+  const opening=[blend(.044,desk,prep)-.205*place,
     blend(.176,.14,prep)+.032*peek-.102*place,
-    .055+.043*prep-.089*place,1.13-.62*prep+.5*wide+.19*(1-ramp(a,0,1.21))-.31*place,.21+.35*prep-.16*peek+.63*place]
+    .055+.043*prep-.089*place,1.13-.62*prep+.5*wide+.49*(1-ramp(a,0,1.21))-.31*place,.21+.35*prep-.16*peek+.63*place]
   const closeup=ramp(b,2.1,2.95)
   const sampleAim=[-.01-.002*closeup,.103-.046*closeup,.151+.04*closeup,.74-.26*closeup,.56-.44*closeup]
   const close=ramp(u,4.4,6.04)

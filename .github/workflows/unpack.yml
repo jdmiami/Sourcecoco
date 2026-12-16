@@ -1,0 +1,39 @@
+name: Unpack six pieces from the service case
+on:
+  push:
+    branches: [render/website-journey]
+    paths: [.github/workflows/unpack.yml]
+permissions:
+  contents: read
+jobs:
+  film:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 47
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{"clip": "unfold", "start": 0, "end": 33}, {"clip": "unfold", "start": 33, "end": 67}, {"clip": "unfold", "start": 67, "end": 101}, {"clip": "unfold", "start": 101, "end": 135}, {"clip": "unfold", "start": 135, "end": 169}, {"clip": "unfold", "start": 169, "end": 203}, {"clip": "unfold", "start": 203, "end": 237}, {"clip": "unfold", "start": 237, "end": 271}, {"clip": "unfold", "start": 271, "end": 305}, {"clip": "unfold", "start": 305, "end": 339}]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            assets
+      - name: Capture continuous 3D frames
+        run: |
+          which google-chrome
+          python3 -m pip install -q playwright
+          if ! which ffmpeg; then
+            python3 -m pip install --only-binary :all: imageio-ffmpeg==0.6.0
+            mkdir -p "$RUNNER_TEMP/encode"
+            ln -s "$(python3 -c 'import imageio_ffmpeg as ff;print(ff.get_ffmpeg_exe())')" "$RUNNER_TEMP/encode/ffmpeg"
+            export PATH="$RUNNER_TEMP/encode:$PATH"
+          fi
+          python3 -m http.server 3070 --bind 127.0.0.1 >/tmp/http.log 2>&1 &
+          python3 shots.py "${{ matrix.clip }}" "${{ matrix.start }}" "${{ matrix.end }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: take-${{ matrix.clip }}-${{ matrix.start }}
+          path: '*_*.mp4'
+          retention-days: 2
+          compression-level: 0
