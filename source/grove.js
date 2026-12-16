@@ -1,3 +1,4 @@
+import {acreage} from './acreage.js'
 import {wheelPose} from './barrow.js'
 import {farmStart,laneZ} from './drive-path.js'
 import {loadingAt,intoCooler,frameLoad,releaseAt} from './transfer.js'
@@ -160,11 +161,6 @@ export function buildGrove(rig,tools){
     if(x>0&&z>laneZ-2.1&&z<8.8)continue
     b.ball(i%5?0x536a24:0x8eac2c,x,floor+.08,z,.078,.15+rand()*.32,.088,rand()*6,rand()*.87,rand()*1.25)
   }
-  for(let i=0;i<8;i++){
-    const x=-31-i*6
-    b.block(0xbac15c,x,floor,42,5.9,.01,58)
-    for(let k=0;k<5;k++)b.block(0x547029,x-2+k,floor+.12,42,.72,.24,58)
-  }
   for(const s of [-1,1]){
     // Open the east fence all the way back to the loading bay.
     for(const [z,span] of s<0?[[0,48]]:[[-12,24],[17,14]]){
@@ -187,6 +183,7 @@ export function buildGrove(rig,tools){
     g.addColorStop(0,'rgba(16,27,10,.72)');g.addColorStop(.63,'rgba(20,27,10,.46)');g.addColorStop(1,'rgba(20,27,10,0)')
     ctx.fillStyle=g;ctx.fillRect(0,0,128,128);return t
   })())
+  const outer=acreage(farm,floor,terrain,shadeMap,rows)
   const groundShade=new T.MeshBasicMaterial({map:shadeMap,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3})
   const footprint=new T.PlaneGeometry(5.25,5.25)
   for(const [x,y,z,h,k] of [...rows,[-1.21,floor,-.72,2.3,1]]){
@@ -459,14 +456,39 @@ export function buildGrove(rig,tools){
         cam.position.y+=.005*sin(h*53)*Math.exp(-14*h)
       }
     }
-    const air=ramp(cam.position.y,7,54)
+    const air=ramp(cam.position.y,7,52)
+    outer.visible=flight&&cam.position.y>13
+    outer.userData.aerial.opacity=ramp(cam.position.y,24,81)
+    // Identical high-canopy detail across the entire parcel until the
+    // descending camera can resolve individual pinnae and leaf veins.
+    const detailWeight=flight?1-ramp(cam.position.y,39,109):1
+    for(const material of [leaves,leaf]){
+      const fading=detailWeight<1
+      if(material.transparent!==fading){
+        material.transparent=fading;material.depthWrite=!fading;material.needsUpdate=true
+      }
+      material.opacity=detailWeight
+    }
+    trees.visible=fronds.visible=detailWeight>0
+    soilPatches[0].visible=cam.position.y<55
+    if(flight){
+      rig.scene.fog.density*=1-.91*ramp(cam.position.y,60,320)
+      if(cam.position.y>15){
+        cam.near=Math.max(.22,cam.position.y*.012)
+        cam.updateProjectionMatrix()
+      }
+    }else if(cam.near!==.025){cam.near=.025;cam.updateProjectionMatrix()}
     for(const patch of soilPatches){
       const m=patch.material
-      m.emissive.setRGB(.017+.078*air,.022+.094*air,.008+.062*air)
+      m.emissive.setRGB(.017+.045*air,.022+.064*air,.008+.041*air)
+      if(m===soilPatches[0].material){
+        m.transparent=true;m.opacity=1-ramp(cam.position.y,21,54);m.depthWrite=cam.position.y<=21
+      }
       m.emissiveMap=null
       m.emissiveIntensity=1
     }
     leaf.color.setScalar(1-.19*air)
+    leaves.color.setRGB(1-.49*air,1-.39*air,1-.14*air)
     if(rig.approach==null)cam.lookAt(target)
     rig.distance=cam.position.distanceTo(target)
     if(flight)rig.aperture*=ramp(t,-2.2,-.2)

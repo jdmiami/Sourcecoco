@@ -172,6 +172,7 @@ export function createBay(rig){
         // Integrate the low cloud in world coordinates between its base
         // and the lens. Once below the base the view is completely clear.
         float height=cameraPosition.y;
+        float veil=0.;vec3 scatter=vec3(0.);
         if(height>.205 && height<2.25){
           float thickness=min(.62,height)-.205;
           vec3 ray=vec3((pos-cameraPosition.xz)/height,-1.);
@@ -190,7 +191,9 @@ export function createBay(rig){
             fog+=trans*extinction*c;
             trans*=1.-extinction;
           }
-          light=mix(light,light*trans+fog,1.-smoothstep(1.2,2.25,height));
+          float amount=1.-smoothstep(1.2,2.25,height);
+          veil=amount*(1.-trans);scatter=amount*fog;
+          light=light*(1.-veil)+scatter;
         }
         gl_FragColor=vec4(light,1.);
         #include <colorspace_fragment>
@@ -208,11 +211,22 @@ export function createBay(rig){
     .replace('void main(){',`void main(){
       eye=cameraPosition*.001+vec3(-28.119971,0.,31.850009);`)
     .replace('gl_FragColor=vec4(light,1.);',`
-      vec2 m=abs(g*1000.);
-      float parcel=1.-smoothstep(.53,1.,max(m.x/25.,m.y/36.));
-      float reveal=1.-smoothstep(.245,.43,eye.y);
-      gl_FragColor=vec4(light,(1.-parcel*reveal)*smoothstep(.038,.076,eye.y));`)
-  rig.parcel=mesh(rig.roots.orchard.root,new T.PlaneGeometry(600,600),map,0,0,0)
+      // Bounds follow the north road, west track, east tree line and
+      // south headland. The eastern end of the south line steps north.
+      vec2 m=g*vec2(1000.,-1000.);
+      float north=-105.-.012*m.x;
+      float south=114.-.016*m.x-11.*smoothstep(148.,171.,m.x);
+      float inside=min(min(m.x+190.,260.-m.x),min(m.y-north,south-m.y));
+      float parcel=smoothstep(0.,9.,inside);
+      float reveal=1.-smoothstep(.46,1.02,eye.y);
+      // Composite the cloud integral over both surfaces with exactly
+      // the same transmission. Only the ground source changes.
+      float w=parcel*reveal;
+      float atmosphere=.045*smoothstep(.03,.22,eye.y);
+      float alpha=1.-w*(1.-veil)*(1.-atmosphere);
+      vec3 energy=mix(light,scatter+(1.-veil)*atmosphere*vec3(.31,.355,.388),w);
+      gl_FragColor=vec4(energy/max(.0001,alpha),alpha*smoothstep(.038,.076,eye.y));`)
+  rig.parcel=mesh(rig.roots.orchard.root,new T.PlaneGeometry(1850,1850),map,0,0,0)
   rig.parcel.rotation.x=-PI/2;rig.parcel.renderOrder=100
   
   for(const [height,scale,seed] of [[.31,7.6,4],[.67,3.9,3],[1.05,3.55,3.1],[2.2,1,0],[5.25,.78,9]]){

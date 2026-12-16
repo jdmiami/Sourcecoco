@@ -1,0 +1,39 @@
+name: Homestead • complete farm block
+on:
+  push:
+    branches: [render/website-journey]
+    paths: [.github/workflows/descent.yml]
+permissions:
+  contents: read
+jobs:
+  film:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 47
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{"clip": "grove", "start": 0, "end": 27}, {"clip": "grove", "start": 27, "end": 54}, {"clip": "grove", "start": 54, "end": 82}, {"clip": "miami-4", "start": 0, "end": 35}, {"clip": "miami-4", "start": 35, "end": 70}, {"clip": "miami-4", "start": 70, "end": 105}, {"clip": "miami-4", "start": 105, "end": 140}]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            assets
+      - name: Capture continuous 3D frames
+        run: |
+          which google-chrome
+          python3 -m pip install -q playwright
+          if ! which ffmpeg; then
+            python3 -m pip install --only-binary :all: imageio-ffmpeg==0.6.0
+            mkdir -p "$RUNNER_TEMP/encode"
+            ln -s "$(python3 -c 'import imageio_ffmpeg as ff;print(ff.get_ffmpeg_exe())')" "$RUNNER_TEMP/encode/ffmpeg"
+            export PATH="$RUNNER_TEMP/encode:$PATH"
+          fi
+          python3 -m http.server 3070 --bind 127.0.0.1 >/tmp/http.log 2>&1 &
+          python3 shots.py "${{ matrix.clip }}" "${{ matrix.start }}" "${{ matrix.end }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: take-${{ matrix.clip }}-${{ matrix.start }}
+          path: '*_*.mp4'
+          retention-days: 2
+          compression-level: 0

@@ -31,14 +31,14 @@ window.ready=(async()=>{
     r.show('unfold',338/fps+q)
     return canvas.toDataURL('image/jpeg',.977).split(',')[1]
   }
-  r.approach=id==='miami-4'&&i>=126?q:null
+  r.approach=id==='miami-4'&&i>=118?q:null
   const view=r.approach!==null?'orchard':c?(c.mode==='finish'?'bench':c.mode):['pick','walk','pack'].includes(id)?'orchard':id
   const t=r.approach!==null?-2.74:c?(c.start+i)/fps:id==='walk'?rollAt+q*(6.5-2.61)/walkDuration:id==='pack'?6.5+travelDelay+q:q
   r.zone=view==='bay'?c.choice:4
   r.focus=1;r.cutting=id==='pick';r.approachAt=12
   r.destination=0
   if(r.mode!==view)r.prepare(view)
-  if(r.approach!==null){r.cam.far=900;r.cam.near=.8;r.cam.updateProjectionMatrix();r.weather.sky.scale.setScalar(710)}
+  if(r.approach!==null){r.cam.far=1900;r.cam.near=4;r.cam.updateProjectionMatrix();r.weather.sky.scale.setScalar(1580)}
   r.destination=c?.mode==='finish'?c.choice:0
   r.ending=Math.max(0,t-sealedAt)
   r.frameClock=r.approach!==null?q+5:t+5
