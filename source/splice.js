@@ -63,6 +63,18 @@ export function makeSplice(canvas){
      if(!v){hide();return false}
      active=v;stamp=0;entered=lastFrameAt=performance.now();waiting=true
      attempting=false;next=successor;seek=false
+     const align=()=>{
+       if(v!==active||!waiting||seek)return
+       seek=true
+       if(v.ended||Math.abs(v.currentTime-local)>.095)v.currentTime=Math.min(local,Math.max(0,v.duration-.035))
+     }
+     if(v.readyState>=1)align()
+     else v.onloadedmetadata=align
+     v.onplaying=()=>{
+       if(v!==active||!waiting||v.seeking)return
+       waiting=false;stamp=local;lastFrameAt=performance.now()
+       reveal(v);prime(next)
+     }
    }
    const v=active,now=performance.now()
    if(waiting&&v.readyState>=1&&!seek){
