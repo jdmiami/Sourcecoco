@@ -8,7 +8,7 @@ from scipy.io.wavfile import write
 root=Path(sys.argv[1])
 rate=44100
 lengths={a['clip']:a['end'] for a in chunks()}
-frames={'miami-4':140,'grove':82,'crown':90,**lengths}
+frames={'miami-4':140,'grove':82,**lengths}
 del frames['gym'],frames['yoga'],frames['home']
 frames.update(seal=90,home=126)
 now=0;at={}

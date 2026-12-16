@@ -341,8 +341,7 @@ function checkout(){
 }
 const flight=[
  ['bay',4.65,0,'Miami','Southbound'],
- ['orchard',2.72,-2.72,'Homestead','The grove'],
- ['crown',3,0,'Homestead','The bunch']
+ ['orchard',2.72,-2.72,'Homestead','The grove']
 ]
 const harvest=()=>lotsFor(rig.limited?1:s.qty).flatMap(lot=>[
  ['orchard',lot.offset+rollAt,-lot.offset,'Homestead','The harvest',lot],
@@ -383,9 +382,9 @@ function chapter(index){
  rig.zone=s.zone
  if(model==='orchard'&&nextStop===1)rig.focus=0
  if(model==='arrival')rig.approachAt=driveTime
- if(model!=='crown'&&rig.mode!==model)rig.prepare(model)
+ if(rig.mode!==model)rig.prepare(model)
  animate((age)=>{
-   const soundKey=nextStop===1?(model==='bay'?'miami-4':model==='orchard'?'grove':'crown'):pick?'pick':model==='orchard'?(caption==='On ice'?'pack':'walk'):model
+   const soundKey=nextStop===1?(model==='bay'?'miami-4':'grove'):pick?'pick':model==='orchard'?(caption==='On ice'?'pack':'walk'):model
    const where=model==='drive'?offset+age:age
    score.follow(model==='drive'&&where>12?null:soundKey,pick&&age<duration-1.06?age%(3*strokeGap):pick?age-pick.offset:where)
    if(age>=duration){
@@ -404,13 +403,6 @@ function chapter(index){
      if(ask.firstChild?.textContent!==label)ask.firstChild.textContent=label
    }
    const delta=model==='orchard'&&duration===walkDuration?age*(6.5-2.61)/walkDuration:age
-   if(model==='crown'){
-     if(rig.limited){rig.show('crown',age);return}
-     if(!media.clip('crown',age)){
-       rig.focus=Math.sin(Math.PI*age/3)**2;rig.show('orchard',0)
-     }
-     return
-   }
    if(nextStop===1&&media.present(model,offset+delta,s))return
    if(s.qty===1){
      const cut=pick?'pick':model==='orchard'?(caption==='On ice'?'pack':'walk'):model

@@ -97,14 +97,14 @@ export function bindDynamics(R,rig){
  // Open annular wall. A solid lid cylinder would collide with the neck
  // throughout the threaded section even when the band fits properly.
  const band=track(table.lid,'bench')
- bind('lid',band,C.cylinder(.00075,.043).setTranslation(0,.01635,0))
+ bind('lid',band,C.cylinder(.00075,.046).setTranslation(0,.01997,0))
  for(let i=0;i<32;i++){
     const a=i*Math.PI/16
-    bind('lid',band,C.cuboid(.0043,.00875,.00094)
+    bind('lid',band,C.cuboid(.00455,.0104,.00094)
       .setRotation(new T.Quaternion().setFromAxisAngle(Y,a))
-      .setTranslation(.0444*sin(a),.00875,.0444*Math.cos(a)))
+      .setTranslation(.0479*sin(a),.0104,.0479*Math.cos(a)))
  }
- bind('sieve',track(table.sieve,'bench'),C.cylinder(.002,.0444).setTranslation(0,.002,0))
+ bind('sieve',track(table.sieve,'bench'),C.cylinder(.002,.0465).setTranslation(0,.002,0))
  for(const {g,cap,plug} of table.nuts){
    bind('husk',track(g,'bench'),hull(rig.art.fruit))
    bind('calyx',track(cap,'bench'),hull(rig.art.rosette))

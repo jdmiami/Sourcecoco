@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {bandDepth} from './glass.js'
 import {V,group,batch,ramp,sin,cos,mix,PI,random} from './scenery.js'
 import {palmRow} from './grove.js'
 
@@ -81,7 +82,7 @@ export function buildEnding(rig,root,{box,mat,rod,tor,shadow,wood,steel},jar,lid
    const y=.133*up,side=travel*progress
    const z=Z-.32*progress
    jar.position.set(J+side,y,z)
-   lid.position.set(J+side,y+lip-.01542,z)
+   lid.position.set(J+side,y+lip-bandDepth,z)
    // Align the open front before bringing the shelf under the jar.
    // A lateral sweep through a refrigerator wall would cross the bottle.
    landing.position.z=Z-.32-.96*(1-ramp(t,2.38,3.26))

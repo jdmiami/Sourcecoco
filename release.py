@@ -8,7 +8,7 @@ score=json.load(open('source/cues.json'))
 assert all(abs(score[s['id']]-s['at']/30)<.0001 for s in active)
 expected={part['clip']:part['end'] for part in chunks()}
 expected.update({f'miami-{i}':140 for i in range(5)})
-expected.update(crown=90,seal=90)
+expected.update(seal=90)
 def probe(name):
  return json.loads(sp.check_output(['ffprobe','-v','error','-show_streams','-of','json',name]))['streams']
 dur=sum(s['frames'] for s in active)

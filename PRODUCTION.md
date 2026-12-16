@@ -1,15 +1,29 @@
-# Source Coco • the journey
+# Source Coco · continuity plan
 
-The render root is capture.html. It only contains a 3D canvas, with a fixed 30 fps timebase. Source frames come from the model and lens in source/cinema.js. No interaction layer, personal information or sales text enters this path. The public site starts at index.html, loads bundle.js and layers live HTML over the 3D or decoded scene. The separate sound stem is assets/harvest.m4a. Spoken guidance is generated on-device only after the customer enables sound.
+The film follows one Brickell delivery to a home. The site selects the neighborhood, harvest size, route and last location during playback. Every movie is a clean plate. Buttons, order details and voice guidance stay in the web layer.
 
-## Rebuild and validation
+| Existing section | Source | Continuity check |
+| --- | --- | --- |
+| Miami to Homestead | Five aerial clips, then the working grove | Keep north up over the survey. Descend on a logarithmic distance curve and aim at the same bunch used for cutting. Omit the separate crown insert. |
+| Cut, carry and pack | Live grove, new pressed steel barrow, padded lining and original Rapier packing tracks | Follow the last fruit into the cushion. The rear feet clear the ground during the walk. Wheel travel follows the axle distance. Carry the group right up to the truck. |
+| Departure and curbside | Existing Acty, road and folding table | Keep the address and handoff steps. Set up outdoors. Alternate loads and destinations still use live geometry. |
+| Opening and sample | Flow.blend from the original Miami source package | Use the original tool, skin, wood, light rig and cameras. Leave the opened coconut on the worktop. The 3 oz cup clears the frame for tasting and returns before straining. No hand. |
+| Three pours and seal | Flow.blend with a steel mesh strainer and cumulative fill | Preserve the original embossed geometry and glass shader. Use three different water ranges and one threaded closure. Hold the full jar when checkout is pending. |
+| Home, gym or yoga | Trip.blend from the same original package | Sample only the selected set. Keep its final frame below the receipt. Never append the other destinations. |
 
-Install with `npm install --prefix source`, then run `sh build.sh` followed by `node source/run-tests.cjs` in the repository root. Serve the root over HTTP. Direct entry points include ?scene=flight, ?scene=harvest&qty=2, ?scene=drive, ?scene=handoff, ?scene=taste, ?scene=seal, ?scene=home, ?scene=gym and ?scene=yoga.
+## Sources
 
-The Actions matrix in shots.py renders 39 batches. It reuses the five existing aerial routes and the separately rendered crown and glass close-ups. The GPU-independent frames are captured from Three.js under Chromium SwiftShader. The two macro shots use Blender Cycles. Retain the H.264 results under their original names in a single takes directory. Use a new directory for each render. To conform the output, run `python conform.py /path/to/takes`. The local mastering environment also needs FFmpeg, NumPy and SciPy. Render the separate effects stem using `python sound.py /path/to/takes/edit`, then encode effects.wav to assets/harvest.m4a with AAC at 144 kbps. Run `python release.py /path/to/takes/edit` once. This checks frame rates, routing, decoder formats and score timing. The clean reference MP4 follows one Brickell home delivery. The site combines individual segments and real-time rendering for the remaining routes.
+The packed scenes are in original/. Blender 4.3.2 and Cycles reproduce the commercial plates at 720 by 1280 and 8 samples with OpenImageDenoise, followed by a Lanczos scale to the 1080 by 1920 delivery raster. The production jar uses the original profile and the original Ball bump texture. The scene unit multiplier comes from integration of the liquid profile to the final fill, scaled to 64 US fl oz. This is a visual calibration. It does not certify either the capacity of a real retail vessel or the yield of three coconuts.
 
-The asset paths in clips/routes.json use clips/ as the base directory. Three.js handles camera movement during open-ended decisions, alternate quantities and changing street scenes. Portrait mode uses the pre-rendered chapters. Larger displays use responsive live framing plus the macro inserts. On devices without WebGL the decoder-only path uses the representative three-fruit batch and the selected ending.
+The service has one shared macro action for opening and tasting. The second and third views use modest crop variations, with their own clocks. The three straining shots are separate renders. The live WebGL fallback uses the exported lathe profile and relief map, with simpler materials. The environment behind the table changes from a street exterior to the warm coastal backdrop for the original macro photography.
 
-## Deploy
+## Rebuild
 
-Publish only assets/, clips/, bundle.js, stage.css, index.html, vercel.json and journey.mp4 to the interactive preview. Confirm source-coco-interactive on the jdmiamis-projects team. Do not replace the separate studio project. The local demonstration does not store customer data or initiate payments, dispatch or text messages. Live checkout needs a merchant account, signed server-side transaction verification and fulfillment routing.
+1. Install with `npm install --prefix source`. Refresh the glass data with `blender -b -Y original/Flow.blend --python-exit-code 1 -P original/extract.py`.
+2. Run `node source/run-tests.cjs`. The suite checks quantities 1–12, 36 individual releases, tool paths, barrow contact and transfer, the confirmation gate and route timing.
+3. Use `sh build.sh` for the canvas capture and site bundles. The browser renderer in capture.html has no form or menu elements. Run only the relevant work listed in the carriage, return and worktop workflow matrices. Keep existing neighborhood, street, arrival and setup plates.
+4. Extract verified MP4 takes into a fresh folder. Run `python original/conform.py TAKES`. The script expects every assigned interval and checks frame counts at assembly. The old root conform.py is for the earlier all-browser capture only.
+5. Run `python sound.py TAKES/edit`, convert effects.wav to assets/harvest.m4a as 144 kbps AAC, copy mix.json to source/cues.json and rebuild. Use `python release.py TAKES/edit` for the manifest and the stereo review movie.
+6. Check the master contains 4,069 frames at 30 fps. Verify all 25 scene files are silent H.264 video and the 15 routes have one destination apiece. Check both pause points and the return from confirmation in a mobile browser.
+
+Publish only assets/, clips/, bundle.js, stage.css, index.html, vercel.json and journey.mp4 to the source-coco-interactive Vercel project. The demo does not collect payment, contact a courier or send text messages.

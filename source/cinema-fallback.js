@@ -32,10 +32,9 @@ export function fallback(canvas){
  return {focus:0,limited:true,turn,resize(){},prepare(view){this.mode=view},
   show(mode,t){
    if(mode==='bay')return show('miami-'+this.zone,t,t===0)
-   if(mode==='crown')return show('crown',t)
    if(mode==='orchard'){
     if(t<0&&!this.cutting)return show('grove',2.72+t)
-    if(!t&&!this.cutting)return show('crown',2.87,true)
+    if(!t&&!this.cutting)return show('grove',2.68,true)
     if(this.cutting)return show('pick',Math.max(0,t))
     if(t<6.5+travelDelay)return show('walk',Math.max(0,t-rollAt)*6.58/3.89)
     return show('pack',t-6.5-travelDelay,t>=6.5+travelDelay+8.32)

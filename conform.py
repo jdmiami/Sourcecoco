@@ -8,7 +8,7 @@ def frames(p):
 def transcode(inputs,out):
  sp.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-threads','2',*inputs,'-an','-vf','scale=1080:1920:force_original_aspect_ratio=increase:out_color_matrix=bt709:flags=lanczos,crop=1080:1920,setsar=1,format=yuv420p','-colorspace','bt709','-color_trc','bt709','-color_primaries','bt709','-c:v','libx264','-crf','19','-maxrate','4600k','-bufsize','5700k','-preset','veryfast','-threads','2','-g','30','-keyint_min','15','-video_track_timescale','30000','-movflags','+faststart',str(temp/'stage.mp4')],check=True)
  (temp/'stage.mp4').replace(out)
-for name in ('miami-4','crown','seal'):
+for name in ('miami-4','seal'):
  out=temp/(name+'.mp4')
  if not out.exists():transcode(['-i','clips/'+name+'.mp4'],out)
 pending=set(names)
@@ -29,10 +29,10 @@ while pending:
   pending.remove(name)
   print(name,frames(dest),dest.stat().st_size,len(pending),'left',flush=True)
  if pending:time.sleep(4)
-order=['miami-4','grove','crown',*names[1:-3],'seal','home']
+order=['miami-4','grove',*names[1:-3],'seal','home']
 out=[];edit=[];cursor=0
 for name in order:
- path=(temp if name in ['miami-4','crown','seal'] else P.Path('clips'))/(name+'.mp4')
+ path=(temp if name in ['miami-4','seal'] else P.Path('clips'))/(name+'.mp4')
  count=frames(path)
  edit.append(dict(id=name,at=cursor,frames=count))
  out.append(f"file '{path.resolve()}'\n")

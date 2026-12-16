@@ -17,7 +17,7 @@ export function makeScore(){
    at=cues[id]+time
    if(!live||document.hidden)return
    if(sound.readyState>=1&&Math.abs(sound.currentTime-at)>.32&&!sound.seeking)sound.currentTime=at
-   if(sound.paused&&at<138.55&&!sound.error)sound.play().catch(()=>{})
+   if(sound.paused&&at<cues.home+4.18&&!sound.error)sound.play().catch(()=>{})
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden)sound.pause()})
  return {enable,follow}

@@ -24,13 +24,13 @@ export function makeSplice(canvas){
    if(innerWidth/innerHeight>.65&&shown.readyState>=2)back.drawImage(shown,0,0,80,96)
    raf=requestAnimationFrame(wash)
  }
- const hero=id=>id==='crown'||id==='seal'
+ const hero=id=>id==='seal'||/^(strain|open|taste)-/.test(id)||['gym','yoga','home'].includes(id)
  const enabled=id=>!document.body.classList.contains("limited")&&!navigator.connection?.saveData&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&
    (hero(id)||(innerWidth/innerHeight<=.65&&innerWidth/innerHeight>=.408))
  const bad=new Set()
  let active,shown,entered=0,stamp=0,lastFrameAt=0,seek=false,waiting=false,next='',attempting=false
  function reveal(v){
-   if(shown&&shown!==v)shown.style.opacity='0'
+   if(shown&&shown!==v){shown.style.opacity='0';shown.classList.remove('holding')}
    shown=v
    if(v){
      canvas.dataset.clip=v.dataset.clip
@@ -96,14 +96,26 @@ export function makeSplice(canvas){
  }
  function present(mode,t,state,confirmed=false,ending=0){
    const c=shotAt(mode,t,state.zone,state.destination,confirmed,ending)
-   if(!c){hide();return false}
+   if(!c){
+     // When checkout waits on the filled jar, keep the last clean
+     // Cycles view under the controls. On confirmation stay in the
+     // chosen room, including when the receipt is open.
+     if(mode==='bench'&&shown&&shown===active&&
+       ((!confirmed&&shown.dataset.clip==='strain-2'&&t>=71.28-1e-7)||
+        (confirmed&&ending>=4.2&&shown.dataset.clip===['home','gym','yoga'][state.destination]))){
+       shown.classList.add('holding')
+       if(!confirmed)prime('seal')
+       return true
+     }
+     hide();return false
+   }
    const route=playlist(state.zone,state.destination)
-   const next=c.shot.id==='grove'?'crown':route[route.indexOf(c.shot)+1]?.id
+   const next=c.shot.id==='grove'?'pick':route[route.indexOf(c.shot)+1]?.id
    return clip(c.shot.id,c.local,next)
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden)active?.pause()})
  function delta(dt){
-   if(!active||document.hidden||!dt||active.ended)return dt
+   if(!active||document.hidden||!dt||active.ended||active.classList.contains('holding'))return dt
    if(waiting)return 0
    const movement=active.currentTime-stamp
    if(movement>.0001){stamp=active.currentTime;lastFrameAt=performance.now();return Math.min(1,movement)}

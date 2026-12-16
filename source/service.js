@@ -1,4 +1,4 @@
-import {halfGallon,heightFor} from './glass.js'
+import {halfGallon,heightFor,lipHeight,bandDepth,barrel} from './glass.js'
 import {random} from './scenery.js'
 import {curbOrder} from './transfer.js'
 import {flushCut} from './stroke.js'
@@ -125,7 +125,7 @@ export function makeService(rig,tools){
    diffuseColor.a=clamp(.12+rim*.71+.40*strip+edge*.92,0.,.93);
    #include <opaque_fragment>`)
  }
- const J=.267,Z=.055,lip=.2256
+ const J=.267,Z=.055,lip=lipHeight
  const jar=group(root,J,0,Z),lid=group(root)
  const {water,fillTo}=halfGallon(jar,lid,rig.props.terrain.relief,steel,crystal)
  rig.props.ball_jar=jar
@@ -136,7 +136,7 @@ export function makeService(rig,tools){
  const tmp=new T.Object3D()
  for(let i=0;i<310;i++){
   const a=i*2.399+.39*sin(7.113*i)
-  tmp.position.set(.05945*cos(a),.033+.134*((i*.3271)%1),.05945*sin(a))
+  tmp.position.set(.00005*cos(a)+barrel*cos(a),.033+.134*((i*.3271)%1),(barrel+.00005)*sin(a))
   tmp.scale.setScalar((.28+1.26*(sin(i*2.17)**8)));tmp.updateMatrix();dew.setMatrixAt(i,tmp.matrix)
  }
  dew.renderOrder=6;jar.add(dew)
@@ -472,10 +472,10 @@ export function makeService(rig,tools){
     droplets.instanceMatrix.needsUpdate=true
   }
   const seat=ramp(t,strainStart,strainStart+1.11)-ramp(e,-.90,-.02)
-  sieve.scale.set(.654,.72,.654);sieve.visible=seat>0;sieve.position.set(J+.34*(1-seat),lip+.086*(1-ramp(seat,.65,1)),Z)
+  sieve.scale.set(.684,.72,.684);sieve.visible=seat>0;sieve.position.set(J+.34*(1-seat),lip+.086*(1-ramp(seat,.65,1)),Z)
   sieve.rotation.y=-.31*seat
   const thread=.54*ramp(e,1.3,1.9)+.024*ramp(e,1.9,2)+.436*ramp(e,2,2.567)
-  lid.position.set(J+.29*(1-ramp(e,0,.74)),lip-.01542+.012*(1-thread)+.083*(1-ramp(e,.74,1.30)),Z)
+  lid.position.set(J+.29*(1-ramp(e,0,.74)),lip-bandDepth+.012*(1-thread)+.083*(1-ramp(e,.74,1.30)),Z)
   lid.rotation.y=3*PI*(1-thread);lid.visible=e>0
   jar.rotation.y=-.015*ramp(e,2.48,2.57)*(1-ramp(e,2.57,3))
   const left=u<0
