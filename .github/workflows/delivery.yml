@@ -1,0 +1,52 @@
+name: One continuous glass through four deliveries
+on:
+  push:
+    branches: [render/website-journey]
+    paths: [.github/workflows/delivery.yml]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  cycles:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{"clip": "home", "a": 0, "b": 14, "scene": "Flow", "script": "delivery"}, {"clip": "home", "a": 14, "b": 28, "scene": "Flow", "script": "delivery"}, {"clip": "home", "a": 28, "b": 42, "scene": "Flow", "script": "delivery"}, {"clip": "home", "a": 42, "b": 56, "scene": "Flow", "script": "delivery"}, {"clip": "home", "a": 56, "b": 70, "scene": "Flow", "script": "delivery"}, {"clip": "home", "a": 70, "b": 84, "scene": "Flow", "script": "delivery"}, {"clip": "home", "a": 84, "b": 98, "scene": "Flow", "script": "delivery"}, {"clip": "home", "a": 98, "b": 112, "scene": "Flow", "script": "delivery"}, {"clip": "home", "a": 112, "b": 126, "scene": "Flow", "script": "delivery"}, {"clip": "gym", "a": 0, "b": 14, "scene": "Flow", "script": "delivery"}, {"clip": "gym", "a": 14, "b": 28, "scene": "Flow", "script": "delivery"}, {"clip": "gym", "a": 28, "b": 42, "scene": "Flow", "script": "delivery"}, {"clip": "gym", "a": 42, "b": 56, "scene": "Flow", "script": "delivery"}, {"clip": "gym", "a": 56, "b": 70, "scene": "Flow", "script": "delivery"}, {"clip": "gym", "a": 70, "b": 84, "scene": "Flow", "script": "delivery"}, {"clip": "gym", "a": 84, "b": 98, "scene": "Flow", "script": "delivery"}, {"clip": "gym", "a": 98, "b": 112, "scene": "Flow", "script": "delivery"}, {"clip": "gym", "a": 112, "b": 126, "scene": "Flow", "script": "delivery"}, {"clip": "yoga", "a": 0, "b": 14, "scene": "Flow", "script": "delivery"}, {"clip": "yoga", "a": 14, "b": 28, "scene": "Flow", "script": "delivery"}, {"clip": "yoga", "a": 28, "b": 42, "scene": "Flow", "script": "delivery"}, {"clip": "yoga", "a": 42, "b": 56, "scene": "Flow", "script": "delivery"}, {"clip": "yoga", "a": 56, "b": 70, "scene": "Flow", "script": "delivery"}, {"clip": "yoga", "a": 70, "b": 84, "scene": "Flow", "script": "delivery"}, {"clip": "yoga", "a": 84, "b": 98, "scene": "Flow", "script": "delivery"}, {"clip": "yoga", "a": 98, "b": 112, "scene": "Flow", "script": "delivery"}, {"clip": "yoga", "a": 112, "b": 126, "scene": "Flow", "script": "delivery"}, {"clip": "office", "a": 0, "b": 14, "scene": "Flow", "script": "delivery"}, {"clip": "office", "a": 14, "b": 28, "scene": "Flow", "script": "delivery"}, {"clip": "office", "a": 28, "b": 42, "scene": "Flow", "script": "delivery"}, {"clip": "office", "a": 42, "b": 56, "scene": "Flow", "script": "delivery"}, {"clip": "office", "a": 56, "b": 70, "scene": "Flow", "script": "delivery"}, {"clip": "office", "a": 70, "b": 84, "scene": "Flow", "script": "delivery"}, {"clip": "office", "a": 84, "b": 98, "scene": "Flow", "script": "delivery"}, {"clip": "office", "a": 98, "b": 112, "scene": "Flow", "script": "delivery"}, {"clip": "office", "a": 112, "b": 126, "scene": "Flow", "script": "delivery"}]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: original
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49818891568
+          name: renderer
+      - name: Render the original production assets
+        env:
+          PART: ${{ matrix.clip }}
+          SCENE: ${{ matrix.scene }}
+          A: ${{ matrix.a }}
+          B: ${{ matrix.b }}
+        run: |
+          test -f blender.tar.xz || curl -fsSL --retry 2 https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz -o blender.tar.xz
+          echo '4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6  blender.tar.xz' | sha256sum -c -
+          tar xf blender.tar.xz
+          if ! which ffmpeg; then
+            python3 -m pip install --only-binary :all: imageio-ffmpeg==0.6.0
+            mkdir -p "$RUNNER_TEMP/encode"
+            ln -s "$(python3 -c 'import imageio_ffmpeg as ff;print(ff.get_ffmpeg_exe())')" "$RUNNER_TEMP/encode/ffmpeg"
+            export PATH="$RUNNER_TEMP/encode:$PATH"
+          fi
+          ./blender-*/blender -b -Y original/$SCENE.blend --python-exit-code 1 -P original/${{ matrix.script }}.py -- "$PART" "$A" "$B" 810 13 | grep -v '^Fra:'
+          test $(ls frames/*.png |wc -l) -eq $((B-A))
+          ffmpeg -v error -framerate 30 -start_number "$A" -i "frames/$PART-%04d.png" -vf 'scale=1080:1920:out_color_matrix=bt709:flags=lanczos,format=yuv420p' -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:v libx264 -crf 15 -g 30 -preset veryfast -video_track_timescale 30000 "${PART}_$(printf %04d $A).mp4"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: master-${{ matrix.clip }}-${{ matrix.a }}
+          path: '*_*.mp4'
+          compression-level: 0
+          retention-days: 2
