@@ -274,3 +274,11 @@ form .main:disabled{opacity:.68;cursor:progress}
 #loading progress::-webkit-progress-value{background:var(--milk)}
 #loading progress:indeterminate{background:linear-gradient(90deg,transparent,#f8f0cd,transparent) 0 0 / 60% 1px no-repeat,#e2e7bf28;animation:loading 1.9s infinite ease-in-out}
 @keyframes loading{from{background-position:-150% 0}to{background-position:250% 0}}
+.surround{display:none}
+header .brand,#ritual,.preparing .pending{transition:opacity .26s ease}
+.macro header .brand,.macro #ritual,.macro .preparing .pending{opacity:0}
+.macro #veil{background:linear-gradient(#08120f40,transparent 18% 78%,#08120f80)}
+@media(min-aspect-ratio:13/20){
+ .macro .surround{display:block;position:fixed;inset:-8%;width:116%;height:116%;filter:blur(34px) brightness(.54) saturate(1.1)}
+ .macro #models{visibility:hidden}
+}

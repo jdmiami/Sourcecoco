@@ -14,7 +14,7 @@ export function fallback(canvas){
  const show=(name,t,hold=false)=>{
    t=Math.max(0,t)
    if(name!==last){
-     last=name;canvas.dataset.clip=name;v.src='clips/'+name+'.mp4'
+     last=name;canvas.dataset.clip=name;v.hidden=false;v.src='clips/'+name+'.mp4'
      pending=t;v.load()
    }
    if(v.readyState>=1&&pending!==null){

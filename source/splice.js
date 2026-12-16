@@ -11,6 +11,19 @@ export function makeSplice(canvas){
    canvas.after(v)
    return v
  })
+ // Portrait macro inserts spill soft colour into the desktop surround.
+ // Only the decoded frame can reach this buffer. The controls are its siblings.
+ const surround=document.createElement('canvas')
+ surround.width=80;surround.height=96;surround.className='surround'
+ surround.setAttribute('aria-hidden','true')
+ canvas.after(surround)
+ const back=surround.getContext('2d',{alpha:false})
+ let raf=0
+ function wash(){
+   if(!shown||!hero(shown.dataset.clip))return
+   if(innerWidth/innerHeight>.65&&shown.readyState>=2)back.drawImage(shown,0,0,80,96)
+   raf=requestAnimationFrame(wash)
+ }
  const hero=id=>id==='crown'||id==='seal'
  const enabled=id=>!document.body.classList.contains("limited")&&!navigator.connection?.saveData&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&
    (hero(id)||(innerWidth/innerHeight<=.65&&innerWidth/innerHeight>=.408))
@@ -24,6 +37,8 @@ export function makeSplice(canvas){
      v.style.opacity='1'
    }else delete canvas.dataset.clip
    document.body.classList.toggle('macro',!!v&&hero(v.dataset.clip))
+   cancelAnimationFrame(raf)
+   if(v&&hero(v.dataset.clip))wash()
  }
  function hide(){
    active?.pause();active=null;waiting=false;reveal(null)
