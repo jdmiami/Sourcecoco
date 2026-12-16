@@ -282,3 +282,20 @@ header .brand,#ritual,.preparing .pending{transition:opacity .26s ease}
  .macro .surround{display:block;position:fixed;inset:-8%;width:116%;height:116%;filter:blur(34px) brightness(.54) saturate(1.1)}
  .macro #models{visibility:hidden}
 }
+
+/* The case occupies the same space as the handoff form until unpacked. */
+#game[data-decision="5"] :is(#ask,#veil){transition:opacity .32s ease}
+#game[data-decision="5"].unpacking #ask{opacity:0;pointer-events:none}
+#game[data-decision="5"].unpacking #veil{opacity:.32}
+@media(prefers-reduced-motion:reduce){
+ #game[data-decision="5"] :is(#ask,#veil){transition:none}
+}
+/* Keep the destination choices operable beside the tray during the high view. */
+#game[data-decision="5"] button[data-action=destination]{transition:left .42s ease,top .42s ease}
+#game.overCase button[data-action=destination]{left:80%!important}
+#game.overCase button[data-i="0"]{top:61%!important}
+#game.overCase button[data-i="1"]{top:72%!important}
+#game.overCase button[data-i="2"]{top:83%!important}
+@media(prefers-reduced-motion:reduce){
+ #game[data-decision="5"] button[data-action=destination]{transition:none}
+}
