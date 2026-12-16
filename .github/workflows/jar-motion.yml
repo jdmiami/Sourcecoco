@@ -1,0 +1,108 @@
+name: Half-gallon glass • website close-up
+on:
+  push:
+    branches: [render/half-gallon-closeup]
+    paths: [studio/render/half/run.json]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  scene:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    outputs:
+      blocks: ${{ steps.split.outputs.blocks }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            studio/render/half
+            preview-3d/assets
+            assets
+      - id: split
+        run: |
+          node -e 'const {count,size}=require("./studio/render/half/run.json");if(count<1||count>120||size<1)throw Error();console.log("blocks="+JSON.stringify(Array.from({length:Math.ceil(count/size)},(_,i)=>i)))' >> "$GITHUB_OUTPUT"
+      - name: Load verified Blender archive
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49122985786
+          name: blender-package
+      - name: Validate Blender 4.3.2
+        run: |
+          test -f blender.tar.xz || curl -fsSL --retry 2 https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz -o blender.tar.xz
+          echo '4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6  blender.tar.xz' | sha256sum -c -
+      - uses: actions/upload-artifact@v4
+        with:
+          name: renderer
+          path: blender.tar.xz
+          retention-days: 1
+          compression-level: 0
+      - name: Assemble animated specimen
+        run: |
+          tar xf blender.tar.xz
+          ./blender-*/blender -b --factory-startup --python-exit-code 1 -P studio/render/half/glass.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Half-gallon-scene
+          path: half.blend
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+  cycles:
+    needs: scene
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      max-parallel: 18
+      fail-fast: true
+      matrix:
+        block: ${{ fromJSON(needs.scene.outputs.blocks) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: studio/render/half
+      - uses: actions/download-artifact@v4
+        with:
+          name: renderer
+      - uses: actions/download-artifact@v4
+        with:
+          name: Half-gallon-scene
+      - name: Render the assigned frames
+        run: |
+          tar xf blender.tar.xz
+          ./blender-*/blender -b -Y half.blend --python-exit-code 1 -P studio/render/half/expose.py -- ${{ matrix.block }} | grep -v '^Fra:'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: glass-${{ matrix.block }}
+          path: frames/*.png
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
+  film:
+    needs: cycles
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: glass-*
+          merge-multiple: true
+          path: frames
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -qq -y ffmpeg
+          test $(ls frames/*.png | wc -l) -eq 90
+          mkdir out
+          ffmpeg -loglevel error -framerate 30 -i frames/%03d.png -vf "scale=out_color_matrix=bt709:flags=lanczos+accurate_rnd,format=yuv420p" -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:v libx264 -crf 14 -g 15 -movflags +faststart out/ball64.mp4
+          cp frames/{001,045,090}.png out/
+          ffprobe -v error -show_entries stream=codec_name,width,height,nb_frames,duration,r_frame_rate out/ball64.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ball-64oz-motion
+          path: out/
+          compression-level: 0
+          retention-days: 7
