@@ -1,4 +1,4 @@
-name: Natural temperature • clean dry transport
+name: Natural • preserve contact shadows on the steel floor
 on:
   push:
     branches: [render/website-journey]

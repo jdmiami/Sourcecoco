@@ -14,7 +14,7 @@ window.ready=(async()=>{
  r.r.setPixelRatio(1);r.r.setSize(1080,1920,false);r.cam.aspect=9/16
  window.frame=(id,i)=>{
   if(id.startsWith('natural-')){
-    r.packIce=()=>{}
+    for(const obj of r.carrier.cold.children)if(obj.isInstancedMesh)obj.visible=false
     r.scoop=()=>{}
     r.carrier.chill=()=>{}
     id=id.slice(8)
