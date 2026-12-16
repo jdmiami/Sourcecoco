@@ -56,7 +56,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 339,
-      "sha256": "2fd4873d58c0569ef47c86c4699f5cb68dd212253919ea632480ff63084f4079"
+      "sha256": "29caeeb844258ac922dbee480c2e8ad32cb5e455be5475eaf89f60b7d17dd50f"
     },
     {
       "id": "open-0",
@@ -64,7 +64,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 310,
-      "sha256": "0efb63ba2dd3b6d4ec6db1e32565b50e6321e5ec6b0fc8a7d5a3478c2eb1e4bf"
+      "sha256": "2edc915cc5614657170c66dec8b8c6f911ed333fab8eb6609aa46145dc061615"
     },
     {
       "id": "taste-0",
@@ -72,7 +72,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 222,
-      "sha256": "ead399c21450142d79e2dd19bc48a75d361f11f3723d82c2d3899f09a293560a"
+      "sha256": "1ce7a08ed6233823b0526d3be40717205ae540cba48712c5f74bfbb50efd4f0d"
     },
     {
       "id": "strain-0",
@@ -80,7 +80,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 181,
-      "sha256": "f0df31d860aed8e82b9f6892130672ce5dcfab400e0146f11940585155ec4d5b"
+      "sha256": "b367ae9f35677bece694ed91864db0d6dce8ccb0eaf0beb9f3d9538bd096c92b"
     },
     {
       "id": "home",
@@ -152,7 +152,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 90,
-      "sha256": "de595396b1f28e2956944052cce44067534354989447961736ac285ce474740c"
+      "sha256": "e15c2e1f720ebcde9af2356b68d5247b565c1333fc3d21097942d2d860863eeb"
     }
   ],
   "routes": {

@@ -33,3 +33,13 @@ for i,zone in enumerate(['Morningside','Edgewater','Wynwood','Downtown','Brickel
  graph['routes'][zone]={place:[f'miami-{i}',*[c['id'] for c in active[1:-1]],place] for place in ['home','gym','yoga']}
 Path('clips/routes.json').write_text(json.dumps(graph,indent=2)+'\n')
 print('Validated',len(expected),'silent clips and',dur,'frames in the complete film.',out.stat().st_size)
+
+# Share one short, clean review spanning the setup through the last sealed
+# frame. Reuse the exact video packets that run underneath the storefront.
+service=[a for a in active if a['id'] in ('unfold','open-0','taste-0','strain-0','seal')]
+review=tmp/'service.txt'
+review.write_text(''.join(f"file '{Path('clips',a['id']+'.mp4').resolve()}'\n" for a in service))
+n=sum(a['frames'] for a in service)
+sp.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i',review,'-ss',f"{service[0]['at']/30:.6f}",'-t',f'{n/30:.6f}','-i','assets/harvest.m4a','-map','0:v','-map','1:a','-c:v','copy','-c:a','aac','-b:a','192k','-movflags','+faststart','curbside.mp4'],check=True)
+v,a=probe('curbside.mp4')
+assert int(v['nb_frames'])==n and abs(float(a['duration'])-n/30)<.035
