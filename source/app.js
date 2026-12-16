@@ -1,16 +1,14 @@
-import {fallback} from './cinema-fallback.js'
 import {makeScore} from './score.js'
+import {makeFilm,rooms} from './film.js'
+import cues from './cues.json'
+import {advanceService,portionAt,sampleStart,sealedAt} from './timing.js'
 const score=makeScore()
-import {makeSplice} from './splice.js'
-import {addressAt,departureTime,arrivalTime} from './drive-path.js'
-import {walkDuration,packedAt,endOfTable,lotsFor,rollAt,travelDelay,harvestAt,strokeGap} from './physics.js'
-import {advanceService,portionAt,sampleStart,sealedAt} from './service.js'
+const departureTime=12,addressAt=2.45,arrivalTime=6.2,endOfTable=cues['open-0']-cues.unfold
 import {floatUI,label} from './float.js'
-import {Rig} from './motion.js'
 const $=id=>document.getElementById(id)
 const ask=$('ask'),overlay=$('overlay'),game=$('game'),canvas=$('models')
 floatUI(overlay,game)
-const media=makeSplice(canvas)
+const film=makeFilm(canvas)
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches
 const zones=['Morningside','Edgewater','Wynwood','Downtown','Brickell'],windows=['6–9 AM','12–3 PM','5–8 PM'],plans=['Elite Reserve','Single harvest']
 
@@ -18,18 +16,19 @@ const voiceLines=['Where in Miami shall we bring your harvest?','Shall we reserv
 const arrow='<span class="arrow">⟶</span>', icon=d=>'<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>'
 const money=c=>'$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})
 const safe=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
-let nextStop=0,step=0,ticket=0,sound=false,rig,seq=[],lastStep=0
-const destinations=['Home','Gym','Yoga studio']
+let nextStop=0,step=0,ticket=0,sound=false,seq=[],lastStep=0
+const destinations=['Home','Gym','Yoga studio','Office']
 let setupClock=0,finishClock=0
-const fresh=()=>({destination:0,plan:0,qty:1,zone:1,time:0,name:'',phone:'',address:'',entrance:'',extra:false,method:0,batch:''})
+const fresh=()=>({destination:0,cold:true,plan:0,qty:1,zone:1,time:0,name:'',phone:'',address:'',entrance:'',extra:false,method:0,batch:''})
 let delivery='address', payment='review', driveTime=departureTime
 const deliveryTitles={
  address:'Where shall <i>we meet?</i>',
  contact:'Who should <i>we text?</i>',
- entrance:'Where will you <i>enjoy it?</i>'
+ entrance:'Where shall we <i>deliver?</i>'
 }
 function spokenPrompt(){
- if(step===5)return {address:'What is the street address?',contact:'May we have your name and mobile for the arrival text?',entrance:'Is this for home, the gym, or your yoga studio?'}[delivery]
+ if(step===5)return {address:'What is the street address?',contact:'May we have your name and mobile for the arrival text?',entrance:'Is this for home, the gym, your yoga studio, or the office?'}[delivery]
+ if(step===3)return 'Cold Reserve or natural temperature?'
  if(step===8)return 'From the palms of Homestead, to the heart of Miami.'
  if(step===7)return {review:'May we review your selection?',method:'Would you prefer Apple Pay or a card?',confirm:'Shall we complete your reservation?'}[payment]
  return voiceLines[step]
@@ -97,9 +96,7 @@ function serviceFrame(delta){
  }
  if(confirmed){
   if(phase==='sealed'){
-    finishClock+=delta
-    rig.destination=s.destination
-    rig.ending=finishClock
+    if(before>=sealedAt)finishClock=Math.min(4.2,finishClock+delta)
     field.textContent='64 fl oz · '+destinations[s.destination]
    }
    const finished=finishClock>=4.18
@@ -111,13 +108,11 @@ function serviceFrame(delta){
  canvas.dataset.coconut=String(n+1)
  canvas.dataset.fill=jarFill.toFixed(5)
  canvas.dataset.time=(serviceTime+idleTime).toFixed(3)
- if(rig.mode!=='bench'){
-   // Preserve the storefront the customer just turned toward.
-   rig.zone=s.zone;rig.destination=s.destination;rig.prepare('bench')
+ if(phase==='sealed')film.finish(finishClock)
+ else {
+   if(phase==='full'&&!confirmed)film.service(cues.seal,true)
+   else film.service(cues['open-0']+serviceTime)
  }
- rig.destination=s.destination
- if(!media.present('bench',serviceTime,s,confirmed,finishClock))
-   rig.show('bench',serviceTime,idleTime+finishClock)
 }
 function animate(update){
  const token=++ticket
@@ -125,8 +120,8 @@ function animate(update){
  function tick(time){
   if(token!==ticket)return
   if(!document.hidden){
-   if(!last||time-last>=(rig.soft?65:16)){
-    const dt=last===undefined?0:(rig.limited?rig.delta:media.delta)(Math.min((time-last)*.001,.22))
+   if(!last||time-last>=15){
+    const dt=last===undefined?0:film.delta(Math.min((time-last)*.001,.22))
     last=time
     age+=dt
     update(age,dt)
@@ -143,8 +138,8 @@ function handoffStatus(){
  game.classList.toggle('overCase',setupClock>5.92&&setupClock<10.63)
  ask.inert=unpacking
  const confirm=ask.querySelector('form .main')
- const status=setupClock<endOfTable?'Setting the table…':rig.turn.busy?
-    ['Returning home…','Moving to the gym…','Moving to the studio…'][s.destination]:''
+ const status=setupClock<endOfTable?'Setting the table…':film.busy?
+    ['Returning home…','Moving to the gym…','Moving to the studio…','Moving to the office…'][s.destination]:''
  if(confirm.dataset.status===status)return
  confirm.dataset.status=status
  confirm.disabled=!!status
@@ -152,57 +147,44 @@ function handoffStatus(){
  else confirm.innerHTML='Confirm handoff '+arrow
 }
 function beginDecision(){
- rig.cutting=false
  const service=[6,7,9].includes(step)
  game.dataset.decision=String(step)
  $('ritual').hidden=!service
  if(!service)delete $('ritual').dataset.key
- rig.zone=s.zone
  if(service){
-   rig.destination=s.destination
+   // The delivery answer fixes the destination before the first coconut opens.
+   if(!game.dataset.reserved){
+     film.reserve(s.destination)
+     game.dataset.reserved=destinations[s.destination]
+   }
    return animate((age,dt)=>serviceFrame(dt))
  }
- if(!(step===5&&delivery!=='entrance'&&driveTime<12))media.hide()
+ delete game.dataset.reserved
  if(step===5&&delivery==='entrance'){
-   media.prime("open-0")
-   rig.turn.reset(setupClock>=endOfTable?s.destination:0)
-   rig.turn.choose(s.destination)
-   handoffStatus()
-   rig.prepare('unfold')
+   film.reset()
    return animate((age,dt)=>{
-     setupClock+=dt
+     setupClock=Math.min(endOfTable,setupClock+dt)
      score.follow(setupClock<endOfTable?'unfold':null,setupClock)
-     if(setupClock>=endOfTable){
-       if(reduced())rig.turn.reset(s.destination)
-       else rig.turn.advance(Math.min(dt,setupClock-endOfTable))
-     }
-     if(!(s.zone===4&&setupClock<endOfTable&&media.clip('unfold',setupClock,'open-0'))){
-       media.hide();rig.show('unfold',setupClock)
+     if(setupClock<endOfTable)film.setup(setupClock)
+     else {
+       film.choose(s.destination)
+       film.preview(dt,reduced())
      }
      handoffStatus()
      canvas.dataset.time=setupClock.toFixed(2)
    })
  }
- if(step===2)media.prime('pick')
- if(step===4)media.prime('drive')
- const view=step===0?'bay':step<=4?'orchard':'drive'
- rig.prepare(view)
  animate((age,dt)=>{
-  canvas.dataset.time=age.toFixed(2)
-  if(view==='drive'&&driveTime<12)score.follow('drive',driveTime)
-  else score.follow('miami-4',.28+age%1.56)
-  if(view==='drive')driveTime+=dt
-  const focus=step===2?1:0
-  rig.focus+=(focus-rig.focus)*(1-Math.exp(-dt*4))
-  if(view==='drive'){
-    if(driveTime<12&&media.clip('drive',driveTime))return
-    media.hide()
-    rig.show(view,driveTime)
-  }
-  else {
-    rig.lot=lotsFor()[0]
-    rig.show(view,step===4?packedAt(rig.lot)+travelDelay+age:0)
-  }
+   canvas.dataset.time=age.toFixed(2)
+   if(step===5){
+     driveTime=Math.min(departureTime,driveTime+dt)
+     score.follow(driveTime<departureTime?'drive':null,driveTime)
+     film.story(cues.drive+driveTime,driveTime>=departureTime)
+   }else{
+     score.follow(null,0)
+     if(step===4)film.pack(cues.drive-cues.pack,true)
+     else film.story(step===0?0:step===3?cues.pack:cues.pick,true)
+   }
  })
 }
 function draw(){
@@ -225,17 +207,21 @@ function draw(){
  }else if(step===2){
   floating(20,17,'Fewer','less');floating(80,18,'More','more');floating(50,17.5,s.qty+' × 64 fl oz')
   ask.innerHTML=head(plans[s.plan],'How many <i>jars?</i>')+main('Reserve '+jars()+' · '+money(base()))+'<p>64 fl oz per jar '+(s.plan?'':'each week for 4 weeks')+'</p>'
+ }else if(step===3){
+  floating(26,16,'Cold Reserve','temperature',0)
+  floating(78,17,'Natural','temperature',1)
+  ask.innerHTML=head('Before we pack','How do you <i>like it?</i>')+'<p>Cold Reserve travels on pebble ice.<br>Natural stays at ambient temperature.</p>'
  }else if(step===4){
 
   floating(23,17,'6–9 AM','time',0)
   floating(77,19,'12–3 PM','time',1)
   floating(21.7,68.5,'5–8 PM','time',2)
-  ask.innerHTML=head(zones[s.zone]+' · On ice','What <i>time?</i>')+'<p>'+(s.plan?'Choose a delivery window.':'Your morning window has priority.')+'</p>'
+  ask.innerHTML=head(zones[s.zone]+(s.cold?' · On ice':' · Natural'),'What <i>time?</i>')+'<p>'+(s.plan?'Choose a delivery window.':'Your morning window has priority.')+'</p>'
  }else if(step===5){
 
   ask.className='delivery'
   if(delivery==='entrance'){
-    destinations.forEach((name,i)=>floating([18,48,79][i],i===1?20:17,name,'destination',i))
+    destinations.forEach((name,i)=>floating(i%2?77:23,i<2?14:23,name,'destination',i))
     buttons()
   }
   const fields={
@@ -277,7 +263,7 @@ function draw(){
  if(step!==8)beginDecision()
 }
 function summary(){
- return `<div class="summary"><div><span>${s.qty} × ${plans[s.plan]}</span><span>${money(base())}</span></div><div><span>${zones[s.zone]} · ${destinations[s.destination]} · ${windows[s.time]}</span><span>Courier free</span></div>${s.extra?'<div><span>Coconut meat · 8 oz</span><span>' + money(meatPrice) + '</span></div>':''}<div><span>Total</span><span>${money(amount())}</span></div></div>`
+ return `<div class="summary"><div><span>${s.qty} × ${plans[s.plan]} · ${s.cold?'Cold Reserve':'Natural'}</span><span>${money(base())}</span></div><div><span>${zones[s.zone]} · ${destinations[s.destination]} · ${windows[s.time]}</span><span>Courier free</span></div>${s.extra?'<div><span>Coconut meat · 8 oz</span><span>' + money(meatPrice) + '</span></div>':''}<div><span>Total</span><span>${money(amount())}</span></div></div>`
 }
 const book=$('book'),notes=book.innerHTML
 function journal(receipt=false){
@@ -313,10 +299,10 @@ function fadeMenu(){
 }
 function nav(next){
  fadeMenu()
- if(![6,7,9].includes(next)&&!(next===5&&delivery!=='entrance'&&driveTime<12))media.hide()
- if(next===0)rig.focus=0
+ if(next<=4)delete document.body.dataset.light
+ if(next===0){delete document.body.dataset.temperature;film.temperature(true)}
  if(next<6){serviceTime=0;idleTime=0}
- if(next!==9){finishClock=0;rig.ending=0}
+ if(next!==9){finishClock=0}
  if(next<5){setupClock=0;delivery='address';driveTime=departureTime}
  if(next<7)payment='review'
  ticket++;step=next
@@ -345,15 +331,12 @@ function checkout(){
  s.batch='#SC-MIA-'+crypto.getRandomValues(new Uint16Array(1))[0].toString(16).padStart(4,'0').toUpperCase()
  nav(9)
 }
-const flight=[
- ['bay',4.65,0,'Miami','Southbound'],
- ['orchard',2.72,-2.72,'Homestead','The grove']
+const flight=[['miami-4',cues.pick,0,'Homestead','Let us harvest']]
+const harvest=()=>[
+ ['pick',cues.walk-cues.pick,0,'Homestead','The harvest'],
+ ['walk',cues.pack-cues.walk,0,'Homestead','Through the grove'],
+ ['pack',cues.drive-cues.pack,0,'Homestead',s.cold?'On ice':'Natural']
 ]
-const harvest=()=>lotsFor().flatMap(lot=>[
- ['orchard',lot.offset+rollAt,-lot.offset,'Homestead','The harvest',lot],
- ['orchard',walkDuration,rollAt,'Homestead','Through the grove'],
- ['orchard',packedAt(lot)-6.5,6.5+travelDelay,'Homestead','On ice']
-])
 function route(duration=addressAt){
  driveTime=duration
  return [['drive',duration,0,zones[s.zone],'From Homestead']]
@@ -373,52 +356,33 @@ const arrival=()=>[
 ]
 function chapter(index){
  if(index>=seq.length)return nav(nextStop)
- const [model,duration,offset,location,caption,pick]=seq[index]
- if(pick)rig.lot=pick
- if(nextStop===1)rig.lot=lotsFor()[0]
- rig.cutting=!!pick
+ const [model,duration,offset,location,caption]=seq[index]
  fadeMenu()
  delete game.dataset.decision
  game.className='journey'
  ask.className=''
  overlay.innerHTML=''
- ask.innerHTML='<small>'+caption+'</small>'
+ const flying=model==='miami-4'
+ if(flying){
+   game.classList.add('flight')
+   ask.innerHTML='<small>Homestead &nbsp; · &nbsp; Florida</small><h2>Let us <i>harvest</i></h2>'
+ }else ask.innerHTML='<small>'+caption+'</small>'
+ if(model==='arrival')film.preloadUnpack()
  if(!ask.inert&&!reduced())ask.animate([{opacity:0},{opacity:1}],{duration:320})
  $('where').textContent=location
- rig.zone=s.zone
- if(model==='orchard'&&nextStop===1)rig.focus=0
- if(model==='arrival')rig.approachAt=driveTime
- if(rig.mode!==model)rig.prepare(model)
- animate((age)=>{
-   const soundKey=nextStop===1?(model==='bay'?'miami-4':'grove'):pick?'pick':model==='orchard'?(caption==='On ice'?'pack':'walk'):model
-   const where=model==='drive'?offset+age:age
-   score.follow(model==='drive'&&where>12?null:soundKey,pick&&age<duration-1.06?age%(3*strokeGap):pick?age-pick.offset:where)
-   if(age>=duration){
-     if(model==='orchard'&&caption==='On ice'&&nextStop===6)rig.show(model,offset+duration)
-     return chapter(index+1)
+ animate(age=>{
+   if(age>=duration-(flying ? .081 : 0))return chapter(index+1)
+   if(flying){
+     const rate=reduced()?1:1.72
+     score.follow(model,age,rate)
+     film.story(age,false,rate)
+   }else{
+     // Suppress the ice scoop and pellet sounds on dry transport.
+     score.follow(!s.cold&&model==='pack'&&age>3.29&&age<5.97?null:model,offset+age)
+     if(model==='pack')film.pack(age)
+     else if(model==='unfold')film.setup(age)
+     else film.story(cues[model]+offset+age)
    }
-   if(model==='orchard'&&caption==='On ice'){
-     const elapsed=age-2.84, total=rig.lot.extra+3
-     const label=elapsed<0?'Into the cooler':elapsed>=.8*total?'Securing the lid':
-       elapsed%2.4<.49?'Into the cooler':'Pebble ice'
-     if(ask.firstChild?.textContent!==label)ask.firstChild.textContent=label
-   }
-   if(pick){
-     const cut=1+pick.start+Math.max(0,Math.min(2+pick.extra,Math.floor((age-harvestAt+strokeGap-.427)/strokeGap)))
-     const label=rig.limited?'The harvest':'Coconut '+cut+' of '+pick.total
-     if(ask.firstChild?.textContent!==label)ask.firstChild.textContent=label
-   }
-   const delta=model==='orchard'&&duration===walkDuration?age*(6.5-2.61)/walkDuration:age
-   if(nextStop===1&&media.present(model,offset+delta,s))return
-   {
-     const cut=pick?'pick':model==='orchard'?(caption==='On ice'?'pack':'walk'):model
-     const after={pick:'walk',walk:'pack',pack:'drive',arrival:'unfold'}
-     const match=model==='orchard'||(model==='drive'&&offset+age<12)||
-        (s.zone===4&&(model==='unfold'||(model==='arrival'&&Math.abs(driveTime-12)<.15)))
-     if(nextStop!==1&&match&&media.clip(cut,model==='drive'?offset+age:age,after[cut]))return
-   }
-   media.hide()
-   rig.show(model,offset+delta)
  })
 }
 game.addEventListener('input',e=>{if(e.target.dataset.key)s[e.target.dataset.key]=e.target.value})
@@ -442,7 +406,7 @@ game.addEventListener('submit',e=>{
   delivery='entrance';setupClock=0
   return approachCurb()
  }
- if(setupClock>=endOfTable&&!rig.turn.busy)return nav(6)
+ if(setupClock>=endOfTable&&!film.busy)return nav(6)
 
 })
 game.addEventListener('click',e=>{
@@ -450,12 +414,12 @@ game.addEventListener('click',e=>{
  const a=b.dataset.action,i=Number(b.dataset.i)
  if(a==='destination'){
    s.destination=i
-   rig.turn.choose(i)
+   if(setupClock>=endOfTable)film.choose(i)
    handoffStatus()
    buttons()
    return
  }
- if(a==='zone'){s.zone=i;media.prime("miami-"+i);return travel(1,flight)}
+ if(a==='zone'){s.zone=i;return travel(1,flight)}
  if(a==='plan'){s.plan=i;s.qty=1;return nav(2)}
  if(a==='less'||a==='more'){
   s.qty=Math.min(12,Math.max(1,s.qty+(a==='less'?-1:1)))
@@ -466,9 +430,19 @@ game.addEventListener('click',e=>{
   return
  }
  if(a==='next'&&step===2){
-  return travel(4,harvest())
+  return travel(3,harvest().slice(0,2))
  }
- if(a==='time'){s.time=i;return travel(5,route())}
+ if(a==='temperature'){
+   s.cold=i===0
+   document.body.dataset.temperature=s.cold?'cold':'natural'
+   film.temperature(s.cold)
+   return travel(4,harvest().slice(2))
+ }
+ if(a==='time'){
+   s.time=i
+   document.body.dataset.light=['morning','noon','evening'][i]
+   return travel(5,route())
+ }
  if(a==='yes'||a==='no'){s.extra=a==='yes';return nav(7)}
  if(a==='review'){payment='method';return nav(7)}
  if(a==='edit')return nav(6)
@@ -484,7 +458,7 @@ $('left').onclick=()=>{
   if(lastStep===5&&nextStop===5)delivery='contact'
   return nav(lastStep)
  }
- if(step===4)return nav(2)
+ if(step===4)return nav(3)
  if(step===6){setupClock=endOfTable;delivery='entrance';return nav(5)}
  if(step===5&&delivery!=='address'){
   delivery=delivery==='entrance'?'contact':'address'
@@ -501,82 +475,42 @@ $('sound').onclick=()=>{sound=!sound;score.enable(sound);$('sound').setAttribute
 
 async function start(){
  try{
-   try{
-     if(!window.WebGL2RenderingContext||!canvas.getContext('webgl2',{powerPreference:'high-performance',alpha:true,antialias:false}))throw new Error('WebGL 2 unavailable')
-     rig=await Rig.load(canvas,game)
-   }catch(err){
-     console.warn('Using the filmed chapters',err.message)
-     rig=fallback(canvas)
-   }
-   new ResizeObserver(()=>rig.resize()).observe(document.body)
-   $('loading').remove()
    game.hidden=false
-   rig.resize()
-   const preview=new URLSearchParams(location.search).get('scene')
+   const params=new URLSearchParams(location.search)
+   const preview=params.get('scene')
+   const natural=params.get('temperature')==='natural'
+   if(preview&&params.has('time')&&['morning','noon','evening'].includes(params.get('time')))document.body.dataset.light=params.get('time')
+   if(preview)film.temperature(!natural)
    if(preview==='seal'){
-     s={...fresh(),name:'Alex',zone:4,plan:1};serviceTime=sealedAt-3
+     s={...fresh(),name:'Alex',zone:4,plan:1,cold:!natural};serviceTime=sealedAt-3
      return checkout()
    }
    if(preview==='flight'){
      s.zone=1
-     media.prime('miami-1')
      return travel(1,flight)
    }
-   if(preview==='sample'&&!rig.limited){
-     // Dedicated one-pass review, independent of order state and media decoders.
-     game.hidden=true
-     rig.zone=4
-     rig.lot=lotsFor()[0]
-     rig.prepare('bench')
-     const panel=document.createElement('div')
-     panel.id='reviewBar'
-     panel.innerHTML='<button id="toggle" aria-label="Pause">Ⅱ</button><input aria-label="Preparation timeline" type="range" id="scrub" min="0" step=".01"><button id="again">Replay</button>'
-     document.body.appendChild(panel)
-     const scrub=$('scrub'),toggle=$('toggle')
-     let t=sampleStart,playing=true,paint=true
-     scrub.max=sealedAt
-     const play=on=>{
-       playing=on
-       toggle.textContent=on?'Ⅱ':'▶'
-       toggle.setAttribute('aria-label',on?'Pause':'Play')
-     }
-     toggle.onclick=()=>{if(t>=sealedAt)t=sampleStart;play(!playing)}
-     $('again').onclick=()=>{t=sampleStart;play(true)}
-     scrub.oninput=()=>{play(false);t=+scrub.value;paint=true}
-     window.addEventListener('resize',()=>{paint=true})
-     return animate((age,dt)=>{
-       if(!playing&&!paint)return
-       t=Math.min(sealedAt,t+(playing?dt:0))
-       rig.show('bench',t)
-       const state=portionAt(t)
-       canvas.dataset.phase=state.phase
-       canvas.dataset.coconut=state.n+1
-       scrub.value=t;paint=false
-       if(t>=sealedAt)play(false)
-     })
-   }
-   if(['grove','harvest','packing','drive','curbside','taste','transfer','handoff','places','home','gym','yoga'].includes(preview)){
-     s={...fresh(),zone:4,plan:1,address:'1200 Sample Ave',name:'Alex',phone:'305 555 0100'}
+   if(preview==='sample')return location.replace('curbside.mp4#t=21.63')
+   if(['grove','harvest','temperature','packing','drive','curbside','taste','transfer','arrival','handoff','places','home','gym','yoga','office'].includes(preview)){
+     s={...fresh(),zone:4,plan:1,cold:!natural,time:Math.max(0,['morning','noon','evening'].indexOf(params.get('time'))),address:'1200 Sample Ave',name:'Alex',phone:'305 555 0100'}
+     if(preview==='temperature')return nav(3)
      if(preview==='packing'){
        s.qty=Math.min(12,Math.max(1,Math.floor(Number(new URLSearchParams(location.search).get('qty'))||3)))
-       rig.lot=lotsFor()[0]
        return travel(4,harvest().slice(-1))
      }
      if(preview==='harvest'){
        s.qty=Math.min(12,Math.max(1,Math.floor(Number(new URLSearchParams(location.search).get('qty'))||1)))
-       step=2;rig.focus=1
-       return travel(4,harvest())
+       step=2
+       return travel(3,harvest().slice(0,2))
      }
-     if(['home','gym','yoga'].includes(preview)){
-       s.destination=['home','gym','yoga'].indexOf(preview)
+     if(rooms.includes(preview)){
+       s.destination=rooms.indexOf(preview)
        serviceTime=sealedAt-3
        return checkout()
      }
-     if(preview==='places'){delivery='entrance';setupClock=endOfTable;return nav(5)}
-     if(preview==='handoff'){delivery='entrance';return travel(5,arrival().slice(0,1))}
+     if(preview==='places'||preview==='handoff'){delivery='entrance';setupClock=endOfTable;return nav(5)}
+     if(preview==='arrival'){delivery='entrance';return travel(5,arrival().slice(0,1))}
      if(preview==='transfer'){
        delivery='entrance'
-       rig.lot=lotsFor()[0]
        return travel(6,[...harvest().slice(-2),...route(departureTime),...arrival()])
      }
      if(preview==='taste'){delivery='entrance';serviceTime=sampleStart;return nav(6)}
@@ -590,12 +524,10 @@ async function start(){
    game.hidden=true
    const message=document.createElement('section')
    message.id='failure'
-   message.innerHTML='<h2>Source <i>Coco</i></h2><p>The interactive experience needs WebGL 2.</p><button>Try again</button><a href="journey.mp4">Open the full film</a>'
+   message.innerHTML='<h2>Source <i>Coco</i></h2><p>The film could not start.</p><button>Try again</button><a href="journey.mp4">Open the full film</a>'
    message.querySelector('button').onclick=()=>location.reload()
    $('loading')?.remove()
    document.body.append(message)
  }
 }
-canvas.addEventListener('webglcontextlost',e=>e.preventDefault())
-canvas.addEventListener('webglcontextrestored',()=>rig?.resize())
 start()

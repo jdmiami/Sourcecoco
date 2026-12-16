@@ -19,7 +19,7 @@ export function makeFilm(canvas){
    return v
  })
  document.body.classList.add('macro')
- let shown,active,waiting=false,requested=0,lastWash=-1,reserved
+ let shown,active,waiting=false,requested=0,lastWash=-1,reserved,chilled=true
  const entries=Object.entries(cues).reverse()
  function prime(id){
    let v=pool.find(p=>p.dataset.id===id)
@@ -41,10 +41,14 @@ export function makeFilm(canvas){
      back.drawImage(v,0,0,80,96);lastWash=v.currentTime
    }
  }
- function show(id,t,hold=false){
+ function show(id,t,hold=false,speed=1){
    const v=prime(id)
    if(!v)return
    if(active!==v){active?.pause();active=v}
+   if(v.defaultPlaybackRate!==speed){
+     v.defaultPlaybackRate=speed
+     v.playbackRate=speed
+   }
    if(v.error){
      waiting=true
      if(!document.getElementById('filmRetry')){
@@ -59,8 +63,8 @@ export function makeFilm(canvas){
    if(v.readyState<1||v.seeking)return
    requested=Math.max(0,Math.min(v.duration-.015,t))
    const gap=Math.abs(v.currentTime-requested)
-   const tolerance=(hold||v!==shown) ? .014 : .17
-   if(gap>tolerance){
+   const tolerance=hold&&t===cues.pick-holdMargin ? .065 : (hold||v!==shown) ? .014 : .17
+   if(gap>tolerance&&!(speed>1&&active===shown&&!v.paused)){
      v.pause()
      v.currentTime=requested
      return
@@ -69,7 +73,8 @@ export function makeFilm(canvas){
    reveal(v)
    v.classList.toggle('holding',hold)
    const key=id==='story'?entries.find(([k,at])=>at<=requested)[0]:id
-   canvas.dataset.clip=key;v.dataset.clip=key
+   canvas.dataset.clip=key==='cold-service'?(requested<181/30?'strain-0':'seal'):key.replace(/^cold-/,'')
+   canvas.dataset.source=id;v.dataset.clip=key
    if(hold){
      v.pause()
      waiting=false
@@ -88,14 +93,31 @@ export function makeFilm(canvas){
  function delta(dt){
    if(waiting)return 0
    if(!active||active.paused)return dt
-   return Math.max(0,Math.min(.25,active.currentTime-requested))
+   return Math.max(0,active.currentTime-requested)
  }
- const story=(t,hold=false)=>show('story',hold?Math.max(0,t-holdMargin):t,hold)
+ const story=(t,hold=false,speed=1)=>show('story',hold?Math.max(0,t-holdMargin):t,hold,speed)
+ function setup(t,hold=false){
+   if(chilled)story(cues.unfold+t,hold)
+   else show('natural-unfold',hold?t-holdMargin:t,hold)
+ }
+ function pack(t,hold=false){
+   if(chilled)story(cues.pack+t,hold)
+   else show('natural-pack',hold?t-holdMargin:t,hold)
+ }
+ function service(t,hold=false){
+   if(chilled&&t>=cues['strain-0']){
+     if(t>cues.seal-.9)prime(reserved)
+     show('cold-service',t-cues['strain-0']-(hold?holdMargin:0),hold)
+   }else {
+     if(chilled&&t>=cues['taste-0'])prime('cold-service')
+     story(t,hold)
+   }
+ }
  // Queue only the most recent tap. Each change starts at a matching endpoint.
  let current=0,goal=0,leg=null,last=null
  function reserve(index){
-   reserved=rooms[index]
-   prime(reserved)
+   reserved=(chilled?'cold-':'')+rooms[index]
+   if(!chilled)prime(reserved)
  }
  function reset(){
    current=goal=0;leg=last=null
@@ -112,10 +134,13 @@ export function makeFilm(canvas){
        last=leg.id;current=leg.to;leg=null;choose(goal)
      }
    }else if(last)show(last,3,true)
-   else story(cues['open-0'],true)
+   else setup(cues['open-0']-cues.unfold,true)
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden)active?.pause()})
  prime('story')
- return {story,reserve,delta,preview,reset,choose,get busy(){return !!leg||waiting},
+ return {story,service,pack,setup,reserve,delta,
+   temperature(cold){chilled=cold},
+   preloadUnpack(){if(!chilled)prime('natural-unfold')},
+   preview,reset,choose,get busy(){return !!leg||waiting},
    finish:t=>show(reserved,t,t>=4.18)}
 }

@@ -12,7 +12,8 @@ export function makeScore(){
    sound.currentTime=at
    sound.play().catch(()=>{})
  }
- function follow(id,time){
+ function follow(id,time,speed=1){
+   if(sound.playbackRate!==speed)sound.playbackRate=speed
    if(id==null){sound.pause();return}
    at=cues[id]+time
    if(!live||document.hidden)return
