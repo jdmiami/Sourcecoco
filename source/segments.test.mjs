@@ -35,3 +35,9 @@ for(let z=0;z<5;z++)for(let d=0;d<3;d++){
 }
 assert.equal(Object.keys(segments).length,all.size)
 console.log('PASS · all 19 assets, 15 routes, 12 quantities, no skipped or repeated frame indices, confirmation gate')
+
+for(let i=1;i<40;i++){
+  const offset=i*.001
+  assert.equal(shotAt('bench',filledAt-offset,0,0,false).shot.id,'strain-2')
+  assert.equal(shotAt('bench',sealedAt-offset,0,0,true).shot.id,'seal')
+}

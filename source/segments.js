@@ -33,7 +33,10 @@ export function shotAt(mode,t,zone,destination,confirmed,ending=0){
     return {shot,local:ending}
    }
    if(!confirmed&&t>=71.28-1e-7)return null
-   const shot=Object.values(segments).find(c=>c.mode==='bench'&&frame>=c.start&&frame<c.stop)
+   // Keep the outgoing shot until its continuous clock reaches the gate.
+   // Rounding to 30 fps alone can cross it 30 ms before the order state.
+   const index=Math.min(frame,(confirmed?segments.seal.stop:segments.seal.start)-1)
+   const shot=Object.values(segments).find(c=>c.mode==='bench'&&index>=c.start&&index<c.stop)
    if(!shot||shot.id==='seal'&&!confirmed)return null
    key=shot.id
  }
