@@ -27,7 +27,7 @@ cam6.data.lens=62
 # The opening shot eases in while the pod comes to rest at the tool.
 frame(45)
 cam3=O('Cam_03_Macro_FlowerPry')
-initialY=cam3.location.y;initialFocus=cam3.data.dof.focus_distance
+cam3.animation_data_clear();cam3.data.animation_data_clear();cam3.parent=None;cam3.rotation_mode="XYZ"
 
 fruit=O('Hero_Coconut_Rig');husk=O('Hero_Coconut_Body')
 cup=O('Tasting_Cup_Rig');jug=O('Pitcher_Rig');water=O('Cup_Liquid')
@@ -107,6 +107,8 @@ link(blendSurf(rough,(.84,.84,.84),abraded,'MIX'),bs.inputs['Roughness'])
 bs.inputs['Coat Weight'].default_value=.115
 bs.inputs['Coat Roughness'].default_value=.324
 exterior()
+from fruit import apply
+apply()
 # The open jar stays on its mark throughout the tasting.
 O('Ball_Lid_Rig').animation_data_clear()
 O('Ball_Lid_Rig').location=(.266,-.09,.00005)
@@ -130,9 +132,11 @@ def openFruit(i):
  frame(f)
  if f<72:
   cam=O('Cam_03_Macro_FlowerPry');s.camera=cam
-  q=1-ramp(t,0,.85)
-  if q>0:cam.location.y=initialY-.129*q
-  if q>0:cam.data.dof.focus_distance=initialFocus+.112*q
+  # Read both forks in profile against the shoulder before the steel enters.
+  slide=ramp(t,0,1.82)
+  ease=ramp(t,.1,1.24)
+  aim(cam,(-.215+.006*slide,-.039,.123+.02*ramp(f,54,70)),
+      (-.306+.165*slide,-.425-.059*ease,.595-.165*ease),(-.210,-.044,.141),6.3)
  elif f<142:s.camera=O('Cam_04_Macro_CorkExtract')
  elif f<219:s.camera=O('Cam_05_Backlit_CocoPour')
  else:
@@ -167,8 +171,18 @@ def sample(i):
  cup.rotation_euler=(.022*arc+.71*(ramp(t,4.84,5.20)-ramp(t,5.38,5.65)),0,-.21*lift)
  if t>5.1:
   water.animation_data_clear();water.hide_render=True
+def capContact():
+ # The broken stalk travels and settles with the old cut face.
+ cap=O('Coco_Flower_Cap_Rig')
+ M=cap.matrix_world
+ if M.translation.z>.052:return
+ shapes=[O('Coco_Flower_Cap_Rig_'+k) for k in ('BractRosette','CutUnderside')]
+ low=min((M@v.co).z for ob in shapes for v in ob.data.vertices)
+ offset=M.to_3x3().inverted()@Vector((0,0,max(0,.00018-low)))
+ for ob in shapes:ob.location=offset
 for i in range(int(start),int(end)):
  if clip=='open':openFruit(i)
  else:sample(i)
+ bpy.context.view_layer.update();capContact()
  s.render.filepath=os.path.abspath(f'frames/{clip}-{i:04}.png')
  bpy.ops.render.render(write_still=True)
