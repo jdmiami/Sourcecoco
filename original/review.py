@@ -34,7 +34,7 @@ def page(no,section,dark=False):
  label(686,39,section,'Medium',10,dim,True)
  rule(59,dim if dark else pale);rule(923,dim if dark else pale)
  label(34,946,'MIAMI    /    30 FPS     •     1080 × 1920     •     2,644 FRAMES','Medium',10,dim)
- label(686,946,f'{no:02d}    /    09','Medium',10,dim,True)
+ label(686,946,f'{no:02d}    /    10','Medium',10,dim,True)
 def still(p,y,x,w):
  c.drawImage(str(p),x,H-y-w*16/9,w,w*16/9)
 def ff(*args):
@@ -70,13 +70,16 @@ label(34,894,'Interactive pauses extend these times. Customer controls stay in t
 c.showPage()
 checks=[
  ('pick',69,'In the canopy','Read the three lobes in the shade.','Watch the light break across the fibers.'),
+ ('walk',90,'The padded tray','Look for weight in the cushion contact.','Compare the shadow under the steel lip.'),
+ ('pack',69,'Over the bed','Compare the grain direction in the deck.','Check reflected light inside the cooler.'),
  ('drive',69,'Leaving the farm','Check the roof, window seals and tires.','The cab should stay grounded in the turn.'),
  ('drive',298,'Across the bay','Look for moving reflections on steel.','Check the glass and wake behind the load.'),
+ ('arrival',69,'The lobby corner','The wall now turns into a glazed frontage.','Follow the bronze trim behind the cooler.'),
  ('unfold',326,'At the worktop','Follow the grain across each bevel.','Look for contact at the base of each fruit.'),
  ('open-0',120,'The first opening','Check the pressure marks and sheen.','The fibers should stay fixed as the fruit tilts.'),
  ('strain-0',139,'The symbolic fill','The previous cut held one third here.','The new jar reaches its full level in one pass.')]
-for pn in [2,3]:
- page(pn,'MATCHED FRAMES     /     '+('HARVEST & ROUTE' if pn==2 else 'PREPARATION & FILL'))
+for pn in [2,3,4]:
+ page(pn,'MATCHED FRAMES     /     '+['FRUIT & HANDLING','TRUCK & CITY','PREPARATION & FILL'][pn-2])
  label(34,112,'Surface comparison','Serif',43)
  label(34,142,'PREVIOUS','Medium',10,muted);label(184,142,'CURRENT','Medium',10,muted)
  label(345,142,'SAME CLIP AND FRAME','Medium',10,muted)
@@ -102,7 +105,7 @@ chapters=[
  ('One uninterrupted fill','Follow the rising water to the shoulder. Check the seal and the final shelf contact.')]
 for j,(title,check) in enumerate(chapters):
  start=j*15;stop=min(88,start+14)
- page(4+j,f'ONE FRAME PER SECOND     /     {stamp(start)} – {stamp(stop)}')
+ page(5+j,f'ONE FRAME PER SECOND     /     {stamp(start)} – {stamp(stop)}')
  label(34,108,title,'Serif',40)
  label(34,136,check,'Sans',12)
  for i in range(start,stop+1):

@@ -8,7 +8,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 82,
-      "sha256": "f129b66db649f552b9c404a2b1281308412cbb9fa5339f71c5ff29c8a12f3cca"
+      "sha256": "28ddf439f5e6dd7b186eee62b4b9dc9eae23e32fee6b25ed341d0eac27bfeeee"
     },
     {
       "id": "pick",
@@ -16,7 +16,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 161,
-      "sha256": "4738f5e1acd18a71d7f0b4eb1aa9939c01456368d9ae9c461728c3dd6d976958"
+      "sha256": "e00e33dc50995a6f0d9fd5067e3b6bdcb0b9aabf85639ad26e598248bd2d36e0"
     },
     {
       "id": "walk",
@@ -24,7 +24,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 197,
-      "sha256": "12493378b9e83c69ce1f6fa6f7371ed20041031db0fa7e3d4c52a7d8b86b2bb4"
+      "sha256": "646ad125682f42b883e9d6c8880489b73b3505556c4ca309b7cf54c707e548a4"
     },
     {
       "id": "pack",
@@ -32,7 +32,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 250,
-      "sha256": "6596c06fff95dccbeabaf9d5d6348897e72085ab4d8c781159795d4339434f22"
+      "sha256": "615210fec4dc5c7d44e64c91924b737b3c06493adbbc35e6816ad05f48d69901"
     },
     {
       "id": "drive",
@@ -40,7 +40,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 360,
-      "sha256": "6f2931d07488dc844d2d1189d8989a5659ee807caae0fd65f34af6d131f477a7"
+      "sha256": "2617b30e25bb4352637db4a324382aed62eee2878de7462812e35d8c70d6215f"
     },
     {
       "id": "arrival",
@@ -48,7 +48,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 186,
-      "sha256": "2f344383131ce17783b6b08f4b8249530cdea15d24cb9698b42192b805917693"
+      "sha256": "1488e6f6f8d6fcded53c7d8d491d195e25c3dab177ef1302dd0f11e984b976bb"
     },
     {
       "id": "unfold",
@@ -56,7 +56,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 339,
-      "sha256": "3984ef0fa9d4c1e8a5c26f5ccc2272fb073169a9789d6b8bed1e96ad67f34151"
+      "sha256": "2fd4873d58c0569ef47c86c4699f5cb68dd212253919ea632480ff63084f4079"
     },
     {
       "id": "open-0",
@@ -64,7 +64,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 310,
-      "sha256": "c11681489f532ae415beae1ebc64bdf9f60df6d6fa2fecb88fd69bf5673c660d"
+      "sha256": "0efb63ba2dd3b6d4ec6db1e32565b50e6321e5ec6b0fc8a7d5a3478c2eb1e4bf"
     },
     {
       "id": "taste-0",
@@ -80,55 +80,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 181,
-      "sha256": "410d7b7b073cb6fa2aee422c4bfc70abe3fdbfa9a4b3a79cd9c391d68d924ddd"
-    },
-    {
-      "id": "open-1",
-      "url": "open-1.mp4",
-      "width": 1080,
-      "height": 1920,
-      "frames": 309,
-      "sha256": "1dc1cbb561133eb63cad0e5cd0a3ff7cdd3685116282485ba72fae15688346d2"
-    },
-    {
-      "id": "taste-1",
-      "url": "taste-1.mp4",
-      "width": 1080,
-      "height": 1920,
-      "frames": 222,
-      "sha256": "498f93af28576419e3544f9dc2f0744e9b297f9e0b623ff2886b556c80ab5b34"
-    },
-    {
-      "id": "strain-1",
-      "url": "strain-1.mp4",
-      "width": 1080,
-      "height": 1920,
-      "frames": 182,
-      "sha256": "dcfeb9a76693b83fcb6a2a81f98396f472281651f765d8aa69dbdade57f35d3a"
-    },
-    {
-      "id": "open-2",
-      "url": "open-2.mp4",
-      "width": 1080,
-      "height": 1920,
-      "frames": 309,
-      "sha256": "ed5133c42009ee5c51bd92e74c1fc27a1b83c2b234b4a826710f73a6d9882983"
-    },
-    {
-      "id": "taste-2",
-      "url": "taste-2.mp4",
-      "width": 1080,
-      "height": 1920,
-      "frames": 222,
-      "sha256": "897277d4cf3e466e006032ee3ef8f17b03f5f13840a66d931de54c7d52e8f04c"
-    },
-    {
-      "id": "strain-2",
-      "url": "strain-2.mp4",
-      "width": 1080,
-      "height": 1920,
-      "frames": 181,
-      "sha256": "59a62cd66a19f1e5d69f17f77ce4a22206207b997295066e1fa1050f12c5950d"
+      "sha256": "f0df31d860aed8e82b9f6892130672ce5dcfab400e0146f11940585155ec4d5b"
     },
     {
       "id": "home",
@@ -217,12 +169,6 @@
         "open-0",
         "taste-0",
         "strain-0",
-        "open-1",
-        "taste-1",
-        "strain-1",
-        "open-2",
-        "taste-2",
-        "strain-2",
         "seal",
         "home"
       ],
@@ -238,12 +184,6 @@
         "open-0",
         "taste-0",
         "strain-0",
-        "open-1",
-        "taste-1",
-        "strain-1",
-        "open-2",
-        "taste-2",
-        "strain-2",
         "seal",
         "gym"
       ],
@@ -259,12 +199,6 @@
         "open-0",
         "taste-0",
         "strain-0",
-        "open-1",
-        "taste-1",
-        "strain-1",
-        "open-2",
-        "taste-2",
-        "strain-2",
         "seal",
         "yoga"
       ]
@@ -282,12 +216,6 @@
         "open-0",
         "taste-0",
         "strain-0",
-        "open-1",
-        "taste-1",
-        "strain-1",
-        "open-2",
-        "taste-2",
-        "strain-2",
         "seal",
         "home"
       ],
@@ -303,12 +231,6 @@
         "open-0",
         "taste-0",
         "strain-0",
-        "open-1",
-        "taste-1",
-        "strain-1",
-        "open-2",
-        "taste-2",
-        "strain-2",
         "seal",
         "gym"
       ],
@@ -324,12 +246,6 @@
         "open-0",
         "taste-0",
         "strain-0",
-        "open-1",
-        "taste-1",
-        "strain-1",
-        "open-2",
-        "taste-2",
-        "strain-2",
         "seal",
         "yoga"
       ]
@@ -347,12 +263,6 @@
         "open-0",
         "taste-0",
         "strain-0",
-        "open-1",
-        "taste-1",
-        "strain-1",
-        "open-2",
-        "taste-2",
-        "strain-2",
         "seal",
         "home"
       ],
@@ -368,12 +278,6 @@
         "open-0",
         "taste-0",
         "strain-0",
-        "open-1",
-        "taste-1",
-        "strain-1",
-        "open-2",
-        "taste-2",
-        "strain-2",
         "seal",
         "gym"
       ],
@@ -389,12 +293,6 @@
         "open-0",
         "taste-0",
         "strain-0",
-        "open-1",
-        "taste-1",
-        "strain-1",
-        "open-2",
-        "taste-2",
-        "strain-2",
         "seal",
         "yoga"
       ]
@@ -412,12 +310,6 @@
         "open-0",
         "taste-0",
         "strain-0",
-        "open-1",
-        "taste-1",
-        "strain-1",
-        "open-2",
-        "taste-2",
-        "strain-2",
         "seal",
         "home"
       ],
@@ -433,12 +325,6 @@
         "open-0",
         "taste-0",
         "strain-0",
-        "open-1",
-        "taste-1",
-        "strain-1",
-        "open-2",
-        "taste-2",
-        "strain-2",
         "seal",
         "gym"
       ],
@@ -454,12 +340,6 @@
         "open-0",
         "taste-0",
         "strain-0",
-        "open-1",
-        "taste-1",
-        "strain-1",
-        "open-2",
-        "taste-2",
-        "strain-2",
         "seal",
         "yoga"
       ]
@@ -477,12 +357,6 @@
         "open-0",
         "taste-0",
         "strain-0",
-        "open-1",
-        "taste-1",
-        "strain-1",
-        "open-2",
-        "taste-2",
-        "strain-2",
         "seal",
         "home"
       ],
@@ -498,12 +372,6 @@
         "open-0",
         "taste-0",
         "strain-0",
-        "open-1",
-        "taste-1",
-        "strain-1",
-        "open-2",
-        "taste-2",
-        "strain-2",
         "seal",
         "gym"
       ],
@@ -519,12 +387,6 @@
         "open-0",
         "taste-0",
         "strain-0",
-        "open-1",
-        "taste-1",
-        "strain-1",
-        "open-2",
-        "taste-2",
-        "strain-2",
         "seal",
         "yoga"
       ]
@@ -532,7 +394,6 @@
   },
   "live": [
     "selection holds",
-    "multi-jar harvest & transport",
     "neighborhood-specific arrival",
     "handoff turns",
     "long address entry",
@@ -540,7 +401,7 @@
   ],
   "master": {
     "url": "journey.mp4",
-    "frames": 4069,
+    "frames": 2644,
     "timeline": [
       {
         "id": "miami-4",
@@ -598,45 +459,22 @@
         "frames": 181
       },
       {
-        "id": "open-1",
-        "at": 2428,
-        "frames": 309
-      },
-      {
-        "id": "taste-1",
-        "at": 2737,
-        "frames": 222
-      },
-      {
-        "id": "strain-1",
-        "at": 2959,
-        "frames": 182
-      },
-      {
-        "id": "open-2",
-        "at": 3141,
-        "frames": 309
-      },
-      {
-        "id": "taste-2",
-        "at": 3450,
-        "frames": 222
-      },
-      {
-        "id": "strain-2",
-        "at": 3672,
-        "frames": 181
-      },
-      {
         "id": "seal",
-        "at": 3853,
+        "at": 2428,
         "frames": 90
       },
       {
         "id": "home",
-        "at": 3943,
+        "at": 2518,
         "frames": 126
       }
     ]
+  },
+  "depiction": {
+    "harvest": 3,
+    "opened": 1,
+    "tastings": 1,
+    "jarFills": 1,
+    "independentOfOrderQuantity": true
   }
 }
