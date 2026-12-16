@@ -1,4 +1,5 @@
-import {flowerMaterial,sheath,unload,seatPetals} from './botany.js'
+import crowns from './calyx.json'
+import {sheath,unload} from './botany.js'
 // Positions fitted under a single-view size prior, from the central,
 // lateral and immature clusters in JfBohol7038naturefvf_39.JPG.
 import * as T from 'three'
@@ -307,8 +308,8 @@ function cutStem(n){
 }
 export function rind(n,detail=false){
  const phase=2.399*n+.31
- const broad=.946+.052*cos(phase)
- const length=.968+.032*sin(phase*2.37)
+ const broad=[.993,.978,.883,.943,.905,.985][n%6]
+ const length=[.884,.973,1.008,.921,.983][n%5]
  // Variable curvature across the three lobes, tapered at the blossom scar.
  const g=new T.SphereGeometry(1,detail?112:48,detail?80:36)
  const p=g.attributes.position
@@ -318,9 +319,9 @@ export function rind(n,detail=false){
     const rib=cos(3*a+.38*v+phase+.13*sin(v*3.1))
     const furrow=Math.pow(Math.max(0,-rib),9)
     const s=.0605*(1+.097*v+(.056*rib-.014*furrow)*edge+.018*sin(2*a+phase)+.008*sin(7*a+v)
-     +.004*sin(12*a+v*4+phase))*(1-(.247+.025*cos(phase))*ramp(-v,.32,1))
-    const y=v*.067-(.008+.004*sin(phase))*Math.exp(-edge*edge*9)*(v<0?1:0)+.0015*sin(a*3+phase)*edge
-    const skew=.0035*edge**2*sin(v*2+phase)
+     +.004*sin(12*a+v*4+phase))*(1-[.103,.194,.34,.17,.31][n%5]*ramp(-v,.32,1))
+    const y=v*.067-(.007+.004*sin(phase))*Math.exp(-edge*edge*9)*(v<0?1:0)+.0015*sin(a*3+phase)*edge
+    const skew=.0043*edge**2*sin(v*2+phase)
     p.setXYZ(i,x*s*broad+skew,y*(v<0?length:1),z*s*(.958+.04*sin(phase)))
  }
  g.computeVertexNormals()
@@ -333,8 +334,8 @@ function fruitPaint(n,terrain){
  const map=terrain?.['skin'+id],bumpMap=terrain?.['pore'+id]
  if(map)map.colorSpace=T.SRGBColorSpace
  for(const t of [map,bumpMap])if(t){t.wrapS=T.RepeatWrapping;t.anisotropy=4}
- const m=new T.MeshStandardMaterial({color:map?0xedf1d2:color,roughness:.47,
-    map:map||null,bumpMap:bumpMap||null,bumpScale:.000205})
+ const m=new T.MeshStandardMaterial({color:map?0xfffff1:color,roughness:.47,
+    map:map||null,bumpMap:bumpMap||null,bumpScale:.00036})
  m.uniforms={nearFruit:{value:Array.from({length:7},()=>new T.Vector4())},
    chill:{value:0},tone:{value:color},seed:{value:n*2.399}}
  m.onBeforeCompile=s=>{
@@ -373,7 +374,7 @@ function fruitPaint(n,terrain){
      float f=nearFruit[j].w/max(.0001,length(d));
      occ*=1.-.61*min(1.,f*f)*max(0.,dot(normalize(skinN),normalize(d)));
     }
-    diffuseColor.rgb*=mix(vec3(.96,1.01,.86),vec3(1.19,.98,.69),amber)*(.92+.166*fibre);
+    diffuseColor.rgb*=mix(vec3(.96,1.01,.86),vec3(1.19,.98,.69),amber)*(1.045+.134*fibre);
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.178,.088,.022),.55*abrasion);
     diffuseColor.rgb*=occ*(1.-.045*chill)*(1.-.36*neck);
 
@@ -390,7 +391,19 @@ export function makeCrown(rig,farm,tools,curve){
  const parts=palmBase(farm)
  sheath(curve,parts,sweep)
  const socketModel=cocoSocket(),socketMat=new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true})
- const flower=seatPetals(rig.art.originalCap,true)
+ const flowers=crowns.map(([points,c,tri])=>{
+   const g=new T.BufferGeometry()
+   const xyz=points.flatMap(([x,y,z])=>{
+     const r=Math.hypot(x,y)
+     const drop=Math.min(.008,.067*(1-Math.sqrt(Math.max(.6,1-(r/.062)**2))))
+     return [x,z-drop-.001,y*-1]
+   })
+   g.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
+   g.setAttribute('color',new T.Float32BufferAttribute(c.flat(),3))
+   g.setIndex(tri.flat());g.computeVertexNormals()
+   return g
+ })
+ const petal=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.53})
  const cutMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.76}),stalk=material(0x859139)
  const scar=material(0xd3bf84)
  const members=points.map(([x,y,z,size],n)=>{
@@ -408,8 +421,8 @@ export function makeCrown(rig,farm,tools,curve){
    const slice=mesh(farm,socketModel,socketMat)
    const surface=mesh(pivot,rind(n),fruitPaint(n,rig.props.terrain))
    surface.castShadow=surface.receiveShadow=true
-   const calyx=mesh(pivot,flower,flowerMaterial(n,surface.material.uniforms.tone.value),0,.067,0)
-   calyx.scale.set(.665+.02*sin(n),.514+.025*cos(n),.66+.021*cos(n))
+   const calyx=mesh(pivot,flowers[n%3],petal,0,.067,0)
+   calyx.scale.set([.993,.978,.883,.943,.905,.985][n%6],1,.952+.034*sin(n))
    calyx.castShadow=calyx.receiveShadow=true
    calyx.rotation.y=n*2.399
    const stub=mesh(pivot,cutStem(n),cutMat,0,.067,0)
@@ -500,8 +513,8 @@ export function makeCrown(rig,farm,tools,curve){
    m.slice.quaternion.copy(tie.quaternion)
    // On some fruit the short joint breaks back to the calyx as the
    // stalk unloads. The other cut ends remain with the fruit throughout.
-   m.stub.visible=!released||!flushCut(n)
-   m.tip.visible=released&&flushCut(n)
+   m.stub.visible=!released
+   m.tip.visible=false
    if(event)endpoints[event.id]=end
   }
   for(const m of members){
