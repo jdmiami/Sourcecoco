@@ -1,0 +1,34 @@
+name: Miami • shorter recovery takes
+on:
+  push:
+    branches: [render/website-journey]
+    paths: [.github/workflows/short-takes.yml]
+permissions:
+  contents: read
+jobs:
+  film:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{"clip":"pick","start":80,"end":99},{"clip":"pick","start":99,"end":118},{"clip":"pick","start":118,"end":137},{"clip":"pick","start":137,"end":156},{"clip":"pick","start":156,"end":161},{"clip":"strain-0","start":90,"end":109},{"clip":"strain-0","start":109,"end":128},{"clip":"strain-0","start":128,"end":147},{"clip":"strain-0","start":147,"end":166},{"clip":"strain-0","start":166,"end":181},{"clip":"taste-1","start":0,"end":19},{"clip":"taste-1","start":19,"end":38},{"clip":"taste-1","start":38,"end":57},{"clip":"taste-1","start":57,"end":76},{"clip":"taste-1","start":76,"end":95},{"clip":"taste-1","start":95,"end":111}]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            assets
+      - name: Capture continuous 3D frames
+        run: |
+          which google-chrome
+          python3 -m pip install -q playwright
+          which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          python3 -m http.server 3070 --bind 127.0.0.1 >/tmp/http.log 2>&1 &
+          python3 shots.py "${{ matrix.clip }}" "${{ matrix.start }}" "${{ matrix.end }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: take-${{ matrix.clip }}-${{ matrix.start }}
+          path: '*_*.mp4'
+          retention-days: 2
+          compression-level: 0
