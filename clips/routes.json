@@ -1,659 +1,670 @@
 {
   "fps": 30,
-  "resolution": [
-    1080,
-    1920
-  ],
-  "interval": "start inclusive, stop exclusive",
-  "live": [
-    "order",
-    "harvest",
-    "wheelbarrow",
-    "ice",
-    "drive",
-    "curb",
-    "handoff",
-    "taste-0",
-    "taste-1",
-    "taste-2"
-  ],
+  "interface": "Separate DOM layer. Media contains no menus, order data, prices, or prompts.",
   "clips": [
     {
-      "id": "miami-0",
-      "mode": "bay",
-      "start": 0,
-      "stop": 140,
-      "frames": 140,
-      "choice": 0,
-      "url": "miami-0.mp4"
-    },
-    {
-      "id": "miami-1",
-      "mode": "bay",
-      "start": 0,
-      "stop": 140,
-      "frames": 140,
-      "choice": 1,
-      "url": "miami-1.mp4"
-    },
-    {
-      "id": "miami-2",
-      "mode": "bay",
-      "start": 0,
-      "stop": 140,
-      "frames": 140,
-      "choice": 2,
-      "url": "miami-2.mp4"
-    },
-    {
-      "id": "miami-3",
-      "mode": "bay",
-      "start": 0,
-      "stop": 140,
-      "frames": 140,
-      "choice": 3,
-      "url": "miami-3.mp4"
-    },
-    {
-      "id": "miami-4",
-      "mode": "bay",
-      "start": 0,
-      "stop": 140,
-      "frames": 140,
-      "choice": 4,
-      "url": "miami-4.mp4"
-    },
-    {
       "id": "grove",
-      "mode": "orchard",
-      "start": -82,
-      "stop": 0,
+      "url": "grove.mp4",
+      "width": 1080,
+      "height": 1920,
       "frames": 82,
-      "choice": 0,
-      "url": "grove.mp4"
+      "sha256": "16a8e125d8b7914771ece1026ce93c5a9b9515543e6c30f9e703a18ca60d2e21"
+    },
+    {
+      "id": "pick",
+      "url": "pick.mp4",
+      "width": 1080,
+      "height": 1920,
+      "frames": 161,
+      "sha256": "c294d241ccc7affd517dc3d4f50cd1a726aec2423da467aceee6c3057584a272"
+    },
+    {
+      "id": "walk",
+      "url": "walk.mp4",
+      "width": 1080,
+      "height": 1920,
+      "frames": 197,
+      "sha256": "4a637ed79f9598c6bcbfe92ec2af63166d8d1599d7945b9b9e6686e94aea862a"
+    },
+    {
+      "id": "pack",
+      "url": "pack.mp4",
+      "width": 1080,
+      "height": 1920,
+      "frames": 250,
+      "sha256": "807121ff18bf6d9dfbd382b375e3af64ab95c7093d11264e239459bb5d88df6f"
+    },
+    {
+      "id": "drive",
+      "url": "drive.mp4",
+      "width": 1080,
+      "height": 1920,
+      "frames": 360,
+      "sha256": "6f2931d07488dc844d2d1189d8989a5659ee807caae0fd65f34af6d131f477a7"
+    },
+    {
+      "id": "arrival",
+      "url": "arrival.mp4",
+      "width": 1080,
+      "height": 1920,
+      "frames": 186,
+      "sha256": "2f344383131ce17783b6b08f4b8249530cdea15d24cb9698b42192b805917693"
+    },
+    {
+      "id": "unfold",
+      "url": "unfold.mp4",
+      "width": 1080,
+      "height": 1920,
+      "frames": 339,
+      "sha256": "3984ef0fa9d4c1e8a5c26f5ccc2272fb073169a9789d6b8bed1e96ad67f34151"
     },
     {
       "id": "open-0",
-      "mode": "bench",
-      "start": 0,
-      "stop": 310,
+      "url": "open-0.mp4",
+      "width": 1080,
+      "height": 1920,
       "frames": 310,
-      "choice": 0,
-      "url": "open-0.mp4"
+      "sha256": "802143e2e2981bd21615932d70f5ae2910da7dcc736cf03350f8166beb7a26a9"
+    },
+    {
+      "id": "taste-0",
+      "url": "taste-0.mp4",
+      "width": 1080,
+      "height": 1920,
+      "frames": 222,
+      "sha256": "2f2a612e1c8c260aa27c8834cd66a6fa4ad0289c0140025a083faa6378483d0e"
     },
     {
       "id": "strain-0",
-      "mode": "bench",
-      "start": 532,
-      "stop": 713,
+      "url": "strain-0.mp4",
+      "width": 1080,
+      "height": 1920,
       "frames": 181,
-      "choice": 0,
-      "url": "strain-0.mp4"
+      "sha256": "f45d541c69f7d42f69339cf35240dd98e6cf994e1a31e0a573bcf718a8876789"
     },
     {
       "id": "open-1",
-      "mode": "bench",
-      "start": 713,
-      "stop": 1022,
+      "url": "open-1.mp4",
+      "width": 1080,
+      "height": 1920,
       "frames": 309,
-      "choice": 0,
-      "url": "open-1.mp4"
-    },
-    {
-      "id": "strain-1",
-      "mode": "bench",
-      "start": 1244,
-      "stop": 1426,
-      "frames": 182,
-      "choice": 0,
-      "url": "strain-1.mp4"
-    },
-    {
-      "id": "open-2",
-      "mode": "bench",
-      "start": 1426,
-      "stop": 1735,
-      "frames": 309,
-      "choice": 0,
-      "url": "open-2.mp4"
-    },
-    {
-      "id": "strain-2",
-      "mode": "bench",
-      "start": 1957,
-      "stop": 2138,
-      "frames": 181,
-      "choice": 0,
-      "url": "strain-2.mp4"
-    },
-    {
-      "id": "seal",
-      "mode": "bench",
-      "start": 2138,
-      "stop": 2201,
-      "frames": 63,
-      "choice": 0,
-      "url": "seal.mp4"
-    },
-    {
-      "id": "home",
-      "mode": "finish",
-      "start": 2201,
-      "stop": 2327,
-      "frames": 126,
-      "choice": 0,
-      "url": "home.mp4"
-    },
-    {
-      "id": "gym",
-      "mode": "finish",
-      "start": 2201,
-      "stop": 2327,
-      "frames": 126,
-      "choice": 1,
-      "url": "gym.mp4"
-    },
-    {
-      "id": "yoga",
-      "mode": "finish",
-      "start": 2201,
-      "stop": 2327,
-      "frames": 126,
-      "choice": 2,
-      "url": "yoga.mp4"
-    }
-  ],
-  "paths": [
-    {
-      "neighborhood": "Morningside",
-      "destination": "Home",
-      "clips": [
-        "miami-0",
-        "grove",
-        "open-0",
-        "strain-0",
-        "open-1",
-        "strain-1",
-        "open-2",
-        "strain-2",
-        "seal",
-        "home"
-      ],
-      "sequence": [
-        "miami-0",
-        "grove",
-        "open-0",
-        "taste-0",
-        "strain-0",
-        "open-1",
-        "taste-1",
-        "strain-1",
-        "open-2",
-        "taste-2",
-        "strain-2",
-        "seal",
-        "home"
-      ]
-    },
-    {
-      "neighborhood": "Morningside",
-      "destination": "Gym",
-      "clips": [
-        "miami-0",
-        "grove",
-        "open-0",
-        "strain-0",
-        "open-1",
-        "strain-1",
-        "open-2",
-        "strain-2",
-        "seal",
-        "gym"
-      ],
-      "sequence": [
-        "miami-0",
-        "grove",
-        "open-0",
-        "taste-0",
-        "strain-0",
-        "open-1",
-        "taste-1",
-        "strain-1",
-        "open-2",
-        "taste-2",
-        "strain-2",
-        "seal",
-        "gym"
-      ]
-    },
-    {
-      "neighborhood": "Morningside",
-      "destination": "Yoga studio",
-      "clips": [
-        "miami-0",
-        "grove",
-        "open-0",
-        "strain-0",
-        "open-1",
-        "strain-1",
-        "open-2",
-        "strain-2",
-        "seal",
-        "yoga"
-      ],
-      "sequence": [
-        "miami-0",
-        "grove",
-        "open-0",
-        "taste-0",
-        "strain-0",
-        "open-1",
-        "taste-1",
-        "strain-1",
-        "open-2",
-        "taste-2",
-        "strain-2",
-        "seal",
-        "yoga"
-      ]
-    },
-    {
-      "neighborhood": "Edgewater",
-      "destination": "Home",
-      "clips": [
-        "miami-1",
-        "grove",
-        "open-0",
-        "strain-0",
-        "open-1",
-        "strain-1",
-        "open-2",
-        "strain-2",
-        "seal",
-        "home"
-      ],
-      "sequence": [
-        "miami-1",
-        "grove",
-        "open-0",
-        "taste-0",
-        "strain-0",
-        "open-1",
-        "taste-1",
-        "strain-1",
-        "open-2",
-        "taste-2",
-        "strain-2",
-        "seal",
-        "home"
-      ]
-    },
-    {
-      "neighborhood": "Edgewater",
-      "destination": "Gym",
-      "clips": [
-        "miami-1",
-        "grove",
-        "open-0",
-        "strain-0",
-        "open-1",
-        "strain-1",
-        "open-2",
-        "strain-2",
-        "seal",
-        "gym"
-      ],
-      "sequence": [
-        "miami-1",
-        "grove",
-        "open-0",
-        "taste-0",
-        "strain-0",
-        "open-1",
-        "taste-1",
-        "strain-1",
-        "open-2",
-        "taste-2",
-        "strain-2",
-        "seal",
-        "gym"
-      ]
-    },
-    {
-      "neighborhood": "Edgewater",
-      "destination": "Yoga studio",
-      "clips": [
-        "miami-1",
-        "grove",
-        "open-0",
-        "strain-0",
-        "open-1",
-        "strain-1",
-        "open-2",
-        "strain-2",
-        "seal",
-        "yoga"
-      ],
-      "sequence": [
-        "miami-1",
-        "grove",
-        "open-0",
-        "taste-0",
-        "strain-0",
-        "open-1",
-        "taste-1",
-        "strain-1",
-        "open-2",
-        "taste-2",
-        "strain-2",
-        "seal",
-        "yoga"
-      ]
-    },
-    {
-      "neighborhood": "Wynwood",
-      "destination": "Home",
-      "clips": [
-        "miami-2",
-        "grove",
-        "open-0",
-        "strain-0",
-        "open-1",
-        "strain-1",
-        "open-2",
-        "strain-2",
-        "seal",
-        "home"
-      ],
-      "sequence": [
-        "miami-2",
-        "grove",
-        "open-0",
-        "taste-0",
-        "strain-0",
-        "open-1",
-        "taste-1",
-        "strain-1",
-        "open-2",
-        "taste-2",
-        "strain-2",
-        "seal",
-        "home"
-      ]
-    },
-    {
-      "neighborhood": "Wynwood",
-      "destination": "Gym",
-      "clips": [
-        "miami-2",
-        "grove",
-        "open-0",
-        "strain-0",
-        "open-1",
-        "strain-1",
-        "open-2",
-        "strain-2",
-        "seal",
-        "gym"
-      ],
-      "sequence": [
-        "miami-2",
-        "grove",
-        "open-0",
-        "taste-0",
-        "strain-0",
-        "open-1",
-        "taste-1",
-        "strain-1",
-        "open-2",
-        "taste-2",
-        "strain-2",
-        "seal",
-        "gym"
-      ]
-    },
-    {
-      "neighborhood": "Wynwood",
-      "destination": "Yoga studio",
-      "clips": [
-        "miami-2",
-        "grove",
-        "open-0",
-        "strain-0",
-        "open-1",
-        "strain-1",
-        "open-2",
-        "strain-2",
-        "seal",
-        "yoga"
-      ],
-      "sequence": [
-        "miami-2",
-        "grove",
-        "open-0",
-        "taste-0",
-        "strain-0",
-        "open-1",
-        "taste-1",
-        "strain-1",
-        "open-2",
-        "taste-2",
-        "strain-2",
-        "seal",
-        "yoga"
-      ]
-    },
-    {
-      "neighborhood": "Downtown",
-      "destination": "Home",
-      "clips": [
-        "miami-3",
-        "grove",
-        "open-0",
-        "strain-0",
-        "open-1",
-        "strain-1",
-        "open-2",
-        "strain-2",
-        "seal",
-        "home"
-      ],
-      "sequence": [
-        "miami-3",
-        "grove",
-        "open-0",
-        "taste-0",
-        "strain-0",
-        "open-1",
-        "taste-1",
-        "strain-1",
-        "open-2",
-        "taste-2",
-        "strain-2",
-        "seal",
-        "home"
-      ]
-    },
-    {
-      "neighborhood": "Downtown",
-      "destination": "Gym",
-      "clips": [
-        "miami-3",
-        "grove",
-        "open-0",
-        "strain-0",
-        "open-1",
-        "strain-1",
-        "open-2",
-        "strain-2",
-        "seal",
-        "gym"
-      ],
-      "sequence": [
-        "miami-3",
-        "grove",
-        "open-0",
-        "taste-0",
-        "strain-0",
-        "open-1",
-        "taste-1",
-        "strain-1",
-        "open-2",
-        "taste-2",
-        "strain-2",
-        "seal",
-        "gym"
-      ]
-    },
-    {
-      "neighborhood": "Downtown",
-      "destination": "Yoga studio",
-      "clips": [
-        "miami-3",
-        "grove",
-        "open-0",
-        "strain-0",
-        "open-1",
-        "strain-1",
-        "open-2",
-        "strain-2",
-        "seal",
-        "yoga"
-      ],
-      "sequence": [
-        "miami-3",
-        "grove",
-        "open-0",
-        "taste-0",
-        "strain-0",
-        "open-1",
-        "taste-1",
-        "strain-1",
-        "open-2",
-        "taste-2",
-        "strain-2",
-        "seal",
-        "yoga"
-      ]
-    },
-    {
-      "neighborhood": "Brickell",
-      "destination": "Home",
-      "clips": [
-        "miami-4",
-        "grove",
-        "open-0",
-        "strain-0",
-        "open-1",
-        "strain-1",
-        "open-2",
-        "strain-2",
-        "seal",
-        "home"
-      ],
-      "sequence": [
-        "miami-4",
-        "grove",
-        "open-0",
-        "taste-0",
-        "strain-0",
-        "open-1",
-        "taste-1",
-        "strain-1",
-        "open-2",
-        "taste-2",
-        "strain-2",
-        "seal",
-        "home"
-      ]
-    },
-    {
-      "neighborhood": "Brickell",
-      "destination": "Gym",
-      "clips": [
-        "miami-4",
-        "grove",
-        "open-0",
-        "strain-0",
-        "open-1",
-        "strain-1",
-        "open-2",
-        "strain-2",
-        "seal",
-        "gym"
-      ],
-      "sequence": [
-        "miami-4",
-        "grove",
-        "open-0",
-        "taste-0",
-        "strain-0",
-        "open-1",
-        "taste-1",
-        "strain-1",
-        "open-2",
-        "taste-2",
-        "strain-2",
-        "seal",
-        "gym"
-      ]
-    },
-    {
-      "neighborhood": "Brickell",
-      "destination": "Yoga studio",
-      "clips": [
-        "miami-4",
-        "grove",
-        "open-0",
-        "strain-0",
-        "open-1",
-        "strain-1",
-        "open-2",
-        "strain-2",
-        "seal",
-        "yoga"
-      ],
-      "sequence": [
-        "miami-4",
-        "grove",
-        "open-0",
-        "taste-0",
-        "strain-0",
-        "open-1",
-        "taste-1",
-        "strain-1",
-        "open-2",
-        "taste-2",
-        "strain-2",
-        "seal",
-        "yoga"
-      ]
-    }
-  ],
-  "liveIntervals": [
-    {
-      "id": "taste-0",
-      "mode": "bench",
-      "start": 310,
-      "stop": 532,
-      "frames": 222,
-      "choice": 0
+      "sha256": "2922c09f371b36fba7eb4c638892cc974e158636ad42569ad3e12f49c67b65dc"
     },
     {
       "id": "taste-1",
-      "mode": "bench",
-      "start": 1022,
-      "stop": 1244,
+      "url": "taste-1.mp4",
+      "width": 1080,
+      "height": 1920,
       "frames": 222,
-      "choice": 0
+      "sha256": "38bf759c0a757651b22003014fd09edb12667571d0a7f5788205a735d665f4a6"
+    },
+    {
+      "id": "strain-1",
+      "url": "strain-1.mp4",
+      "width": 1080,
+      "height": 1920,
+      "frames": 182,
+      "sha256": "25f8e3b15737c1b49b600dd16cd83159612b1c507210ed5a3a823202af7d95f7"
+    },
+    {
+      "id": "open-2",
+      "url": "open-2.mp4",
+      "width": 1080,
+      "height": 1920,
+      "frames": 309,
+      "sha256": "104164f1ee2ece04f003a66df219df5af384a91c5c293ebda84c0edbeaff9a3e"
     },
     {
       "id": "taste-2",
-      "mode": "bench",
-      "start": 1735,
-      "stop": 1957,
+      "url": "taste-2.mp4",
+      "width": 1080,
+      "height": 1920,
       "frames": 222,
-      "choice": 0
+      "sha256": "70cd3308dae8b2ef6a73291f51b30398fc8da1ca260ad402849a6d9e40c54b60"
+    },
+    {
+      "id": "strain-2",
+      "url": "strain-2.mp4",
+      "width": 1080,
+      "height": 1920,
+      "frames": 181,
+      "sha256": "21a5bcee8ed75e4b4b3ca50f3b6a4ad77bb884c3aa2e29e9cc70a7d72972110d"
+    },
+    {
+      "id": "home",
+      "url": "home.mp4",
+      "width": 1080,
+      "height": 1920,
+      "frames": 126,
+      "sha256": "7bd3360e4fa0021bfab477613413fdcd7f3b2d5114453a61000aa47ee210d7be"
+    },
+    {
+      "id": "gym",
+      "url": "gym.mp4",
+      "width": 1080,
+      "height": 1920,
+      "frames": 126,
+      "sha256": "b83d5c5a4d152f9929ab66e3e3aabe5d4231eb70f0cf2289cf5daf9a94766714"
+    },
+    {
+      "id": "yoga",
+      "url": "yoga.mp4",
+      "width": 1080,
+      "height": 1920,
+      "frames": 126,
+      "sha256": "7fc1fb68e09560823fa4b6e2b832ec2c9d14f8ee7a22b917fe771ac1102950d1"
+    },
+    {
+      "id": "miami-0",
+      "url": "miami-0.mp4",
+      "width": 1080,
+      "height": 1920,
+      "frames": 140,
+      "sha256": "ca607099c8fbd93c1a5588820082b67256dc3d13ee02738e561abb2c7d794ef6"
+    },
+    {
+      "id": "miami-1",
+      "url": "miami-1.mp4",
+      "width": 1080,
+      "height": 1920,
+      "frames": 140,
+      "sha256": "4f50271f3cab1004369a34accfe3d6f25997e4df2ede3cc08d95ff5f04ebfbe8"
+    },
+    {
+      "id": "miami-2",
+      "url": "miami-2.mp4",
+      "width": 1080,
+      "height": 1920,
+      "frames": 140,
+      "sha256": "1bbf8cf15050d1141b5bff8603d8231fe0823c5824b34bfb392be4d8dd6c28d9"
+    },
+    {
+      "id": "miami-3",
+      "url": "miami-3.mp4",
+      "width": 1080,
+      "height": 1920,
+      "frames": 140,
+      "sha256": "e95ecad4604b4738267d03fb5a6a5645fa764b6db2a19c6f2901fa1e52f1475d"
+    },
+    {
+      "id": "miami-4",
+      "url": "miami-4.mp4",
+      "width": 1080,
+      "height": 1920,
+      "frames": 140,
+      "sha256": "9a492306099654fba72ec9933d15bfaf9dac6c76f19d89a9c26c7e324d9c1815"
+    },
+    {
+      "id": "crown",
+      "url": "crown.mp4",
+      "width": 480,
+      "height": 600,
+      "frames": 90,
+      "sha256": "48bdc9145468c32e1573855a798a2e4e6e780d606bfed0af335b7870dd86d921"
+    },
+    {
+      "id": "seal",
+      "url": "seal.mp4",
+      "width": 1080,
+      "height": 1440,
+      "frames": 90,
+      "sha256": "49ba733b18cfc43542bd57536cf6b2a8f412ee2e400b01ce1c19f118db671ef1"
     }
-  ]
+  ],
+  "routes": {
+    "Morningside": {
+      "home": [
+        "miami-0",
+        "grove",
+        "crown",
+        "pick",
+        "walk",
+        "pack",
+        "drive",
+        "arrival",
+        "unfold",
+        "open-0",
+        "taste-0",
+        "strain-0",
+        "open-1",
+        "taste-1",
+        "strain-1",
+        "open-2",
+        "taste-2",
+        "strain-2",
+        "seal",
+        "home"
+      ],
+      "gym": [
+        "miami-0",
+        "grove",
+        "crown",
+        "pick",
+        "walk",
+        "pack",
+        "drive",
+        "arrival",
+        "unfold",
+        "open-0",
+        "taste-0",
+        "strain-0",
+        "open-1",
+        "taste-1",
+        "strain-1",
+        "open-2",
+        "taste-2",
+        "strain-2",
+        "seal",
+        "gym"
+      ],
+      "yoga": [
+        "miami-0",
+        "grove",
+        "crown",
+        "pick",
+        "walk",
+        "pack",
+        "drive",
+        "arrival",
+        "unfold",
+        "open-0",
+        "taste-0",
+        "strain-0",
+        "open-1",
+        "taste-1",
+        "strain-1",
+        "open-2",
+        "taste-2",
+        "strain-2",
+        "seal",
+        "yoga"
+      ]
+    },
+    "Edgewater": {
+      "home": [
+        "miami-1",
+        "grove",
+        "crown",
+        "pick",
+        "walk",
+        "pack",
+        "drive",
+        "arrival",
+        "unfold",
+        "open-0",
+        "taste-0",
+        "strain-0",
+        "open-1",
+        "taste-1",
+        "strain-1",
+        "open-2",
+        "taste-2",
+        "strain-2",
+        "seal",
+        "home"
+      ],
+      "gym": [
+        "miami-1",
+        "grove",
+        "crown",
+        "pick",
+        "walk",
+        "pack",
+        "drive",
+        "arrival",
+        "unfold",
+        "open-0",
+        "taste-0",
+        "strain-0",
+        "open-1",
+        "taste-1",
+        "strain-1",
+        "open-2",
+        "taste-2",
+        "strain-2",
+        "seal",
+        "gym"
+      ],
+      "yoga": [
+        "miami-1",
+        "grove",
+        "crown",
+        "pick",
+        "walk",
+        "pack",
+        "drive",
+        "arrival",
+        "unfold",
+        "open-0",
+        "taste-0",
+        "strain-0",
+        "open-1",
+        "taste-1",
+        "strain-1",
+        "open-2",
+        "taste-2",
+        "strain-2",
+        "seal",
+        "yoga"
+      ]
+    },
+    "Wynwood": {
+      "home": [
+        "miami-2",
+        "grove",
+        "crown",
+        "pick",
+        "walk",
+        "pack",
+        "drive",
+        "arrival",
+        "unfold",
+        "open-0",
+        "taste-0",
+        "strain-0",
+        "open-1",
+        "taste-1",
+        "strain-1",
+        "open-2",
+        "taste-2",
+        "strain-2",
+        "seal",
+        "home"
+      ],
+      "gym": [
+        "miami-2",
+        "grove",
+        "crown",
+        "pick",
+        "walk",
+        "pack",
+        "drive",
+        "arrival",
+        "unfold",
+        "open-0",
+        "taste-0",
+        "strain-0",
+        "open-1",
+        "taste-1",
+        "strain-1",
+        "open-2",
+        "taste-2",
+        "strain-2",
+        "seal",
+        "gym"
+      ],
+      "yoga": [
+        "miami-2",
+        "grove",
+        "crown",
+        "pick",
+        "walk",
+        "pack",
+        "drive",
+        "arrival",
+        "unfold",
+        "open-0",
+        "taste-0",
+        "strain-0",
+        "open-1",
+        "taste-1",
+        "strain-1",
+        "open-2",
+        "taste-2",
+        "strain-2",
+        "seal",
+        "yoga"
+      ]
+    },
+    "Downtown": {
+      "home": [
+        "miami-3",
+        "grove",
+        "crown",
+        "pick",
+        "walk",
+        "pack",
+        "drive",
+        "arrival",
+        "unfold",
+        "open-0",
+        "taste-0",
+        "strain-0",
+        "open-1",
+        "taste-1",
+        "strain-1",
+        "open-2",
+        "taste-2",
+        "strain-2",
+        "seal",
+        "home"
+      ],
+      "gym": [
+        "miami-3",
+        "grove",
+        "crown",
+        "pick",
+        "walk",
+        "pack",
+        "drive",
+        "arrival",
+        "unfold",
+        "open-0",
+        "taste-0",
+        "strain-0",
+        "open-1",
+        "taste-1",
+        "strain-1",
+        "open-2",
+        "taste-2",
+        "strain-2",
+        "seal",
+        "gym"
+      ],
+      "yoga": [
+        "miami-3",
+        "grove",
+        "crown",
+        "pick",
+        "walk",
+        "pack",
+        "drive",
+        "arrival",
+        "unfold",
+        "open-0",
+        "taste-0",
+        "strain-0",
+        "open-1",
+        "taste-1",
+        "strain-1",
+        "open-2",
+        "taste-2",
+        "strain-2",
+        "seal",
+        "yoga"
+      ]
+    },
+    "Brickell": {
+      "home": [
+        "miami-4",
+        "grove",
+        "crown",
+        "pick",
+        "walk",
+        "pack",
+        "drive",
+        "arrival",
+        "unfold",
+        "open-0",
+        "taste-0",
+        "strain-0",
+        "open-1",
+        "taste-1",
+        "strain-1",
+        "open-2",
+        "taste-2",
+        "strain-2",
+        "seal",
+        "home"
+      ],
+      "gym": [
+        "miami-4",
+        "grove",
+        "crown",
+        "pick",
+        "walk",
+        "pack",
+        "drive",
+        "arrival",
+        "unfold",
+        "open-0",
+        "taste-0",
+        "strain-0",
+        "open-1",
+        "taste-1",
+        "strain-1",
+        "open-2",
+        "taste-2",
+        "strain-2",
+        "seal",
+        "gym"
+      ],
+      "yoga": [
+        "miami-4",
+        "grove",
+        "crown",
+        "pick",
+        "walk",
+        "pack",
+        "drive",
+        "arrival",
+        "unfold",
+        "open-0",
+        "taste-0",
+        "strain-0",
+        "open-1",
+        "taste-1",
+        "strain-1",
+        "open-2",
+        "taste-2",
+        "strain-2",
+        "seal",
+        "yoga"
+      ]
+    }
+  },
+  "live": [
+    "selection holds",
+    "multi-jar harvest & transport",
+    "neighborhood-specific arrival",
+    "handoff turns",
+    "long address entry",
+    "adaptive desktop framing"
+  ],
+  "master": {
+    "url": "journey.mp4",
+    "frames": 4159,
+    "timeline": [
+      {
+        "id": "miami-4",
+        "at": 0,
+        "frames": 140
+      },
+      {
+        "id": "grove",
+        "at": 140,
+        "frames": 82
+      },
+      {
+        "id": "crown",
+        "at": 222,
+        "frames": 90
+      },
+      {
+        "id": "pick",
+        "at": 312,
+        "frames": 161
+      },
+      {
+        "id": "walk",
+        "at": 473,
+        "frames": 197
+      },
+      {
+        "id": "pack",
+        "at": 670,
+        "frames": 250
+      },
+      {
+        "id": "drive",
+        "at": 920,
+        "frames": 360
+      },
+      {
+        "id": "arrival",
+        "at": 1280,
+        "frames": 186
+      },
+      {
+        "id": "unfold",
+        "at": 1466,
+        "frames": 339
+      },
+      {
+        "id": "open-0",
+        "at": 1805,
+        "frames": 310
+      },
+      {
+        "id": "taste-0",
+        "at": 2115,
+        "frames": 222
+      },
+      {
+        "id": "strain-0",
+        "at": 2337,
+        "frames": 181
+      },
+      {
+        "id": "open-1",
+        "at": 2518,
+        "frames": 309
+      },
+      {
+        "id": "taste-1",
+        "at": 2827,
+        "frames": 222
+      },
+      {
+        "id": "strain-1",
+        "at": 3049,
+        "frames": 182
+      },
+      {
+        "id": "open-2",
+        "at": 3231,
+        "frames": 309
+      },
+      {
+        "id": "taste-2",
+        "at": 3540,
+        "frames": 222
+      },
+      {
+        "id": "strain-2",
+        "at": 3762,
+        "frames": 181
+      },
+      {
+        "id": "seal",
+        "at": 3943,
+        "frames": 90
+      },
+      {
+        "id": "home",
+        "at": 4033,
+        "frames": 126
+      }
+    ]
+  }
 }
