@@ -17,7 +17,7 @@ for n in range(5):
  y=np.linspace(-1,1,H,dtype='f')[:,None]
  hue=[(176,190,54),(157,176,51),(174,188,59),(183,193,54),(151,173,57)][n]
  col=np.zeros((H,W,3),'f')+np.array(hue,dtype='f')
- v=10*broad+5.3*mottle+3.4*grain+2.5*pores+4*streak
+ v=7*broad+5.3*mottle+3.4*grain+2.5*pores+4*streak
  col+=v[:,:,None]+(-12*y[:,:,None])*[1.5,1,.5]
  col[:,:,0]+=9*field(18,8);col[:,:,2]+=4*field(17,11)
  scratches=Image.new('L',(W,H))
@@ -47,10 +47,10 @@ for n in range(5):
  damage*=np.clip(np.minimum(np.arange(W),W-1-np.arange(W))/18,0,1)
  from scipy.ndimage import maximum_filter
  edge=maximum_filter(damage,3)
- col*=1-.44*edge[:,:,None]
- raw=np.array([153,102,56],dtype='f')+(19*grain+9*pores+14*mottle)[:,:,None]
+ col*=1-.049*edge[:,:,None]
+ raw=col*[.81,.90,.86]+(4*grain+3*pores)[:,:,None]
  col+=(raw-col)*damage[:,:,None]
- relief=136+6*pores+9*grain+4*streak-68*damage-22*edge
+ relief=136+6*pores+9*grain+4*streak-19*damage-6*edge
  def save(data,key):
   im=Image.fromarray(np.clip(data,0,255).astype('uint8'))
   im.save('assets/'+key+str(n)+'.webp',quality=90,method=4)

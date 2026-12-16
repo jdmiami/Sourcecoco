@@ -2,7 +2,7 @@
 from math import cos,sin,pi,sqrt,acos,atan2
 from pathlib import Path
 from mathutils import Vector
-from mathutils.bvhtree import BVHTree
+
 from calyx import cap
 import bpy,random
 root=Path(__file__).parent
@@ -54,16 +54,16 @@ def skin(ob,n,hero):
   link(coords.outputs[0],a.inputs[0])
   return a.outputs[0]
  dye=new('MixRGB');dye.blend_type='MULTIPLY';dye.inputs[0].default_value=1
- link(photo('skin'),dye.inputs[1]);dye.inputs[2].default_value=(.49,.64,.44,1)
+ link(photo('skin'),dye.inputs[1]);dye.inputs[2].default_value=(.335,.48,.35,1)
  color=dye.outputs[0]
  pore=photo('pore')
  bump=new('Bump')
  bump.inputs['Strength'].default_value=.38;bump.inputs['Distance'].default_value=.0004
  link(pore,bump.inputs['Height'])
- if bs.inputs['Normal'].links:link(bs.inputs['Normal'].links[0].from_socket,bump.inputs['Normal'])
+
  link(bump.outputs[0],bs.inputs['Normal'])
  mix=new('MixRGB')
- mix.inputs[0].default_value=.82
+ mix.inputs[0].default_value=1
  link(bs.inputs['Base Color'].links[0].from_socket,mix.inputs[1]);link(color,mix.inputs[2])
  # The trimmed shoulder stays registered to the pry, bore and cork.
  mask=new('Attribute');mask.attribute_name='Rind blend'
@@ -81,16 +81,18 @@ def skin(ob,n,hero):
   f=1 if h<.78 else min(1,max(0,(r-.015+.0022*cos(13*a)+.0015*sin(41*a))/.013))
   attr.data[i].value=f
   taper=max(0,1-h*2)
-  k=[1.036,.996,.935][n]+[.11,.018,-.221][n]*taper**1.7
-  k+=.022*sin(3*a+2*h+n)+.008*cos(7*a-h)
-  v.co.x=x*(1+f*(k-1))+.0029*sin(pi*h)*f*cos(n+h*2)
+  # Three outlines with different shoulder widths and unequal basal taper.
+  k=[1.041,.932,.807][n]+[.12,-.37,-.21][n]*max(0,1-h*1.57)**1.38
+  k+=[-.065,.042,.10][n]*sin(2*pi*(h-.35))
+  k+=.049*sin(3*a+2*h+n)+.008*cos(7*a-h)
+  v.co.x=x*(1+f*(k-1))+.0056*sin(pi*h)*f*cos(n+h*2)
   v.co.y=y*(1+f*(k-1-.025*cos(n)))+.0021*sin(pi*h)*f*sin(n+h*2)
   # Match the pith height at the inner boundary and remove the raised torus.
   newR=sqrt(v.co.x**2+v.co.y**2)
   if z>.10 and newR<.045:
-   t=max(0,min(1,(.045-newR)/.012))
+   t=max(0,min(1,(.045-newR)/.009))
    z+=(shoulder(newR)-z)*t*t*(3-2*t)
-  v.co.z=z if hero else z*[.927,1,1.046][n]
+  v.co.z=z if hero else z*[.85,1,1.118][n]
   us.append((.5+a/(2*pi),1-acos(max(-1,min(1,2*h-1)))/pi))
  uv=data.uv_layers.new(name='Rind')
  for poly in data.polygons:
@@ -102,46 +104,43 @@ def skin(ob,n,hero):
   orient=ob.rotation_euler.to_matrix()
   ob.location.z=-min((orient@v.co).z for v in data.vertices)
   crown=O('Companion_%d_Coco_Flower_Cap_Rig_BractRosette'%(0 if n==0 else 1))
-  crown.location=ob.location+orient@Vector((0,0,.1334*[.927,1,1.046][n]))
+  crown.location=ob.location+orient@Vector((0,0,.1334*[.85,1,1.118][n]))
   bracts(crown,n)
- dew(ob,n)
-def dew(ob,n):
- # Half-domes aligned to the actual local rind normal. No loose particle cloud.
- rng=random.Random(n+823)
- data=ob.data;vs=[v.co for v in data.vertices]
- tree=BVHTree.FromPolygons(vs,[p.vertices[:] for p in data.polygons])
- points=[];faces=[];centers=[]
- for i in range(270):
-  a=rng.random()*pi*2;z=rng.uniform(.021,.119)
-  axis=Vector((cos(a),sin(a),0))
-  loc,norm,_,_=tree.ray_cast(axis*.11+Vector((0,0,z)),-axis)
-  if loc is None or norm.dot(axis)<.45:continue
-  size=.00022+.00143*rng.random()**4
-  if any((loc-q).length<size+qr for q,qr in centers):continue
-  centers.append((loc,size))
-  u=norm.cross(Vector((0,0,1))).normalized()
-  v=norm.cross(u)
-  for j in range(7):
-   angle=j*pi/11
-   for k in range(12):
-    theta=k*pi/6
-    point=loc+size*(norm*(.635*cos(angle)-.023)+(u*cos(theta)+v*sin(theta)*1.06)*sin(angle))
-    b=len(points);points.append(point)
-    if j:
-     h=b+1 if k<11 else b-11
-     faces.append((b-12,b,h,h-12))
- mesh=bpy.data.meshes.new('Condensed beads')
- mesh.from_pydata(points,[],faces)
- for p in mesh.polygons:p.use_smooth=True
- drop=bpy.data.objects.new('Cool dew',mesh)
- bpy.context.scene.collection.objects.link(drop);drop.parent=ob
- m=bpy.data.materials.new('Surface water');m.use_nodes=True
- bs=m.node_tree.nodes.get('Principled BSDF')
- bs.inputs['Roughness'].default_value=.08
- bs.inputs['IOR'].default_value=1.333
- bs.inputs['Transmission Weight'].default_value=1
- mesh.materials.append(m)
+
+def recess():
+ # Replace the broad, proud legacy cut shell with a shallow annulus.
+ # Use the actual inner ring of the rind for a gapless outside seam.
+ O('Crown • torn yellow husk').hide_render=True
+ h=O('Hero_Coconut_Body')
+ import bmesh
+ bm=bmesh.new();bm.from_mesh(h.data)
+ rim=[v.co.copy() for v in bm.verts if v.is_boundary and v.co.z>.125]
+ bm.free()
+ print('RIM',len(rim))
+ rim.sort(key=lambda v:atan2(v.y,v.x))
+ if len(rim)<8:
+  rim=[Vector((.0208*cos(i*pi/80),.0208*sin(i*pi/80),.133)) for i in range(160)]
+ vs=[];faces=[];colors=[];N=len(rim)
+ for j in range(9):
+  for i,v in enumerate(rim):
+   a=atan2(v.y,v.x)
+   u=j/8
+   rr=v.xy.length*(1-u)+(.00965+.00018*sin(9*a))*u
+   z=(1-u)*v.z+u*.1325+.00013*sin(117*a)*sin(pi*u)
+   vs.append((cos(a)*rr,sin(a)*rr,z))
+   m=.85+.12*cos(89*a)+.12*sin(47*a)
+   colors.append([k*m for k in (.39-.22*u**4,.38-.31*u**4,.14-.12*u**4)])
+   if j:
+    b=i+(j-1)*N;d=(i+1)%N+(j-1)*N
+    faces.append((b,d,d+N,b+N))
+ mesh=bpy.data.meshes.new('Trimmed flesh');mesh.from_pydata(vs,[],faces)
+ att=mesh.color_attributes.new(name='Pigment',type='FLOAT_COLOR',domain='POINT')
+ att.data.foreach_set('color',[x for col in colors for x in (*col,1)])
+ coloured(mesh,'Raw pith')
+ ob=bpy.data.objects.new('Flush inner collar',mesh)
+ bpy.context.scene.collection.objects.link(ob);ob.parent=h
 def apply():
  bracts(O('Coco_Flower_Cap_Rig_BractRosette'),1)
  for j,n in enumerate((0,2)):skin(O('Companion_%d_Hero_Coconut_Body'%j),n,False)
  skin(O('Hero_Coconut_Body'),1,True)
+ recess()

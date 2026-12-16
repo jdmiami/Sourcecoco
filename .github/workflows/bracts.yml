@@ -1,4 +1,4 @@
-name: Flush crown and measured contact through the pry
+name: Green husks and flush collars from opening to tasting
 on:
   push:
     branches: [render/website-journey]
