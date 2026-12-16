@@ -4,7 +4,7 @@
 import * as T from 'three'
 import {instances,group,mesh,random,PI,sin,cos} from './scenery.js'
 
-export function acreage(farm,floor,terrain,shadeMap,rows){
+export function acreage(farm,floor,terrain,shadeMap,rows,canopy,leaves){
  const outer=group(farm)
  const seeded=random(6902)
  const blade=[],tints=[]
@@ -42,7 +42,8 @@ export function acreage(farm,floor,terrain,shadeMap,rows){
    crowns.push([tone,x,h+floor,z,s,s,s,seeded()*2*PI])
    shades.push([0xffffff,x+1.14,floor+.025,z+.82,5.25*s,5.25*s,1,0,-PI/2])
  }
- instances(outer,geo,new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true}),crowns)
+ if(window.trace)instances(outer,canopy,leaves,crowns)
+ else instances(outer,geo,new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true}),crowns)
  instances(outer,new T.PlaneGeometry(),new T.MeshBasicMaterial({map:shadeMap,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetUnits:-7}),shades)
  // Use the registered ground tile at a broad mip level. The low frequencies
  // retain photographed changes in soil, light and irrigation across the lot.
@@ -52,7 +53,7 @@ export function acreage(farm,floor,terrain,shadeMap,rows){
  }
  const innerMat=new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true,transparent:true,depthWrite:false})
  outer.userData.aerial=innerMat
- instances(outer,geo,innerMat,inner)
+ if(!window.trace)instances(outer,geo,innerMat,inner)
  const mat=new T.ShaderMaterial({
    uniforms:{aerial:{value:terrain.groves},grass:{value:terrain.meadow}},
    vertexShader:`varying vec2 metres;
@@ -75,6 +76,7 @@ export function acreage(farm,floor,terrain,shadeMap,rows){
     }`
  })
  const earth=mesh(outer,new T.PlaneGeometry(460,232),mat,34,floor-.016,4)
+ earth.userData.stock='acreage'
  earth.rotation.x=-PI/2
  return outer
 }

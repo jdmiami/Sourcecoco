@@ -66,6 +66,7 @@ export function streetscape(parent,terrain){
   t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=6
  }
  const m=new T.MeshStandardMaterial({roughness:.72})
+ m.userData.stock='terrace'
  m.onBeforeCompile=s=>{
   Object.assign(s.uniforms,{mineral:{value:stone},asphalt:{value:asphalt}})
   const vary='varying vec3 civicP;varying vec3 civicN;\n'

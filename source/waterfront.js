@@ -139,6 +139,7 @@ export function waterfront(skyline,clock){
      #include <colorspace_fragment>
    }`
  }),-56,-1.004,-19)
+ bay.userData.stock='lagoon'
  bay.rotation.x=-PI*.5
  const boats=[launch(skyline,0),launch(skyline,1)]
  return offset=>{

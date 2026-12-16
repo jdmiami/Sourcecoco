@@ -62,6 +62,7 @@ function frost(parent,pack){
  const random01=random(3872)
  const ice=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),
    new T.MeshStandardMaterial({roughness:.335,metalness:.045,flatShading:false,envMapIntensity:1.02}),pack.radii.length)
+ ice.userData.stock='ice'
  ice.frustumCulled=false
  ice.receiveShadow=true
  // Cool contact tint through the bed fades near the exposed surface.
