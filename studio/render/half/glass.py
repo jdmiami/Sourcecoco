@@ -68,7 +68,13 @@ def surf(n,X,Y,Z,m,parent=None,closed=True):
 def lathe(n,rz,m,parent=None,N=256,flute=False):
  r,z=np.array(rz).T[:,:,None];A=np.arange(N)[None,:]*(2*pi/N)
  if flute:
-  w=np.clip(np.minimum((z-8.7)/.95,(16.1-z)/.85),0,1)
+  # A rolled internal ridge between the glass turns, with a free run-in at the skirt.
+  # An 8 mm pitch keeps this gap fixed for every angle on the thread.
+  inner=(r==43.86)
+  phase=(z+.18-(A+.72)*8/(2*pi))%8-4
+  crest=np.clip((z-1.84)/.8,0,1)*np.clip((14.9-z)/.9,0,1)*np.exp(-(phase/.84)**2)
+  r=r-inner*crest*.512
+  w=(~inner)*np.clip(np.minimum((z-8.7)/.95,(16.1-z)/.85),0,1)
   r=r+w*(.114*np.cos(A*96)+.039*np.cos(A*192))
  return surf(n,r*np.sin(A),-r*np.cos(A),z,m,parent)
 def curve(n,points,r,m,parent=None):
@@ -129,7 +135,7 @@ for start in [0]:
   pts.append((42.65*sin(t),-42.65*cos(t),210+u*13.16,max(.01,min(1,u*26,(1-u)*26))))
  curve('8 mm lead • glass thread',pts,1.1,clear,jar)
 # Two-piece wide mouth canning closure. Local zero is the bottom of the rolled skirt.
-lathe('96 pressed flutes',[(43.7,0),(44.6,.03),(45.15,.42),(45.28,.95),(45.17,1.58),(44.62,2.07),(44.04,2.55),(44.28,3.17),(44.54,3.87),(44.5,4.68),(44.18,5.62),(44.08,6.58),(44.33,7.26),(44.74,7.97),(44.87,8.6),(44.85,9),(44.85,9.6),(44.85,10),(44.85,15),(44.8,15.6),(44.77,16.08),(44.59,16.68),(44,17.24),(43.23,17.49),(41,17.52),(39.5,17.47),(38.9,17.09),(38.87,16.62),(39.55,16.04),(42.96,16.05),(43.46,15.66),(43.52,.5),(43.7,0)],silver,cap,1152,True)
+lathe('96 pressed flutes',[(43.92,0),(44.6,.03),(45.15,.42),(45.28,.95),(45.17,1.58),(44.62,2.07),(44.04,2.55),(44.28,3.17),(44.54,3.87),(44.5,4.68),(44.18,5.62),(44.08,6.58),(44.33,7.26),(44.74,7.97),(44.87,8.6),(44.85,9),(44.85,9.6),(44.85,10),(44.85,15),(44.8,15.6),(44.77,16.08),(44.59,16.68),(44,17.24),(43.23,17.49),(41,17.52),(39.5,17.47),(38.9,17.09),(38.87,16.62),(39.55,16.04),(42.96,16.05),*( (43.86,z0) for z0 in np.linspace(15.66,.5,92)),(43.92,0)],silver,cap,1152,True)
 lathe('Tin seal • inset disc',[(0,15.58),(34.5,15.58),(36,15.19),(38.5,15.2),(40,15.45),(42.96,15.46),(43,16.0),(40,16.01),(38.55,15.88),(36.4,15.84),(35.1,16.61),(34.3,16.68),(33.45,16.54),(32,16.15),(0,16.15)],silver,cap)
 for rr,zz,th in [(45.03,1.18,.26),(44.73,8.13,.14),(39.4,17.24,.19)]:
  lathe('Polished roll',[(rr+th*cos(a),zz+th*sin(a)) for a in np.linspace(0,pi*2,13)],chrome,cap)

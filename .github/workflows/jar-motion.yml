@@ -1,4 +1,4 @@
-name: Half-gallon glass • website close-up
+name: Half-gallon glass • final thread fit
 on:
   push:
     branches: [render/half-gallon-closeup]
@@ -28,8 +28,8 @@ jobs:
         continue-on-error: true
         with:
           github-token: ${{ github.token }}
-          run-id: 49122985786
-          name: blender-package
+          run-id: 49818891568
+          name: renderer
       - name: Validate Blender 4.3.2
         run: |
           test -f blender.tar.xz || curl -fsSL --retry 2 https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz -o blender.tar.xz
@@ -43,7 +43,7 @@ jobs:
       - name: Assemble animated specimen
         run: |
           tar xf blender.tar.xz
-          ./blender-*/blender -b --factory-startup --python-exit-code 1 -P studio/render/half/glass.py
+          ./blender-*/blender -b --factory-startup --python-exit-code 1 -P studio/render/half/glass.py -P studio/render/half/fit.py
       - uses: actions/upload-artifact@v4
         with:
           name: Half-gallon-scene
@@ -85,8 +85,29 @@ jobs:
   film:
     needs: cycles
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 18
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: studio/render/half
+      - name: Wait for original body plates
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for retry in {1..65}; do
+            n=$(gh api repos/$GITHUB_REPOSITORY/actions/runs/49818891568/artifacts?per_page=50 --jq '[.artifacts[]|select(.name|startswith("glass-"))]|length')
+            if [ "$n" = 18 ]; then exit 0; fi
+            sleep 12
+          done
+          exit 1
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49818891568
+          pattern: glass-*
+          merge-multiple: true
+          path: base
       - uses: actions/download-artifact@v4
         with:
           pattern: glass-*
@@ -94,11 +115,12 @@ jobs:
           path: frames
       - run: |
           sudo apt-get update -qq
-          sudo apt-get install -qq -y ffmpeg
-          test $(ls frames/*.png | wc -l) -eq 90
+          sudo apt-get install -qq -y ffmpeg python3-pil
+          /usr/bin/python3 studio/render/half/finish.py
+          test $(ls composite/*.png | wc -l) -eq 90
           mkdir out
-          ffmpeg -loglevel error -framerate 30 -i frames/%03d.png -vf "scale=out_color_matrix=bt709:flags=lanczos+accurate_rnd,format=yuv420p" -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:v libx264 -crf 14 -g 15 -movflags +faststart out/ball64.mp4
-          cp frames/{001,045,090}.png out/
+          ffmpeg -loglevel error -framerate 30 -i composite/%03d.png -vf "scale=out_color_matrix=bt709:flags=lanczos+accurate_rnd,format=yuv420p" -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:v libx264 -crf 14 -g 15 -movflags +faststart out/ball64.mp4
+          cp composite/{001,045,090}.png out/
           ffprobe -v error -show_entries stream=codec_name,width,height,nb_frames,duration,r_frame_rate out/ball64.mp4
       - uses: actions/upload-artifact@v4
         with:
