@@ -12,6 +12,9 @@ for batch in ('plantation','biscayne','porte','survey','decisions','headland'):
   if item['clip']=='approach':continue
   parts[item['clip']].append((item.get('start',item.get('a')),item.get('end',item.get('b'))))
 
+parts["pick"].extend([(29,43),(43,58),(58,73),(73,87),(87,102),(102,117),(131,146)])
+parts["pick"].sort()
+
 def count(p):
  return int(sp.check_output(['ffprobe','-v','error','-select_streams','v:0','-show_entries','stream=nb_frames','-of','csv=p=0',str(p)]))
 def run(*args):

@@ -1,4 +1,4 @@
-name: Source Coco • motion during decisions
+name: Source Coco • Moving decision takes
 on:
   push:
     branches: [render/website-journey]

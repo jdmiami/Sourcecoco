@@ -1,4 +1,4 @@
-name: Homestead • east lane continuation
+name: Source Coco • County aerial and the full eastern lane
 on:
   push:
     branches: [render/website-journey]

@@ -18,6 +18,7 @@ with sync_playwright() as pw:
  p.add_init_script('window.trace=true')
  for spec in sys.argv[1:]:
   name,a,e=spec.split(':')
+  if name in ('drive','arrival','cruise'):p.add_init_script('window.street=true')
   p.goto('http://127.0.0.1:%d/capture.html'%srv.server_port+('?'+name if name.startswith('place-') or name=='idle-office' else ''))
   print(p.evaluate('window.ready'),flush=True)
   for i in range(int(a),int(e)):

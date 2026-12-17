@@ -1,3 +1,4 @@
+import {terrainMesh} from './ground.js'
 import {acreage} from './acreage.js'
 import {wheelPose} from './barrow.js'
 import {farmStart,laneZ} from './drive-path.js'
@@ -141,12 +142,15 @@ export function buildGrove(rig,tools){
       // Keep a matching UV origin as the lens crosses the fence.
       patch.userData.field=true
     }
+    if(globalThis.trace)patch.material.visible=false
     soilPatches.push(patch)
     patch.receiveShadow=true
   }
+  if(globalThis.trace)terrainMesh(farm)
   for(let i=0;i<850;i++){
     const x=rand()*5-2.5,z=rand()*30-12
-    b.ball(i%4?0x916334:0xefcea0,x,floor+.005,z,.01+rand()*.03,.005,.02+rand()*.07,rand()*PI)
+    const w=.01+rand()*.03,l=.02+rand()*.07,a=rand()*PI
+    if(!globalThis.trace)b.ball(i%4?0x916334:0xefcea0,x,floor+.005,z,w,.005,l,a)
   }
   for(let j=-8;j<=8;j++)for(let i=-5;i<=5;i++){
     if(!i&&(!j||j===2||j===3))continue
@@ -165,7 +169,8 @@ export function buildGrove(rig,tools){
   for(let i=0;i<460;i++){
     const x=(i%2?1:-1)*(1.23+rand()*1.3),z=rand()*24-10
     if(x>0&&z>laneZ-2.1&&z<8.8)continue
-    b.ball(i%5?0x536a24:0x8eac2c,x,floor+.08,z,.078,.15+rand()*.32,.088,rand()*6,rand()*.87,rand()*1.25)
+    const height=.15+rand()*.32,az=rand()*6,el=rand()*.87,tilt=rand()*1.25
+    if(!globalThis.trace)b.ball(i%5?0x536a24:0x8eac2c,x,floor+.08,z,.078,height,.088,az,el,tilt)
   }
   for(const s of [-1,1]){
     // Open the east fence all the way back to the loading bay.

@@ -103,7 +103,35 @@ def shader(o,kind,vertex):
  def bump(h,dist,strength):
   prop('Normal',node('Bump','Normal',('Height',h),('Strength',strength),('Distance',dist)))
  metal=o.get('metal',0);rough=o.get('rough',.58)
- if name and '/' not in name and (Path('assets')/name).exists():
+ if tag=='orchardFloor':
+  # Mix the scans in linear light, using the same erosion masks for
+  # diffuse reflectance and tangent-space microrelief.
+  coord=tc.outputs['UV']
+  rgba=node('VertexColor',0)
+  path=node('SeparateXYZ',0,(0,rgba))
+  root=node('SeparateXYZ',1,(0,rgba))
+  value=node('SeparateXYZ',2,(0,rgba))
+  def mix(fac,a,b):return node('MixRGB',0,(0,fac),(1,a),(2,b))
+  def texture(src,uv,normal):
+   ext='nor_gl' if normal else 'diff'
+   n=new('TexImage')
+   n.image=B.data.images.load(os.path.abspath('assets/'+src+'_'+ext+'_2k.jpg'),check_existing=True)
+   if normal:n.image.colorspace_settings.name='Non-Color'
+   put(n.inputs[0],uv)
+   return n.outputs[0]
+  def soil(normal):
+   grass=texture('grass_ground',coord,normal)
+   limestone=texture('grass_path_2',scale(coord,(1.51,1.51,1)),normal)
+   humus=texture('grass_path_3',scale(coord,(.72,.72,1)),normal)
+   if not normal:
+    grass=product(grass,(.61,1.53,.61,1))
+    limestone=product(limestone,(.74,.766,.79,1))
+    humus=product(humus,(.525,.58,.53,1))
+   return mix(path,mix(root,grass,humus),limestone)
+  color=product(soil(False),value)
+  prop('Normal',node('NormalMap','Normal',('Color',soil(True)),('Strength',.82)))
+  rough=.92
+ elif name and '/' not in name and (Path('assets')/name).exists():
   u,v=o.get('repeat',[1,1])
   if tag=='acreage':u,v=115,58
   p=scale(tc.outputs['UV'],(u,v,1))

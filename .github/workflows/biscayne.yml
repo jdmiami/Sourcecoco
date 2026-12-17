@@ -1,4 +1,4 @@
-name: Source Coco • Waterfront circuit and arrival
+name: Source Coco • Continuous Redland road and bay circuit
 on:
   push:
     branches: [render/website-journey]

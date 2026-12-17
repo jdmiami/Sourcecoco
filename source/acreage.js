@@ -77,6 +77,7 @@ export function acreage(farm,floor,terrain,shadeMap,rows,canopy,leaves){
  })
  const earth=mesh(outer,new T.PlaneGeometry(460,232),mat,34,floor-.016,4)
  earth.userData.stock='acreage'
+ earth.visible=!globalThis.trace
  earth.rotation.x=-PI/2
  return outer
 }

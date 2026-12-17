@@ -47,7 +47,7 @@ export function buildAvenue(rig,tools){
       const w=side*(1.61+1.6*s)
       verts.push(p.x+w*cos(p.yaw),farmStart.ground+.0015,p.z-w*sin(p.yaw))
       colors.push(...dirt.clone().lerp(tarmac,ramp(i,65,105)).multiplyScalar(1+.019*sin(i*57+side)).toArray())
-      if(i>24&&i<=138)gate.block(i<89?0xc7a87b:0xf8dda5,p.x+w*cos(p.yaw),farmStart.ground+.003,p.z-w*sin(p.yaw),.074,.01,.43,p.yaw)
+      if(!globalThis.trace&&i>24&&i<=138)gate.block(i<89?0xc7a87b:0xf8dda5,p.x+w*cos(p.yaw),farmStart.ground+.003,p.z-w*sin(p.yaw),.074,.01,.43,p.yaw)
     }
   }
   for(let i=0;i<end*2;i+=2)indices.push(i,i+1,i+2,i+1,i+3,i+2)
@@ -61,7 +61,7 @@ export function buildAvenue(rig,tools){
   gravel.repeat.set(1,1)
   gravel.needsUpdate=true
   lane.setIndex(indices);lane.computeVertexNormals()
-  mesh(farm,lane,new T.MeshLambertMaterial({map:gravel,color:new T.Color(2,2,2),vertexColors:true,side:T.DoubleSide})).receiveShadow=true
+  if(!globalThis.trace)mesh(farm,lane,new T.MeshLambertMaterial({map:gravel,color:new T.Color(2,2,2),vertexColors:true,side:T.DoubleSide})).receiveShadow=true
   for(const side of [-1,1]){
     for(let n=0;n<11;n++){
       const x=6.2+n*2.18,z=laneZ+side*3.61
