@@ -4,7 +4,11 @@ The film checkout has two independent environments. The existing storefront and 
 
 ## 1 · Connect Square Sandbox
 
-Open the Source Coco application in [Square Developer](https://developer.squareup.com/apps) and select **Sandbox**. In [Cloudflare](https://dash.cloudflare.com), open **Workers & Pages → source-coco-film-sandbox → Settings → Variables and Secrets**. Use **Add** and choose **Secret** for each value in the table.
+Open the Source Coco application in [Square Developer](https://developer.squareup.com/apps) and select **Sandbox**. In [Cloudflare](https://dash.cloudflare.com), open **Workers & Pages → source-coco-film-sandbox → Settings → Variables and Secrets**. Use **Add** and choose **Secret** to set `SQUARE_ACCESS_TOKEN` from the Sandbox credentials for the test seller, then deploy. With that token, the Worker can be provisioned to check the application ID, look up the Sandbox location and register a webhook. If multiple test locations are active, confirm the intended one. Never reuse the production access token here.
+
+### Manual setup reference
+
+The following table lists the completed settings. Skip any values already provisioned.
 
 | Worker setting | Where to find its value in Square |
 |---|---|
@@ -13,7 +17,7 @@ Open the Source Coco application in [Square Developer](https://developer.squareu
 | `SQUARE_ACCESS_TOKEN` | Credentials → Sandbox Access Token for the same seller |
 | `SQUARE_WEBHOOK_SIGNATURE_KEY` | Webhooks → Subscriptions → the new Sandbox subscription's signature key |
 
-For the webhook, create a subscription in the selected Square application. Use the four events below and this exact notification URL, with no trailing slash.
+If setting up manually, check for an existing subscription with this URL before creating one in the selected Square application. Use the four events below and this exact notification URL, with no trailing slash.
 
 ```
 https://source-coco-film-sandbox.jdmiami.workers.dev/api/square/webhook
@@ -32,7 +36,7 @@ Use test cards from [Square Sandbox](https://developer.squareup.com/docs/devtool
 
 ## 3 · Prepare live payments
 
-Switch the same Square application to **Production**. In the **source-coco-film-production** Worker, the public application and Miami location IDs are set. Verify they match the application and location you use. Add a production `SQUARE_ACCESS_TOKEN` and `SQUARE_WEBHOOK_SIGNATURE_KEY` as secrets, using the same four events with this URL.
+The **source-coco-film-production** Worker has the verified application and Miami location IDs and the encrypted `SQUARE_ACCESS_TOKEN` and `SQUARE_WEBHOOK_SIGNATURE_KEY`. The production webhook subscription is active for the four events above. Square test notifications returned HTTP 200 for all four types. A request with an invalid signature returned HTTP 403. These tests do not create orders or verify an actual charge. Do not duplicate the subscription.
 
 ```
 https://source-coco-film-production.jdmiami.workers.dev/api/square/webhook

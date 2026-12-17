@@ -135,6 +135,15 @@ try{
  const hook=sig=>worker.fetch(new Request(sandbox.SQUARE_WEBHOOK_URL,{method:'POST',body,headers:{'x-square-hmacsha256-signature':sig}}),sandbox)
  assert.equal((await hook(await sign(body))).status,403)
  const sig=await sign(sandbox.SQUARE_WEBHOOK_URL+body)
+ const locked={...sandbox,SQUARE_ACCESS_TOKEN:undefined}
+ async function signedEvent(order,valid=true){
+  const sample=JSON.stringify({event_id:'probe',type:'payment.created',data:{id:'test-payment',object:{payment:{order_id:order}}}})
+  return worker.fetch(new Request(sandbox.SQUARE_WEBHOOK_URL,{method:'POST',body:sample,headers:{'x-square-hmacsha256-signature':valid?await sign(sandbox.SQUARE_WEBHOOK_URL+sample):sig}}),locked)
+ }
+ assert.equal((await signedEvent('unrelated',false)).status,403)
+ assert.equal((await signedEvent('unrelated')).status,200)
+ assert.equal((await signedEvent(p.order_id)).status,503)
+ assert.equal((await sqapp.status(sqhold.id)).stops.length,0)
  assert.equal((await hook(sig)).status,200)
  assert.equal((await hook(sig)).status,200)
  assert.equal((await sqapp.status(sqhold.id)).stops.length,4)

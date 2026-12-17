@@ -5,7 +5,7 @@ const json=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control
 async function webhook(request,env){
  const signature=request.headers.get('x-square-hmacsha256-signature')
  const url=env.SQUARE_WEBHOOK_URL,secret=env.SQUARE_WEBHOOK_SIGNATURE_KEY
- requireOK(signature&&secret&&url&&url===request.url&&['sandbox','production'].includes(mode(env)),'forbidden',403)
+ requireOK(signature&&secret&&url&&url===request.url&&['sandbox','production'].includes(env.SQUARE_ENV),'forbidden',403)
  const body=await request.text()
  const key=await crypto.subtle.importKey('raw',encoder.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['verify'])
  let valid=false
@@ -13,6 +13,20 @@ async function webhook(request,env){
  requireOK(valid,'forbidden',403)
  const e=JSON.parse(body)
  requireOK(e.event_id&&e.data?.id)
+ // Square also sends test events and events from other checkouts. Always
+ // authenticate first. Never process or retain unrelated orders.
+ const payment=['payment.created','payment.updated'].includes(e.type)
+ const refund=['refund.created','refund.updated'].includes(e.type)
+ if(!payment&&!refund)return json({ok:true})
+ const ref=payment?e.data.object?.payment?.order_id:e.data.object?.refund?.payment_id
+ if(ref){
+  const sql=payment?'SELECT 1 FROM bills WHERE sq_order=? AND mode=?':'SELECT 1 FROM bills WHERE payment=? AND mode=?'
+  if(!await env.DB.prepare(sql).bind(ref,env.SQUARE_ENV).first())return json({ok:true})
+ }else if(!await env.DB.prepare('SELECT 1 FROM bills WHERE mode=? LIMIT 1').bind(env.SQUARE_ENV).first()){
+  return json({ok:true})
+ }
+ // Request a retry for any matching order while checkout is suspended.
+ requireOK(mode(env)!=='offline','offline',503)
  await service(env).event(e)
  return json({ok:true})
 }
