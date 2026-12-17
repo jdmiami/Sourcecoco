@@ -35,7 +35,8 @@ window.ready=(async()=>{
     }
     return globalThis.trace?negative(r):canvas.toDataURL('image/jpeg',.977).split(',')[1]
   }
-  if(id.startsWith('natural-')){
+  r.natural=id.startsWith('natural-')
+  if(r.natural){
     for(const obj of r.carrier.cold.children)if(obj.isInstancedMesh)obj.visible=false
     r.scoop=()=>{}
     r.carrier.chill=()=>{}

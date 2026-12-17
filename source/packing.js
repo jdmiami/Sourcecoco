@@ -164,6 +164,14 @@ export function makeBox(pack,{box,rod,metal,steel,mat,shadow}){
    for(const z of [-.054,.054])rod(lid,[s*.19,.025,z],[s*.19,.044,z],.006,steel)
    rod(lid,[s*.19,.044,-.054],[s*.19,.044,.054],.007,steel)
  }
+ // Two stainless knuckles share the fixed pin along the far rim.
+ for(const z of [-.135,.135]){
+   box(cold,.008,.045,.052,.002,gunmetal,-.253,.172,z)
+   box(lid,.047,.003,.034,.001,steel,-.235,.022,z)
+   rod(cold,[-.257,.196,z-.034],[-.257,.196,z+.034],.006,steel)
+   rod(lid,[-.257,0,z-.018],[-.257,0,z+.018],.0085,satin)
+   for(const dz of [-.011,.011])rod(lid,[-.22,.023,z+dz],[-.22,.025,z+dz],.003,gunmetal)
+ }
  lid.position.y=.196
  return {cold,lid,ice}
 }
@@ -262,18 +270,11 @@ export function installCargo(rig,tools){
    if(gear.parent!==truck)truck.add(gear)
    gear.position.set(0,boxFloor,caseZ);gear.rotation.set(0,0,0);cover.rotation.x=0
  }
- rig.packLid=(amount,stowed=false)=>{
-   // A linear clock, one minimum-jerk ramp per gesture. Never ease the
-   // whole shot twice, which compresses the entire traverse into a blink.
-   const carry=ramp(amount,.28,.73),up=ramp(amount,0,.32),down=ramp(amount,.68,.965)
-   // The cover rides on the forward deck, then goes edge-on into the
-   // side slot at the curb, clear of the open utensil chest.
-   const base=stowed?boxFloor+.253:boxFloor+.002
-   const h=base+(.479-base)*up-(.479-.196)*down
-   const tap=.0016*sin(PI*ramp(amount,.965,1))
-   const dock=1-carry
-   lid.position.set(((stowed?-.362:0)-tail.position.x)*dock,h+tap,stowed?0:(-.457-tail.position.z)*dock)
-   lid.rotation.set(.035*sin(PI*carry),.023*sin(PI*carry),stowed?-PI/2*(1-ramp(amount,.29,.58)):-.035*sin(PI*carry))
+ rig.packLid=amount=>{
+   // Rotate around the hardware, with no translation of the hinge axis.
+   const angle=1.71*(1-ramp(amount,0,1))
+   lid.rotation.set(0,0,angle)
+   lid.position.set(.257*(cos(angle)-1),.196+.257*sin(angle),0)
  }
  rig.packIce=ice
  rig.gear={gear,cover,toolBed}

@@ -1,0 +1,39 @@
+name: Source Coco • hinged packing and isolated table takes
+on:
+  push:
+    branches: [render/hinged-cooler]
+    paths: [.github/workflows/hinged.yml]
+permissions:
+  contents: read
+jobs:
+  film:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 47
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{"clip": "pack", "start": 0, "end": 30}, {"clip": "pack", "start": 30, "end": 60}, {"clip": "pack", "start": 60, "end": 90}, {"clip": "pack", "start": 90, "end": 120}, {"clip": "pack", "start": 120, "end": 150}, {"clip": "pack", "start": 150, "end": 180}, {"clip": "natural-pack", "start": 85, "end": 113}, {"clip": "natural-pack", "start": 113, "end": 141}, {"clip": "unfold", "start": 0, "end": 48}, {"clip": "unfold", "start": 48, "end": 96}, {"clip": "unfold", "start": 96, "end": 145}, {"clip": "unfold", "start": 145, "end": 193}, {"clip": "unfold", "start": 193, "end": 242}, {"clip": "unfold", "start": 242, "end": 290}, {"clip": "unfold", "start": 290, "end": 339}, {"clip": "natural-unfold", "start": 0, "end": 48}, {"clip": "natural-unfold", "start": 48, "end": 96}, {"clip": "natural-unfold", "start": 96, "end": 145}, {"clip": "natural-unfold", "start": 145, "end": 193}, {"clip": "natural-unfold", "start": 193, "end": 242}, {"clip": "natural-unfold", "start": 242, "end": 290}, {"clip": "natural-unfold", "start": 290, "end": 339}]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            assets
+      - name: Capture continuous 3D frames
+        run: |
+          which google-chrome
+          python3 -m pip install -q playwright
+          if ! which ffmpeg; then
+            python3 -m pip install --only-binary :all: imageio-ffmpeg==0.6.0
+            mkdir -p "$RUNNER_TEMP/encode"
+            ln -s "$(python3 -c 'import imageio_ffmpeg as ff;print(ff.get_ffmpeg_exe())')" "$RUNNER_TEMP/encode/ffmpeg"
+            export PATH="$RUNNER_TEMP/encode:$PATH"
+          fi
+          python3 -m http.server 3070 --bind 127.0.0.1 >/tmp/http.log 2>&1 &
+          python3 shots.py "${{ matrix.clip }}" "${{ matrix.start }}" "${{ matrix.end }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: take-${{ matrix.clip }}-${{ matrix.start }}
+          path: '*_*.mp4'
+          retention-days: 2
+          compression-level: 0

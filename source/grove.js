@@ -6,7 +6,7 @@ import {loadingAt,intoCooler,frameLoad,releaseAt} from './transfer.js'
 import {sealAt,waveOf,wave} from "./packing.js"
 import {axis,focus,makeCrown,pose,schedule} from './crown.js'
 import {sawStroke} from './pruner.js'
-import {lidSeconds,walkingDistance,walkDuration,lotsFor,cutTimes,lastCut,travelDelay,packedAt,gravity,bottom,padTop,padLoad,softLanding,traySlots,harvestAt,truckAxleHeight} from './physics.js'
+import {walkingDistance,walkDuration,lotsFor,cutTimes,lastCut,travelDelay,packedAt,gravity,bottom,padTop,padLoad,softLanding,traySlots,harvestAt,truckAxleHeight} from './physics.js'
 import * as T from 'three'
 import {group,batch,material,mesh,random,instances,V,sin,cos,PI,mix,ramp} from './scenery.js'
 
@@ -359,7 +359,10 @@ export function buildGrove(rig,tools){
     pad.update()
     const filling=travelTime-loadingAt-releaseAt
     const done=sealAt(lot)
-    const lidTime=(filling-done)/lidSeconds,shut=ramp(lidTime,.17,1.1)
+    // Keep the simulation at 30 fps. Begin the swing once the chute
+    // clears the rim, or as soon as the dry fruit has settled.
+    const lidTime=(filling-(rig.natural?.54:done-.56))/1.10
+    const shut=ramp(lidTime,-.21,1.10)
     rig.packIce(filling>=0?carrier.pack.sample(filling,3+lot.extra):null)
     rig.packLid(lidTime)
     rig.scoop(filling,done)
@@ -461,16 +464,10 @@ export function buildGrove(rig,tools){
           }
         }
         const saved=cam.position.clone()
-        const yaw=-.94*orbit+.665*load+.026*sin(wind*.85)-.38*load*(1-shut)
+        const yaw=-.94*orbit+.665*load+.026*sin((wind+(22.57-wind)*shut)*.85)-.38*load*(1-shut)
         const pitch=.51-.17*orbit+.12*sin(PI*load)+.669*load-.359*shut
-        // Show the equipment chest and the receiving rim together during the carry.
-        const wide=ramp(lidTime,-.32,.11)*(1-ramp(lidTime,.52,1.14))
-        if(wide){
-          const middle=rig.truck.localToWorld(V(rig.tail.position.x*.48,.167,(rig.tail.position.z-.49)*.5))
-          middle.lerp(carrier.lid.getWorldPosition(V()),.35)
-          for(const c of centers)c.lerp(middle,wide)
-        }
-        const focus=frameLoad(rig,centers,yaw,pitch-.17*wide,.538+.126*orbit+.32*load+.05*shut+.44*wide)
+        // Stay with the receiving rim, then ease into the departure angle.
+        const focus=frameLoad(rig,centers,yaw,pitch,.538+.126*orbit+.32*load+.05*shut)
         const eye=cam.position.clone()
         cam.position.copy(saved).lerp(eye,out)
         target.lerp(focus,out)
