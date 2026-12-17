@@ -101,9 +101,20 @@ def skin(ob,n,hero):
   for i,(x,y)in zip(poly.loop_indices,uvset):uv.data[i].uv=(x+int(seam and x<.5),y)
  data.update()
  if not hero:
+  # The long fruit is modelled from its pointed end. After sculpting,
+  # seat its broad flank on plank 09. The hull support triangle under the
+  # centre of mass gives the roll and pitch, with the stem facing left.
+  if n==2:
+   ob.rotation_euler=(-1.085377,.9343466,2.5536125)
+   ob.location.xy=(-.006687,.177791)
   orient=ob.rotation_euler.to_matrix()
   ob.location.z=-min((orient@v.co).z for v in data.vertices)
   crown=O('Companion_%d_Coco_Flower_Cap_Rig_BractRosette'%(0 if n==0 else 1))
+  if n==2:
+   plank=O('Hardwood_Plank_09')
+   bpy.context.view_layer.update()
+   ob.location.z+=max((plank.matrix_world@v.co).z for v in plank.data.vertices)
+   crown.rotation_euler=ob.rotation_euler
   crown.location=ob.location+orient@Vector((0,0,.1334*[.85,1,1.118][n]))
   bracts(crown,n)
 
