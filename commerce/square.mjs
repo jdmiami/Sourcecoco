@@ -7,7 +7,7 @@ export const uid=()=>crypto.randomUUID()
 export function mode(env){
  if(env.SQUARE_ENV==='fixture'&&env.TEST_ONLY==='true')return 'fixture'
  if(!['sandbox','production'].includes(env.SQUARE_ENV)||!['SQUARE_APPLICATION_ID','SQUARE_LOCATION_ID','SQUARE_ACCESS_TOKEN','SQUARE_WEBHOOK_SIGNATURE_KEY','SQUARE_WEBHOOK_URL'].every(k=>env[k]))return 'offline'
- const prices=env.SQUARE_PRICING==='film'||(env.SQUARE_SINGLE&&env.SQUARE_FOUR&&env.SQUARE_MEAT)
+ const prices=env.SQUARE_PRICING==='catalog' && env.SQUARE_SINGLE && env.SQUARE_FOUR && env.SQUARE_MEAT && env.SQUARE_INCLUSIVE_TAX
  if(env.SQUARE_ENV==='production'&&(env.TEST_ONLY==='true'||env.LIVE_ENABLED!=='yes'||env.TAX_CONFIRMED!=='yes'||!(env.GATEWAY_KEY?.length>=24)||!(env.ADMIN_KEY?.length>=24)||!env.RESEND_API_KEY||!env.MAIL_FROM||!env.SITE||!prices))return 'offline'
  return env.SQUARE_ENV
 }
@@ -27,17 +27,45 @@ export function square(env){
  }
  function order(d,number){
   const {weekly,drops}=price(d)
-  const line=(catalog_object_id,name,qty,unit)=>({...(catalog_object_id&&env.SQUARE_PRICING!=='film'?{catalog_object_id}:{name,base_price_money:money(unit)}),quantity:String(qty)})
-  const line_items=[line(weekly?env.SQUARE_FOUR:env.SQUARE_SINGLE,weekly?'Elite Reserve · 4 weekly 64 oz deliveries':'Single Harvest · 64 oz',d.qty,weekly?35000:10000)]
-  if(d.extra)line_items.push(line(env.SQUARE_MEAT,'Coconut meat · 8 oz',drops,5000))
+  const catalog=env.SQUARE_PRICING==='catalog'
+  const line=(variation,name,qty,unit)=>{
+   const item=catalog ? {catalog_object_id:variation} : {name,base_price_money:money(unit)}
+   return {...item,quantity:String(qty)}
+  }
+  const water=weekly
+   ? line(env.SQUARE_FOUR,'Elite Reserve · 4 weekly 64 oz deliveries',d.qty,35000)
+   : line(env.SQUARE_SINGLE,'Single Harvest · 64 oz',d.qty,10000)
+  const line_items=[water]
+  if(d.extra)line_items.push(line(env.SQUARE_MEAT,'Fresh Coconut Meat · 8 oz',drops,5000))
   return {location_id,reference_id:number,line_items,pricing_options:{auto_apply_taxes:true,auto_apply_discounts:false}}
+ }
+ function matchesPrice(order,d){
+  const expected=price(d)
+  if(order.total_money?.currency!=='USD'||order.total_money.amount!==expected.total)return false
+  if(env.SQUARE_PRICING!=='catalog')return true
+  const amounts=new Map([[expected.weekly?env.SQUARE_FOUR:env.SQUARE_SINGLE,expected.base]])
+  if(d.extra)amounts.set(env.SQUARE_MEAT,expected.meat)
+  if(order.line_items?.length!==amounts.size)return false
+  const taxes=order.taxes||[]
+  if(!taxes.length||!taxes.every(t=>t.catalog_object_id===env.SQUARE_INCLUSIVE_TAX &&
+     t.type==='INCLUSIVE' && Number(t.percentage)===7))return false
+  // Check the returned line totals on quotes and renewals, even if the
+  // merchant changes an item or its assigned tax between deliveries.
+  for(const item of order.line_items){
+   const gross=amounts.get(item.catalog_object_id)
+   const tax=item.total_tax_money?.amount
+   if(!gross||item.total_money?.amount!==gross||!Number.isInteger(tax))return false
+   if(Math.abs(tax-gross*7/107)>1)return false
+   amounts.delete(item.catalog_object_id)
+  }
+  return amounts.size===0
  }
  return {
   async calculate(d){
    if(type==='fixture')return price(d).total
    const r=(await call('orders/calculate',{order:order(d)})).order
    // No unapproved rebilling or catalog substitutions.
-   requireOK(r.total_money.currency==='USD'&&r.total_money.amount===price(d).total,'price_changed',409)
+   requireOK(matchesPrice(r,d),'price_changed',409)
    return r.total_money.amount
   },
   async customer(id,d){
@@ -53,7 +81,9 @@ export function square(env){
    const data=order(d,id)
    data.customer_id=customer_id
    data.line_items[0].note=[day,windows[d.time],d.cold?'Cold Reserve':'Natural'].join(' / ')
-   return (await call('orders',{idempotency_key:'o'+id,order:data})).order
+   const created=(await call('orders',{idempotency_key:'o'+id,order:data})).order
+   requireOK(matchesPrice(created,d),'price_changed',409)
+   return created
   },
   async pay(b,customer_id,source_id,d){
    if(type==='fixture'){

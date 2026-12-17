@@ -97,7 +97,7 @@ export function service(env,now=Date.now()){
    }
    if(!b.sq_order){
     const o=await sq.create(b.id,d,customer,add(r.day,28*b.cycle))
-    if(o.total_money.amount!==b.amount||o.total_money.currency!=='USD')return fail(b,'price_changed')
+    requireOK(o.total_money.amount===b.amount && o.total_money.currency==='USD','price_changed',409)
     b.sq_order=o.id
     await run('UPDATE bills SET sq_order=? WHERE id=?',o.id,b.id)
    }
@@ -107,7 +107,7 @@ export function service(env,now=Date.now()){
    await paid(b,p)
   }catch(e){
    if(e.message==='declined')return fail(b,'declined')
-   if(e.message==='price_changed')throw e
+   if(e.message==='price_changed')return fail(b,'price_changed')
    // A timeout is not a decline. Never unlock a second attempt on uncertainty.
    if(!b.sq_order)return fail(b,'setup')
    throw new Problem('pending',409)

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import {price,add,miami,options,consentVersion,dates,available} from './rules.mjs'
 import {service} from './orders.mjs'
 import worker from './worker.mjs'
-import {mode} from './square.mjs'
+import {mode,square} from './square.mjs'
 function storage(){
  const sql=new DatabaseSync(':memory:')
  sql.exec(fs.readFileSync(new URL('schema.sql',import.meta.url),'utf8'))
@@ -154,8 +154,30 @@ try{
  console.log('PASS simulated Square API · lost response, signature, replay, saved card renewal')
 }finally{globalThis.fetch=savedFetch}
 
-const prod={...sandbox,SQUARE_ENV:'production',GATEWAY_KEY:'g'.repeat(40),ADMIN_KEY:'a'.repeat(40),SITE:'https://example.test',MAIL_FROM:'test@example.test',RESEND_API_KEY:'test',SQUARE_PRICING:'film',LIVE_ENABLED:'yes',TAX_CONFIRMED:'yes'}
+const prod={...sandbox,SQUARE_ENV:'production',GATEWAY_KEY:'g'.repeat(40),ADMIN_KEY:'a'.repeat(40),SITE:'https://example.test',MAIL_FROM:'test@example.test',RESEND_API_KEY:'test',SQUARE_PRICING:'catalog',SQUARE_SINGLE:'single',SQUARE_FOUR:'four',SQUARE_MEAT:'meat',SQUARE_INCLUSIVE_TAX:'tax',LIVE_ENABLED:'yes',TAX_CONFIRMED:'yes'}
 assert.equal(mode(prod),'production')
 for(const k of ['LIVE_ENABLED','TAX_CONFIRMED','SQUARE_PRICING','SQUARE_ACCESS_TOKEN','SQUARE_WEBHOOK_SIGNATURE_KEY','MAIL_FROM','GATEWAY_KEY','ADMIN_KEY'])assert.equal(mode({...prod,[k]:''}),'offline')
 assert.equal(mode({...prod,TEST_ONLY:'true'}),'offline')
 console.log('PASS production readiness and fixture separation')
+
+const catalog=square(prod)
+const lines=[
+ {catalog_object_id:'four',total_money:usd(70000),total_tax_money:usd(4579)},
+ {catalog_object_id:'meat',total_money:usd(20000),total_tax_money:usd(1308)}
+]
+const tax={catalog_object_id:'tax',type:'INCLUSIVE',percentage:'7.0'}
+globalThis.fetch=async(url,init)=>{
+ const {order}=JSON.parse(init.body)
+ assert.equal(order.pricing_options.auto_apply_taxes,true)
+ assert.deepEqual(order.line_items.map(i=>[i.catalog_object_id,i.quantity]),[['four','2'],['meat','4']])
+ return ok({order:{total_money:usd(90000),taxes:[tax],line_items:lines}})
+}
+try{
+ assert.equal(await catalog.calculate(d),90000)
+ lines[1].total_tax_money=usd(0)
+ await assert.rejects(catalog.create('renewal',d,'customer',day),/price_changed/)
+ lines[1].total_tax_money=usd(1308)
+ tax.type='ADDITIVE'
+ await assert.rejects(catalog.calculate(d),/price_changed/)
+ console.log('PASS item tax and price verification for initial and recurring charges')
+}finally{globalThis.fetch=savedFetch}

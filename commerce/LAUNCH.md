@@ -2,7 +2,7 @@
 
 The film checkout has two independent environments. The existing storefront and invitation-only checkout continue to operate separately. Never send access tokens, webhook signature keys, staff keys or screenshots of credentials in a message. Do not commit them to this repository.
 
-## 1 · Connect Square Sandbox
+## 1 · Optional Square Sandbox setup
 
 Open the Source Coco application in [Square Developer](https://developer.squareup.com/apps) and select **Sandbox**. In [Cloudflare](https://dash.cloudflare.com), open **Workers & Pages → source-coco-film-sandbox → Settings → Variables and Secrets**. Use **Add** and choose **Secret** to set `SQUARE_ACCESS_TOKEN` from the Sandbox credentials for the test seller, then deploy. With that token, the Worker can be provisioned to check the application ID, look up the Sandbox location and register a webhook. If multiple test locations are active, confirm the intended one. Never reuse the production access token here.
 
@@ -42,9 +42,9 @@ The **source-coco-film-production** Worker has the verified application and Miam
 https://source-coco-film-production.jdmiami.workers.dev/api/square/webhook
 ```
 
-Use a fresh `ADMIN_KEY` secret for dispatch. Configure `RESEND_API_KEY` and a verified sender address in `MAIL_FROM` for customer receipts and private cancellation links. Confirm the customer hostname in `SITE` before sending receipts. The default is `https://coco-interactive.vercel.app`. Verify Apple Pay domain registration on that host.
+Use a fresh `ADMIN_KEY` secret for dispatch. Configure `RESEND_API_KEY` and a verified sender address in `MAIL_FROM` for customer receipts and private cancellation links. Confirm the customer hostname in `SITE` before sending receipts. The configured public origin is `https://www.sourcecoco.com`. Verify Apple Pay domain registration on that host.
 
-Confirm the sales tax treatment for the two products, the service ZIP codes, the default two stops per window across all five zones and the 8 PM Miami cutoff. Keep `LIVE_ENABLED=no` until the Sandbox tests, email delivery and production settings are verified. Set `TAX_CONFIRMED=yes` only after checking tax treatment.
+Verify the 7% inclusive tax on all three film catalog items, the service ZIP codes, the default two stops per window across all five zones and the 8 PM Miami cutoff. Keep `LIVE_ENABLED=no` until email delivery and production settings are verified. Set `TAX_CONFIRMED=yes` only after checking tax treatment.
 
 ## 4 · Release
 

@@ -294,6 +294,7 @@ function summary(){
  row(zones[s.zone]+' · '+dest(s.destination),windows[s.time])+
  row(dates(s.day,p.weekly).map(labelDay).join(' · '),tr('Free delivery','Envío gratis'))+
  (s.extra?row(p.drops+' × '+tr('Coconut meat · 8 oz','Pulpa de coco · 8 oz'),money(p.meat)):'')+
+ row(tr('Applicable tax','Impuestos aplicables'),tr('Included','Incluidos'))+
  row(p.weekly?tr('Every 4 weeks','Cada 4 semanas'):tr('Total today','Total de hoy'),money(p.total))+'</div>'
 }
 let calendarNotice=''
