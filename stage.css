@@ -416,3 +416,4 @@ body[data-light="evening"] .sceneClip{filter:brightness(.71) saturate(1.21) cont
 #apple-help button{min-height:44px;color:inherit;text-decoration:underline;font:inherit}
 #ask #apple-help p{margin:8px 0 0;font:13px/1.32 DM,sans-serif}
 #apple-help input{width:100%;font-size:16px}
+#checkout-methods apple-pay-button.apple-web{display:block;width:100%;height:46px;margin-top:10px;--apple-pay-button-width:100%;--apple-pay-button-height:46px;--apple-pay-button-border-radius:8px}
