@@ -6,9 +6,10 @@ root=Path(sys.argv[1])
 out=root/'edit'
 out.mkdir(exist_ok=True)
 parts=defaultdict(list)
-for batch in ('delivery','descent','places','bracts','natural'):
+for batch in ('plantation','biscayne','porte','survey','decisions','headland'):
  manifest=Path('.github/workflows/'+batch+'.yml').read_text().split('include: ')[1].splitlines()[0]
  for item in json.loads(manifest):
+  if item['clip']=='approach':continue
   parts[item['clip']].append((item.get('start',item.get('a')),item.get('end',item.get('b'))))
 
 def count(p):
@@ -37,8 +38,17 @@ while waiting:
    assert n==a and count(p)==b-a,p
    n=b
   src=join(paths)
-  release_key=key+'-0' if key in ('open','taste') else key
-  encode(src,Path(f'clips/{release_key}.mp4'),n)
+  if key=='headland':
+   # Keep the existing 118-frame high altitude survey in its original projection.
+   survey=Path('clips/miami-4.mp4')
+   encode(['-i',survey],out/'survey.mp4',118)
+   encode(join([out/'survey.mp4',*paths]),survey,140)
+  elif key.startswith('idle-'):
+   # Sample each turnaround once. Only camera and wind can reverse.
+   assert n==49
+   encode(src,Path('clips',key+'.mp4'),2*n-2,'split=2[f][b];[b]trim=start_frame=1:end_frame=48,reverse,setpts=PTS-STARTPTS[r];[f][r]concat=n=2:v=1:a=0,fps=30,')
+  else:
+   encode(src,Path('clips',key+'.mp4'),n)
   if key.startswith('place-'):
    _,a,b=key.split('-')
    encode(src,Path(f'clips/place-{b}-{a}.mp4'),n,'reverse,')

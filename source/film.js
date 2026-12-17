@@ -1,7 +1,10 @@
 import cues from './cues.json'
 export const rooms=['home','gym','yoga','office']
 export const turnName=(from,to)=>'place-'+rooms[from]+'-'+rooms[to]
+import {circuit,departureTime,mediaDelta} from './circuit.js'
 const holdMargin=.051
+const loop=id=>id==='cruise'||id.startsWith('idle-')
+const windows={city:'miami-4',palm:'grove',barrow:'walk',loaded:'pack',home:'unfold'}
 // The main negative ends on the sealed jar. It has no default interior.
 // Two spare decoders keep the last good picture up until the next one is ready.
 export function makeFilm(canvas){
@@ -27,13 +30,17 @@ export function makeFilm(canvas){
    v=id==='story'?pool[0]:pool.slice(1).find(p=>p!==shown&&p!==active)
    if(!v)return
    v.dataset.id=id
+   v.loop=loop(id)
    v.src=id==='story'?'story.mp4':'clips/'+id+'.mp4'
    v.load()
    return v
  }
  function reveal(v){
    if(shown!==v){
-     if(shown){shown.style.opacity='0';shown.classList.remove('holding')}
+     if(shown){
+       shown.pause()
+       shown.style.opacity='0';shown.classList.remove('holding')
+     }
      shown=v;v.style.opacity='1';lastWash=-1
      document.getElementById('loading')?.remove()
    }
@@ -44,7 +51,11 @@ export function makeFilm(canvas){
  function show(id,t,hold=false,speed=1){
    const v=prime(id)
    if(!v)return
-   if(active!==v){active?.pause();active=v}
+   if(active!==v){
+     // A moving background can cover the next decoder's initial seek.
+     if(!active?.loop)active?.pause()
+     active=v
+   }
    if(v.defaultPlaybackRate!==speed){
      v.defaultPlaybackRate=speed
      v.playbackRate=speed
@@ -61,9 +72,9 @@ export function makeFilm(canvas){
    }
    waiting=true
    if(v.readyState<1||v.seeking)return
-   requested=Math.max(0,Math.min(v.duration-.015,t))
+   requested=v.loop&&v===shown?v.currentTime:Math.max(0,Math.min(v.duration-.015,t))
    const gap=Math.abs(v.currentTime-requested)
-   const tolerance=hold&&t===cues.pick-holdMargin ? .065 : (hold||v!==shown) ? .014 : .17
+   const tolerance=v.loop ? .18 : hold&&t===cues.pick-holdMargin ? .065 : (hold||v!==shown) ? .014 : .17
    if(gap>tolerance&&!(speed>1&&active===shown&&!v.paused)){
      v.pause()
      v.currentTime=requested
@@ -73,7 +84,8 @@ export function makeFilm(canvas){
    reveal(v)
    v.classList.toggle('holding',hold)
    const key=id==='story'?entries.find(([k,at])=>at<=requested)[0]:id
-   canvas.dataset.clip=key==='cold-service'?(requested<181/30?'strain-0':'seal'):key.replace(/^cold-/,'')
+   const plate=id.startsWith('idle-')?id.slice(5):null
+   canvas.dataset.clip=plate?(windows[plate]||last||'unfold'):key==='cold-service'?(requested<181/30?'strain-0':'seal'):key.replace(/^cold-/,'')
    canvas.dataset.source=id;v.dataset.clip=key
    if(hold){
      v.pause()
@@ -91,11 +103,32 @@ export function makeFilm(canvas){
    }
  }
  function delta(dt){
-   if(waiting)return 0
+   if(waiting&&!(active?.loop&&active===shown&&active.readyState>=2))return 0
    if(!active||active.paused)return dt
-   return Math.max(0,active.currentTime-requested)
+   return mediaDelta(active.currentTime,requested,active.loop,active.duration)
  }
  const story=(t,hold=false,speed=1)=>show('story',hold?Math.max(0,t-holdMargin):t,hold,speed)
+ function idle(name){
+   const id='idle-'+name
+   const v=prime(id)
+   if(!v)return
+   show(id,v===shown?v.currentTime:0)
+ }
+ // Enter the waterfront once. Let the decoder's presentation time, including
+ // wraps, govern the departure cue so slow devices never skip the turn.
+ function ride(t){
+   const leg=departureTime
+   if(t<leg){
+     if(t>leg-4)prime('cruise')
+     story(cues.drive+t)
+   }else{
+     show('cruise',(t-leg)%circuit)
+     const main=pool[0]
+     if(shown===active&&shown?.dataset.id==='cruise'&&main.readyState>=1&&!main.seeking&&Math.abs(main.currentTime-cues.arrival)>.008){
+       main.currentTime=cues.arrival
+     }
+   }
+ }
  function setup(t,hold=false){
    if(chilled)story(cues.unfold+t,hold)
    else show('natural-unfold',hold?t-holdMargin:t,hold)
@@ -133,12 +166,14 @@ export function makeFilm(canvas){
      if(!waiting&&leg.time>=3){
        last=leg.id;current=leg.to;leg=null;choose(goal)
      }
-   }else if(last)show(last,3,true)
-   else setup(cues['open-0']-cues.unfold,true)
+   }else if(reduced){
+     if(last)show(last,3,true)
+     else setup(cues['open-0']-cues.unfold,true)
+   }else idle(rooms[current])
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden)active?.pause()})
  prime('story')
- return {story,service,pack,setup,reserve,delta,
+ return {story,service,pack,setup,reserve,delta,idle,ride,warm:name=>prime('idle-'+name),
    temperature(cold){chilled=cold},
    preloadUnpack(){if(!chilled)prime('natural-unfold')},
    preview,reset,choose,get busy(){return !!leg||waiting},

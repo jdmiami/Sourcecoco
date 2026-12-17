@@ -1,9 +1,10 @@
 import {makeScore} from './score.js'
+import {nextExit,roadSound,departureTime} from './circuit.js'
 import {makeFilm,rooms} from './film.js'
 import cues from './cues.json'
 import {advanceService,portionAt,sampleStart,sealedAt} from './timing.js'
 const score=makeScore()
-const departureTime=12,addressAt=2.45,arrivalTime=6.2,endOfTable=cues['open-0']-cues.unfold
+const addressAt=2.45,arrivalTime=6.2,endOfTable=cues['open-0']-cues.unfold
 import {floatUI,label} from './float.js'
 const $=id=>document.getElementById(id)
 const ask=$('ask'),overlay=$('overlay'),game=$('game'),canvas=$('models')
@@ -165,6 +166,7 @@ function beginDecision(){
    return animate((age,dt)=>{
      setupClock=Math.min(endOfTable,setupClock+dt)
      score.follow(setupClock<endOfTable?'unfold':null,setupClock)
+     if(!reduced()&&setupClock>endOfTable-1.6&&setupClock<endOfTable)film.warm('home')
      if(setupClock<endOfTable)film.setup(setupClock)
      else {
        film.choose(s.destination)
@@ -177,12 +179,18 @@ function beginDecision(){
  animate((age,dt)=>{
    canvas.dataset.time=age.toFixed(2)
    if(step===5){
-     driveTime=Math.min(departureTime,driveTime+dt)
-     score.follow(driveTime<departureTime?'drive':null,driveTime)
-     film.story(cues.drive+driveTime,driveTime>=departureTime)
+     driveTime+=dt
+     if(reduced()&&driveTime>=departureTime){
+       driveTime=departureTime
+       film.story(cues.arrival,true);score.follow(null,0)
+     }else{
+       score.follow('drive',roadSound(driveTime))
+       film.ride(driveTime)
+     }
    }else{
      score.follow(null,0)
-     if(step===4)film.pack(cues.drive-cues.pack,true)
+     if(!reduced())film.idle(['city','palm','palm','barrow','loaded'][step])
+     else if(step===4)film.pack(cues.drive-cues.pack,true)
      else film.story(step===0?0:step===3?cues.pack:cues.pick,true)
    }
  })
@@ -345,7 +353,9 @@ function approachCurb(){
  // With autofill, both forms can finish before the truck reaches the city.
  // Continue from the last visible position before pulling into the curb.
  const from=driveTime
- driveTime=Math.max(departureTime,from)
+ // Continue through the next matched frame. There is no backwards seek
+ // and the courier does not stop for validation or contact entry.
+ driveTime=nextExit(from)
  const shots=arrival().slice(0,1)
  if(from<driveTime)shots.unshift(['drive',driveTime-from,from,zones[s.zone],'En route'])
  return travel(5,shots)
@@ -371,6 +381,11 @@ function chapter(index){
  if(!ask.inert&&!reduced())ask.animate([{opacity:0},{opacity:1}],{duration:320})
  $('where').textContent=location
  animate(age=>{
+   if(!reduced()&&age>=duration-1.8){
+     if(flying)film.warm('palm')
+     if(model==='walk')film.warm('barrow')
+     if(model==='pack')film.warm('loaded')
+   }
    if(age>=duration-(flying ? .081 : 0))return chapter(index+1)
    if(flying){
      const rate=reduced()?1:1.72
@@ -378,7 +393,13 @@ function chapter(index){
      film.story(age,false,rate)
    }else{
      // Suppress the ice scoop and pellet sounds on dry transport.
-     score.follow(!s.cold&&model==='pack'&&age>3.29&&age<5.97?null:model,offset+age)
+     const clock=offset+age
+     if(model==='drive'){
+       score.follow(model,roadSound(clock))
+       film.ride(clock)
+       return
+     }
+     score.follow(!s.cold&&model==='pack'&&age>3.29&&age<5.97?null:model,clock)
      if(model==='pack')film.pack(age)
      else if(model==='unfold')film.setup(age)
      else film.story(cues[model]+offset+age)

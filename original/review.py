@@ -66,7 +66,7 @@ for i,(n,key,detail,ts) in enumerate(rows):
  label(34,y+23,n,'Medium',12,gold);label(71,y+23,key,'Medium',15,light)
  label(71,y+44,detail,'Sans',12,gold);label(686,y+22,ts,'Medium',11,gold,True)
 label(34,867,'The harvest represents an order. Actual fruit yield varies.','Italic',21,light)
-label(34,894,'The site accelerates the flight. Decision holds and three-second turns vary with each visitor.','Sans',12,gold)
+label(34,894,'The site accelerates the flight. Moving prompts and three-second turns follow each visitor.','Sans',12,gold)
 c.showPage()
 page(2,'CAMERA STUDY    /    HOMESTEAD')
 label(34,111,'Following one parcel','Serif',43)
@@ -77,17 +77,17 @@ for j,(key,i) in enumerate(indices):
  label(x,175,'FRAME '+str(i+1+(140 if key=='grove' else 0)),'Medium',10,muted)
  still(sample(previous,key,i),186,x,159)
  still(sample(now,key,i),532,x,159)
-label(34,491,'PREVIOUS     /     A satellite row dissolved into a second layout. The lane appeared mid-descent.','Medium',12)
-label(34,840,'CURRENT     /     The farm is already inside the map. Track the bend, truck and roof across the cut.','Medium',12)
-label(34,873,'Across frames 140–141, landmark tracking shows a 2.1% push and no measurable roll.','Sans',12,muted)
+label(34,491,'PREVIOUS     /     The distant canopy used a separate simplified model.','Medium',12)
+label(34,840,'CURRENT     /     Follow the same fronds from the aerial into the grove.','Medium',12)
+label(34,873,'The camera keeps north at the top until it moves beneath the crown.','Sans',12,muted)
 label(34,894,'The north road and field edges come from the aerial. The planting plan and access lane are illustrative.','Sans',12,muted)
 c.showPage()
 checks=[
- ('walk',45,'Different profiles','Look for the pear shape and the rounder fruit.','The same three travel together.'),
- ('open-0',10,'The cut stem','The new view looks down onto the cap.','Green fibers replace the dark pinpricks.'),
- ('open-0',39,'Under the edge','The steel tracks the lifting edge of the cap.','The cut surface slopes down to the husk.')]
-page(3,'BEFORE AND AFTER    /    THE FRUIT')
-label(34,112,'Reading the crown','Serif',43)
+ ('grove',68,'The crown','Check the fronds behind the fruit.','Look for daylight between individual blades.'),
+ ('walk',45,'The barrow','Watch the cushion and the wheel rim.','The same three fruit travel together.'),
+ ('drive',350,'The waterfront','Watch the water and palm shadows.','The street continues during address entry.')]
+page(3,'BEFORE AND AFTER    /    DAYLIGHT')
+label(34,112,'From the farm to the bay','Serif',43)
 label(34,142,'PREVIOUS','Medium',10,muted);label(184,142,'CURRENT','Medium',10,muted)
 for j,(key,k,head,a,b) in enumerate(checks):
  y=154+254*j
