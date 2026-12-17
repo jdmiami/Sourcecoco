@@ -232,9 +232,13 @@ export function buildAvenue(rig,tools){
     load()
     const reveal=ramp(t,.24,2.37)-ramp(t,4.02,6.79)
     const pull=ramp(arrival,2.62,arrivalTime)
-    const yaw=p.yaw+mix(rig.loadYaw??.665,1.073,u)+(.18+.69*sin(PI*ramp(t,1.8,4.65)))*reveal
+    // The decision take ends on the two closed cases at pack frame 249.
+    // Release that exact lens and focus mark into the initial truck move.
+    const packWeight=1-ramp(t,0,.5)
+    const loadedYaw=.665+.026*sin(22.57*.85)
+    const yaw=p.yaw+mix(mix(rig.loadYaw??.665,loadedYaw,packWeight),1.073,u)+(.18+.69*sin(PI*ramp(t,1.8,4.65)))*reveal
       +u*(1-stop)*(.051*sin(phase)+.011*sin(2*phase+.9))-3.35*ramp(arrival,arrivalTime-3.4,arrivalTime+1.36)
-    const pitch=mix(.75,.264,u)+.33*pull-.31*reveal*(1-u)
+    const pitch=mix(.75+.07*packWeight,.264,u)+.33*pull-.31*reveal*(1-u)
     rig.cam.fov=36+13*u*(1-pull)+(41-10*u)*reveal
     const vista=ramp(t,7.45,10)*(1-ramp(arrival,0,2.95))
     rig.cam.fov+=vista*5
@@ -242,13 +246,13 @@ export function buildAvenue(rig,tools){
 
     // Briefly include the nose of the truck and the gate during the turn.
     // Return to exactly the same three chilled fruit on the boulevard.
-    const cargoCenter=tail.getWorldPosition(V()).add(V(0,.151,0))
+    const cargoCenter=tail.getWorldPosition(V()).add(V(0,.151+.009*packWeight,0))
     const targets=[cargoCenter]
 
     const front=V(-sin(p.yaw),0,-cos(p.yaw))
     for(const v of targets)v.addScaledVector(front,(tail.position.z+.87)*reveal)
     const shake=moving*(.0026*sin(phase*9)+.0012*sin(phase*20))
-    frameLoad(rig,targets,yaw,pitch-.084*vista,.824-.082*u+3.94*reveal+.14*pull+.153*vista,shake+.151*vista)
+    frameLoad(rig,targets,yaw,pitch-.084*vista,.824+.084*packWeight-.082*u+3.94*reveal+.14*pull+.153*vista,shake+.151*vista)
     rig.cam.rotateZ(moving*(.0069*sin(phase*2)+.031*reveal+.012*sin(phase-.46)))
     rig.aperture=mix(.006,.0031,u)+.0025*pull
     rig.scene.fog.density=mix(.018,.0071,u)+.0199*pull
