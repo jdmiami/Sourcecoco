@@ -4,8 +4,9 @@
 <div id="sunlight" aria-hidden="true"></div><section id="loading">Source <i>Coco</i><progress aria-label="Loading the grove"></progress><small>Miami &nbsp; · &nbsp; Homestead</small></section>
 <main id="game" hidden>
 <div id="veil"></div>
-<header><button id="left" aria-label="Go back"></button><div class="brand">Source <i>Coco</i></div><button id="sound" aria-label="Enable sound and voice" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 10v4m4-8v12M12 3v18M17 7v10m4-8v6"/></svg></button></header>
+<header><button id="left" aria-label="Go back"></button><div class="brand">Source <i>Coco</i></div><button id="sound" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M3 10v4m4-8v12M12 3v18M17 7v10m4-8v6"/></svg></button></header>
 <div id="overlay"></div>
+<div id="subtitle" hidden aria-hidden="true"></div>
 <div id="ritual" hidden></div>
 <section id="ask" aria-live="polite"></section>
 <footer><span id="where"></span><div id="progress"></div><button id="index">Journal</button></footer>
@@ -18,5 +19,6 @@
 <details><summary>05 &nbsp; Concierge</summary><p>Home, gym, yoga studio or office? Include your entrance or dock with the address. Service covers Morningside, Edgewater, Wynwood, Downtown and Brickell.</p><p>concierge@sourcecoco.com</p></details>
 <p>Miami aerial photography © Miami-Dade County | GIS Groups. <a href="https://gisweb.miamidade.gov/arcgis/rest/services/MapCache/MDCImagery_WebMercator/MapServer" target="_blank" rel="noopener">Imagery source</a></p><p>Interactive study. Payments and dispatch are simulated. Use sample details only.</p></dialog>
 </main>
+<dialog id="studio" aria-labelledby="listenTitle"></dialog>
 <script src="bundle.js"></script>
 </body></html>

@@ -1,5 +1,5 @@
 import {makeScore} from './score.js'
-import {nextExit,roadSound,departureTime} from './circuit.js'
+import {nextExit,departureTime} from './circuit.js'
 import {makeFilm,rooms} from './film.js'
 import cues from './cues.json'
 import {advanceService,portionAt,sampleStart,sealedAt} from './timing.js'
@@ -13,30 +13,44 @@ const film=makeFilm(canvas)
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches
 const zones=['Morningside','Edgewater','Wynwood','Downtown','Brickell'],windows=['6–9 AM','12–3 PM','5–8 PM'],plans=['Elite Reserve','Single harvest']
 
-const voiceLines=['Where in Miami shall we bring your harvest?','Shall we reserve four weekly harvests, or arrange a single delivery?','How many half gallons would you like at each delivery?','Where in Miami shall we meet you?','Which time of day suits you?','Whose name should we put on the delivery?','Would you like the fresh coconut meat as well?','Shall we reserve your harvest?','Your harvest begins.','Your selection is confirmed. No payment was taken.']
+import {installMixer} from './mixer.js'
+const es=()=>score.settings.lang==='es'
+const tr=(a,b)=>es()?b:a
+const dest=i=>es()?['Casa','Gimnasio','Yoga','Oficina'][i]:destinations[i]
+const packName=()=>s.plan?tr('Single harvest','Entrega única'):'Elite Reserve'
+const roomNames=['home','gym','yoga','office']
+let sceneCaption='',flyingNow=false
+function title(){
+ const names={'The harvest':'La cosecha','Through the grove':'Entre palmeras','On ice':'Sobre hielo','Natural':'Natural','From Homestead':'Desde Homestead','En route':'En camino','At the entrance':'En la entrada','Curbside':'En la acera'}
+ ask.innerHTML=flyingNow?'<small>Homestead &nbsp; · &nbsp; Florida</small><h2>'+tr('Let us <i>harvest</i>','A <i>cosechar</i>')+'</h2>':'<small>'+(es()?names[sceneCaption]:sceneCaption)+'</small>'
+}
 const arrow='<span class="arrow">⟶</span>', icon=d=>'<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>'
 const money=c=>'$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})
 const safe=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
-let nextStop=0,step=0,ticket=0,sound=false,seq=[],lastStep=0
+let nextStop=0,step=0,ticket=0,seq=[],lastStep=0
 const destinations=['Home','Gym','Yoga studio','Office']
 let setupClock=0,finishClock=0
 const fresh=()=>({destination:0,cold:true,plan:0,qty:1,zone:1,time:0,name:'',phone:'',address:'',entrance:'',extra:false,method:0,batch:''})
 let delivery='address', payment='review', driveTime=departureTime
-const deliveryTitles={
- address:'Where shall <i>we meet?</i>',
- contact:'Who should <i>we text?</i>',
- entrance:'Where shall we <i>deliver?</i>'
+const deliveryTitles=()=>({
+ address:tr('Where shall <i>we meet?</i>','¿A qué <i>dirección?</i>'),
+ contact:tr('Who should <i>we text?</i>','¿A quién <i>avisamos?</i>'),
+ entrance:tr('Where shall we <i>deliver?</i>','¿Dónde <i>entregamos?</i>')
+})
+function promptKey(){
+ if(step===5)return delivery
+ if(step===7)return payment
+ return ['zone','plan','qty','temp','time',null,'meat',null,null,'done'][step]
 }
-function spokenPrompt(){
- if(step===5)return {address:'What is the street address?',contact:'May we have your name and mobile for the arrival text?',entrance:'Is this for home, the gym, your yoga studio, or the office?'}[delivery]
- if(step===3)return 'Cold Reserve or natural temperature?'
- if(step===8)return 'From the palms of Homestead, to the heart of Miami.'
- if(step===7)return {review:'May we review your selection?',method:'Would you prefer Apple Pay or a card?',confirm:'Shall we complete your reservation?'}[payment]
- return voiceLines[step]
+function guide(){
+ score.cancel()
+ score.ambience(step===0?'bay':step<5?'farm':step===5&&delivery!=='entrance'?'road':'curb')
+ if(step===9||step===5&&delivery==='entrance'&&setupClock<endOfTable)return
+ score.say(promptKey())
 }
 let s=fresh(),serviceTime=0,idleTime=0
 const meatPrice=5000
-const base=()=>[29999,9999][s.plan]*s.qty,amount=()=>base()+meatPrice*Number(s.extra),jars=()=>s.qty===1?'1 jar':s.qty+' jars'
+const base=()=>[29999,9999][s.plan]*s.qty,amount=()=>base()+meatPrice*Number(s.extra),jars=()=>s.qty===1?tr('1 jar','1 frasco'):s.qty+tr(' jars',' frascos')
 const main=(text,act='next')=>'<button class="main" data-action="'+act+'">'+text+arrow+'</button>'
 
 const head=(eyebrow,text)=>'<small>'+eyebrow+'</small><h2>'+text+'</h2>'
@@ -55,13 +69,6 @@ function floating(x,y,title,act='',i=0){
  }else el.textContent=title
  overlay.append(el)
 }
-function voice(text){
- if(!sound||!window.speechSynthesis)return
- speechSynthesis.cancel()
- const line=new SpeechSynthesisUtterance(text);line.lang='en-US';line.rate=.88;line.pitch=.95
- line.voice=speechSynthesis.getVoices().find(v=>/Samantha|Ava|Serena|Aria/.test(v.name))||null
- speechSynthesis.speak(line)
-}
 function buttons(){
  for(const b of overlay.querySelectorAll('button.tag')){
   const a=b.dataset.action
@@ -72,15 +79,15 @@ function buttons(){
 }
 function top(){
  $('left').innerHTML=icon(step===9?'M5 3h14v18l-3-2-4 2-4-2-3 2ZM8 8h8M8 12h7':step===0?'M12 2 4 21l8-5 8 5Z':step===8?'M4 5v14M9 12l10-7v14Z':'M19 12H4m7-7-7 7 7 7')
- $('left').setAttribute('aria-label',step===0?'About Source Coco':step===8?'Previous choice':step===9?'Receipt':'Back')
+ $('left').setAttribute('aria-label',step===0?tr('About Source Coco','Sobre Source Coco'):step===8?tr('Previous choice','Paso anterior'):step===9?tr('Receipt','Recibo'):tr('Back','Atrás'))
  $('where').textContent=step===0?'Miami, FL':step<4?'Homestead':zones[s.zone]
  $('progress').innerHTML=Array.from({length:9},(_,j)=>'<b class="'+(j===Math.min(step,8)?'active':'')+'"></b>').join('')
- $('index').textContent=step===8?'Skip':step===9?'Receipt':'Journal'
+ $('index').textContent=step===8?tr('Skip','Saltar'):step===9?tr('Receipt','Recibo'):tr('Journal','Cuaderno')
 
 }
 // Decisions 6, 7 and 9 share one service clock. Changing a selection
 // swaps UI only. An early order cannot fast-forward the cocoman.
-const phaseText={open:'Opening',collect:'Collecting',sample:'Pouring the sample',taste:'Taste check',strain:'Straining into glass',full:'Ready to seal',seal:'Sealing',sealed:'Sealed'}
+const phaseText=()=>({open:tr('Opening','Abriendo'),collect:tr('Collecting','Recogiendo el agua'),sample:tr('Pouring the sample','Sirviendo la muestra'),taste:tr('Taste check','Degustación'),strain:tr('Straining into glass','Filtrando el agua'),full:tr('Ready to seal','Listo para sellar'),seal:tr('Sealing','Sellando'),sealed:tr('Sealed','Sellado')})
 function serviceFrame(delta){
  const confirmed=step===9
 
@@ -93,16 +100,20 @@ function serviceFrame(delta){
  const key=n+'-'+phase
  if(field.dataset.key!==key){
   field.dataset.key=key
-  field.textContent=(['full','seal','sealed'].includes(phase)?'64 fl oz':'Curbside')+' · '+phaseText[phase]
+  field.textContent=(['full','seal','sealed'].includes(phase)?'64 fl oz':tr('Curbside','En la acera'))+' · '+phaseText()[phase]
  }
  if(confirmed){
   if(phase==='sealed'){
     if(before>=sealedAt)finishClock=Math.min(4.2,finishClock+delta)
-    field.textContent='64 fl oz · '+destinations[s.destination]
+    field.textContent='64 fl oz · '+dest(s.destination)
    }
    const finished=finishClock>=4.18
   game.classList.toggle('preparing',!finished)
-  if(finished&&$('confirmation'))$('confirmation').hidden=false
+  if(finished&&$('confirmation')){
+     $('confirmation').hidden=false
+     if(!announced){announced=true;score.say('done')}
+   }
+   if(phase==='sealed')score.ambience(roomNames[s.destination])
  }
  const canvas=$('models')
  canvas.dataset.phase=phase
@@ -139,13 +150,13 @@ function handoffStatus(){
  game.classList.toggle('overCase',setupClock>5.92&&setupClock<10.63)
  ask.inert=unpacking
  const confirm=ask.querySelector('form .main')
- const status=setupClock<endOfTable?'Setting the table…':film.busy?
-    ['Returning home…','Moving to the gym…','Moving to the studio…','Moving to the office…'][s.destination]:''
+ const status=setupClock<endOfTable?tr('Setting the table…','Preparando la mesa…'):film.busy?
+    [tr('Returning home…','Volviendo a casa…'),tr('Moving to the gym…','Al gimnasio…'),tr('Moving to the studio…','Al estudio…'),tr('Moving to the office…','A la oficina…')][s.destination]:''
  if(confirm.dataset.status===status)return
  confirm.dataset.status=status
  confirm.disabled=!!status
  if(status)confirm.textContent=status
- else confirm.innerHTML='Confirm handoff '+arrow
+ else confirm.innerHTML=tr('Confirm handoff ','Confirmar entrega ')+arrow
 }
 function beginDecision(){
  const service=[6,7,9].includes(step)
@@ -156,7 +167,7 @@ function beginDecision(){
    // The delivery answer fixes the destination before the first coconut opens.
    if(!game.dataset.reserved){
      film.reserve(s.destination)
-     game.dataset.reserved=destinations[s.destination]
+     game.dataset.reserved=dest(s.destination)
    }
    return animate((age,dt)=>serviceFrame(dt))
  }
@@ -164,7 +175,9 @@ function beginDecision(){
  if(step===5&&delivery==='entrance'){
    film.reset()
    return animate((age,dt)=>{
+     const setting=setupClock<endOfTable
      setupClock=Math.min(endOfTable,setupClock+dt)
+     if(setting&&setupClock>=endOfTable)score.say('entrance')
      score.follow(setupClock<endOfTable?'unfold':null,setupClock)
      if(!reduced()&&setupClock>endOfTable-1.6&&setupClock<endOfTable)film.warm('home')
      if(setupClock<endOfTable)film.setup(setupClock)
@@ -184,7 +197,7 @@ function beginDecision(){
        driveTime=departureTime
        film.story(cues.arrival,true);score.follow(null,0)
      }else{
-       score.follow('drive',roadSound(driveTime))
+       score.follow('drive',driveTime)
        film.ride(driveTime)
      }
    }else{
@@ -195,7 +208,7 @@ function beginDecision(){
    }
  })
 }
-function draw(){
+function draw(translating=false){
  ask.inert=false
  overlay.innerHTML=''
  ask.className=''
@@ -205,77 +218,84 @@ function draw(){
 
   const locations=[[64,18],[69,32],[22,29],[61,46],[45,59]]
   locations.forEach(([x,y],i)=>floating(x,y,zones[i],'zone',i))
-  ask.innerHTML='<small>Private harvest &nbsp; · &nbsp; South Florida</small><h1>Where in <i>Miami?</i></h1><p>Choose your neighborhood to begin.</p>'
+  ask.innerHTML=tr('<small>Private harvest &nbsp; · &nbsp; South Florida</small><h1>Where in <i>Miami?</i></h1><p>Choose your neighborhood to begin.</p>','<small>Cosecha privada &nbsp; · &nbsp; Sur de Florida</small><h1>¿Dónde en <i>Miami?</i></h1><p>Elige tu zona para comenzar.</p>')+'<p class="voice-note">'+tr('AI guidance · Tap the sound icon to adjust','Guía de IA · Ajusta el sonido arriba')+'</p>'
  }else if(step===1){
 
   game.className='spatial choose'
   floating(27.5,60.5,'Elite Reserve · $299.99','plan',0)
-  floating(76,61,'Single · $99.99','plan',1)
-  ask.innerHTML=head('Your private harvest','Once or <i>weekly?</i>')+'<p>Each jar holds 64 fl oz. Elite Reserve sets aside four weekly harvests for athletes and their families.</p><p class="fine">Morning priority · 6–9 AM</p>'
+  floating(76,61,tr('Single · $99.99','Única · $99.99'),'plan',1)
+  ask.innerHTML=head(tr('Your private harvest','Tu cosecha privada'),tr('Once or <i>weekly?</i>','¿Una vez o <i>semanal?</i>'))+''+tr('<p>Each jar holds 64 fl oz. Elite Reserve sets aside four weekly harvests for athletes and their families.</p><p class="fine">Morning priority · 6–9 AM</p>','<p>Cada frasco contiene 64 oz líquidas. Elite Reserve incluye cuatro entregas semanales para atletas y sus familias.</p><p class="fine">Prioridad matinal · 6–9 AM</p>')
  }else if(step===2){
-  floating(20,17,'Fewer','less');floating(80,18,'More','more');floating(50,17.5,s.qty+' × 64 fl oz')
-  ask.innerHTML=head(plans[s.plan],'How many <i>jars?</i>')+main('Reserve '+jars()+' · '+money(base()))+'<p>64 fl oz per jar '+(s.plan?'':'each week for 4 weeks')+'</p>'
+  floating(20,17,tr('Fewer','Menos'),'less');floating(80,18,tr('More','Más'),'more');floating(50,17.5,s.qty+' × 64 fl oz')
+  ask.innerHTML=head(packName(),tr('How many <i>jars?</i>','¿Cuántos <i>frascos?</i>'))+main(tr('Reserve ','Reservar ')+jars()+' · '+money(base()))+'<p>'+tr('64 fl oz per jar ','64 oz líquidas por frasco ')+''+(s.plan?'':tr('each week for 4 weeks','cada semana por 4 semanas'))+'</p>'
  }else if(step===3){
-  floating(26,16,'Cold Reserve','temperature',0)
+  floating(26,16,tr('Cold Reserve','Reserva fría'),'temperature',0)
   floating(78,17,'Natural','temperature',1)
-  ask.innerHTML=head('Before we pack','How do you <i>like it?</i>')+'<p>Cold Reserve travels on pebble ice.<br>Natural stays at ambient temperature.</p>'
+  ask.innerHTML=head(tr('Before we pack','Antes de empacar'),tr('How do you <i>like it?</i>','¿Cómo la <i>prefieres?</i>'))+'<p>'+tr('Cold Reserve travels on pebble ice.<br>Natural stays at ambient temperature.','La reserva fría viaja sobre hielo.<br>La natural va a temperatura ambiente.')+'</p>'
  }else if(step===4){
 
   floating(23,17,'6–9 AM','time',0)
   floating(77,19,'12–3 PM','time',1)
   floating(21.7,68.5,'5–8 PM','time',2)
-  ask.innerHTML=head(zones[s.zone]+(s.cold?' · On ice':' · Natural'),'What <i>time?</i>')+'<p>'+(s.plan?'Choose a delivery window.':'Your morning window has priority.')+'</p>'
+  ask.innerHTML=head(zones[s.zone]+(s.cold?tr(' · On ice',' · Con hielo'):' · Natural'),tr('What <i>time?</i>','¿A qué <i>hora?</i>'))+'<p>'+(s.plan?tr('Choose a delivery window.','Elige un horario de entrega.'):tr('Your morning window has priority.','Tienes prioridad por la mañana.'))+'</p>'
  }else if(step===5){
 
   ask.className='delivery'
   if(delivery==='entrance'){
-    destinations.forEach((name,i)=>floating(i%2?77:23,i<2?14:23,name,'destination',i))
+    destinations.forEach((name,i)=>floating(i%2?77:23,i<2?14:23,dest(i),'destination',i))
     buttons()
   }
   const fields={
-   address:[['address','Street address · Building or unit','1200 Sample Ave']],
-   contact:[['name','Full name','Alex Rivera'],['phone','Mobile for arrival texts','305 555 0100']],
-   entrance:[['entrance','Handoff instructions · Optional','Main entrance']]
+   address:[['address',tr('Street address · Building or unit','Dirección · Edificio o apartamento'),'1200 Sample Ave']],
+   contact:[['name',tr('Full name','Nombre completo'),'Alex Rivera'],['phone',tr('Mobile for arrival texts','Celular para avisos de llegada'),'305 555 0100']],
+   entrance:[['entrance',tr('Handoff instructions · Optional','Instrucciones de entrega · Opcional'),tr('Main entrance','Entrada principal')]]
   }
   const inputs=fields[delivery].map(([key,label,example])=>
     `<label>${label}<input ${key==='entrance'?'':'required'} type="${key==='phone'?'tel':'text'}" data-key="${key}" maxlength="120" value="${safe(s[key])}" placeholder="${example}"></label>`
   ).join('')
-  ask.innerHTML=head(zones[s.zone]+' · '+windows[s.time],deliveryTitles[delivery])+
+  ask.innerHTML=head(zones[s.zone]+' · '+windows[s.time],deliveryTitles()[delivery])+
    `<form novalidate autocomplete="off" class="actions"><div class="fields">${inputs}</div>
-    <div class="warning" role="alert">Preview only · Use sample details</div>
-    <button class="main">${delivery==='entrance'?'Confirm handoff':'Continue'} ${arrow}</button></form>`
+    <div class="warning" role="alert">${tr("Preview only · Use sample details","Solo prueba · Usa datos ficticios")}</div>
+    <button class="main">${delivery==='entrance'?tr('Confirm handoff','Confirmar entrega'):tr('Continue','Continuar')} ${arrow}</button></form>`
  }else if(step===6){
 
-  floating(26,84,'Keep coconut meat · +'+money(meatPrice),'yes')
-  floating(74,84,'Just the water','no')
-  ask.innerHTML=head('One addition · 8 oz','Fresh <i>coconut meat?</i>')
+  floating(26,84,tr('Keep coconut meat · +','Añadir pulpa · +')+money(meatPrice),'yes')
+  floating(74,84,tr('Just the water','Solo el agua'),'no')
+  ask.innerHTML=head(tr('One addition · 8 oz','Un extra · 8 oz'),tr('Fresh <i>coconut meat?</i>','¿Pulpa de <i>coco fresca?</i>'))
  }else if(step===7){
 
   ask.className='payment'
   overlay.insertAdjacentHTML('beforeend','<div class="invoice">'+summary()+'</div>')
   if(payment==='review'){
-   ask.innerHTML=head('Your selection','Review <i>your harvest.</i>')+main('Continue · '+money(amount()),'review')+'<button class="alt" data-action="edit">Edit coconut meat</button>'
+   ask.innerHTML=head(tr('Your selection','Tu selección'),tr('Review <i>your harvest.</i>','Revisa <i>tu cosecha.</i>'))+main(tr('Continue · ','Continuar · ')+money(amount()),'review')+'<button class="alt" data-action="edit">'+tr('Edit coconut meat','Cambiar la pulpa')+'</button>'
   }else if(payment==='method'){
    floating(27,81,'Apple Pay','method',0)
-   floating(75,81,'Card','method',1)
-   ask.innerHTML='<p class="fine">Choose a payment method for this preview.</p>'
+   floating(75,81,tr('Card','Tarjeta'),'method',1)
+   ask.innerHTML='<p class="fine">'+tr('Choose a payment method for this preview.','Elige una forma de pago para esta prueba.')+'</p>'
   }else{
-   ask.innerHTML=head(s.method?'Card':'Apple Pay','Confirm <i>your order?</i>')+main('Place demo order · '+money(amount()),'order')+'<p class="fine">No payment, SMS or reservation will be sent.</p>'
+   ask.innerHTML=head(s.method?tr('Card','Tarjeta'):'Apple Pay',tr('Confirm <i>your order?</i>','¿Confirmas <i>tu pedido?</i>'))+main(tr('Place demo order · ','Pedido de prueba · ')+money(amount()),'order')+'<p class="fine">'+tr('No payment, SMS or reservation will be sent.','Sin cobros, mensajes ni reservas.')+'</p>'
   }
  }else if(step===9){
 
   ask.className='done'
-  ask.innerHTML='<div id="confirmation" hidden>'+head('Preview &nbsp; '+s.batch,'Sealed for <i>'+safe((s.name.split(' ')[0]||'you').slice(0,15))+'.</i>')+'<p>'+zones[s.zone]+' &nbsp; · &nbsp; '+windows[s.time]+' &nbsp; · &nbsp; '+money(amount())+'</p></div><div class="pending">Demo order confirmed · '+money(amount())+'</div>'+main('View confirmation','receipt')+'<button class="alt" data-action="again">Order another</button>'
+  ask.innerHTML='<div id="confirmation" hidden>'+head(tr('Preview &nbsp; ','Prueba &nbsp; ')+s.batch,tr('Sealed for <i>','Sellado para <i>')+safe((s.name.split(' ')[0]||tr('you','ti')).slice(0,15))+'.</i>')+'<p>'+zones[s.zone]+' &nbsp; · &nbsp; '+windows[s.time]+' &nbsp; · &nbsp; '+money(amount())+'</p></div><div class="pending">'+tr('Demo order confirmed · ','Pedido de prueba confirmado · ')+money(amount())+'</div>'+main(tr('View confirmation','Ver confirmación'),'receipt')+'<button class="alt" data-action="again">'+tr('Order another','Volver a pedir')+'</button>'
  }
  buttons()
- if(step!==8)beginDecision()
+ if(!translating&&step!==8)beginDecision()
 }
 function summary(){
- return `<div class="summary"><div><span>${s.qty} × ${plans[s.plan]} · ${s.cold?'Cold Reserve':'Natural'}</span><span>${money(base())}</span></div><div><span>${zones[s.zone]} · ${destinations[s.destination]} · ${windows[s.time]}</span><span>Courier free</span></div>${s.extra?'<div><span>Coconut meat · 8 oz</span><span>' + money(meatPrice) + '</span></div>':''}<div><span>Total</span><span>${money(amount())}</span></div></div>`
+ return `<div class="summary"><div><span>${s.qty} × ${packName()} · ${s.cold?tr('Cold Reserve','Reserva fría'):'Natural'}</span><span>${money(base())}</span></div><div><span>${zones[s.zone]} · ${dest(s.destination)} · ${windows[s.time]}</span><span>${tr("Courier free","Envío gratuito")}</span></div>${s.extra?'<div><span>'+tr('Coconut meat · 8 oz','Pulpa de coco · 8 oz')+'</span><span>' + money(meatPrice) + '</span></div>':''}<div><span>Total</span><span>${money(amount())}</span></div></div>`
 }
+const spanishNotes=`<button id="dismiss">Cerrar ×</button><small>Source Coco · Cuaderno</small><h2>En el <i>origen.</i></h2>
+<details open><summary>01 · La cosecha</summary><p>Los cocos verdes viajan enteros desde Homestead en acero inoxidable. La opción fría lleva hielo y la natural viaja sin hielo. En la película se recogen tres cocos y se abre uno. El rendimiento varía.</p></details>
+<details><summary>02 · El frasco</summary><p>Un frasco de vidrio Ball® de 64 onzas líquidas. Agua de coco fresca con potasio y magnesio, sin calentar ni procesar a alta presión.</p></details>
+<details><summary>03 · La entrega</summary><p>El especialista prueba una muestra, filtra el agua con una malla de acero inoxidable y sella el frasco. Deja el frasco enjuagado para la próxima entrega.</p></details>
+<details><summary>04 · Elite Reserve</summary><p>Cuatro entregas semanales de medio galón por $299.99 con prioridad de 6 a 9 de la mañana. Responde al mensaje para pausar, cambiar u omitir una entrega. Una entrega cuesta $99.99.</p></details>
+<details><summary>05 · Atención</summary><p>Casa, gimnasio, estudio de yoga u oficina. Incluye la entrada o el muelle. Entregamos en Morningside, Edgewater, Wynwood, Downtown y Brickell.</p><p>concierge@sourcecoco.com</p></details>
+<p>Fotografía aérea © Miami-Dade County | GIS Groups. <a href="https://gisweb.miamidade.gov/arcgis/rest/services/MapCache/MDCImagery_WebMercator/MapServer">Fuente</a></p><p>Simulación de compra. Usa solo datos de prueba.</p>`
 const book=$('book'),notes=book.innerHTML
 function journal(receipt=false){
- book.innerHTML=receipt?`<button id="dismiss">Close ×</button><small>Preview · ${s.batch}</small><h2>Delivery <i>details.</i></h2>${summary()}<p>${safe(s.name)} · ${safe(s.address)} · ${safe(s.entrance||'Main entrance')}<br>${s.method?'Card':'Apple Pay'} · ${jars()} per delivery</p><p>In service, the courier would text ${safe(s.phone)} on arrival. Leave your rinsed jar for the next collection.</p>${s.plan?'':'<p>Reply by text to pause, skip a week or change your delivery time or address.</p>'}<p>Demo only. No order, charge or message was sent.</p><button class="main" data-action="again">Order another →</button>`:notes
+ book.innerHTML=receipt?`<button id="dismiss">${tr('Close ×','Cerrar ×')}</button><small>${tr('Preview','Prueba')} · ${s.batch}</small><h2>${tr('Delivery <i>details.</i>','Detalles de <i>entrega.</i>')}</h2>${summary()}<p>${safe(s.name)} · ${safe(s.address)} · ${safe(s.entrance||tr('Main entrance','Entrada principal'))}<br>${s.method?tr('Card','Tarjeta'):'Apple Pay'} · ${jars()} ${tr('per delivery','por entrega')}</p><p>${es()?`El repartidor avisaría al ${safe(s.phone)} al llegar. Deja el frasco enjuagado para la próxima entrega.`:`In service, the courier would text ${safe(s.phone)} on arrival. Leave your rinsed jar for the next collection.`}</p>${s.plan?'':'<p>'+tr('Reply by text to pause, skip a week or change your delivery time or address.','Responde por mensaje para pausar, saltar una semana o cambiar la hora o dirección.')+'</p>'}<p>${tr('Demo only. No order, charge or message was sent.','Solo una prueba. No hubo pedidos, cobros ni mensajes.')}</p><button class="main" data-action="again">${tr('Order another','Volver a pedir')} →</button>`:(es()?spanishNotes:notes)
  $('dismiss').onclick=()=>book.close();book.showModal()
 }
 // Keep the previous layout during its exit, without duplicate controls or IDs.
@@ -324,9 +344,10 @@ function nav(next){
   })
  }
  if(!ask.inert&&!reduced())ask.animate([{opacity:0,transform:'translateY(13px)'},{opacity:1,transform:'none'}],{duration:460,easing:'ease-out'})
- voice(spokenPrompt())
+ guide()
 }
 function travel(stop,shots){
+ score.cancel()
  $('ritual').hidden=true
  nextStop=stop
  lastStep=step
@@ -335,7 +356,9 @@ function travel(stop,shots){
  top()
  chapter(0)
 }
+let announced=false
 function checkout(){
+ announced=false
  s.batch='#SC-MIA-'+crypto.getRandomValues(new Uint16Array(1))[0].toString(16).padStart(4,'0').toUpperCase()
  nav(9)
 }
@@ -372,11 +395,10 @@ function chapter(index){
  game.className='journey'
  ask.className=''
  overlay.innerHTML=''
+ score.ambience(model==='miami-4'?'bay':model==='drive'?'road':['arrival','unfold'].includes(model)?'curb':'farm')
  const flying=model==='miami-4'
- if(flying){
-   game.classList.add('flight')
-   ask.innerHTML='<small>Homestead &nbsp; · &nbsp; Florida</small><h2>Let us <i>harvest</i></h2>'
- }else ask.innerHTML='<small>'+caption+'</small>'
+ if(flying)game.classList.add('flight')
+ sceneCaption=caption;flyingNow=flying;title()
  if(model==='arrival')film.preloadUnpack()
  if(!ask.inert&&!reduced())ask.animate([{opacity:0},{opacity:1}],{duration:320})
  $('where').textContent=location
@@ -395,11 +417,11 @@ function chapter(index){
      // Suppress the ice scoop and pellet sounds on dry transport.
      const clock=offset+age
      if(model==='drive'){
-       score.follow(model,roadSound(clock))
+       score.follow(model,clock)
        film.ride(clock)
        return
      }
-     score.follow(!s.cold&&model==='pack'&&age>3.29&&age<5.97?null:model,clock)
+     score.follow(model,clock)
      if(model==='pack')film.pack(age)
      else if(model==='unfold')film.setup(age)
      else film.story(cues[model]+offset+age)
@@ -410,15 +432,16 @@ game.addEventListener('input',e=>{if(e.target.dataset.key)s[e.target.dataset.key
 game.addEventListener('submit',e=>{
  e.preventDefault()
  const errors={}
- if(delivery==='address'&&s.address.trim().length<4)errors.address='Add the street address or building name.'
+ if(delivery==='address'&&s.address.trim().length<4)errors.address=tr('Add the street address or building name.','Escribe la dirección o el nombre del edificio.')
  if(delivery==='contact'){
-  if(s.name.trim().length<2)errors.name='Enter a name with at least two characters.'
-  if(s.phone.trim().length<7||s.phone.replace(/\D/g,'').length<3)errors.phone='Use seven characters with at least three digits.'
+  if(s.name.trim().length<2)errors.name=tr('Enter a name with at least two characters.','El nombre debe tener al menos dos letras.')
+  if(s.phone.trim().length<7||s.phone.replace(/\D/g,'').length<3)errors.phone=tr('Use seven characters with at least three digits.','Usa siete caracteres con al menos tres dígitos.')
  }
  const key=Object.keys(errors)[0]
  if(key){
   ask.querySelector('.warning').textContent=errors[key]
-  ask.querySelector('[data-key='+key+']').focus()
+  const field=ask.querySelector('[data-key='+key+']')
+  field.setAttribute('aria-invalid','true');field.focus()
   return
  }
  if(delivery==='address'){delivery='contact';return nav(5)}
@@ -440,12 +463,12 @@ game.addEventListener('click',e=>{
    buttons()
    return
  }
- if(a==='zone'){s.zone=i;return travel(1,flight)}
+ if(a==='zone'){score.start();refreshSound();s.zone=i;return travel(1,flight)}
  if(a==='plan'){s.plan=i;s.qty=1;return nav(2)}
  if(a==='less'||a==='more'){
   s.qty=Math.min(12,Math.max(1,s.qty+(a==='less'?-1:1)))
   overlay.querySelector('div.tag').textContent=s.qty+' × 64 fl oz'
-  ask.querySelector('.main').firstChild.nodeValue='Reserve '+jars()+' · '+money(base())
+  ask.querySelector('.main').firstChild.nodeValue=tr('Reserve ','Reservar ')+jars()+' · '+money(base())
   buttons()
   if(e.detail===0&&b.disabled)overlay.querySelector('button:enabled')?.focus()
   return
@@ -492,8 +515,15 @@ $('left').onclick=()=>{
  nav(step-1)
 }
 $('index').onclick=()=>step===8?nav(nextStop):journal(step===9)
-$('sound').onclick=()=>{sound=!sound;score.enable(sound);$('sound').setAttribute('aria-pressed',sound);$('sound').setAttribute('aria-label',sound?'Mute sound and voice':'Enable sound and voice');if(sound)voice(spokenPrompt());else window.speechSynthesis?.cancel()}
-
+const refreshSound=installMixer(score,promptKey,()=>{
+ if(step===8){top();title();return}
+ const invalid=ask.querySelector('[aria-invalid=true]')?.dataset.key
+ draw(true)
+ if(step===5&&delivery==='entrance')handoffStatus()
+ if(invalid&&!s[invalid]?.trim())ask.querySelector('form')?.requestSubmit()
+ if(step===9){game.classList.toggle('preparing',finishClock<4.18);$('confirmation').hidden=finishClock<4.18}
+ delete $('ritual').dataset.key
+})
 async function start(){
  try{
    game.hidden=false
@@ -540,12 +570,13 @@ async function start(){
      return nav(1)
    }
    draw()
+   if(params.has("listen"))$("sound").click()
  }catch(error){
    console.error(error)
    game.hidden=true
    const message=document.createElement('section')
    message.id='failure'
-   message.innerHTML='<h2>Source <i>Coco</i></h2><p>The film could not start.</p><button>Try again</button><a href="journey.mp4">Open the full film</a>'
+   message.innerHTML='<h2>Source <i>Coco</i></h2><p>'+tr('The film could not start.','No se pudo iniciar la película.')+'</p><button>'+tr('Try again','Reintentar')+'</button><a href="journey.mp4">'+tr('Open the full film','Abrir la película')+'</a>'
    message.querySelector('button').onclick=()=>location.reload()
    $('loading')?.remove()
    document.body.append(message)
