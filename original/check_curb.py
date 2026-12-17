@@ -26,10 +26,13 @@ if script=='prep':
  assert abs(min(v.z for v in pts)-top)<1e-6
  contacts=[v for v in pts if abs(v.z-top)<1e-6]
  assert len(contacts)>=3 and all(-.103<v.x<-.002 and abs(v.y)<.309 for v in contacts)
- # Uniform-density volume centre of the full, uncut hull.
+ # Vertical projection of the uniform-density centre of the uncut hull.
  center=rear.matrix_world@Vector((-.00398263,-.0002978,.08649248))
- assert min(v.x for v in contacts)<center.x<max(v.x for v in contacts)
- assert min(v.y for v in contacts)<center.y<max(v.y for v in contacts)
+ from mathutils.geometry import convex_hull_2d
+ hull=convex_hull_2d([v.xy for v in contacts])
+ support=[contacts[i].xy-center.xy for i in hull]
+ crosses=[a.cross(b) for a,b in zip(support,support[1:]+support[:1])]
+ assert len(hull)>=3 and (min(crosses)>0 or max(crosses)<0)
  assert .20<rear.matrix_world[2][2]<.38
  assert min((flower.matrix_world@v.co).z for v in flower.data.vertices)>top
  rest=rear.matrix_world.copy(),flower.matrix_world.copy()
