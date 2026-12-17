@@ -2,7 +2,7 @@
 module.exports=async(req,res)=>{
  res.setHeader('Cache-Control','private, no-store')
  const path=req.query.action
- if(!['config','availability','hold','release','quote','pay','status','cancel','staff'].includes(path)||req.method!=='POST'||req.headers['content-type']!=='application/json')return res.status(400).json({error:'invalid'})
+ if(!['recover','config','availability','hold','release','quote','pay','status','cancel','staff'].includes(path)||req.method!=='POST'||req.headers['content-type']!=='application/json')return res.status(400).json({error:'invalid'})
  if(req.headers['sec-fetch-site']==='cross-site')return res.status(403).json({error:'forbidden'})
  const test=process.env.VERCEL_ENV==='preview'&&!process.env.COMMERCE_API
  if(!test){

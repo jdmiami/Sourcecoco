@@ -7,7 +7,7 @@ const t=(en,sp)=>es?sp:en
 const safe=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const money=n=>'$'+(n/100).toFixed(2)
 const date=d=>dayLabel(d,es?'es':'en')+' '+d.slice(0,4)
-const id=location.hash.slice(1)
+let id=location.hash.slice(1)
 let config
 const status=x=>es?({Paid:'Pagado',Scheduled:'Programada',Harvesting:'En cosecha','En route':'En camino',Arrived:'En destino',Delivered:'Entregada',Canceled:'Cancelada',paid:'Pagado',pending:'Pendiente',refunded:'Reembolsado',failed:'Fallido',partial:'Reembolso parcial',refunding:'Reembolso pendiente'})[x]||x:x
 function fail(e){
@@ -19,6 +19,19 @@ async function show(cancel=false){
  $('language').textContent=t('Español','English')
  $('heading').innerHTML=t('My <i>deliveries.</i>','Mis <i>entregas.</i>')
  $('mode').textContent=config.mode==='production'?'':t('Test only · No charges or deliveries','Prueba · Sin cargos ni entregas')
+ if(!id){
+  $('list').innerHTML='<form id="lookup"><article><p>'+t('Use your confirmation code and checkout email to get a receipt, view deliveries or cancel renewal.','Usa el código de confirmación y el correo de compra para descargar el recibo, ver entregas o cancelar la renovación.')+'</p><label>'+t('Order code','Código de pedido')+'<br><input id="code" required maxlength="27" placeholder="SC-MIA-…" style="width:100%"></label><p><label>'+t('Order email','Correo del pedido')+'<br><input id="email" type="email" autocomplete="email" required style="width:100%"></label></p><button class="primary">'+t('My deliveries','Mis entregas')+'</button></article></form>'
+  $('lookup').onsubmit=async e=>{
+   e.preventDefault()
+   try{
+    const r=await api('recover',{code:$('code').value,email:$('email').value})
+    id=r.id
+    history.replaceState(null,'','#'+id)
+    await show()
+   }catch(e){fail(e)}
+  }
+  return
+ }
  const r=await api(cancel?'cancel':'status',{id,confirm:cancel})
  const b=r.bills[0]
  let line=''
@@ -30,7 +43,18 @@ async function show(cancel=false){
   const link=b.receipt?.startsWith('https://')?'<a rel="noreferrer" href="'+safe(b.receipt)+'">'+t('Square receipt','Recibo de Square')+'</a>':''
   const stops=r.stops.filter(x=>x.bill===b.id)
   return '<article><small>'+safe(b.id)+'</small><h2>'+money(b.amount)+' · '+safe(status(b.status))+'</h2>'+link+'<ul>'+stops.map(x=>'<li><span>'+date(x.day)+' · '+windows[x.slot]+'</span><strong>'+safe(status(x.state))+'</strong></li>').join('')+'</ul></article>'
- }).join('')+'<p>'+t('Miami time · Keep this private link for your records.','Hora de Miami · Guarda este enlace privado.')+'</p><button id="refresh">'+t('Refresh','Actualizar')+'</button> · <a href="mailto:concierge@sourcecoco.com">Concierge</a>'
+ }).join('')+'<p>'+t('Miami time · Keep this private link for your records.','Hora de Miami · Guarda este enlace privado.')+'</p><button class="primary" id="save">'+t('Save receipt & private link','Guardar recibo y enlace privado')+'</button> <button id="refresh">'+t('Refresh','Actualizar')+'</button> · <a href="mailto:concierge@sourcecoco.com">Concierge</a>'
+ $('save').onclick=()=>{
+  const text=['Source Coco · Miami', $('list').innerText.split($('save').innerText)[0], ...r.bills.map(x=>x.receipt||''), t('Private link for delivery details and cancellation','Enlace privado de entregas y cancelación'),location.href].join('\n')
+  const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}))
+  const a=document.createElement('a')
+  a.href=url
+  a.download=(b?.id||'Source-Coco')+'.txt'
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(()=>URL.revokeObjectURL(url),60000)
+ }
  if($('cancel'))$('cancel').onclick=async()=>{
    if(!confirm(t('Stop automatic billing? Your paid deliveries stay scheduled.','¿Cancelar los cobros automáticos? Se mantienen las entregas pagadas.')))return
    $('cancel').disabled=true
@@ -52,7 +76,7 @@ function dispatch(){
   $('list').innerHTML=''
   const rows=await call(issues?'exceptions':'list',{day:$('date').value})
   if(issues){
-   $('list').innerHTML=rows.map(r=>'<article>'+safe(r.id)+' · '+safe(r.status)+' · '+money(r.amount)+' · Email '+safe(r.notice)+'</article>').join('')||'No exceptions'
+   $('list').innerHTML=rows.map(r=>'<article>'+safe(r.id)+' · '+safe(r.status)+' · '+money(r.amount)+' · '+safe(r.notice)+'</article>').join('')||'No exceptions'
    return
   }
   $('list').innerHTML='<p>'+rows.length+(rows.length===1?' stop':' stops')+' · Miami time</p>'

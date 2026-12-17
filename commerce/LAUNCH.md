@@ -42,10 +42,16 @@ The **source-coco-film-production** Worker has the verified application and Miam
 https://source-coco-film-production.jdmiami.workers.dev/api/square/webhook
 ```
 
-Use a fresh `ADMIN_KEY` secret for dispatch. Configure `RESEND_API_KEY` and a verified sender address in `MAIL_FROM` for customer receipts and private cancellation links. Confirm the customer hostname in `SITE` before sending receipts. The configured public origin is `https://www.sourcecoco.com`. Verify Apple Pay domain registration on that host.
+Use a fresh `ADMIN_KEY` secret for dispatch. With `RECEIPT_MODE=portal`, customers can save receipts and cancellation links in My deliveries. They can recover access at /manage.html with the 27-character batch code and their checkout email. To switch to automatic email, configure `RESEND_API_KEY` and a verified sender address in `MAIL_FROM` and remove the portal setting after testing. Past portal receipts are not queued for email. Confirm the customer hostname in `SITE` before sending receipts. The configured public origin is `https://www.sourcecoco.com`. Verify Apple Pay domain registration on that host.
 
-Verify the 7% inclusive tax on all three film catalog items, the service ZIP codes, the default two stops per window across all five zones and the 8 PM Miami cutoff. Keep `LIVE_ENABLED=no` until email delivery and production settings are verified. Set `TAX_CONFIRMED=yes` only after checking tax treatment.
+Verify the 7% inclusive tax on all three film catalog items, the service ZIP codes, the default two stops per window across all five zones and the 8 PM Miami cutoff. Keep `LIVE_ENABLED=no` until portal recovery or email delivery and production settings are verified. Set `TAX_CONFIRMED=yes` only after checking tax treatment.
 
 ## 4 · Release
 
 The release branch is `release/square-film` on the Vercel project `source-coco-interactive`. The public film and checkout should go live together. Confirm the production endpoint returns production mode and that a private browser can load the film, select a real slot and see the correct checkout total. Release the test hold. Do not run a live card charge for this check. The preview with simulated payments must never be promoted.
+
+## 5 · Production checks
+
+Use the film at www.sourcecoco.com. Open /dispatch.html with the staff key to see scheduled deliveries by Miami date and review exceptions. Rotate the staff key by replacing the ADMIN_KEY secret on the production Worker. A rotation signs out existing dispatch clients. Retain the old Square storefront until the cutover has been confirmed. The DNS rollback is a DNS-only CNAME from www to sourcecoco.com. Preserve receipt and cancellation access when servicing any paid orders.
+
+The live item SKUs are SC-FILM-64, SC-FILM-4X64 and SC-FILM-MEAT-8. Square applies 7% inclusive tax at the item level. Two weekly jars with meat cost $900 every four weeks. Never add the 7% a second time.

@@ -43,6 +43,11 @@ await assert.rejects(app.pay({...req,consent:''}),/consent/)
 await assert.rejects(app.pay({...req,amount:35000}),/price_changed/)
 await assert.rejects(app.pay({...req,data:{...d,zip:'99999'}}),/invalid/)
 const invoice=await app.pay(req)
+const recover={email:d.email.toUpperCase(),code:invoice.bills[0].id.toLowerCase()}
+assert.deepEqual(await app.recover(recover),{id:a.id})
+await assert.rejects(app.recover({...recover,email:'wrong@example.com'}),/missing/)
+await assert.rejects(app.recover({...recover,code:'bad'}),/missing/)
+await assert.rejects(service({...env,SQUARE_ENV:'sandbox'}).recover(recover),/missing/)
 assert.deepEqual(invoice.stops.map(x=>x.day),dates(day,true))
 assert.equal(invoice.next,'2027-03-18')
 assert.equal((await app.pay(req)).bills.length,1)
@@ -156,6 +161,9 @@ try{
 
 const prod={...sandbox,SQUARE_ENV:'production',GATEWAY_KEY:'g'.repeat(40),ADMIN_KEY:'a'.repeat(40),SITE:'https://example.test',MAIL_FROM:'test@example.test',RESEND_API_KEY:'test',SQUARE_PRICING:'catalog',SQUARE_SINGLE:'single',SQUARE_FOUR:'four',SQUARE_MEAT:'meat',SQUARE_INCLUSIVE_TAX:'tax',LIVE_ENABLED:'yes',TAX_CONFIRMED:'yes'}
 assert.equal(mode(prod),'production')
+const portal={...prod,MAIL_FROM:'',RESEND_API_KEY:'',RECEIPT_MODE:'portal'}
+assert.equal(mode(portal),'production')
+for(const k of ['LIVE_ENABLED','TAX_CONFIRMED','SQUARE_PRICING','SQUARE_ACCESS_TOKEN','SQUARE_WEBHOOK_SIGNATURE_KEY','RECEIPT_MODE','GATEWAY_KEY','ADMIN_KEY'])assert.equal(mode({...portal,[k]:''}),'offline')
 for(const k of ['LIVE_ENABLED','TAX_CONFIRMED','SQUARE_PRICING','SQUARE_ACCESS_TOKEN','SQUARE_WEBHOOK_SIGNATURE_KEY','MAIL_FROM','GATEWAY_KEY','ADMIN_KEY'])assert.equal(mode({...prod,[k]:''}),'offline')
 assert.equal(mode({...prod,TEST_ONLY:'true'}),'offline')
 console.log('PASS production readiness and fixture separation')

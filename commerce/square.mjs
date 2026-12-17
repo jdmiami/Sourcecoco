@@ -1,4 +1,4 @@
-import {price,windows} from './rules.mjs'
+import {price,windows,zones,destinations,dates} from './rules.mjs'
 export class Problem extends Error{
  constructor(code,status=400){super(code);this.status=status}
 }
@@ -8,7 +8,8 @@ export function mode(env){
  if(env.SQUARE_ENV==='fixture'&&env.TEST_ONLY==='true')return 'fixture'
  if(!['sandbox','production'].includes(env.SQUARE_ENV)||!['SQUARE_APPLICATION_ID','SQUARE_LOCATION_ID','SQUARE_ACCESS_TOKEN','SQUARE_WEBHOOK_SIGNATURE_KEY','SQUARE_WEBHOOK_URL'].every(k=>env[k]))return 'offline'
  const prices=env.SQUARE_PRICING==='catalog' && env.SQUARE_SINGLE && env.SQUARE_FOUR && env.SQUARE_MEAT && env.SQUARE_INCLUSIVE_TAX
- if(env.SQUARE_ENV==='production'&&(env.TEST_ONLY==='true'||env.LIVE_ENABLED!=='yes'||env.TAX_CONFIRMED!=='yes'||!(env.GATEWAY_KEY?.length>=24)||!(env.ADMIN_KEY?.length>=24)||!env.RESEND_API_KEY||!env.MAIL_FROM||!env.SITE||!prices))return 'offline'
+ const receipt=env.RECEIPT_MODE==='portal'||(env.RESEND_API_KEY&&env.MAIL_FROM)
+ if(env.SQUARE_ENV==='production'&&(env.TEST_ONLY==='true'||env.LIVE_ENABLED!=='yes'||env.TAX_CONFIRMED!=='yes'||!(env.GATEWAY_KEY?.length>=24)||!(env.ADMIN_KEY?.length>=24)||!receipt||!env.SITE||!prices))return 'offline'
  return env.SQUARE_ENV
 }
 export function square(env){
@@ -70,7 +71,7 @@ export function square(env){
   },
   async customer(id,d){
    if(type==='fixture')return 'test-'+id
-   return (await call('customers',{idempotency_key:'c'+id,reference_id:id,given_name:d.name.slice(0,100),email_address:d.email,phone_number:'+1'+d.phone.replace(/\D/g,'').slice(-10)})).customer.id
+   return (await call('customers',{idempotency_key:'c'+id,reference_id:id,given_name:d.name.slice(0,100),email_address:d.email,address:{address_line_1:d.address,locality:'Miami',administrative_district_level_1:'FL',postal_code:d.zip,country:'US'},note:[zones[d.zone],destinations[d.destination],d.entrance].filter(Boolean).join(' · '),phone_number:'+1'+d.phone.replace(/\D/g,'').slice(-10)})).customer.id
   },
   async card(id,customer_id,source_id){
    if(type==='fixture'){requireOK(source_id==='test-ok','declined',402);return 'test-card-'+id}
@@ -80,7 +81,7 @@ export function square(env){
    if(type==='fixture')return {id:'test-'+id,total_money:money(price(d).total)}
    const data=order(d,id)
    data.customer_id=customer_id
-   data.line_items[0].note=[day,windows[d.time],d.cold?'Cold Reserve':'Natural'].join(' / ')
+   data.line_items[0].note=[id,dates(day,d.plan===0).join(', '),windows[d.time],zones[d.zone],destinations[d.destination],d.cold?'Cold Reserve':'Natural'].join(' / ')
    const created=(await call('orders',{idempotency_key:'o'+id,order:data})).order
    requireOK(matchesPrice(created,d),'price_changed',409)
    return created

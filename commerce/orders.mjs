@@ -52,6 +52,16 @@ export function service(env,now=Date.now()){
   const r=await group(id),d=validate(r,data)
   return {amount:await sq.calculate(d),dates:dates(r.day,!!r.weekly),next:r.weekly?add(miami(now).slice(0,10),28):null,expires:r.expires}
  }
+ // A batch code has 74 random bits. Never expose the customer's details
+ // or place the email or private management token in server URL logs.
+ async function recover({code,email}){
+  requireOK(typeof code==='string'&&typeof email==='string'&&email.length<=150,'missing',404)
+  const number=code.trim().toUpperCase()
+  requireOK(/^SC-MIA-[0-9A-F]{20}$/.test(number),'missing',404)
+  const r=await first("SELECT r.id,r.details FROM reservations r JOIN bills b ON b.reservation=r.id WHERE b.id=? AND b.mode=? AND b.paid IS NOT NULL",number,kind)
+  requireOK(r&&JSON.parse(r.details).email.toLowerCase()===email.trim().toLowerCase(),'missing',404)
+  return {id:r.id}
+ }
  async function status(id){
   const r=await group(id)
   requireOK(r&&!['held','moved'].includes(r.state),'missing',404)
@@ -175,7 +185,7 @@ export function service(env,now=Date.now()){
  }
  async function staff({action,id,day,slot,state,returned}){
   if(action==='list')return all(`SELECT s.*,b.status,b.amount,b.reservation,b.cycle,b.receipt,r.details,r.next_bill,r.state AS subscription FROM stops s JOIN bills b ON b.id=s.bill JOIN reservations r ON r.id=b.reservation WHERE s.day=? ORDER BY s.slot,s.id`,day)
-  if(action==='exceptions')return all(`SELECT id,status,created,amount,notice FROM bills WHERE status NOT IN ('paid','refunded') OR (mode!='fixture' AND notice!='sent') ORDER BY created DESC LIMIT 100`)
+  if(action==='exceptions')return all(`SELECT id,status,created,amount,notice FROM bills WHERE status NOT IN ('paid','refunded') OR (mode!='fixture' AND notice NOT IN ('sent','portal')) ORDER BY created DESC LIMIT 100`)
   if(action==='cancel')return stop(id)
   if(action==='refund'){
    const b=await bill(id)
@@ -232,8 +242,9 @@ export function service(env,now=Date.now()){
     if(p?.status==='COMPLETED')await paid(b,p)
     else if(p&&['CANCELED','FAILED'].includes(p.status))await fail(b,'declined')
    })
-   if(env.RESEND_API_KEY&&env.MAIL_FROM&&env.SITE)await each(await all("SELECT * FROM bills WHERE mode=? AND notice='pending' LIMIT 10",kind),notify)
+   if(env.RECEIPT_MODE==='portal')await run("UPDATE bills SET notice='portal' WHERE mode=? AND notice='pending'",kind)
+   else if(env.RESEND_API_KEY&&env.MAIL_FROM&&env.SITE)await each(await all("SELECT * FROM bills WHERE mode=? AND notice='pending' LIMIT 10",kind),notify)
   }
  }
- return {hold,release,availability,quote,pay,status,stop,event,staff,tick}
+ return {hold,release,availability,recover,quote,pay,status,stop,event,staff,tick}
 }

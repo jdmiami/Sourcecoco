@@ -246,7 +246,7 @@ function draw(translating=false){
   }
   const fields={
    address:[['address',tr('Street address · Building or unit','Dirección · Edificio o apartamento'),'1200 Sample Ave'],['zip',tr('ZIP code','Código postal'),'33137']],
-   contact:[['name',tr('Full name','Nombre completo'),'Alex Rivera'],['phone',tr('Mobile phone','Celular'),'305 555 0100'],['email',tr('Receipt email','Correo para el recibo'),'alex@example.com']],
+   contact:[['name',tr('Full name','Nombre completo'),'Alex Rivera'],['phone',tr('Mobile phone','Celular'),'305 555 0100'],['email',tr('Order email','Correo del pedido'),'alex@example.com']],
    entrance:[['entrance',tr('Handoff instructions · Optional','Instrucciones de entrega · Opcional'),tr('Main entrance','Entrada principal')]]
   }
   const inputs=fields[delivery].map(([key,label,example])=>
@@ -447,8 +447,9 @@ const spanishNotes=`<button id="dismiss">Cerrar ×</button><small>Source Coco ·
 <p>Fotografía aérea © Miami-Dade County | GIS Groups. <a href="https://gisweb.miamidade.gov/arcgis/rest/services/MapCache/MDCImagery_WebMercator/MapServer">Fuente</a></p>`
 const book=$('book'),notes=book.innerHTML
 function journal(receipt=false){
- book.innerHTML=receipt?'<button id="dismiss">'+tr('Close','Cerrar')+' ×</button><small>'+safe(s.batch)+'</small><h2>'+tr('Your <i>delivery.</i>','Tu <i>entrega.</i>')+'</h2>'+summary()+'<p>'+safe(s.name)+' · '+safe(s.address)+' '+safe(s.zip)+'<br>'+safe(s.entrance)+'</p><p>'+testNote()+'</p><a class="main" href="'+manageURL()+'">'+tr('My deliveries & receipt','Mis entregas y recibo')+arrow+'</a>':(es()?spanishNotes:notes)
+ book.innerHTML=receipt?'<button id="dismiss">'+tr('Close','Cerrar')+' ×</button><small>'+safe(s.batch)+'</small><h2>'+tr('Your <i>delivery.</i>','Tu <i>entrega.</i>')+'</h2>'+summary()+'<p>'+safe(s.name)+' · '+safe(s.address)+' '+safe(s.zip)+'<br>'+safe(s.entrance)+'</p><p>'+testNote()+tr('Keep your order code. Download your receipt or cancel renewal in My deliveries.','Guarda el código. Descarga tu recibo o cancela la renovación en Mis entregas.')+'</p><a class="main" href="'+manageURL()+'">'+tr('My deliveries & receipt','Mis entregas y recibo')+arrow+'</a>':(es()?spanishNotes:notes)
  if(!receipt){
+  book.insertAdjacentHTML('beforeend','<p><a href="/manage.html?lang='+language()+'">'+tr('My deliveries · Get a receipt or cancel renewal','Mis entregas · Recibo o cancelación')+'</a></p>')
   try{
    const last=sessionStorage.getItem('source-last')
    if(last&&/^[a-f0-9-]{36}$/.test(last))book.insertAdjacentHTML('beforeend','<p><a href="/manage.html?lang='+language()+'#'+last+'">'+tr('Check my latest order','Ver mi último pedido')+'</a></p>')
