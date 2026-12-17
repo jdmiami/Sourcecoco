@@ -18,3 +18,7 @@ for n in range(96):
  proc.stdin.write(out.tobytes())
 proc.stdin.close()
 assert proc.wait()==0
+# Pin the H.264 VUI too. Some encoders leave primaries and transfer unspecified.
+tagged=target.with_name('tagged-'+target.name)
+subprocess.run(['ffmpeg','-v','error','-y','-i',str(target),'-map','0:v','-c:v','copy','-bsf:v','h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1:video_full_range_flag=0','-movflags','+faststart',str(tagged)],check=True)
+tagged.replace(target)
