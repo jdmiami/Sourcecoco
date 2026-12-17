@@ -184,7 +184,7 @@ export function buildAvenue(rig,tools){
     const pose=pack.sample(sealAt(rig.lot),count,unload)
     const rest=pack.sample(sealAt(rig.lot),count)
     rig.packIce(pose)
-    rig.packLid(unload>=0?0:1,unload>=0)
+    rig.packLid(unload>=0?0:1)
     chill(2)
     for(const {node,id} of cargo){
       const index=packIndex(id,count)
@@ -397,7 +397,7 @@ export function buildAvenue(rig,tools){
     rig.parkTruck(curb,parkX+.48,bedY,parkZ)
     truck.rotation.y=-PI/2
     load(t-3.02)
-    rig.packLid(1-(t-.74)/1.67,true)
+    rig.packLid(1-(t-.74)/1.67)
     // The box is turned across the curb. Order the three by their
     // destination on the board to keep their paths from crossing.
     rig.roots.unfold.root.add(fruitGroup)

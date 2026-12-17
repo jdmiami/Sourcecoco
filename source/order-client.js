@@ -7,10 +7,26 @@ export async function api(action,body={},key=''){
 export function dayLabel(day,lang){
  return new Date(day+'T12:00:00Z').toLocaleDateString(lang==='es'?'es-US':'en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'America/New_York'})
 }
-let sdk
+let sdk,appleSDK
+// Apple supplies ApplePaySession and the official cross-browser button
+// on supported browsers that do not expose the native WebKit API.
+function appleSupport(){
+ if(window.ApplePaySession&&window.CSS?.supports('-webkit-appearance','-apple-pay-button'))return
+ if(!appleSDK)appleSDK=new Promise(resolve=>{
+  const script=document.createElement('script')
+  script.src='https://applepay.cdn-apple.com/jsapi/1.latest/apple-pay-sdk.js'
+  script.async=true
+  script.crossOrigin='anonymous'
+  const timeout=setTimeout(resolve,5500)
+  script.onload=script.onerror=()=>{clearTimeout(timeout);resolve()}
+  document.head.appendChild(script)
+ })
+ return appleSDK
+}
 // Wallet SDKs are independent. A device without one wallet can still pay.
 export async function attach(config,amount,weekly,es,ui){
  const url=config.mode==='production'?'https://web.squarecdn.com/v1/square.js':'https://sandbox.web.squarecdn.com/v1/square.js'
+ const appleReady=weekly?null:appleSupport()
  if(!sdk)sdk=new Promise((resolve,reject)=>{
   const script=document.createElement('script')
   script.src=url;script.onload=resolve;script.onerror=()=>{sdk=null;reject(Error('offline'))}
@@ -33,16 +49,20 @@ export async function attach(config,amount,weekly,es,ui){
    await setup(m)
    if(!alive())return dispose(m)
    ui.ready(key)
-  }catch{
+  }catch(error){
    delete methods[key]
    dispose(m)
-   if(alive())ui.unavailable(key)
+   if(alive())ui.unavailable(key,error)
   }
  }
  const target=id=>ui.root.querySelector('#'+id)
  if(!weekly){
   // Square tests merchant and browser support, including the registered domain.
-  if(window.ApplePaySession)mount('apple',()=>payments.applePay(request()),()=>{})
+  mount('apple',async()=>{
+   await appleReady
+   if(!alive())throw Error('canceled')
+   return payments.applePay(request())
+  },()=>{})
   mount('google',()=>payments.googlePay(request()),async m=>{
    const el=target('google-wallet')
    await m.attach(el,{buttonSizeMode:'fill',buttonType:'long',buttonColor:'black'})

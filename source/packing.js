@@ -270,13 +270,15 @@ export function installCargo(rig,tools){
    if(gear.parent!==truck)truck.add(gear)
    gear.position.set(0,boxFloor,caseZ);gear.rotation.set(0,0,0);cover.rotation.x=0
  }
- rig.packLid=amount=>{
-   // Rotate around the hardware, with no translation of the hinge axis.
-   const angle=1.71*(1-ramp(amount,0,1))
-   lid.rotation.set(0,0,angle)
-   lid.position.set(.257*(cos(angle)-1),.196+.257*sin(angle),0)
- }
+ rig.packLid=amount=>swingLid(lid,amount)
  rig.packIce=ice
  rig.gear={gear,cover,toolBed}
  return tail
+}
+
+// One pin shared by packing, driving and curbside unloading.
+export function swingLid(lid,amount){
+ const angle=1.71*(1-ramp(amount,0,1))
+ lid.rotation.set(0,0,angle)
+ lid.position.set(.257*(cos(angle)-1),.196+.257*sin(angle),0)
 }

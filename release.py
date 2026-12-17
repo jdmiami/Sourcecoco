@@ -4,7 +4,8 @@ import json,subprocess as sp,sys,hashlib
 from shots import chunks
 tmp=Path(sys.argv[1])
 active=json.loads((tmp/'edit.json').read_text())
-score=json.load(open('source/cues.json'))
+# This builds the original long cut before original/hinge.py conforms both branches.
+score=json.load(open('source/score-cues.json'))
 assert all(abs(score[s['id']]-s['at']/30)<.0001 for s in active)
 expected={part['clip']:part['end'] for part in chunks()}
 rooms=['home','gym','yoga','office']

@@ -29,7 +29,7 @@ const payments={
  },
  paymentRequest:({total})=>{assert.equal(total.amount,'150.00');return {}}
 }
-globalThis.window={ApplePaySession:{},Square:{payments:()=>payments}}
+globalThis.window={Square:{payments:()=>payments}}
 const ui={
  id:'reservation',remember:async()=>true,
  root:{isConnected:true,querySelector:key=>{if(!nodes.has(key))nodes.set(key,{});return nodes.get(key)}},

@@ -1,3 +1,4 @@
+import {validCompany} from './accounts.mjs'
 import {zones,windows,destinations,price,miami,options,dates,dow,add,available,finalDay,cap,consentVersion,contactOK} from './rules.mjs'
 import {square,uid,requireOK,Problem,mode} from './square.mjs'
 export const states=['Paid','Scheduled','Harvesting','En route','Arrived','Delivered']
@@ -46,6 +47,8 @@ export function service(env,now=Date.now()){
   const d={plan,qty,extra,cold,time,day,zone,destination,address,zip,name,phone,email,entrance,lang}
   requireOK([0,1].includes(plan)&&Number.isInteger(qty)&&qty>=1&&qty<=12&&typeof extra==='boolean'&&contactOK(d)&&['en','es'].includes(lang))
   requireOK(r.day===day&&r.slot===time&&!!r.weekly===(plan===0),'changed',409)
+  requireOK(validCompany(data.company??''))
+  d.company=(data.company||'').trim()
   return d
  }
  async function quote({id,data}){

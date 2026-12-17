@@ -1,4 +1,5 @@
-import cues from './cues.json'
+import {packingSound} from './packing-time.js'
+import cues from './score-cues.json'
 import lines from './prompts.json'
 
 export function makeScore(){
@@ -118,12 +119,13 @@ export function makeScore(){
  }
  function follow(id,t,speed=1){
   if(!ctx||document.hidden)return
-  const a=id==null?null:cues[id]+t
+  const cold=document.body.dataset.temperature==='cold'
+  const a=id==null?null:cues[id]+(id==='pack'?packingSound(t,cold):t)
   const fast=id==='miami-4'&&speed>1
   // The continuous road bed takes over at the matched circuit.
   sync('flight',fast?t/1.72:null)
   sync('action',fast||id==='drive'&&t>=12?null:a,speed)
-  sync('ice',id==='pack'&&document.body.dataset.temperature==='cold'?t:null)
+  sync('ice',id==='pack'&&cold?t:null)
  }
  function mute(on){
   muted=on;if(on)cancel();else start();mix()

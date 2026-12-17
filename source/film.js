@@ -131,12 +131,9 @@ export function makeFilm(canvas){
    const v=prime(id)
    if(!v)return
    show(id,v===shown?v.currentTime:0)
-   // Pin the main decoder to the packing mark and warm the alternate take.
-   // Neither transport can keep playing behind the temperature decision.
+   // Keep the cart visible while the first packing frames buffer.
    if(name==='barrow'&&shown===v){
-     const master=pool[0]
-     if(master.readyState&& !master.seeking&&Math.abs(master.currentTime-cues.pack)>.012)master.currentTime=cues.pack
-     prime('natural-pack')
+     prime(chilled?'pack':'natural-pack')
    }
  }
  // Enter the waterfront once. Let the decoder's presentation time, including
@@ -154,13 +151,21 @@ export function makeFilm(canvas){
      }
    }
  }
+ // Use separate files with a hard end at the matched waiting frame.
+ // A delayed animation tick must never expose the next shot of the master.
+ function take(name,t,hold,next){
+   const id=chilled?name:'natural-'+name
+   show(id,hold?t-holdMargin:t,hold)
+   const main=pool[0]
+   // Only seek the hidden master after the replacement is actually visible.
+   if(shown?.dataset.id===id&&main.paused&&main.readyState&&!main.seeking&&Math.abs(main.currentTime-next)>.02)
+     main.currentTime=next
+ }
  function setup(t,hold=false){
-   if(chilled)story(cues.unfold+t,hold)
-   else show('natural-unfold',hold?t-holdMargin:t,hold)
+   take('unfold',t,hold,cues['open-0'])
  }
  function pack(t,hold=false){
-   if(chilled)story(cues.pack+t,hold)
-   else show('natural-pack',hold?t-holdMargin:t,hold)
+   take('pack',t,hold,cues.drive)
  }
  function service(t,hold=false){
    if(chilled&&t>=cues['strain-0']){
@@ -200,7 +205,7 @@ export function makeFilm(canvas){
  prime('story')
  return {story,service,pack,setup,reserve,delta,idle,ride,warm:name=>prime('idle-'+name),
    temperature(cold){chilled=cold},
-   preloadUnpack(){if(!chilled)prime('natural-unfold')},
+   preloadUnpack(){prime(chilled?'unfold':'natural-unfold')},
    preview,reset,choose,get turning(){return !!leg||goal!==current},get busy(){return !!leg||waiting},
    finish:t=>show(reserved,t,t>=4.18)}
 }

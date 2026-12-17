@@ -361,7 +361,7 @@ export function buildGrove(rig,tools){
     const done=sealAt(lot)
     // Keep the simulation at 30 fps. Begin the swing once the chute
     // clears the rim, or as soon as the dry fruit has settled.
-    const lidTime=(filling-(rig.natural?.54:done-.56))/1.10
+    const lidTime=(filling-(rig.natural ? .54 : done-.56))/1.10
     const shut=ramp(lidTime,-.21,1.10)
     rig.packIce(filling>=0?carrier.pack.sample(filling,3+lot.extra):null)
     rig.packLid(lidTime)

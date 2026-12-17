@@ -33,3 +33,26 @@ test('route only to the selected backend and never use preview staff keys for me
  assert.equal(last.opts.headers.Authorization,'Bearer private')
  assert.equal(last.opts.headers['X-Source-Client'],undefined)
 })
+
+test('Safari transfer is single-order only, expires with the hold and cannot carry payment credentials',async t=>{
+ const prev={...process.env},orig=global.fetch
+ t.after(()=>{process.env=prev;global.fetch=orig})
+ process.env={VERCEL_ENV:'production',COMMERCE_MODE:'production',COMMERCE_API:'https://example.invalid/',SOURCE_GATEWAY:'local-test'}
+ const run=async(action,body)=>{
+  const res={setHeader(){},status(v){this.code=v;return this},json(obj){this.body=obj}}
+  await gateway({method:'POST',query:{action},headers:{'content-type':'application/json'},body},res)
+  return res
+ }
+ const exp=Date.now()+60000
+ global.fetch=async(url)=>{assert.equal(url,'https://example.invalid/quote');return Response.json({amount:15000,expires:exp,dates:['2026-12-20']})}
+ const body={safari:true,id:'hold-id',data:{name:'Una Prueba',source:'never-include',plan:1,lang:'es'}}
+ const {ticket}= (await run('quote',body)).body
+ assert.ok(ticket&&!ticket.includes('Una'))
+ const restored=await run('resume',{ticket})
+ assert.deepEqual(restored.body,{hold:{id:'hold-id',expires:exp,days:['2026-12-20']},s:{name:'Una Prueba',plan:1,lang:'es'},amount:15000})
+ assert.equal((await run('resume',{ticket:(ticket[0]==='a'?'b':'a')+ticket.slice(1)})).code,410)
+ body.data.plan=0
+ assert.equal((await run('quote',body)).body.ticket,undefined)
+ t.mock.method(Date,'now',()=>exp)
+ assert.equal((await run('resume',{ticket})).code,410)
+})

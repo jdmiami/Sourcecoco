@@ -16,7 +16,7 @@ def stats(p):
  return n,drift
 frames,drift=stats('journey.mp4')
 print('Master',frames,'max PTS error in frames',round(drift,4),flush=True)
-assert frames==2644
+assert frames==master['frames']==2574
 dur={}
 for c in r['clips']:
  p=Path('clips')/c['url']
@@ -38,11 +38,11 @@ for i,(neighborhood,options) in enumerate(r['routes'].items()):
    route=[opt.get(t,t) if t in ('pack','unfold') else t for t in seq[:-3]]
    route.extend([opt['service']] if mode=='Cold Reserve' else opt['service'])
    route.append(opt['destination'].format(place=dest))
-   assert sum(dur[t] for t in route)==frames+extra
+   assert sum(dur[t] for t in route)==frames+extra+(dur[opt['pack']]-dur['pack'])
    assert not (mode=='Natural' and any(k in route for k in ('pack','unfold','cold-service')))
  print(neighborhood, ', '.join(options),'OK',flush=True)
 sp.run(['ffmpeg','-nostdin','-v','error','-xerror','-threads','3','-i','journey.mp4','-f','null','-'],check=True)
-assert stats('story.mp4')[0]==2518
-assert stats('natural.mp4')[0]==2644
+assert stats('story.mp4')[0]==r['story']['frames']==2448
+assert stats('natural.mp4')[0]==frames+dur['natural-pack']-dur['pack']==2535
 sp.run(['ffmpeg','-nostdin','-v','error','-xerror','-threads','3','-i','natural.mp4','-f','null','-'],check=True)
 print('Decoded successfully')

@@ -1,3 +1,4 @@
+import {packingDuration} from './packing-time.js'
 import {price,dates,validZip,consentVersion} from '../commerce/rules.mjs'
 import {api,dayLabel,attach} from './order-client.js'
 import {makeScore} from './score.js'
@@ -12,6 +13,8 @@ const $=id=>document.getElementById(id)
 const ask=$('ask'),overlay=$('overlay'),game=$('game'),canvas=$('models')
 floatUI(overlay,game)
 const film=makeFilm(canvas)
+const appleMobile=/iPhone|iPod|iPad/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1
+const offerSafari=appleMobile&&/CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo|GSA\//.test(navigator.userAgent)
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches
 const zones=['Morningside','Edgewater','Wynwood','Downtown','Brickell'],windows=['6–9 AM','12–3 PM','5–8 PM'],plans=['Elite Reserve','Single harvest']
 
@@ -32,7 +35,7 @@ const safe=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;
 let nextStop=0,step=0,ticket=0,seq=[],lastStep=0
 const destinations=['Home','Gym','Yoga studio','Office']
 let setupClock=0,finishClock=0
-const fresh=()=>({destination:0,cold:true,plan:0,qty:1,zone:1,time:0,name:'',phone:'',address:'',email:'',zip:'',day:'',entrance:'',extra:false,method:0,batch:''})
+const fresh=()=>({destination:0,cold:true,plan:0,qty:1,zone:1,time:0,name:'',phone:'',company:'',address:'',email:'',zip:'',day:'',entrance:'',extra:false,method:0,batch:''})
 let delivery='address', payment='review', driveTime=departureTime
 const deliveryTitles=()=>({
  address:tr('Where shall <i>we meet?</i>','¿A qué <i>dirección?</i>'),
@@ -51,6 +54,23 @@ function guide(){
  score.say(promptKey())
 }
 let s=fresh(),serviceTime=0,idleTime=0
+let profile,accountEnabled=false
+api('account',{op:'profile'}).then(result=>{
+ profile=result.profile
+ accountEnabled=!!(result.enabled||profile)
+ if(accountEnabled&&step===0)ask.querySelector('.voice-note')?.insertAdjacentHTML('beforeend',' · '+accountLink())
+}).catch(()=>{})
+function prefill(){
+ if(!profile||s.email&&s.email!==profile.email)return
+ for(const key of ['name','phone','email','company'])if(!s[key])s[key]=profile[key]||''
+ if(s.zip===profile.zip&&s.address===profile.address&&!validZip(s.zone,s.zip))s.zip=s.address=''
+ if(!s.address&&!s.zip&&validZip(s.zone,profile.zip)){
+  s.address=profile.address
+  s.zip=profile.zip
+ }
+}
+const accountLink=()=>!accountEnabled?'':'<a class="account-link" href="/account.html?lang='+language()+'">'+tr('My account','Mi cuenta')+'</a>'
+
 const base=()=>price(s).base,amount=()=>price(s).total,jars=()=>s.qty===1?tr('1 jar','1 frasco'):s.qty+tr(' jars',' frascos')
 const main=(text,act='next')=>'<button class="main" data-action="'+act+'">'+text+arrow+'</button>'
 
@@ -208,7 +228,7 @@ function beginDecision(){
    }else{
      score.follow(null,0)
      if(!reduced())film.idle(['city','palm','palm','barrow','loaded'][step])
-     else if(step===4)film.pack(cues.drive-cues.pack,true)
+     else if(step===4)film.pack(packingDuration(s.cold),true)
      else film.story(step===0?0:step===3?cues.pack:cues.pick,true)
    }
  })
@@ -224,7 +244,7 @@ function draw(translating=false){
 
   const locations=[[64,18],[69,32],[22,29],[61,46],[45,59]]
   locations.forEach(([x,y],i)=>floating(x,y,zones[i],'zone',i))
-  ask.innerHTML=tr('<small>Private harvest &nbsp; · &nbsp; South Florida</small><h1>Where in <i>Miami?</i></h1><p>Choose your neighborhood to begin.</p>','<small>Cosecha privada &nbsp; · &nbsp; Sur de Florida</small><h1>¿Dónde en <i>Miami?</i></h1><p>Elige tu zona para comenzar.</p>')+'<p class="voice-note">'+tr('AI guidance · Tap the sound icon to adjust','Guía de IA · Ajusta el sonido arriba')+'</p>'
+  ask.innerHTML=tr('<small>Private harvest &nbsp; · &nbsp; South Florida</small><h1>Where in <i>Miami?</i></h1><p>Choose your neighborhood to begin.</p>','<small>Cosecha privada &nbsp; · &nbsp; Sur de Florida</small><h1>¿Dónde en <i>Miami?</i></h1><p>Elige tu zona para comenzar.</p>')+'<p class="voice-note">'+tr('AI guidance · Tap the sound icon to adjust','Guía de IA · Ajusta el sonido arriba')+(accountEnabled?' · '+accountLink():'')+'</p>'
  }else if(step===1){
 
   game.className='spatial choose'
@@ -371,7 +391,7 @@ async function paymentView(){
  ask.innerHTML='<p>'+tr('Checking your reservation…','Verificando tu reserva…')+'</p>'
  try{
   if(!hold)throw Error('expired')
-  const q=await api('quote',{id:hold.id,data:orderData()})
+  const q=await api('quote',{id:hold.id,data:orderData(),safari:offerSafari&&s.plan===1})
   if(rev!==revision)return
   if(q.amount!==amount())throw Error('changed')
   quote=q
@@ -385,11 +405,11 @@ async function paymentView(){
   ask.classList.add('paybox')
   ask.innerHTML='<small>'+packName()+' · '+charge+'</small><p class="warning">'+testNote()+'</p>'+
    '<div id="checkout-methods">'+
-   (single?'<div class="express"><button hidden data-action="apple" aria-label="Apple Pay" class="apple"></button><div id="google-wallet"></div><button type="button" hidden id="cash-wallet">Cash App Pay</button></div>':'')+
+   (single?'<div class="express"><div id="apple-help" hidden></div><button type="button" hidden data-action="apple" aria-label="Apple Pay" class="apple"></button><div id="google-wallet"></div><button type="button" hidden id="cash-wallet">Cash App Pay</button></div>':'')+
    (fixture?'':'<div id="square-card"></div>')+
    (terms?'<p class="billing">'+tr('Weekly renewal requires a saved card. Wallets and email invoices are available for single deliveries.','La renovación requiere tarjeta guardada. Las billeteras y facturas por correo están disponibles para entregas únicas.')+'</p><label class="agree"><input type="checkbox" id="consent"><span>'+terms+'</span></label>':'')+
    '<div id="pay-actions">'+main(fixture?tr('Test order · ','Probar pedido · ')+charge:label,'pay')+'</div>'+
-   (invoice?'<details id="by-email"><summary>'+tr('Email me a Square invoice','Recibir factura de Square por correo')+'</summary><p>'+safe(s.email)+'<br>'+tr('Pay within 30 minutes to confirm delivery. No charge now.','Paga en 30 minutos para confirmar la entrega. Sin cargo ahora.')+'</p>'+main(tr('Send invoice · ','Enviar factura · ')+charge,'invoice')+'</details>':'')+
+   (invoice?'<details id="by-email"><summary>'+tr('Email me a Square invoice','Recibir factura de Square por correo')+'</summary><p>'+safe(s.email)+'<br>'+tr('Pay within 30 minutes to confirm delivery. No charge now.','Paga en 30 minutos para confirmar la entrega. Sin cargo ahora.')+'</p><label>'+tr('Company name (optional)','Empresa (opcional)')+'<input data-key="company" autocomplete="organization" maxlength="80" value="'+safe(s.company)+'"></label>'+main(tr('Send invoice · ','Enviar factura · ')+charge,'invoice')+'</details>':'')+
    (single?'<details id="by-gift"><summary>'+tr('Source Coco gift card','Tarjeta de regalo Source Coco')+'</summary><div id="gift-card"></div>'+main(label,'gift')+'</details>':'')+
    '<p role="alert" id="pay-note"></p></div>'
   const btn=ask.querySelector('[data-action=pay]')
@@ -400,6 +420,40 @@ async function paymentView(){
   if(fixture)return
   const root=$('checkout-methods')
   const error=()=>{if(root.isConnected)$('pay-note').textContent=tr('Payment unavailable. Try another method.','Pago no disponible. Prueba otro método.')}
+  function appleHelp(error){
+   const help=$('apple-help')
+   if(!help||!appleMobile||!help.hidden)return
+   help.hidden=false
+   // A merchant registration failure follows the domain across browsers.
+   if(/domain|registered|merchant/i.test(error?.message||'')){
+    help.textContent=tr('Apple Pay is temporarily unavailable at Source Coco.','Apple Pay no está disponible en Source Coco por el momento.')
+    return
+   }
+   if(!offerSafari||!q.ticket){
+    help.textContent=tr('Apple Pay is unavailable here. Check your Wallet or choose another method.','Apple Pay no está disponible aquí. Revisa Wallet o elige otro método.')
+    return
+   }
+   const link=location.origin+'/?lang='+language()+'#checkout='+q.ticket
+   const open=document.createElement('a')
+   open.href=link.replace(/^https:/,'x-safari-https:')
+   open.textContent=tr('Apple Pay · Continue in Safari','Apple Pay · Continuar en Safari')
+   const copy=document.createElement('button')
+   copy.type='button'
+   copy.textContent=tr('Copy private link for Safari','Copiar enlace privado para Safari')
+   copy.onclick=async()=>{
+    try{
+     await navigator.clipboard.writeText(link)
+     copy.textContent=tr('Copied · Paste in Safari','Copiado · Pégalo en Safari')
+    }catch{
+     const input=document.createElement('input')
+     input.readOnly=true;input.value=link;input.setAttribute('aria-label',copy.textContent)
+     copy.replaceWith(input);input.select()
+    }
+   }
+   const note=document.createElement('p')
+   note.textContent=tr('Your delivery is saved until the hold expires. Keep this link private.','Tu entrega se guarda hasta que venza la reserva. No compartas el enlace.')
+   help.append(open,note,copy)
+  }
   const methods={
    root,id:hold.id,error,
    pay:(type,token)=>{if(rev===revision)sendOrder(type,token)},
@@ -416,12 +470,25 @@ async function paymentView(){
    ready(key){
     if(rev!==revision)return
     if(key==='cash')$('cash-wallet').hidden=false
-    if(key==='apple')root.querySelector('.apple').hidden=false
+    if(key==='apple'){
+     const button=root.querySelector('.apple')
+     if(!window.CSS?.supports('-webkit-appearance','-apple-pay-button')){
+      // Keep the tap on Apple's control so the native gesture is preserved.
+      const custom=document.createElement('apple-pay-button')
+      custom.setAttribute('buttonstyle','white')
+      custom.setAttribute('type','buy')
+      custom.setAttribute('locale',es()?'es-US':'en-US')
+      custom.className='apple-web'
+      custom.onclick=()=>{if(rev===revision)sendOrder('apple')}
+      button.replaceWith(custom)
+     }else button.hidden=false
+    }
     if(key==='pay'){ready=true;enable()}
     if(key==='gift')root.querySelector('[data-action=gift]').disabled=false
    },
-   unavailable(key){
+   unavailable(key,errorInfo){
     if(rev!==revision)return
+    if(key==='apple')appleHelp(errorInfo)
     if(key==='gift'){$('by-gift').hidden=true;error()}
     if(key==='pay'){$('square-card').hidden=btn.hidden=true;error()}
    }
@@ -441,6 +508,7 @@ async function paymentView(){
    if(rev!==revision)return
    if(!invoice)throw e
    $('by-gift').hidden=true
+   methods.unavailable('apple')
    methods.unavailable('pay')
   }
  }catch(e){if(rev===revision)paymentError(e)}
@@ -468,7 +536,7 @@ function invoiceView(result){
  ask.innerHTML=head(safe(result.bills[0].id),job.state==='processing'?tr('Payment processing','Pago en proceso'):job.state==='sent'?tr('Check your <i>inbox.</i>','Revisa tu <i>correo.</i>'):tr('Preparing your invoice…','Preparando tu factura…'))+
  '<p>'+safe(s.email)+'<br>'+(job.state==='processing'?tr('Delivery is confirmed when payment clears.','La entrega se confirma cuando se complete el pago.'):tr('Payment confirms your delivery. Pay within 30 minutes.','El pago confirma tu entrega. Paga en 30 minutos.'))+'</p>'+
  (link?'<a class="main" target="_blank" rel="noopener noreferrer" href="'+safe(job.url)+'">'+tr('Pay on Square · ','Pagar en Square · ')+money(amount())+arrow+'</a>':'')+
- '<button class="alt" data-action="check">'+tr('Check payment status','Consultar pago')+'</button> · <a class="alt" href="'+manageURL()+'">'+tr('My deliveries','Mis entregas')+'</a>'
+ '<button class="alt" data-action="check">'+tr('Check payment status','Consultar pago')+'</button> · <a class="alt" href="'+manageURL()+'">'+tr('My deliveries','Mis entregas')+'</a>'+(accountEnabled?' · '+accountLink():'')
 }
 async function reconcile(){
  if(!hold)return
@@ -489,6 +557,11 @@ async function sendOrder(type,token){
  let submitted=false
  try{
   s.method=type==='apple'?0:1
+  if(type==='invoice'&&(/[\p{C}<>@\u2028\u2029]/u.test(s.company)||/https?:|www\./i.test(s.company))){
+   lock(false)
+   $('pay-note').textContent=tr('Enter a company name without links or email addresses.','Escribe una empresa sin enlaces ni correo.')
+   return
+  }
   if(type==='invoice'&&(!s.plan||config.mode!=='production'))throw Error('invalid')
   const source=type==='invoice'?undefined:config.mode==='fixture'?'test-ok':token||await gateway.token(type,s)
   try{sessionStorage.removeItem('sc-cash')}catch{}
@@ -496,7 +569,7 @@ async function sendOrder(type,token){
   const id=hold.id
   try{sessionStorage.setItem('source-last',id)}catch{}
   submitted=true
-  const result=await api('pay',{id,method:type,data:orderData(),amount:quote.amount,next:quote.next,consent:s.plan?null:consentVersion,source})
+  const result=await api('pay',{id,method:type,data:{...orderData(),company:type==='invoice'?s.company:''},amount:quote.amount,next:quote.next,consent:s.plan?null:consentVersion,source})
   if(result.invoice&&result.state==='paying')return invoiceView(result)
   if(!finishOrder(result))await reconcile()
  }catch(e){
@@ -515,6 +588,7 @@ const spanishNotes=`<button id="dismiss">Cerrar ×</button><small>Source Coco ·
 const book=$('book'),notes=book.innerHTML
 function journal(receipt=false){
  book.innerHTML=receipt?'<button id="dismiss">'+tr('Close','Cerrar')+' ×</button><small>'+safe(s.batch)+'</small><h2>'+tr('Your <i>delivery.</i>','Tu <i>entrega.</i>')+'</h2>'+summary()+'<p>'+safe(s.name)+' · '+safe(s.address)+' '+safe(s.zip)+'<br>'+safe(s.entrance)+'</p><p>'+testNote()+tr('Keep your order code. Download your receipt or cancel renewal in My deliveries.','Guarda el código. Descarga tu recibo o cancela la renovación en Mis entregas.')+'</p><a class="main" href="'+manageURL()+'">'+tr('My deliveries & receipt','Mis entregas y recibo')+arrow+'</a>':(es()?spanishNotes:notes)
+ if(accountEnabled)book.insertAdjacentHTML('beforeend','<p>'+accountLink()+'</p>')
  if(!receipt){
   book.insertAdjacentHTML('beforeend','<p><a href="/manage.html?lang='+language()+'">'+tr('My deliveries · Get a receipt or cancel renewal','Mis entregas · Recibo o cancelación')+'</a></p>')
   try{
@@ -591,7 +665,7 @@ const flight=[['miami-4',cues.pick,0,'Homestead','Let us harvest']]
 const harvest=()=>[
  ['pick',cues.walk-cues.pick,0,'Homestead','The harvest'],
  ['walk',cues.pack-cues.walk,0,'Homestead','Through the grove'],
- ['pack',cues.drive-cues.pack,0,'Homestead',s.cold?'On ice':'Natural']
+ ['pack',packingDuration(s.cold),0,'Homestead',s.cold?'On ice':'Natural']
 ]
 function route(duration=addressAt){
  driveTime=duration
@@ -662,7 +736,7 @@ function chapter(index){
    }
  })
 }
-game.addEventListener('input',e=>{if(e.target.dataset.key)s[e.target.dataset.key]=e.target.value})
+game.addEventListener('input',e=>{if(e.target.dataset.key==='email'&&profile&&e.target.value!==profile.email)s.company='';if(e.target.dataset.key)s[e.target.dataset.key]=e.target.value})
 game.addEventListener('submit',e=>{
  e.preventDefault()
  const errors={}
@@ -700,7 +774,7 @@ game.addEventListener('click',e=>{
    buttons()
    return
  }
- if(a==='zone'){score.start();refreshSound();s.zone=i;return travel(1,flight)}
+ if(a==='zone'){score.start();refreshSound();s.zone=i;prefill();return travel(1,flight)}
  if(a==='plan'){s.plan=i;s.qty=1;return nav(2)}
  if(a==='less'||a==='more'){
   s.qty=Math.min(12,Math.max(1,s.qty+(a==='less'?-1:1)))
@@ -767,12 +841,27 @@ async function start(){
     resume=JSON.parse(sessionStorage.getItem('sc-cash'))
     sessionStorage.removeItem('sc-cash')
    }catch{}
-   if(params.has('cashreturn')&&resume?.hold?.expires>Date.now()&&resume.s.plan===1){
+   const safari=location.hash.startsWith('#checkout=')
+   if(safari){
+    const ticket=location.hash.slice(10)
+    history.replaceState(null,'',location.pathname+location.search)
+    try{resume=await api('resume',{ticket})}
+    catch{
+     draw()
+     const status=document.createElement('p')
+     status.setAttribute('role','alert')
+     status.textContent=tr('This checkout link is unavailable. Return to the original tab or choose a new delivery.','Este enlace no está disponible. Vuelve a la pestaña original o elige una entrega nueva.')
+     ask.prepend(status)
+     return
+    }
+   }
+   if((safari||params.has('cashreturn'))&&resume?.hold?.expires>Date.now()&&resume.s.plan===1){
     config=await api('config')
-    s=resume.s
+    s={...fresh(),...resume.s}
     hold=resume.hold
     if(amount()!==resume.amount)throw Error('changed')
-    payment='confirm'
+    payment=safari?'review':'confirm'
+    $('loading')?.remove()
     film.temperature(s.cold)
     document.body.dataset.temperature=s.cold?'cold':'natural'
     document.body.dataset.light=['morning','noon','evening'][s.time]

@@ -1,3 +1,4 @@
+import {account} from './accounts.mjs'
 import {service} from './orders.mjs'
 import {Problem,requireOK,mode} from './square.mjs'
 const encoder=new TextEncoder()
@@ -34,6 +35,7 @@ async function handle(request,env){
  const path=new URL(request.url).pathname.replace(/^\/api\//,'')
  const kind=mode(env)
  if(path==='square/webhook'&&request.method==='POST')return webhook(request,env)
+ if(path==='account')requireOK(env.GATEWAY_KEY?.length>=24,'forbidden',403)
  if(env.GATEWAY_KEY)requireOK(request.headers.get('x-source-gateway')===env.GATEWAY_KEY,'forbidden',403)
  if(path==='config')return json({mode:kind,applicationId:env.SQUARE_APPLICATION_ID,locationId:env.SQUARE_LOCATION_ID,today:Date.now()})
  requireOK(request.method==='POST'&&request.headers.get('content-type')==='application/json','invalid',400)
@@ -51,6 +53,7 @@ async function handle(request,env){
   const v=await env.DB.prepare('INSERT INTO limits VALUES(?,1,?) ON CONFLICT(k) DO UPDATE SET hits=hits+1 RETURNING hits').bind(k,Date.now()+700000).first()
   requireOK(v.hits<=(path==='staff'?120:path==='pay'&&body.method==='invoice'?2:path==='recover'?6:path==='hold'?12:30),'slow',429)
  }
+ if(path==='account')return json(await account(env,body,request.headers.get('X-Source-Session'),request.headers.get('x-source-client')||'unknown'))
  if(path==='staff'){
   requireOK(env.ADMIN_KEY?.length>=24&&request.headers.get('Authorization')==='Bearer '+env.ADMIN_KEY,'forbidden',403)
   return json(await app.staff(body))

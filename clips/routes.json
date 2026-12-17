@@ -31,8 +31,8 @@
       "url": "pack.mp4",
       "width": 1080,
       "height": 1920,
-      "frames": 250,
-      "sha256": "19225668090cfd70b0976311ab7e295cb754f96c21dbda8e25f3311f698988e2"
+      "frames": 180,
+      "sha256": "483c5b3e02a592f4cc1f0d34f812ce86f08b8e2a276d4671f8df7834f1ade9b5"
     },
     {
       "id": "drive",
@@ -56,7 +56,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 339,
-      "sha256": "a77cf16a56a0c7691fcfca9ac78b2a2b87a0bc42ddcd49bc42ece27312614927"
+      "sha256": "bc5ecd9a6fd57eddd566871da929123eb3b6bbe95de887a2307c60b1c5a28de1"
     },
     {
       "id": "open-0",
@@ -256,7 +256,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 96,
-      "sha256": "3cf4009671fafdd5bd35c3a86033cd0c783cabe677121e8a39a2fa4ad5745fca"
+      "sha256": "72fc2e679012beb25de60af4c4816390777eedf61a790ae67ee0c8341b7d8570"
     },
     {
       "id": "idle-loaded",
@@ -303,8 +303,8 @@
       "url": "natural-pack.mp4",
       "width": 1080,
       "height": 1920,
-      "frames": 250,
-      "sha256": "651ff52281094661efd605f50b98a0fdc6fd3acb089a36cbc4fd72b556db75e8"
+      "frames": 141,
+      "sha256": "18874954b787e66c91fde65ca4db7e95267e832847560867160e46cffc2c4cf5"
     },
     {
       "id": "natural-unfold",
@@ -312,7 +312,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 339,
-      "sha256": "5772f3c9eaaac49c9e918c1349c2de8821c4069f8344537d55f5e7391510bb03"
+      "sha256": "843da56218bf8b90a3d4790ecc43b0ec62f0c39a36a7d177ae1921e764cd3582"
     },
     {
       "id": "cold-service",
@@ -685,7 +685,7 @@
   "live": [],
   "story": {
     "url": "story.mp4",
-    "frames": 2518
+    "frames": 2448
   },
   "decision": {
     "after": "unfold",
@@ -701,7 +701,7 @@
   },
   "master": {
     "url": "journey.mp4",
-    "frames": 2644,
+    "frames": 2574,
     "timeline": [
       {
         "id": "miami-4",
@@ -726,46 +726,46 @@
       {
         "id": "pack",
         "at": 580,
-        "frames": 250
+        "frames": 180
       },
       {
         "id": "drive",
-        "at": 830,
+        "at": 760,
         "frames": 360
       },
       {
         "id": "arrival",
-        "at": 1190,
+        "at": 1120,
         "frames": 186
       },
       {
         "id": "unfold",
-        "at": 1376,
+        "at": 1306,
         "frames": 339
       },
       {
         "id": "open-0",
-        "at": 1715,
+        "at": 1645,
         "frames": 310
       },
       {
         "id": "taste-0",
-        "at": 2025,
+        "at": 1955,
         "frames": 222
       },
       {
         "id": "strain-0",
-        "at": 2247,
+        "at": 2177,
         "frames": 181
       },
       {
         "id": "seal",
-        "at": 2428,
+        "at": 2358,
         "frames": 90
       },
       {
         "id": "home",
-        "at": 2518,
+        "at": 2448,
         "frames": 126
       }
     ]

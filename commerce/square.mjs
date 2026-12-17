@@ -16,9 +16,9 @@ export function square(env){
  const type=mode(env),location_id=env.SQUARE_LOCATION_ID
  const root=type==='production'?'https://connect.squareup.com':'https://connect.squareupsandbox.com'
  const money=amount=>({amount,currency:'USD'})
- async function call(path,body){
+ async function call(path,body,verb){
   requireOK(type==='production'||type==='sandbox','offline',503)
-  const r=await fetch(root+'/v2/'+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+env.SQUARE_ACCESS_TOKEN,'Square-Version':'2026-12-16','Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(12000)})
+  const r=await fetch(root+'/v2/'+path,{method:verb||(body?'POST':'GET'),headers:{Authorization:'Bearer '+env.SQUARE_ACCESS_TOKEN,'Square-Version':'2026-12-16','Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(12000)})
   const data=await r.json()
   if(!r.ok||data.errors?.length){
    if(r.status<500&&data.errors?.some(x=>x.category==='PAYMENT_METHOD_ERROR'||['CARD_DECLINED','CVV_FAILURE','ADDRESS_VERIFICATION_FAILURE','INVALID_CARD_DATA','INSUFFICIENT_FUNDS'].includes(x.code)))throw new Problem('declined',402)
@@ -61,6 +61,7 @@ export function square(env){
   }
   return amounts.size===0
  }
+ const description=(id,d)=>[d.company?(d.lang==='es'?'Facturar a: ':'Bill to: ')+d.company:'',id,d.lang==='es'?'Paga en 30 minutos para confirmar la entrega.':'Pay within 30 minutes to confirm delivery.',env.SITE+'/manage.html'].filter(Boolean).join(' · ')
  return {
   async calculate(d){
    if(type==='fixture')return price(d).total
@@ -102,12 +103,24 @@ export function square(env){
    }
    const invoice={location_id,order_id:b.sq_order,primary_recipient:{customer_id},
     delivery_method:'EMAIL',title:'Source Coco · Single Harvest',
-    description:[b.id,es?'Paga en 30 minutos para confirmar la entrega.':'Pay within 30 minutes to confirm delivery.',env.SITE+'/manage.html'].join(' · '),
+    description:description(b.id,d),
     payment_requests:[{request_type:'BALANCE',due_date:today,automatic_payment_source:'NONE'}],
     accepted_payment_methods:{card:true,cash_app_pay:true,square_gift_card:true,buy_now_pay_later:b.amount<=400000,bank_account:businessDays>=6}}
    const draft=(await call('invoices',{idempotency_key:'i'+b.id,invoice})).invoice
    requireOK(draft.id&&draft.order_id===b.sq_order&&draft.status==='DRAFT'&&Number.isInteger(draft.version),'setup')
    return draft
+  },
+  async editCompany(bill,d,company){
+   const path='invoices/'+encodeURIComponent(bill.invoice)
+   const previous=(await call(path)).invoice
+   requireOK(previous.status==='UNPAID'&&previous.order_id===bill.sq_order&&previous.location_id===location_id&&Number.isInteger(previous.version),'closed',409)
+   const newText=description(bill.id,{...d,company})
+   if(previous.description===newText)return previous
+   // Leave the primary recipient, payment request, tax and total intact.
+   requireOK(previous.description===description(bill.id,d),'changed',409)
+   const result=(await call(path,{invoice:{version:previous.version,description:newText},idempotency_key:uid()},'PUT')).invoice
+   requireOK(result?.description===newText&&result.order_id===bill.sq_order,'changed',409)
+   return result
   },
   async invoice(id){return (await call('invoices/'+encodeURIComponent(id))).invoice},
   async publish(id,version){

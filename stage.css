@@ -411,3 +411,12 @@ body[data-light="evening"] .sceneClip{filter:brightness(.71) saturate(1.21) cont
 #cash-wallet:before{content:'$';display:inline-grid;place-items:center;width:23px;height:23px;font:bold italic 18px/1 Arial;background:#00d64b;border-radius:6px;margin-right:8px}
 #pay-actions{margin-top:10px}
 #checkout-methods #google-wallet:not(:empty){height:42px;margin-top:10px}
+#apple-help{padding:10px 0 4px;font:14px/1.4 DM,sans-serif;color:#fff6de}
+#apple-help a{display:grid;place-items:center;min-height:46px;padding:0 10px;border:1px solid #f4e4bd96;border-radius:12px;text-decoration:none;color:#fff9df;background:#0e241de0;font-weight:600}
+#apple-help button{min-height:44px;color:inherit;text-decoration:underline;font:inherit}
+#ask #apple-help p{margin:8px 0 0;font:13px/1.32 DM,sans-serif}
+#apple-help input{width:100%;font-size:16px}
+#checkout-methods apple-pay-button.apple-web{display:block;width:100%;height:46px;margin-top:10px;--apple-pay-button-width:100%;--apple-pay-button-height:46px;--apple-pay-button-border-radius:8px}
+#by-email label{display:block;font-size:14px;text-align:left}
+#by-email input{display:block;box-sizing:border-box;width:100%;background:#ffffff0b;color:#fff;border:1px solid #ffffff80;border-radius:12px;margin-top:6px;padding:12px;font:16px DM,sans-serif}
+#ask .account-link{color:inherit;pointer-events:auto;text-underline-offset:3px;font-size:14px;display:inline-block;padding:6px 0}
