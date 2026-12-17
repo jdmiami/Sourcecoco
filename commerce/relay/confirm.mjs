@@ -22,7 +22,6 @@ const clean=v=>(v||'').replace(/\\[nr]|[\u200b-\u200d\ufeff]/g,'').trim().replac
  const user=clean(process.env.GMAIL_USER),pass=clean(process.env.GMAIL_APP_PASSWORD).replace(/\s/g,'')
 if(!user||!pass||!process.env.FILM_MAIL_KEY)throw Error('Relay configuration missing')
 if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(user))throw Error('Relay configuration email format')
-if(!/^[a-zA-Z0-9]{16}$/.test(pass))throw Error('Relay configuration app password format')
 try{
  await nodemailer.createTransport({service:'gmail',auth:{user,pass},connectionTimeout:9000,greetingTimeout:8000,socketTimeout:12000}).verify()
  writeFileSync('public/relay-ready.txt',createHmac('sha256',process.env.FILM_MAIL_KEY).update('source-coco-relay-ready-v1').digest('hex'))
