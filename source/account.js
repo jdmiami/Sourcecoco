@@ -83,7 +83,7 @@ function script(src,ready){
 function login(){
  bills=[]
  if(providers?.enabled===false){
-  show('<h1>'+t('Your <i>account.</i>','Tu <i>cuenta.</i>')+'</h1><p>'+t('Sign-in is temporarily unavailable. You can still view an order or pay an invoice with your order code.','El acceso no está disponible por el momento. Usa el código de tu pedido para ver la entrega o pagar la factura.')+'</p><a class="primary" href="/manage.html?lang='+locale+'">'+t('Find my order','Buscar mi pedido')+'</a>')
+  show('<h1>'+t('Your <i>account.</i>','Tu <i>cuenta.</i>')+'</h1><p>'+t('Sign-in is temporarily unavailable. Use your order code for a paid order. For an open invoice, use the Square link in your email.','El acceso no está disponible por el momento. Consulta los pedidos pagados con tu código. Para pagar una factura, usa el enlace de Square en tu correo.')+'</p><a class="primary" href="/manage.html?lang='+locale+'">'+t('Find my order','Buscar mi pedido')+'</a>')
   $('guest').hidden=true
   return
  }
