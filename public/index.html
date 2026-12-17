@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f2e9"><title>Source Coco · Voice studio</title>
+<link rel="stylesheet" href="/style.css"><link rel="icon" href="data:,">
+<body>
+<header><div class="wordmark">Source <i>Coco</i></div><div class="switch"><button id="en" lang="en" aria-label="English">EN</button><button id="es" lang="es" aria-label="Español">ES</button></div></header>
+<main>
+<section class="script">
+<div class="kicker"><span class="star">✳︎</span> <span id="studio">Voice studio</span></div>
+<div class="pick"><select id="line" aria-label="Script"></select><span aria-hidden="true">⌄</span></div>
+<h1 id="text"></h1>
+<div class="nav"><button id="prev">←</button><span id="count"></span><button id="next">→</button></div>
+<p id="direction"></p>
+</section>
+<section class="deck">
+<div class="meter"><span id="mode"></span><span id="time">00:00</span></div>
+<canvas id="wave" width="960" height="176" aria-hidden="true"></canvas>
+<div class="transport">
+<button id="play" disabled><svg viewBox="0 0 24 24"><path id="playIcon" d="M7 4L20 12L7 20Z"/></svg></button>
+<button id="mic"><svg viewBox="0 0 36 36" class="micro"><rect x="13" y="4" width="10" height="18" rx="5"/><path d="M8.5 16a9.5 9.5 0 0 0 19 0M18 26v6m-5 0h10"/></svg><span class="stop"></span></button>
+<button id="import"><svg viewBox="0 0 24 24"><path d="M12 16V3M6 9l6-6 6 6M4 15v5h16v-5"/></svg></button>
+</div>
+<div class="captions"><span id="playLabel"></span><span id="recordLabel"></span><span id="importLabel"></span></div>
+<input type="file" id="file" accept="audio/*,.m4a,.wav,.mp3" hidden>
+<div id="status" role="status"></div>
+</section>
+<section class="library">
+<div class="shelf"><h2 id="title"></h2><span id="total"></span></div>
+<div id="takes"></div>
+<div id="actions" hidden>
+<button id="upload"></button>
+<button id="download"></button>
+<p id="instructions"></p>
+</div>
+<div id="handoff" hidden><span id="result"></span><code id="code"></code><button id="copy"></button></div>
+</section>
+</main>
+<footer>Source Coco &nbsp; / &nbsp; Miami, FL</footer>
+<script type="module" src="/app.js"></script>
+</body></html>

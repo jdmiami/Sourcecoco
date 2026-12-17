@@ -1,0 +1,8 @@
+{
+ "regions":["iad1"],
+ "headers":[{"source":"/(.*)","headers":[
+ {"key":"Permissions-Policy","value":"microphone=(self), camera=(), geolocation=()"},
+ {"key":"Referrer-Policy","value":"no-referrer"},
+ {"key":"X-Robots-Tag","value":"noindex, nofollow"},
+ {"key":"X-Content-Type-Options","value":"nosniff"}]}]
+}

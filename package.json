@@ -1,0 +1,1 @@
+{"name":"source-coco-voice-room","private":true,"type":"module","dependencies":{"@vercel/functions":"4.0.3","fflate":"^0.8.2"}}
