@@ -1,32 +1,32 @@
 {
- "en": {
- "zone":"Where in Miami would you like your delivery?",
- "plan":"Would you like a single delivery, or a weekly reserve?",
- "qty":"How many half-gallon jars would you like per delivery?",
- "temp":"Would you like your coconut water chilled, or at room temperature?",
- "time":"What time would you like us to arrive?",
- "address":"What’s the street address for your delivery?",
- "contact":"Please enter your name and the mobile number for your arrival text.",
- "entrance":"Where should we meet you? At home, the gym, the yoga studio, or the office?",
- "meat":"Would you like to add eight ounces of fresh coconut meat for fifty dollars?",
- "review":"Please take a moment to review your selection.",
- "method":"For this preview, would you prefer Apple Pay or a card?",
- "confirm":"Shall we confirm your sample order? There’s no charge.",
- "done":"Your preview is complete. No order was placed, and you haven’t been charged."
- },
- "es": {
- "zone":"¿En qué zona de Miami quieres recibir tu pedido?",
- "plan":"¿Prefieres una sola entrega o una reserva semanal?",
- "qty":"¿Cuántos frascos de medio galón quieres en cada entrega?",
- "temp":"¿Prefieres el agua de coco fría o a temperatura ambiente?",
- "time":"¿A qué hora te gustaría recibir tu pedido?",
- "address":"¿Cuál es la dirección de entrega?",
- "contact":"Escribe tu nombre y tu número de celular para avisarte cuando lleguemos.",
- "entrance":"¿Dónde te esperamos? ¿En casa, en el gimnasio, en el estudio de yoga o en la oficina?",
- "meat":"¿Quieres añadir ocho onzas de pulpa de coco fresca por cincuenta dólares?",
- "review":"Tómate un momento para revisar tu selección.",
- "method":"Para esta prueba, ¿prefieres usar Apple Pay o una tarjeta?",
- "confirm":"¿Confirmamos el pedido de prueba? No se hará ningún cobro.",
- "done":"La prueba ha terminado. No se realizó ningún pedido ni se hizo ningún cobro."
- }
+  "en": {
+    "zone": "Where in Miami would you like your delivery?",
+    "plan": "Would you like a single delivery, or a weekly delivery billed every four weeks?",
+    "qty": "How many half-gallon jars would you like per delivery?",
+    "temp": "Would you like your coconut water chilled, or at room temperature?",
+    "time": "Select your first delivery date and a time window.",
+    "address": "What’s the street address for your delivery?",
+    "contact": "Please enter your name, mobile number, and email for your receipt.",
+    "entrance": "Where should we meet you? At home, the gym, the yoga studio, or the office?",
+    "meat": "Would you like eight ounces of fresh coconut meat for fifty dollars per delivery?",
+    "review": "Please take a moment to review your selection.",
+    "method": "Choose your payment method.",
+    "confirm": "Please review the amount and authorize your payment.",
+    "done": "Your order is confirmed. Your delivery details and receipt are ready."
+  },
+  "es": {
+    "zone": "¿En qué zona de Miami quieres recibir tu pedido?",
+    "plan": "¿Prefieres una sola entrega o una entrega semanal con cobro cada cuatro semanas?",
+    "qty": "¿Cuántos frascos de medio galón quieres en cada entrega?",
+    "temp": "¿Prefieres el agua de coco fría o a temperatura ambiente?",
+    "time": "Elige la fecha de tu primera entrega y el horario.",
+    "address": "¿Cuál es la dirección de entrega?",
+    "contact": "Escribe tu nombre, tu número de celular y tu correo para el recibo.",
+    "entrance": "¿Dónde te esperamos? ¿En casa, en el gimnasio, en el estudio de yoga o en la oficina?",
+    "meat": "¿Quieres añadir ocho onzas de pulpa de coco fresca por cincuenta dólares por entrega?",
+    "review": "Tómate un momento para revisar tu selección.",
+    "method": "Elige tu forma de pago.",
+    "confirm": "Revisa el importe y autoriza el pago.",
+    "done": "Tu pedido está confirmado. Ya puedes consultar los detalles de entrega y tu recibo."
+  }
 }

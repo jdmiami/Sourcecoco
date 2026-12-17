@@ -1,0 +1,78 @@
+import {price,windows} from './rules.mjs'
+export class Problem extends Error{
+ constructor(code,status=400){super(code);this.status=status}
+}
+export const requireOK=(condition,code='invalid',status=400)=>{if(!condition)throw new Problem(code,status)}
+export const uid=()=>crypto.randomUUID()
+export function mode(env){
+ if(env.SQUARE_ENV==='fixture'&&env.TEST_ONLY==='true')return 'fixture'
+ if(!['sandbox','production'].includes(env.SQUARE_ENV)||!['SQUARE_APPLICATION_ID','SQUARE_LOCATION_ID','SQUARE_ACCESS_TOKEN','SQUARE_WEBHOOK_SIGNATURE_KEY','SQUARE_WEBHOOK_URL'].every(k=>env[k]))return 'offline'
+ if(env.SQUARE_ENV==='production'&&(env.TEST_ONLY==='true'||env.LIVE_ENABLED!=='yes'||env.TAX_CONFIRMED!=='yes'||!env.ADMIN_KEY||!env.RESEND_API_KEY||!env.MAIL_FROM||!env.SITE||!env.SQUARE_SINGLE||!env.SQUARE_FOUR||!env.SQUARE_MEAT))return 'offline'
+ return env.SQUARE_ENV
+}
+export function square(env){
+ const type=mode(env),location_id=env.SQUARE_LOCATION_ID
+ const root=type==='production'?'https://connect.squareup.com':'https://connect.squareupsandbox.com'
+ const money=amount=>({amount,currency:'USD'})
+ async function call(path,body){
+  requireOK(type==='production'||type==='sandbox','offline',503)
+  const r=await fetch(root+'/v2/'+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+env.SQUARE_ACCESS_TOKEN,'Square-Version':'2026-12-16','Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(12000)})
+  const data=await r.json()
+  if(!r.ok||data.errors?.length){
+   if(r.status<500&&data.errors?.some(x=>x.category==='PAYMENT_METHOD_ERROR'||['CARD_DECLINED','CVV_FAILURE','ADDRESS_VERIFICATION_FAILURE','INVALID_CARD_DATA','INSUFFICIENT_FUNDS'].includes(x.code)))throw new Problem('declined',402)
+   throw new Problem('square',502)
+  }
+  return data
+ }
+ function order(d,number){
+  const {weekly,drops}=price(d)
+  const line=(catalog_object_id,name,qty,unit)=>({...(catalog_object_id?{catalog_object_id}:{name,base_price_money:money(unit)}),quantity:String(qty)})
+  const line_items=[line(weekly?env.SQUARE_FOUR:env.SQUARE_SINGLE,weekly?'Elite Reserve · 4 weekly 64 oz deliveries':'Single Harvest · 64 oz',d.qty,weekly?35000:10000)]
+  if(d.extra)line_items.push(line(env.SQUARE_MEAT,'Coconut meat · 8 oz',drops,5000))
+  return {location_id,reference_id:number,line_items,pricing_options:{auto_apply_taxes:true,auto_apply_discounts:false}}
+ }
+ return {
+  async calculate(d){
+   if(type==='fixture')return price(d).total
+   const r=(await call('orders/calculate',{order:order(d)})).order
+   // No unapproved rebilling or catalog substitutions.
+   requireOK(r.total_money.currency==='USD'&&r.total_money.amount===price(d).total,'price_changed',409)
+   return r.total_money.amount
+  },
+  async customer(id,d){
+   if(type==='fixture')return 'test-'+id
+   return (await call('customers',{idempotency_key:'c'+id,reference_id:id,given_name:d.name.slice(0,100),email_address:d.email,phone_number:'+1'+d.phone.replace(/\D/g,'').slice(-10)})).customer.id
+  },
+  async card(id,customer_id,source_id){
+   if(type==='fixture'){requireOK(source_id==='test-ok','declined',402);return 'test-card-'+id}
+   return (await call('cards',{idempotency_key:'s'+id,source_id,card:{customer_id,reference_id:id}})).card.id
+  },
+  async create(id,d,customer_id,day){
+   if(type==='fixture')return {id:'test-'+id,total_money:money(price(d).total)}
+   const data=order(d,id)
+   data.customer_id=customer_id
+   data.line_items[0].note=[day,windows[d.time],d.cold?'Cold Reserve':'Natural'].join(' / ')
+   return (await call('orders',{idempotency_key:'o'+id,order:data})).order
+  },
+  async pay(b,customer_id,source_id,d){
+   if(type==='fixture'){
+    requireOK(source_id==='test-ok'||source_id.startsWith('test-card-'),'declined',402)
+    return {id:'payment-'+b.id,order_id:b.sq_order,amount_money:money(b.amount),status:'COMPLETED',location_id}
+   }
+   return (await call('payments',{order_id:b.sq_order,location_id,source_id,customer_id,
+    idempotency_key:'p'+b.id,amount_money:money(b.amount),reference_id:b.id,autocomplete:true,buyer_email_address:d.email,
+    ...(d.plan===0?{customer_details:{customer_initiated:b.cycle===0,seller_keyed_in:false}}:{})})).payment
+  },
+  async check(id){return (await call('payments/'+encodeURIComponent(id))).payment},
+  async lookup(b){
+   const o=(await call('orders/'+encodeURIComponent(b.sq_order))).order
+   const pid=o.tenders?.[0]?.payment_id
+   return pid?this.check(pid):null
+  },
+  async refund(b){
+   if(type==='fixture')return {status:'COMPLETED',id:'refund-'+b.id}
+   return (await call('refunds',{idempotency_key:'r'+b.id,payment_id:b.payment,amount_money:money(b.amount),reason:'Source Coco cancellation'})).refund
+  },
+  async refundStatus(id){return (await call('refunds/'+encodeURIComponent(id))).refund}
+ }
+}

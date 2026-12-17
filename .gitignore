@@ -6,3 +6,8 @@ __pycache__/
 /roll/
 
 /assets/print-*.png
+.env
+.env.*
+.dev.vars*
+.vercel
+.wrangler

@@ -7,7 +7,7 @@ Path('audio').mkdir(exist_ok=True)
 np.random.seed(513)
 for lang,lines in json.load(open('source/prompts.json')).items():
  for key,line in lines.items():
-  for host,number,speed in [('a',3,.994),('b',1,.952)]:
+  for host,number,speed in [('b',1,.952),]:
    name=f'{lang}-{host}-{key}'
    out=Path(f'audio/{name}.m4a')
    if out.exists():continue

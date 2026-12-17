@@ -1,0 +1,237 @@
+import {zones,windows,destinations,price,miami,options,dates,dow,add,available,finalDay,cap,consentVersion,contactOK} from './rules.mjs'
+import {square,uid,requireOK,Problem,mode} from './square.mjs'
+export const states=['Paid','Scheduled','Harvesting','En route','Arrived','Delivered']
+const db=env=>(sql,...v)=>env.DB.prepare(sql).bind(...v)
+const changes=r=>r.meta.changes
+const money=n=>'$'+(n/100).toFixed(2)
+const billCode=()=> 'SC-MIA-'+uid().replaceAll('-','').slice(0,20).toUpperCase()
+const claims="(state IN ('paying','active','stopped','moved','failed') OR (state='held' AND expires>?1))"
+export function service(env,now=Date.now()){
+ const q=db(env),sq=square(env),kind=mode(env)
+ const all=async(...args)=>(await q(...args).all()).results
+ const first=(...args)=>q(...args).first()
+ const run=(...args)=>q(...args).run()
+ const group=id=>first('SELECT * FROM reservations WHERE id=?',id)
+ const bill=id=>first('SELECT * FROM bills WHERE id=?',id)
+ const getSlot=(day,slot)=>{
+  requireOK(options(now).includes(day)&&Number.isInteger(slot)&&windows[slot],'unavailable',409)
+ }
+ async function availability(weekly){
+  const rows=await all('SELECT day,ends,slot,weekday FROM reservations WHERE '+claims+' AND ends>=?2',now,options(now)[0])
+  return options(now).map(day=>({day,slots:[0,1,2].filter(t=>available(rows,day,t,weekly))})).filter(x=>x.slots.length)
+ }
+ // The maximum overlap occurs at the start of the requested series or
+ // another matching reservation. Check every such date in the INSERT.
+ function reserve(id,day,slot,weekly,state='held'){
+  getSlot(day,slot)
+  const until=weekly?finalDay:day
+  return q(`WITH live AS (SELECT day, ends FROM reservations WHERE ${claims} AND slot=?2 AND weekday=?3 AND ends>=?4 AND day<=?5),
+   check_dates(d) AS (SELECT ?4 UNION SELECT day FROM live WHERE day>=?4)
+   INSERT INTO reservations(id,day,ends,slot,weekday,weekly,state,expires,created)
+   SELECT ?6,?4,?5,?2,?3,?7,?8,?9,?1 WHERE NOT EXISTS(
+    SELECT 1 FROM check_dates WHERE (SELECT COUNT(*) FROM live WHERE day<=d AND ends>=d)>=?10)`,
+    now,slot,dow(day),day,until,id,+weekly,state,now+600000,cap)
+ }
+ async function hold({day,slot,weekly}){
+  requireOK(typeof weekly==='boolean')
+  const id=uid()
+  requireOK(changes(await reserve(id,day,slot,weekly).run()),'unavailable',409)
+  return {id,expires:now+600000,days:dates(day,weekly)}
+ }
+ async function release(id){await run("DELETE FROM reservations WHERE state='held' AND id=?",id);return {ok:true}}
+ function validate(r,data){
+  requireOK(r&&r.state==='held'&&r.expires>now,'expired',409)
+  getSlot(r.day,r.slot)
+  const {plan,qty,extra,cold,time,day,zone,destination,address,zip,name,phone,email,entrance,lang}=data
+  const d={plan,qty,extra,cold,time,day,zone,destination,address,zip,name,phone,email,entrance,lang}
+  requireOK([0,1].includes(plan)&&Number.isInteger(qty)&&qty>=1&&qty<=12&&typeof extra==='boolean'&&contactOK(d)&&['en','es'].includes(lang))
+  requireOK(r.day===day&&r.slot===time&&!!r.weekly===(plan===0),'changed',409)
+  return d
+ }
+ async function quote({id,data}){
+  const r=await group(id),d=validate(r,data)
+  return {amount:await sq.calculate(d),dates:dates(r.day,!!r.weekly),next:r.weekly?add(miami(now).slice(0,10),28):null,expires:r.expires}
+ }
+ async function status(id){
+  const r=await group(id)
+  requireOK(r&&!['held','moved'].includes(r.state),'missing',404)
+  const list=await all('SELECT id,status,amount,cycle,receipt FROM bills WHERE reservation=? ORDER BY cycle DESC',id)
+  const stops=await all('SELECT s.id,s.day,s.slot,s.state,s.bill FROM stops s JOIN bills b ON b.id=s.bill WHERE b.reservation=? ORDER BY day',id)
+  return {state:r.state,next:r.next_bill,weekly:!!r.weekly,bills:list,stops}
+ }
+ async function paid(b,p){
+  requireOK(p.status==='COMPLETED'&&p.order_id===b.sq_order&&p.location_id===env.SQUARE_LOCATION_ID&&p.amount_money.amount===b.amount&&p.amount_money.currency==='USD','mismatch',409)
+  if(b.status==='paid')return
+  const r=await group(b.reservation)
+  const start=add(r.day,b.cycle*28)
+  // An atomic batch publishes the schedule and confirmation together.
+  const statements=[
+   q("UPDATE bills SET status='paid',payment=?,receipt=?,paid=?,notice='pending' WHERE id=? AND status='pending'",p.id,p.receipt_url||null,now,b.id),
+   q(`UPDATE reservations SET state='active',next_bill=? WHERE id=? AND state='paying'
+    AND canceled IS NULL AND EXISTS(SELECT 1 FROM bills WHERE id=? AND status='paid')
+    AND (SELECT MAX(cycle) FROM bills WHERE reservation=?)=?`,r.weekly?add(miami(r.authorized).slice(0,10),28*(b.cycle+1)):null,r.id,b.id,r.id,b.cycle)
+  ]
+  for(const [i,day] of dates(start,!!r.weekly).entries())statements.push(q(`INSERT OR IGNORE INTO stops(id,bill,original_day,day,slot)
+    SELECT ?,?,?,?,? WHERE EXISTS(SELECT 1 FROM bills WHERE id=? AND status='paid')`,b.id+'-'+i,b.id,day,day,r.slot,b.id))
+  await env.DB.batch(statements)
+ }
+ async function fail(b,reason){
+  const r=await group(b.reservation)
+  const end=b.cycle?add(r.day,(b.cycle-1)*28+21):add(r.day,-1)
+  await env.DB.batch([q("UPDATE bills SET status='failed',notice='pending' WHERE id=? AND status='pending'",b.id),
+   q("UPDATE reservations SET state='failed',ends=?,next_bill=NULL WHERE id=? AND state='paying' AND EXISTS(SELECT 1 FROM bills WHERE id=? AND status='failed')",end,r.id,b.id)])
+  throw new Problem(reason,402)
+ }
+ async function charge(b,token){
+  const r=await group(b.reservation),d=JSON.parse(r.details)
+  requireOK(r.state==='paying'&&b.mode===kind&&b.status==='pending','pending',409)
+  let source=token||r.card,customer=r.customer
+  try{
+   if(!customer){
+    customer=await sq.customer(b.id,d)
+    await run('UPDATE reservations SET customer=? WHERE id=?',customer,r.id)
+   }
+   if(r.weekly&&!r.card){
+    source=await sq.card(b.id,customer,token)
+    await run('UPDATE reservations SET card=? WHERE id=?',source,r.id)
+   }
+   if(!b.sq_order){
+    const o=await sq.create(b.id,d,customer,add(r.day,28*b.cycle))
+    if(o.total_money.amount!==b.amount||o.total_money.currency!=='USD')return fail(b,'price_changed')
+    b.sq_order=o.id
+    await run('UPDATE bills SET sq_order=? WHERE id=?',o.id,b.id)
+   }
+   const p=await sq.pay(b,customer,source,d)
+   if(['FAILED','CANCELED'].includes(p.status))return fail(b,'declined')
+   if(p.status!=='COMPLETED')throw new Problem('pending',409)
+   await paid(b,p)
+  }catch(e){
+   if(e.message==='declined')return fail(b,'declined')
+   if(e.message==='price_changed')throw e
+   // A timeout is not a decline. Never unlock a second attempt on uncertainty.
+   if(!b.sq_order)return fail(b,'setup')
+   throw new Problem('pending',409)
+  }
+ }
+ async function pay({id,data,source,amount,consent,next}){
+  requireOK(kind!=='offline','offline',503)
+  const r=await group(id)
+  if(r?.state==='active')return status(id)
+  if(r?.state==='paying')throw new Problem('pending',409)
+  const d=validate(r,data),number=billCode()
+  requireOK(typeof source==='string'&&source.length>2&&source.length<1000)
+  if(r.weekly)requireOK(consent===consentVersion&&next===add(miami(now).slice(0,10),28),'consent')
+  requireOK(amount===await sq.calculate(d),'price_changed',409)
+  const at=env.CLOCK_TEST?now:Math.max(now,Date.now())
+  const result=await env.DB.batch([
+   q("UPDATE reservations SET details=?,state='paying',consent=?,authorized=?,attempt=attempt+1 WHERE id=? AND state='held' AND expires>?",JSON.stringify(d),r.weekly?consent:null,now,id,at),
+   q(`INSERT INTO bills(id,reservation,cycle,amount,mode,status,created) SELECT ?,?,0,?,?,'pending',? WHERE changes()=1`,number,id,amount,kind,now)])
+  requireOK(changes(result[0])&&changes(result[1]),'expired',409)
+  await charge(await bill(number),source)
+  return status(id)
+ }
+ async function stop(id){
+  const r=await group(id)
+  requireOK(r?.weekly&&r.state==='active','pending',409)
+  const n=await first("SELECT MAX(cycle) AS n FROM bills WHERE reservation=? AND status='paid'",id)
+  const end=add(r.day,28*n.n+21)
+  requireOK(changes(await run("UPDATE reservations SET state='stopped',ends=?,next_bill=NULL,canceled=? WHERE id=? AND state='active'",end,now,id)),'pending',409)
+  return status(id)
+ }
+ async function renew(r){
+  const last=await first('SELECT * FROM bills WHERE reservation=? ORDER BY cycle DESC LIMIT 1',r.id)
+  requireOK(last.status==='paid'&&last.mode===kind&&r.consent===consentVersion&&r.card&&r.customer,'renewal',409)
+  const id=billCode()
+  const result=await env.DB.batch([
+   q("UPDATE reservations SET state='paying' WHERE id=? AND state='active' AND canceled IS NULL AND next_bill=? AND next_bill<=?",r.id,r.next_bill,miami(now).slice(0,10)),
+   q(`INSERT INTO bills(id,reservation,cycle,amount,mode,status,created) SELECT ?,?,?,?,?,'pending',? WHERE changes()=1`,id,r.id,last.cycle+1,last.amount,kind,now)])
+  if(changes(result[1]))await charge(await bill(id))
+ }
+ async function refundDone(b,refund){
+  if(refund.status!=='COMPLETED')return
+  if(refund.amount_money&&refund.amount_money.amount!==b.amount){await run("UPDATE bills SET status='partial' WHERE id=?",b.id);return}
+  await env.DB.batch([
+   q("UPDATE bills SET status='refunded',refund=?,notice='pending' WHERE id=?",refund.id,b.id),
+   q("UPDATE reservations SET state='released' WHERE id IN (SELECT moved_claim FROM stops WHERE bill=?)",b.id),
+   q("UPDATE stops SET state='Canceled' WHERE bill=? AND state!='Delivered'",b.id),
+   q("UPDATE reservations SET state='refunded',next_bill=NULL,canceled=? WHERE id=? AND (SELECT MAX(cycle) FROM bills WHERE reservation=?)=?",now,b.reservation,b.reservation,b.cycle)])
+ }
+ async function event(e){
+  if(await first("SELECT id FROM events WHERE id=?",e.event_id))return
+  if(e.type==='payment.updated'||e.type==='payment.created'){
+   const payment=await sq.check(e.data.id)
+   const b=await first('SELECT * FROM bills WHERE sq_order=? AND mode=?',payment.order_id||'',kind)
+   if(b?.status==='pending'){
+    if(payment.status==='COMPLETED')await paid(b,payment)
+    else if(['CANCELED','FAILED'].includes(payment.status))await fail(b,'declined').catch(err=>{if(err.status!==402)throw err})
+   }
+  }
+  if(e.type==='refund.updated'||e.type==='refund.created'){
+   const refund=await sq.refundStatus(e.data.id)
+   const b=await first("SELECT * FROM bills WHERE payment=? AND mode=?",refund.payment_id,kind)
+   if(b&&b.status!=='refunded')await refundDone(b,refund)
+  }
+  await run('INSERT OR IGNORE INTO events VALUES(?,?,?)',e.event_id,e.type,now)
+ }
+ async function staff({action,id,day,slot,state,returned}){
+  if(action==='list')return all(`SELECT s.*,b.status,b.amount,b.reservation,b.cycle,b.receipt,r.details,r.next_bill,r.state AS subscription FROM stops s JOIN bills b ON b.id=s.bill JOIN reservations r ON r.id=b.reservation WHERE s.day=? ORDER BY s.slot,s.id`,day)
+  if(action==='exceptions')return all(`SELECT id,status,created,amount,notice FROM bills WHERE status NOT IN ('paid','refunded') OR notice!='sent' ORDER BY created DESC LIMIT 100`)
+  if(action==='cancel')return stop(id)
+  if(action==='refund'){
+   const b=await bill(id)
+   requireOK(b&&b.mode===kind&&['paid','refunding'].includes(b.status),'invalid')
+   const r=await group(b.reservation)
+   requireOK(r.state!=='paying'&&!(r.weekly&&r.state==='active'),'stop_first')
+   requireOK(!(await first("SELECT 1 FROM stops WHERE bill=? AND state='Delivered'",id)),'delivered')
+   await run("UPDATE bills SET status='refunding' WHERE id=? AND status='paid'",id)
+   const refund=await sq.refund(b)
+   await refundDone(b,refund)
+   return {status:refund.status}
+  }
+  const s=await first('SELECT s.*,b.status FROM stops s JOIN bills b ON b.id=s.bill WHERE s.id=?',id)
+  requireOK(s?.status==='paid','invalid')
+  if(action==='move'){
+   requireOK(['Paid','Scheduled'].includes(s.state)&&!(day===s.day&&slot===s.slot),'invalid')
+   const claim=uid()
+   const sql=[reserve(claim,day,slot,false,'moved'),q('UPDATE stops SET day=?,slot=?,moved_claim=? WHERE id=? AND day=? AND slot=? AND changes()=1',day,slot,claim,id,s.day,s.slot)]
+   if(s.moved_claim)sql.push(q("UPDATE reservations SET state='released' WHERE id=? AND changes()=1",s.moved_claim))
+   const result=await env.DB.batch(sql)
+   requireOK(changes(result[1]),'unavailable',409)
+  }else if(action==='state'){
+   requireOK(state===states[states.indexOf(s.state)+1]&&states.includes(state),'invalid')
+   await run('UPDATE stops SET state=? WHERE id=? AND state=?',state,id,s.state)
+  }else if(action==='jars'){
+   requireOK(Number.isInteger(returned)&&returned>=0&&returned<=100)
+   await run('UPDATE stops SET jars_returned=? WHERE id=?',returned,id)
+  }else throw new Problem('invalid')
+  return {ok:true}
+ }
+ async function notify(b){
+  const r=await group(b.reservation),d=JSON.parse(r.details),es=d.lang==='es'
+  const subject=b.status==='paid'?(es?'Entrega confirmada':'Delivery confirmed'):b.status==='refunded'?(es?'Reembolso':'Refund'):(es?'Pago pendiente':'Payment issue')
+  const stops=await all('SELECT day,slot FROM stops WHERE bill=? ORDER BY day',b.id)
+  const link=env.SITE+'/manage.html#'+r.id
+  const text=['Source Coco · '+b.id,subject+' · '+money(b.amount),...stops.map(x=>x.day+' · '+windows[x.slot]+' Miami'),b.receipt,
+   r.next_bill?(es?'Próximo cobro ':'Next charge ')+money(b.amount)+' · '+r.next_bill+' · '+(es?'cada cuatro semanas hasta cancelar':'every four weeks until canceled'):'',
+   es?'Ver entregas o cancelar la renovación':'View deliveries or cancel renewal',link].filter(Boolean).join('\n')
+  const res=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json','Idempotency-Key':b.id+'-'+b.status},body:JSON.stringify({from:env.MAIL_FROM,to:[d.email],subject:'Source Coco · '+subject,text})})
+  if(res.ok)await run("UPDATE bills SET notice='sent' WHERE id=? AND status=?",b.id,b.status)
+ }
+ async function tick(){
+  await run("DELETE FROM reservations WHERE state='held' AND expires<=?",now)
+  await run("DELETE FROM limits WHERE expires<?",now)
+  if(kind==='offline')return
+  const each=async(rows,fn)=>{for(const x of rows)try{await fn(x)}catch(e){console.warn('Order needs attention',x.id.slice(-6),e.status||500)}}
+  await each(await all("SELECT * FROM reservations WHERE state='active' AND next_bill<=? AND canceled IS NULL ORDER BY next_bill LIMIT 10",miami(now).slice(0,10)),renew)
+  if(kind!=='fixture'){
+   await each(await all("SELECT * FROM bills WHERE status='pending' AND mode=? AND created<? ORDER BY created DESC LIMIT 10",kind,now-90000),async b=>{
+    if(!b.sq_order)return
+    const p=await sq.lookup(b)
+    if(p?.status==='COMPLETED')await paid(b,p)
+    else if(p&&['CANCELED','FAILED'].includes(p.status))await fail(b,'declined')
+   })
+   if(env.RESEND_API_KEY&&env.MAIL_FROM&&env.SITE)await each(await all("SELECT * FROM bills WHERE mode=? AND notice='pending' LIMIT 10",kind),notify)
+  }
+ }
+ return {hold,release,availability,quote,pay,status,stop,event,staff,tick}
+}

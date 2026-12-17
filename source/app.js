@@ -1,3 +1,5 @@
+import {price,dates,validZip,consentVersion} from '../commerce/rules.mjs'
+import {api,dayLabel,attach} from './order-client.js'
 import {makeScore} from './score.js'
 import {nextExit,departureTime} from './circuit.js'
 import {makeFilm,rooms} from './film.js'
@@ -30,11 +32,11 @@ const safe=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;
 let nextStop=0,step=0,ticket=0,seq=[],lastStep=0
 const destinations=['Home','Gym','Yoga studio','Office']
 let setupClock=0,finishClock=0
-const fresh=()=>({destination:0,cold:true,plan:0,qty:1,zone:1,time:0,name:'',phone:'',address:'',entrance:'',extra:false,method:0,batch:''})
+const fresh=()=>({destination:0,cold:true,plan:0,qty:1,zone:1,time:0,name:'',phone:'',address:'',email:'',zip:'',day:'',entrance:'',extra:false,method:0,batch:''})
 let delivery='address', payment='review', driveTime=departureTime
 const deliveryTitles=()=>({
  address:tr('Where shall <i>we meet?</i>','¿A qué <i>dirección?</i>'),
- contact:tr('Who should <i>we text?</i>','¿A quién <i>avisamos?</i>'),
+ contact:tr('Your <i>details.</i>','Tus <i>datos.</i>'),
  entrance:tr('Where shall we <i>deliver?</i>','¿Dónde <i>entregamos?</i>')
 })
 function promptKey(){
@@ -49,8 +51,7 @@ function guide(){
  score.say(promptKey())
 }
 let s=fresh(),serviceTime=0,idleTime=0
-const meatPrice=5000
-const base=()=>[29999,9999][s.plan]*s.qty,amount=()=>base()+meatPrice*Number(s.extra),jars=()=>s.qty===1?tr('1 jar','1 frasco'):s.qty+tr(' jars',' frascos')
+const base=()=>price(s).base,amount=()=>price(s).total,jars=()=>s.qty===1?tr('1 jar','1 frasco'):s.qty+tr(' jars',' frascos')
 const main=(text,act='next')=>'<button class="main" data-action="'+act+'">'+text+arrow+'</button>'
 
 const head=(eyebrow,text)=>'<small>'+eyebrow+'</small><h2>'+text+'</h2>'
@@ -210,6 +211,7 @@ function beginDecision(){
 }
 function draw(translating=false){
  ask.inert=false
+ clearGateway()
  overlay.innerHTML=''
  ask.className=''
  top()
@@ -222,22 +224,19 @@ function draw(translating=false){
  }else if(step===1){
 
   game.className='spatial choose'
-  floating(27.5,60.5,'Elite Reserve · $299.99','plan',0)
-  floating(76,61,tr('Single · $99.99','Única · $99.99'),'plan',1)
-  ask.innerHTML=head(tr('Your private harvest','Tu cosecha privada'),tr('Once or <i>weekly?</i>','¿Una vez o <i>semanal?</i>'))+''+tr('<p>Each jar holds 64 fl oz. Elite Reserve sets aside four weekly harvests for athletes and their families.</p><p class="fine">Morning priority · 6–9 AM</p>','<p>Cada frasco contiene 64 oz líquidas. Elite Reserve incluye cuatro entregas semanales para atletas y sus familias.</p><p class="fine">Prioridad matinal · 6–9 AM</p>')
+  floating(27.5,60.5,'Elite Reserve · $350','plan',0)
+  floating(76,61,tr('Single · $100','Única · $100'),'plan',1)
+  ask.innerHTML=head(tr('Your private harvest','Tu cosecha privada'),tr('Once or <i>weekly?</i>','¿Una vez o <i>semanal?</i>'))+''+tr('<p>One 64 fl oz jar per delivery. Elite Reserve renews at $350 per jar every four weeks until canceled.</p>','<p>Un frasco de 64 oz por entrega. Elite Reserve se renueva por $350 por frasco cada cuatro semanas hasta que canceles.</p>')
  }else if(step===2){
   floating(20,17,tr('Fewer','Menos'),'less');floating(80,18,tr('More','Más'),'more');floating(50,17.5,s.qty+' × 64 fl oz')
-  ask.innerHTML=head(packName(),tr('How many <i>jars?</i>','¿Cuántos <i>frascos?</i>'))+main(tr('Reserve ','Reservar ')+jars()+' · '+money(base()))+'<p>'+tr('64 fl oz per jar ','64 oz líquidas por frasco ')+''+(s.plan?'':tr('each week for 4 weeks','cada semana por 4 semanas'))+'</p>'
+  ask.innerHTML=head(packName(),tr('How many <i>jars?</i>','¿Cuántos <i>frascos?</i>'))+main(tr('Reserve ','Reservar ')+jars()+' · '+money(base()))+'<p>'+tr('64 fl oz per jar ','64 oz líquidas por frasco ')+''+(s.plan?'':tr('weekly · billed every four weeks','semanales · cobro cada cuatro semanas'))+'</p>'
  }else if(step===3){
   floating(26,16,tr('Cold Reserve','Reserva fría'),'temperature',0)
   floating(78,17,'Natural','temperature',1)
   ask.innerHTML=head(tr('Before we pack','Antes de empacar'),tr('How do you <i>like it?</i>','¿Cómo la <i>prefieres?</i>'))+'<p>'+tr('Cold Reserve travels on pebble ice.<br>Natural stays at ambient temperature.','La reserva fría viaja sobre hielo.<br>La natural va a temperatura ambiente.')+'</p>'
  }else if(step===4){
 
-  floating(23,17,'6–9 AM','time',0)
-  floating(77,19,'12–3 PM','time',1)
-  floating(21.7,68.5,'5–8 PM','time',2)
-  ask.innerHTML=head(zones[s.zone]+(s.cold?tr(' · On ice',' · Con hielo'):' · Natural'),tr('What <i>time?</i>','¿A qué <i>hora?</i>'))+'<p>'+(s.plan?tr('Choose a delivery window.','Elige un horario de entrega.'):tr('Your morning window has priority.','Tienes prioridad por la mañana.'))+'</p>'
+  calendar()
  }else if(step===5){
 
   ask.className='delivery'
@@ -246,56 +245,214 @@ function draw(translating=false){
     buttons()
   }
   const fields={
-   address:[['address',tr('Street address · Building or unit','Dirección · Edificio o apartamento'),'1200 Sample Ave']],
-   contact:[['name',tr('Full name','Nombre completo'),'Alex Rivera'],['phone',tr('Mobile for arrival texts','Celular para avisos de llegada'),'305 555 0100']],
+   address:[['address',tr('Street address · Building or unit','Dirección · Edificio o apartamento'),'1200 Sample Ave'],['zip',tr('ZIP code','Código postal'),'33137']],
+   contact:[['name',tr('Full name','Nombre completo'),'Alex Rivera'],['phone',tr('Mobile phone','Celular'),'305 555 0100'],['email',tr('Receipt email','Correo para el recibo'),'alex@example.com']],
    entrance:[['entrance',tr('Handoff instructions · Optional','Instrucciones de entrega · Opcional'),tr('Main entrance','Entrada principal')]]
   }
   const inputs=fields[delivery].map(([key,label,example])=>
-    `<label>${label}<input ${key==='entrance'?'':'required'} type="${key==='phone'?'tel':'text'}" data-key="${key}" maxlength="120" value="${safe(s[key])}" placeholder="${example}"></label>`
+    `<label>${label}<input ${key==='entrance'?'':'required'} type="${key==='phone'?'tel':key==='email'?'email':'text'}" data-key="${key}" ${key==='zip'?'inputmode="numeric"':''} maxlength="120" value="${safe(s[key])}" placeholder="${example}"></label>`
   ).join('')
-  ask.innerHTML=head(zones[s.zone]+' · '+windows[s.time],deliveryTitles()[delivery])+
+  ask.innerHTML=head(labelDay(s.day)+' · '+windows[s.time],deliveryTitles()[delivery])+
    `<form novalidate autocomplete="off" class="actions"><div class="fields">${inputs}</div>
-    <div class="warning" role="alert">${tr("Preview only · Use sample details","Solo prueba · Usa datos ficticios")}</div>
+    <div class="warning" role="alert">${testNote()}</div>
     <button class="main">${delivery==='entrance'?tr('Confirm handoff','Confirmar entrega'):tr('Continue','Continuar')} ${arrow}</button></form>`
  }else if(step===6){
 
-  floating(26,84,tr('Keep coconut meat · +','Añadir pulpa · +')+money(meatPrice),'yes')
+  floating(26,84,tr('Add · +$50','Añadir · +$50'),'yes')
   floating(74,84,tr('Just the water','Solo el agua'),'no')
-  ask.innerHTML=head(tr('One addition · 8 oz','Un extra · 8 oz'),tr('Fresh <i>coconut meat?</i>','¿Pulpa de <i>coco fresca?</i>'))
+  ask.innerHTML=head(tr('8 oz · $50 per delivery','8 oz · $50 por entrega'),tr('Fresh <i>coconut meat?</i>','¿Pulpa de <i>coco fresca?</i>'))
  }else if(step===7){
 
-  ask.className='payment'
-  overlay.insertAdjacentHTML('beforeend','<div class="invoice">'+summary()+'</div>')
-  if(payment==='review'){
-   ask.innerHTML=head(tr('Your selection','Tu selección'),tr('Review <i>your harvest.</i>','Revisa <i>tu cosecha.</i>'))+main(tr('Continue · ','Continuar · ')+money(amount()),'review')+'<button class="alt" data-action="edit">'+tr('Edit coconut meat','Cambiar la pulpa')+'</button>'
-  }else if(payment==='method'){
-   floating(27,81,'Apple Pay','method',0)
-   floating(75,81,tr('Card','Tarjeta'),'method',1)
-   ask.innerHTML='<p class="fine">'+tr('Choose a payment method for this preview.','Elige una forma de pago para esta prueba.')+'</p>'
-  }else{
-   ask.innerHTML=head(s.method?tr('Card','Tarjeta'):'Apple Pay',tr('Confirm <i>your order?</i>','¿Confirmas <i>tu pedido?</i>'))+main(tr('Place demo order · ','Pedido de prueba · ')+money(amount()),'order')+'<p class="fine">'+tr('No payment, SMS or reservation will be sent.','Sin cobros, mensajes ni reservas.')+'</p>'
-  }
+  paymentView()
  }else if(step===9){
 
   ask.className='done'
-  ask.innerHTML='<div id="confirmation" hidden>'+head(tr('Preview &nbsp; ','Prueba &nbsp; ')+s.batch,tr('Sealed for <i>','Sellado para <i>')+safe((s.name.split(' ')[0]||tr('you','ti')).slice(0,15))+'.</i>')+'<p>'+zones[s.zone]+' &nbsp; · &nbsp; '+windows[s.time]+' &nbsp; · &nbsp; '+money(amount())+'</p></div><div class="pending">'+tr('Demo order confirmed · ','Pedido de prueba confirmado · ')+money(amount())+'</div>'+main(tr('View confirmation','Ver confirmación'),'receipt')+'<button class="alt" data-action="again">'+tr('Order another','Volver a pedir')+'</button>'
+  ask.innerHTML='<div id="confirmation" hidden>'+head(safe(s.batch),tr('Sealed for <i>','Sellado para <i>')+safe((s.name.split(' ')[0]||tr('you','ti')).slice(0,15))+'.</i>')+'<p>'+zones[s.zone]+' &nbsp; · &nbsp; '+windows[s.time]+' &nbsp; · &nbsp; '+money(amount())+'</p></div><div class="pending">'+(testNote()||tr('Confirmed','Confirmado'))+' · '+money(amount())+'</div>'+main(tr('View confirmation','Ver confirmación'),'receipt')+'<a class="alt" href="'+manageURL()+'">'+tr('My deliveries','Mis entregas')+'</a> · <button class="alt" data-action="again">'+tr('Order another','Volver a pedir')+'</button>'
  }
  buttons()
  if(!translating&&step!==8)beginDecision()
 }
+let hold,quote,config,gateway,completed,revision=0,paying=false
+const language=()=>score.settings.lang
+const labelDay=day=>dayLabel(day,language())
+const orderData=()=>({...s,lang:language()})
+const manageURL=()=>'/manage.html?lang='+language()+'#'+(completed||hold?.id||'')
+const testNote=()=>config?.mode==='production'?'':tr('Test only · Use sample details · No charge','Prueba · Usa datos ficticios · Sin cobro')
+function clearGateway(){
+ revision++
+ quote=null
+ gateway?.destroy()
+ gateway=null
+}
+function disableNav(value){
+ for(const k of ['left','index','sound'])$(k).disabled=value
+}
 function summary(){
- return `<div class="summary"><div><span>${s.qty} × ${packName()} · ${s.cold?tr('Cold Reserve','Reserva fría'):'Natural'}</span><span>${money(base())}</span></div><div><span>${zones[s.zone]} · ${dest(s.destination)} · ${windows[s.time]}</span><span>${tr("Courier free","Envío gratuito")}</span></div>${s.extra?'<div><span>'+tr('Coconut meat · 8 oz','Pulpa de coco · 8 oz')+'</span><span>' + money(meatPrice) + '</span></div>':''}<div><span>Total</span><span>${money(amount())}</span></div></div>`
+ const row=(a,b)=>'<div><span>'+a+'</span><span>'+b+'</span></div>'
+ const p=price(s)
+ return '<div class="summary">'+row(s.qty+' × '+packName()+' · '+(s.cold?tr('Cold Reserve','Reserva fría'):'Natural'),money(p.base))+
+ row(zones[s.zone]+' · '+dest(s.destination),windows[s.time])+
+ row(dates(s.day,p.weekly).map(labelDay).join(' · '),tr('Free delivery','Envío gratis'))+
+ (s.extra?row(p.drops+' × '+tr('Coconut meat · 8 oz','Pulpa de coco · 8 oz'),money(p.meat)):'')+
+ row(p.weekly?tr('Every 4 weeks','Cada 4 semanas'):tr('Total today','Total de hoy'),money(p.total))+'</div>'
+}
+let calendarNotice=''
+async function calendar(){
+ const rev=revision
+ ask.className='schedule'
+ ask.innerHTML=head(zones[s.zone]+' · Miami',tr('When <i>shall we arrive?</i>','¿Cuándo <i>llegamos?</i>'))+'<p id="when">'+tr('Finding openings…','Buscando horarios…')+'</p>'
+ try{
+  const [conf,days]=await Promise.all([api('config'),api('availability',{weekly:!s.plan})])
+  if(rev!==revision)return
+  config=conf
+  if(!days.length)throw Error('full')
+  if(!days.some(x=>s.day===x.day))s.day=days[0].day
+  $('when').innerHTML='<label>'+tr('Delivery date · Miami time','Fecha de entrega · Hora de Miami')+'<select id="date">'+days.map(x=>'<option value="'+x.day+'">'+labelDay(x.day)+'</option>').join('')+'</select></label>'+
+   (s.plan?tr('Pick an available window.','Elige un horario disponible.'):tr('Same weekday and time every week.','Cada semana, el mismo día y horario.'))+
+   '<span role="alert" id="schedule-note">'+calendarNotice+'</span>'
+  calendarNotice=''
+  const select=$('date')
+  select.value=s.day
+  function showWindows(){
+   s.day=select.value
+   overlay.innerHTML=''
+   const day=days.find(x=>x.day===s.day)
+   day.slots.forEach(i=>floating([23,77,23][i],[17,17,28][i],windows[i],'time',i))
+  }
+  select.onchange=showWindows
+  showWindows()
+ }catch(e){
+  if(rev!==revision)return
+  $('when').innerHTML=(e.message==='full'?tr('The next dates are fully reserved.','No quedan horarios disponibles.'):tr('We couldn’t load delivery times.','No pudimos cargar los horarios.'))+main(tr('Try again','Reintentar'),'reload')
+ }
+}
+async function reserve(i){
+ const rev=revision
+ if($('date').disabled)return
+ $('date').disabled=true
+ for(const b of overlay.querySelectorAll('button'))b.disabled=true
+ $('schedule-note').textContent=tr('Holding your window…','Reservando tu horario…')
+ try{
+  const result=await api('hold',{day:s.day,slot:i,weekly:!s.plan})
+  if(rev!==revision){api('release',{id:result.id}).catch(()=>{});return}
+  hold=result
+  s.time=i
+  document.body.dataset.light=['morning','noon','evening'][i]
+  travel(5,route())
+ }catch(e){
+  if(rev!==revision)return
+  calendarNotice=e.message==='unavailable'?tr('Just booked. Pick another window.','Horario ocupado. Elige otro.'):tr('Unable to hold that time. Try again shortly.','Inténtalo de nuevo en un momento.')
+  draw(true)
+ }
+}
+function paymentError(e){
+ const expired=['expired','declined','setup','unavailable'].includes(e.message)
+ const msg=e.message==='declined'?tr('Payment declined. Choose a time to retry.','Pago rechazado. Vuelve a elegir la hora.'):expired?
+ tr('Your hold ended. Please choose a time again.','Tu reserva venció. Elige un horario de nuevo.'):tr('Checkout unavailable. Please retry.','Pago no disponible. Inténtalo de nuevo.')
+ ask.innerHTML='<p role="alert">'+msg+'</p>'+main(expired?tr('Delivery times','Horarios'):tr('Try again','Reintentar'),expired?'dates':'reload')
+}
+async function paymentView(){
+ const rev=revision
+ ask.className='payment'
+ if(payment==='review'){
+  overlay.insertAdjacentHTML('beforeend','<div class="invoice">'+summary()+'</div>')
+  ask.innerHTML=head(tr('Your selection','Tu selección'),tr('Review <i>your harvest.</i>','Revisa <i>tu cosecha.</i>'))+
+   '<p class="fine">'+safe(s.address)+' · '+safe(s.zip)+'<br>'+safe(s.email)+'</p>'+
+   main(tr('Continue · ','Continuar · ')+money(amount()),'review')+'<button class="alt" data-action="edit">'+tr('Edit coconut meat','Cambiar la pulpa')+'</button>'
+  return
+ }
+ ask.innerHTML='<p>'+tr('Checking your reservation…','Verificando tu reserva…')+'</p>'
+ try{
+  if(!hold)throw Error('expired')
+  const q=await api('quote',{id:hold.id,data:orderData()})
+  if(rev!==revision)return
+  if(q.amount!==amount())throw Error('changed')
+  quote=q
+  const charge=money(q.amount)
+  const terms=s.plan?'':tr('I authorize Source Coco to save my card and charge '+charge+' today and every four weeks until I cancel. Next charge on '+labelDay(q.next)+'. Cancel in My deliveries before that date, Miami time.',
+   'Autorizo a Source Coco a guardar mi tarjeta y cobrar '+charge+' hoy y cada cuatro semanas hasta que cancele. Próximo cobro el '+labelDay(q.next)+'. Cancela en Mis entregas antes de esa fecha, hora de Miami.')
+  const fixture=config.mode==='fixture'
+  ask.classList.add('paybox')
+  ask.innerHTML='<small>'+packName()+' · '+charge+'</small><p class="warning">'+testNote()+'</p>'+
+    (fixture?'':'<div id="square-card"></div>')+
+    (terms?'<label class="agree"><input type="checkbox" id="consent"><span>'+terms+'</span></label>':'')+
+    '<p role="alert" id="pay-note"></p><div id="pay-actions"></div>'
+  if(!fixture){
+   const g=await attach(config,amount(),!s.plan,es())
+   if(rev!==revision){g.destroy();return}
+   gateway=g
+  }
+  $('pay-actions').innerHTML=(gateway?.apple?'<button data-action="apple" aria-label="Apple Pay" class="apple"></button>':'')+
+    main((fixture?tr('Test order · ','Probar pedido · '):tr('Pay · ','Pagar · '))+charge,'pay')
+  if($('consent')){
+   const btn=ask.querySelector('[data-action=pay]')
+   btn.disabled=true
+   $('consent').onchange=()=>btn.disabled=!$('consent').checked
+  }
+ }catch(e){if(rev===revision)paymentError(e)}
+}
+function lock(value){
+ paying=value
+ disableNav(value)
+ ask.inert=value
+}
+function finishOrder(r){
+ if(!r.bills?.some(b=>b.status==='paid')||r.state!=='active')return false
+ completed=hold.id
+ hold=null
+ s.batch=r.bills[0].id
+ announced=false
+ lock(false)
+ nav(9)
+ return true
+}
+async function reconcile(){
+ if(!hold)return
+ lock(true)
+ try{
+  const status=await api('status',{id:hold.id})
+  if(finishOrder(status))return
+  if(status.state==='failed'){lock(false);return paymentError(Error('declined'))}
+ }catch{}
+ ask.inert=false
+ ask.innerHTML='<p>'+tr('Checking payment. Please don’t pay again.','Verificando el pago. No vuelvas a pagar.')+'</p>'+main(tr('Check status','Ver estado'),'check')+'<a class="alt" href="'+manageURL()+'">'+tr('My deliveries','Mis entregas')+'</a>'
+}
+async function sendOrder(type){
+ if(!quote||paying||(!s.plan&&!$('consent')?.checked))return
+
+ lock(true)
+ let submitted=false
+ try{
+  s.method=type==='apple'?0:1
+  const source=config.mode==='fixture'?'test-ok':await gateway.token(type,s)
+  $('pay-note').textContent=tr('Confirming…','Confirmando…')
+  const id=hold.id
+  try{sessionStorage.setItem('source-last',id)}catch{}
+  submitted=true
+  const result=await api('pay',{id,data:orderData(),amount:quote.amount,next:quote.next,consent:s.plan?null:consentVersion,source})
+  if(!finishOrder(result))await reconcile()
+ }catch(e){
+  if(!submitted){lock(false);$('pay-note').textContent=tr('Check your payment details.','Revisa los datos de pago.');return}
+  if(!['expired','declined','setup','unavailable','consent','price_changed','slow','invalid','changed'].includes(e.message))return reconcile()
+  lock(false);paymentError(e)
+ }
 }
 const spanishNotes=`<button id="dismiss">Cerrar ×</button><small>Source Coco · Cuaderno</small><h2>En el <i>origen.</i></h2>
 <details open><summary>01 · La cosecha</summary><p>Los cocos verdes viajan enteros desde Homestead en acero inoxidable. La opción fría lleva hielo y la natural viaja sin hielo. En la película se recogen tres cocos y se abre uno. El rendimiento varía.</p></details>
 <details><summary>02 · El frasco</summary><p>Un frasco de vidrio Ball® de 64 onzas líquidas. Agua de coco fresca con potasio y magnesio, sin calentar ni procesar a alta presión.</p></details>
 <details><summary>03 · La entrega</summary><p>El especialista prueba una muestra, filtra el agua con una malla de acero inoxidable y sella el frasco. Deja el frasco enjuagado para la próxima entrega.</p></details>
-<details><summary>04 · Elite Reserve</summary><p>Cuatro entregas semanales de medio galón por $299.99 con prioridad de 6 a 9 de la mañana. Responde al mensaje para pausar, cambiar u omitir una entrega. Una entrega cuesta $99.99.</p></details>
+<details><summary>04 · Elite Reserve</summary><p>Una entrega semanal de 64 oz por $350 por frasco cada cuatro semanas hasta que canceles. Entrega única por $100 por frasco. Pulpa a $50 por entrega. Cancela en Mis entregas antes del próximo cobro. Las entregas pagadas se mantienen.</p></details>
 <details><summary>05 · Atención</summary><p>Casa, gimnasio, estudio de yoga u oficina. Incluye la entrada o el muelle. Entregamos en Morningside, Edgewater, Wynwood, Downtown y Brickell.</p><p>concierge@sourcecoco.com</p></details>
-<p>Fotografía aérea © Miami-Dade County | GIS Groups. <a href="https://gisweb.miamidade.gov/arcgis/rest/services/MapCache/MDCImagery_WebMercator/MapServer">Fuente</a></p><p>Simulación de compra. Usa solo datos de prueba.</p>`
+<p>Fotografía aérea © Miami-Dade County | GIS Groups. <a href="https://gisweb.miamidade.gov/arcgis/rest/services/MapCache/MDCImagery_WebMercator/MapServer">Fuente</a></p>`
 const book=$('book'),notes=book.innerHTML
 function journal(receipt=false){
- book.innerHTML=receipt?`<button id="dismiss">${tr('Close ×','Cerrar ×')}</button><small>${tr('Preview','Prueba')} · ${s.batch}</small><h2>${tr('Delivery <i>details.</i>','Detalles de <i>entrega.</i>')}</h2>${summary()}<p>${safe(s.name)} · ${safe(s.address)} · ${safe(s.entrance||tr('Main entrance','Entrada principal'))}<br>${s.method?tr('Card','Tarjeta'):'Apple Pay'} · ${jars()} ${tr('per delivery','por entrega')}</p><p>${es()?`El repartidor avisaría al ${safe(s.phone)} al llegar. Deja el frasco enjuagado para la próxima entrega.`:`In service, the courier would text ${safe(s.phone)} on arrival. Leave your rinsed jar for the next collection.`}</p>${s.plan?'':'<p>'+tr('Reply by text to pause, skip a week or change your delivery time or address.','Responde por mensaje para pausar, saltar una semana o cambiar la hora o dirección.')+'</p>'}<p>${tr('Demo only. No order, charge or message was sent.','Solo una prueba. No hubo pedidos, cobros ni mensajes.')}</p><button class="main" data-action="again">${tr('Order another','Volver a pedir')} →</button>`:(es()?spanishNotes:notes)
+ book.innerHTML=receipt?'<button id="dismiss">'+tr('Close','Cerrar')+' ×</button><small>'+safe(s.batch)+'</small><h2>'+tr('Your <i>delivery.</i>','Tu <i>entrega.</i>')+'</h2>'+summary()+'<p>'+safe(s.name)+' · '+safe(s.address)+' '+safe(s.zip)+'<br>'+safe(s.entrance)+'</p><p>'+testNote()+'</p><a class="main" href="'+manageURL()+'">'+tr('My deliveries & receipt','Mis entregas y recibo')+arrow+'</a>':(es()?spanishNotes:notes)
+ if(!receipt){
+  try{
+   const last=sessionStorage.getItem('source-last')
+   if(last&&/^[a-f0-9-]{36}$/.test(last))book.insertAdjacentHTML('beforeend','<p><a href="/manage.html?lang='+language()+'#'+last+'">'+tr('Check my latest order','Ver mi último pedido')+'</a></p>')
+  }catch{}
+ }
  $('dismiss').onclick=()=>book.close();book.showModal()
 }
 // Keep the previous layout during its exit, without duplicate controls or IDs.
@@ -326,6 +483,9 @@ function fadeMenu(){
  layer.animate([{opacity:1},{opacity:0,transform:'translateY(-7px)'}],{duration:210,easing:'ease-in-out'}).onfinish=()=>layer.remove()
 }
 function nav(next){
+ if(next<=4&&hold){api('release',{id:hold.id}).catch(()=>{});hold=null}
+ if(next===0)completed=null
+
  fadeMenu()
  if(next<=4)delete document.body.dataset.light
  if(next===0){delete document.body.dataset.temperature;film.temperature(true)}
@@ -357,11 +517,6 @@ function travel(stop,shots){
  chapter(0)
 }
 let announced=false
-function checkout(){
- announced=false
- s.batch='#SC-MIA-'+crypto.getRandomValues(new Uint16Array(1))[0].toString(16).padStart(4,'0').toUpperCase()
- nav(9)
-}
 const flight=[['miami-4',cues.pick,0,'Homestead','Let us harvest']]
 const harvest=()=>[
  ['pick',cues.walk-cues.pick,0,'Homestead','The harvest'],
@@ -433,9 +588,11 @@ game.addEventListener('submit',e=>{
  e.preventDefault()
  const errors={}
  if(delivery==='address'&&s.address.trim().length<4)errors.address=tr('Add the street address or building name.','Escribe la dirección o el nombre del edificio.')
+ if(delivery==='address'&&!validZip(s.zone,s.zip))errors.zip=tr('Check the ZIP code for ','Comprueba el código postal de ')+zones[s.zone]
  if(delivery==='contact'){
   if(s.name.trim().length<2)errors.name=tr('Enter a name with at least two characters.','El nombre debe tener al menos dos letras.')
-  if(s.phone.trim().length<7||s.phone.replace(/\D/g,'').length<3)errors.phone=tr('Use seven characters with at least three digits.','Usa siete caracteres con al menos tres dígitos.')
+  if(!/^1?\d{10}$/.test(s.phone.replace(/[\s()+.-]/g,'')))errors.phone=tr('Enter a US mobile number.','Escribe un celular de EE. UU.')
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s.email))errors.email=tr('Enter a valid email.','Escribe un correo válido.')
  }
  const key=Object.keys(errors)[0]
  if(key){
@@ -482,19 +639,16 @@ game.addEventListener('click',e=>{
    film.temperature(s.cold)
    return travel(4,harvest().slice(2))
  }
- if(a==='time'){
-   s.time=i
-   document.body.dataset.light=['morning','noon','evening'][i]
-   return travel(5,route())
- }
+ if(a==='time')return reserve(i)
+ if(a==='dates')return nav(4)
+ if(a==='reload')return draw(true)
+ if(a==='pay'||a==='apple')return sendOrder(a)
+ if(a==='check')return reconcile()
  if(a==='yes'||a==='no'){s.extra=a==='yes';return nav(7)}
- if(a==='review'){payment='method';return nav(7)}
+ if(a==='review'){payment='confirm';return nav(7)}
  if(a==='edit')return nav(6)
- if(a==='method'){s.method=i;payment='confirm';return nav(7)}
- if(a==='order')return checkout()
  if(a==='receipt')return journal(true)
  if(a==='again'){book.close();s=fresh();return nav(0)}
- nav(step+1)
 })
 $('left').onclick=()=>{
  if(step===0||step===9)return journal(step===9)
@@ -509,7 +663,7 @@ $('left').onclick=()=>{
   return nav(5)
  }
  if(step===7&&payment!=='review'){
-  payment=payment==='confirm'?'method':'review'
+  payment='review'
   return nav(7)
  }
  nav(step-1)
@@ -528,47 +682,6 @@ async function start(){
  try{
    game.hidden=false
    const params=new URLSearchParams(location.search)
-   const preview=params.get('scene')
-   const natural=params.get('temperature')==='natural'
-   if(preview&&params.has('time')&&['morning','noon','evening'].includes(params.get('time')))document.body.dataset.light=params.get('time')
-   if(preview)film.temperature(!natural)
-   if(preview==='seal'){
-     s={...fresh(),name:'Alex',zone:4,plan:1,cold:!natural};serviceTime=sealedAt-3
-     return checkout()
-   }
-   if(preview==='flight'){
-     s.zone=1
-     return travel(1,flight)
-   }
-   if(preview==='sample')return location.replace('curbside.mp4#t=21.63')
-   if(['grove','harvest','temperature','packing','drive','curbside','taste','transfer','arrival','handoff','places','home','gym','yoga','office'].includes(preview)){
-     s={...fresh(),zone:4,plan:1,cold:!natural,time:Math.max(0,['morning','noon','evening'].indexOf(params.get('time'))),address:'1200 Sample Ave',name:'Alex',phone:'305 555 0100'}
-     if(preview==='temperature')return nav(3)
-     if(preview==='packing'){
-       s.qty=Math.min(12,Math.max(1,Math.floor(Number(new URLSearchParams(location.search).get('qty'))||3)))
-       return travel(4,harvest().slice(-1))
-     }
-     if(preview==='harvest'){
-       s.qty=Math.min(12,Math.max(1,Math.floor(Number(new URLSearchParams(location.search).get('qty'))||1)))
-       step=2
-       return travel(3,harvest().slice(0,2))
-     }
-     if(rooms.includes(preview)){
-       s.destination=rooms.indexOf(preview)
-       serviceTime=sealedAt-3
-       return checkout()
-     }
-     if(preview==='places'||preview==='handoff'){delivery='entrance';setupClock=endOfTable;return nav(5)}
-     if(preview==='arrival'){delivery='entrance';return travel(5,arrival().slice(0,1))}
-     if(preview==='transfer'){
-       delivery='entrance'
-       return travel(6,[...harvest().slice(-2),...route(departureTime),...arrival()])
-     }
-     if(preview==='taste'){delivery='entrance';serviceTime=sampleStart;return nav(6)}
-     if(preview==='curbside'){delivery='entrance';return travel(6,arrival())}
-     if(preview==='drive')return travel(5,route())
-     return nav(1)
-   }
    draw()
    if(params.has("listen"))$("sound").click()
  }catch(error){

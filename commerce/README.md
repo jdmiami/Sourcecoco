@@ -1,0 +1,35 @@
+# Source Coco checkout
+
+The film, order controls and dispatch board are deployed from the static preview branch. The customer follows the same film regardless of quantity. This repository holds their source and the Cloudflare Worker. The Vercel function in `api/commerce.js` proxies the customer and staff API. Square sends signed webhooks directly to the Worker. D1 is the delivery and billing ledger. Square is the payment system of record.
+
+## Local verification
+
+Use Node 22.13 or newer and esbuild. Run these from the root.
+
+```sh
+node commerce/test.mjs
+node source/run-tests.cjs
+esbuild source/app.js --bundle --minify --outfile=bundle.js
+esbuild source/manage.js --bundle --minify --outfile=desk.js
+esbuild commerce/worker.mjs --bundle --minify --format=esm --outfile=/tmp/commerce-worker.mjs
+```
+
+The commerce tests use temporary in-memory SQLite and intercept Square HTTP calls. They exercise 48 prices, simultaneous holds, one-shot and recurring orders, capacity, DST, expired holds, refunds, declines, signatures, duplicate callbacks and a lost charge response. They do not require a real card.
+
+## Billing and availability
+
+* A single order costs $100 per 64 oz jar. Elite Reserve costs $350 per jar for four weekly deliveries. Each delivery includes the selected number of jars. Fresh meat adds one 8 oz portion per stop for $50, so four weekly deliveries add $200 regardless of jar count. Prices are stored in integer US cents.
+* The first payment is taken at checkout. Square does not offer a native 28-day subscription cadence. A Worker cron runs every ten minutes and creates at most one Square order and charge for each cycle using a saved Square card and a stable idempotency key. Renewal dates advance by 28 Miami calendar days from authorization. A date becomes due at midnight in Miami. Renewals require the recorded terms version. The scheduled task never charges a canceled series. A decline stops future billing. Investigate a pending payment in Square before retrying or refunding.
+* A customer may cancel future billing at the personal link in the receipt, under My deliveries. Already paid deliveries remain scheduled. The unguessable link is a bearer credential. Keep it private. The browser stores the latest link in session storage for recovery in that tab. The user can open it from Journal. Card numbers and CVVs stay within Square.
+* Initial dispatch defaults in `rules.mjs` are two stops per window, shared among the five zones, ten upcoming dates, and an 8 PM cutoff for next-day scheduling in Miami. Confirm capacity, service ZIPs, blackout dates, and cutoff with operations before go-live. A hold lasts ten minutes. A paid weekly service blocks the same weekday and window indefinitely while active. A staff move affects just one stop. The original recurring slot remains protected.
+* Dispatch uses `/dispatch.html`. Pick the delivery date, check address and order details, schedule, mark progress, record jar returns or move a stop. A refund is for a full undelivered bill. Stop recurring billing first. Verify exceptions and unresolved email notices. No SMS service is connected.
+
+## Environments
+
+Use separate D1 databases, gateway keys, staff keys, webhook signatures and Square credentials per environment. Never repoint the fixture database at a real seller. Keep merchant secrets out of the repository, static files and client code.
+
+1. For a new environment create a D1 database, apply `schema.sql`, and bind it to the Worker as `DB`. Deploy the ESM bundle with the ten-minute cron `*/10 * * * *`. Set two independent, high-entropy secrets `GATEWAY_KEY` and `ADMIN_KEY`. Set `SQUARE_ENV` to `sandbox` or `production`.
+2. In Square Developer, use the application and location for the same environment. Bind `SQUARE_APPLICATION_ID`, `SQUARE_LOCATION_ID`, `SQUARE_ACCESS_TOKEN` and `SQUARE_WEBHOOK_SIGNATURE_KEY`. Subscribe to payment.created, payment.updated, refund.created and refund.updated. Set `SQUARE_WEBHOOK_URL` to the exact HTTPS notification URL ending in `/api/square/webhook`. Configure Apple Pay for the customer hostname in Square. Card verification and eligible one-time Apple Pay use the Web Payments SDK. Recurring orders require a card on file.
+3. For Vercel set `COMMERCE_API` to the matching HTTPS Worker URL ending in `/api/` and `SOURCE_GATEWAY` to its gateway key. Supply the separate staff key in the dispatch UI. For a fixture preview only, omit COMMERCE_API and set preview-only SOURCE_TEST_GATEWAY and SOURCE_TEST_OPS. That preview can manipulate sample orders. Use fictitious data. The fixture overwrites names, phones, addresses and emails on payment. It does not charge, deliver or email.
+4. Before enabling real sales verify both languages, eligibility for the five Miami zones, payment success, declines, refund, lost responses, first renewal, cancellation, receipt delivery and a supported Apple Pay device in sandbox. Use the production pricing check against the approved Square item variations. Set `SQUARE_SINGLE`, `SQUARE_FOUR`, and `SQUARE_MEAT` to their variation IDs for $100, $350, and $50 respectively. Existing monthly plans are independent. Confirm tax treatment with the seller. Square automatic taxes are enabled. The checkout blocks any total that differs from what the buyer approved.
+5. Configure verified transactional mail via `RESEND_API_KEY`, `MAIL_FROM` and `SITE` (public HTTPS origin without a trailing slash). Confirm that authorizations, delivery details, renewal dates and cancellation links reach the recipient. Production mode also requires `TAX_CONFIRMED=yes` and `LIVE_ENABLED=yes`, no TEST_ONLY flag and a dedicated production deployment. Keep the film preview separate from the public store until these checks pass.

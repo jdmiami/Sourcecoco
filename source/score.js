@@ -6,7 +6,10 @@ export function makeScore(){
  const cache=new Map(),ready=new Map(),fx={},bus={}
  const level={music:.64,voice:1,world:.76}
  const caption=document.getElementById('subtitle')
- const settings={lang:new URLSearchParams(location.search).get('lang')==='es'?'es':'en',host:'a',cc:false}
+ let saved
+ try{saved=localStorage.getItem('source-language')}catch{}
+ const pref=new URLSearchParams(location.search).get('lang')||saved||navigator.language
+ const settings={lang:/^es(?:-|$)/i.test(pref)?'es':'en',host:'b',cc:false}
  const ramp=(node,x,t=.035)=>node?.gain.setTargetAtTime(x,ctx.currentTime,t)
  function gain(dst,value=1){
   const g=ctx.createGain();g.gain.value=value;g.connect(dst);return g
