@@ -417,3 +417,6 @@ body[data-light="evening"] .sceneClip{filter:brightness(.71) saturate(1.21) cont
 #ask #apple-help p{margin:8px 0 0;font:13px/1.32 DM,sans-serif}
 #apple-help input{width:100%;font-size:16px}
 #checkout-methods apple-pay-button.apple-web{display:block;width:100%;height:46px;margin-top:10px;--apple-pay-button-width:100%;--apple-pay-button-height:46px;--apple-pay-button-border-radius:8px}
+#by-email label{display:block;font-size:14px;text-align:left}
+#by-email input{display:block;box-sizing:border-box;width:100%;background:#ffffff0b;color:#fff;border:1px solid #ffffff80;border-radius:12px;margin-top:6px;padding:12px;font:16px DM,sans-serif}
+#ask .account-link{color:inherit;pointer-events:auto;text-underline-offset:3px;font-size:14px;display:inline-block;padding:6px 0}

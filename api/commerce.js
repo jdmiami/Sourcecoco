@@ -5,7 +5,7 @@ const walletKey=key=>hkdfSync('sha256',key,'source-coco','safari-checkout-v1',32
 function seal(key,{id,data},quote){
  const iv=randomBytes(12)
  const enc=createCipheriv('aes-256-gcm',walletKey(key),iv)
- const fields=['plan','cold','qty','zone','time','name','phone','address','email','zip','day','entrance','extra','destination','lang']
+ const fields=['plan','cold','qty','zone','time','name','phone','address','email','zip','day','entrance','company','extra','destination','lang']
  const s=Object.fromEntries(fields.map(k=>[k,data[k]]))
  const snapshot={s,hold:{id,expires:quote.expires,days:quote.dates},amount:quote.amount}
  const body=enc.update(JSON.stringify(snapshot))
@@ -24,7 +24,7 @@ function unseal(key,value){
 module.exports=async(req,res)=>{
  res.setHeader('Cache-Control','private, no-store')
  const path=req.query.action
- if(!['resume','recover','config','availability','hold','release','quote','pay','status','cancel','staff'].includes(path)||req.method!=='POST'||req.headers['content-type']!=='application/json')return res.status(400).json({error:'invalid'})
+ if(!['account','resume','recover','config','availability','hold','release','quote','pay','status','cancel','staff'].includes(path)||req.method!=='POST'||req.headers['content-type']!=='application/json')return res.status(400).json({error:'invalid'})
  if(req.headers['sec-fetch-site']==='cross-site')return res.status(403).json({error:'forbidden'})
  const test=process.env.VERCEL_ENV==='preview'&&!process.env.COMMERCE_API
  if(!test){
@@ -44,6 +44,7 @@ module.exports=async(req,res)=>{
  if(client)headers['X-Source-Client']=client
  if(path==='staff')headers.Authorization=test?'Bearer '+process.env.SOURCE_TEST_OPS:req.headers.authorization||''
  try{
+  if(path==='account')return await require('../lib/customer.cjs')(req,res,base,headers)
   const answer=await fetch(base+path,{method:'POST',headers,body:JSON.stringify(req.body),signal:AbortSignal.timeout(55000)})
   const data=await answer.json()
   const expected=test?'fixture':process.env.VERCEL_ENV==='production'?'production':'sandbox'

@@ -1,0 +1,58 @@
+@font-face{font-family:In;src:url(assets/instrumentserifnormal400.woff);font-display:swap}
+@font-face{font-family:In;src:url(assets/instrumentserifitalic400.woff);font-style:italic;font-display:swap}
+@font-face{font-family:DM;src:url(assets/dmsansnormal400.woff);font-display:swap}
+*{box-sizing:border-box}
+body{--green:#143b2b;--line:#15392a33;background:#faf8ef;color:var(--green);font:16px/1.5 DM,sans-serif;margin:0 auto;padding:0 5vw 3em;max-width:1420px}
+header,nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{height:88px;border-bottom:1px solid var(--line)}
+.logo,h1,h2,.price{font:normal 36px/1 In,serif;text-decoration:none}
+main{display:grid;grid-template-columns:45fr 55fr;gap:6vw;margin-top:32px}
+aside{position:sticky;top:20px;height:min(78vh,830px);overflow:hidden;border-radius:4px;background:#d8d3bd}
+video{object-fit:cover;object-position:50% 50%;width:100%;height:100%}
+section{max-width:480px;align-self:center;width:100%;min-width:0;padding:30px 0;overflow-wrap:anywhere}
+small,label{font-size:12px;letter-spacing:.04em}
+small{text-transform:uppercase;letter-spacing:.16em}
+h1{font-size:clamp(50px,5vw,84px);letter-spacing:-.025em;margin:18px 0}
+h2{margin:36px 0 12px}
+p{margin:8px 0 20px;color:#475f50}
+a,button{color:inherit;cursor:pointer;text-underline-offset:4px}
+button,input{font:inherit;border:0;padding:0;border-radius:0;background:none}
+button{min-height:42px;font-size:14px;text-decoration:underline;text-underline-offset:4px}
+label{display:block;margin:14px 0}
+input{width:100%;border:1px solid #143b2b55;border-radius:8px;min-height:50px;padding:9px 14px;color:inherit;font-size:16px;margin-top:5px}
+input[name=code]{letter-spacing:.45em;font-size:22px;text-align:center}
+.primary{display:block;border-radius:32px;background:var(--green);color:#fffdf1;font-size:16px;min-height:52px;padding:14px 22px;width:100%;text-decoration:none;text-align:center}
+.primary:hover{background:#23553b}
+:focus-visible{outline:3px solid #977631;outline-offset:4px}
+button:disabled{opacity:.6;cursor:progress}
+#message:empty{display:none}
+#message{margin:16px 0;position:sticky;bottom:12px;border-radius:6px;padding:12px;background:#e7eddc}
+#message.error{color:#842a15;background:#fbe8dc}
+footer{font-size:14px;border-top:1px solid var(--line);margin-top:26px;padding-top:22px}
+#google,#apple{margin-top:12px}
+#apple:empty,#google:empty{display:none}
+#apple{height:44px}
+details,article{padding:18px 0;border-bottom:1px solid var(--line)}
+summary{cursor:pointer}
+.account main{grid-template-columns:32fr 68fr}
+.account section{align-self:start;max-width:690px}
+article p,.row{font-size:14px}
+.price{font-size:30px}
+article .primary{margin-bottom:16px}
+article details{border:0;padding:0 0 16px}
+article small{letter-spacing:.07em}
+@media(max-width:740px){
+body{padding:0 6vw 2em}
+header{height:68px}.logo{font-size:29px}nav{gap:9px}nav button{font-size:13px}
+main,.account main{display:block;margin-top:16px}
+body:not(.account) aside{float:right;width:36%;aspect-ratio:9/16;height:auto;position:static;margin:0 0 12px 12px;border-radius:50vw 50vw 4px 4px}
+section{margin:auto;padding:22px 0}
+body:not(.account) section{padding-top:30px;max-width:100%;overflow-wrap:normal}
+body:not(.account) h1{font-size:clamp(49px,15vw,78px);margin-bottom:24px}
+body:not(.account) h1 i{display:block}
+section>small{font-size:10px}
+#panel>p{overflow-wrap:anywhere;clear:both}
+#panel>form{clear:both}
+.account aside{display:none}
+h1{margin:10px 0}
+}
