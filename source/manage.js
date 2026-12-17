@@ -39,11 +39,16 @@ async function show(cancel=false){
  if(r.state==='stopped')line=t('Renewal canceled. Your paid deliveries stay scheduled.','Renovación cancelada. Se mantienen las entregas pagadas.')
  if(r.state==='failed')line=t('Payment failed. No further charges are scheduled.','El pago falló. No hay más cargos programados.')
  if(r.state==='paying')line=t('Checking your payment. Please don’t pay again.','Verificando el pago. No realices otro pago.')
+ if(r.invoice){
+  line=r.invoice.state==='processing'?t('Payment is processing. Do not pay again.','Pago en proceso. No vuelvas a pagar.'):t('Check your inbox for the Square invoice. Payment confirms delivery.','Busca la factura de Square en tu correo. El pago confirma la entrega.')
+  if(r.invoice.url?.startsWith('https://')&&Date.now()<r.invoice.expires)line+='<p><a rel="noreferrer" href="'+safe(r.invoice.url)+'">'+t('Open invoice','Abrir factura')+'</a></p>'
+ }
  $('list').innerHTML=(line?'<article>'+line+'</article>':'')+r.bills.map(b=>{
   const link=b.receipt?.startsWith('https://')?'<a rel="noreferrer" href="'+safe(b.receipt)+'">'+t('Square receipt','Recibo de Square')+'</a>':''
   const stops=r.stops.filter(x=>x.bill===b.id)
   return '<article><small>'+safe(b.id)+'</small><h2>'+money(b.amount)+' · '+safe(status(b.status))+'</h2>'+link+'<ul>'+stops.map(x=>'<li><span>'+date(x.day)+' · '+windows[x.slot]+'</span><strong>'+safe(status(x.state))+'</strong></li>').join('')+'</ul></article>'
  }).join('')+'<p>'+t('Miami time · Keep this private link for your records.','Hora de Miami · Guarda este enlace privado.')+'</p><button class="primary" id="save">'+t('Save receipt & private link','Guardar recibo y enlace privado')+'</button> <button id="refresh">'+t('Refresh','Actualizar')+'</button> · <a href="mailto:concierge@sourcecoco.com">Concierge</a>'
+ $('save').hidden=!r.bills.some(x=>x.status==='paid')
  $('save').onclick=()=>{
   const text=['Source Coco · Miami', $('list').innerText.split($('save').innerText)[0], ...r.bills.map(x=>x.receipt||''), t('Private link for delivery details and cancellation','Enlace privado de entregas y cancelación'),location.href].join('\n')
   const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}))
@@ -114,6 +119,18 @@ function dispatch(){
    el.append(document.createElement('hr'))
    if(!d.plan&&r.subscription==='active')action('Cancel renewal',()=>call('cancel',{id:r.reservation}),'Stop all future charges?')
    else if(r.state!=='Delivered')action('Refund batch',()=>call('refund',{id:r.bill}),'Refund the entire '+money(r.amount)+' payment and cancel all deliveries on this bill?')
+  }
+ }
+ if(config.mode==='production'){
+  $('access').insertAdjacentHTML('afterend','<details><summary>Apple Pay · www.sourcecoco.com</summary><p>Registering this domain means you agree to the <a href="https://developer.apple.com/terms/apple-pay-web" target="_blank" rel="noopener">Apple Pay Platform Web Merchant Terms</a>. Only the authorized merchant should proceed.</p><button id="appleDomain">Agree and register www.sourcecoco.com</button><p id="appleStatus" role="status"></p></details>')
+  $('appleDomain').onclick=async()=>{
+   if(!$('key').value){$('key').focus();return}
+   if(!confirm('Accept the Apple Pay Platform Web Merchant Terms for Source Coco and register www.sourcecoco.com?'))return
+   $('appleDomain').disabled=true
+   try{
+    const r=await call('registerApple',{appleTerms:'www.sourcecoco.com'})
+    $('appleStatus').textContent='Apple Pay · '+r.status
+   }catch(e){fail(e);$('appleDomain').disabled=false}
   }
  }
  $('go').onclick=$('date').onchange=()=>load().catch(fail)

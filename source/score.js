@@ -97,13 +97,24 @@ export function makeScore(){
    }}
   })
  }
- function sync(name,offset){
+ function sync(name,offset,speed=1){
   let node=fx[name]
-  if(node&&(offset==null||Math.abs(ctx.currentTime-node.clock-offset)>.145)){
+  if(node){
+   const elapsed=ctx.currentTime-node.at
+   node.position+=elapsed*node.rate
+   node.at=ctx.currentTime
+   node.rate=speed
+   node.s.playbackRate.value=speed
+  }
+  if(node&&(offset==null||Math.abs(node.position-offset)>.145)){
    end(node);delete fx[name];node=null
   }
   if(offset==null||node||!ready.has(name))return
-  fx[name]=play(ready.get(name),bus.world,false,offset,.009)
+  node=fx[name]=play(ready.get(name),bus.world,false,offset,.009)
+  if(node){
+    node.s.playbackRate.value=speed
+    Object.assign(node,{position:offset,rate:speed,at:ctx.currentTime})
+  }
  }
  function follow(id,t,speed=1){
   if(!ctx||document.hidden)return
@@ -111,7 +122,7 @@ export function makeScore(){
   const fast=id==='miami-4'&&speed>1
   // The continuous road bed takes over at the matched circuit.
   sync('flight',fast?t/1.72:null)
-  sync('action',fast||id==='drive'&&t>=12?null:a)
+  sync('action',fast||id==='drive'&&t>=12?null:a,speed)
   sync('ice',id==='pack'&&document.body.dataset.temperature==='cold'?t:null)
  }
  function mute(on){

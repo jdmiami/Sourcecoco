@@ -144,6 +144,7 @@ function animate(update){
  }
  tick(performance.now())
 }
+let confirmQueued=false
 function handoffStatus(){
  // Leave the lower half clear until the opener has cleared the case.
  const unpacking=setupClock<endOfTable-.38
@@ -151,13 +152,16 @@ function handoffStatus(){
  game.classList.toggle('overCase',setupClock>5.92&&setupClock<10.63)
  ask.inert=unpacking
  const confirm=ask.querySelector('form .main')
- const status=setupClock<endOfTable?tr('Setting the table…','Preparando la mesa…'):film.busy?
-    [tr('Returning home…','Volviendo a casa…'),tr('Moving to the gym…','Al gimnasio…'),tr('Moving to the studio…','Al estudio…'),tr('Moving to the office…','A la oficina…')][s.destination]:''
+ const ready=setupClock>=endOfTable&&!film.turning
+ if(confirmQueued&&ready){
+   confirmQueued=false
+   return nav(6)
+ }
+ const status=unpacking?'…':confirmQueued?tr('Finishing the move…','Completando el giro…'):''
  if(confirm.dataset.status===status)return
  confirm.dataset.status=status
- confirm.disabled=!!status
- if(status)confirm.textContent=status
- else confirm.innerHTML=tr('Confirm handoff ','Confirmar entrega ')+arrow
+ confirm.disabled=confirmQueued||unpacking
+ confirm.innerHTML=status||tr('Confirm handoff ','Confirmar entrega ')+arrow
 }
 function beginDecision(){
  const service=[6,7,9].includes(step)
@@ -226,7 +230,7 @@ function draw(translating=false){
   game.className='spatial choose'
   floating(27.5,60.5,'Elite Reserve · $350','plan',0)
   floating(76,61,tr('Single · $100','Única · $100'),'plan',1)
-  ask.innerHTML=head(tr('Your private harvest','Tu cosecha privada'),tr('Once or <i>weekly?</i>','¿Una vez o <i>semanal?</i>'))+''+tr('<p>One 64 fl oz jar per delivery. Elite Reserve renews at $350 per jar every four weeks until canceled.</p>','<p>Un frasco de 64 oz por entrega. Elite Reserve se renueva por $350 por frasco cada cuatro semanas hasta que canceles.</p>')
+  ask.innerHTML=head(tr('Your private harvest','Tu cosecha privada'),tr('Once or <i>weekly?</i>','¿Una vez o <i>semanal?</i>'))+''+tr('<p>Single accepts cards, wallets and invoices. Elite Reserve delivers 64 oz weekly and charges your card $350 per jar every four weeks until canceled.</p>','<p>Única admite tarjeta, billetera o factura. Elite Reserve entrega 64 oz por semana y cobra $350 por frasco cada cuatro semanas hasta que canceles.</p>')
  }else if(step===2){
   floating(20,17,tr('Fewer','Menos'),'less');floating(80,18,tr('More','Más'),'more');floating(50,17.5,s.qty+' × 64 fl oz')
   ask.innerHTML=head(packName(),tr('How many <i>jars?</i>','¿Cuántos <i>frascos?</i>'))+main(tr('Reserve ','Reservar ')+jars()+' · '+money(base()))+'<p>'+tr('64 fl oz per jar ','64 oz líquidas por frasco ')+''+(s.plan?'':tr('weekly · billed every four weeks','semanales · cobro cada cuatro semanas'))+'</p>'
@@ -253,9 +257,11 @@ function draw(translating=false){
     `<label>${label}<input ${key==='entrance'?'':'required'} type="${key==='phone'?'tel':key==='email'?'email':'text'}" data-key="${key}" ${key==='zip'?'inputmode="numeric"':''} maxlength="120" value="${safe(s[key])}" placeholder="${example}"></label>`
   ).join('')
   ask.innerHTML=head(labelDay(s.day)+' · '+windows[s.time],deliveryTitles()[delivery])+
-   `<form novalidate autocomplete="off" class="actions"><div class="fields">${inputs}</div>
+   `<form novalidate autocomplete="off" class="actions">${delivery==='entrance'?
+     '<details class="instructions" '+(s.entrance?'open':'')+'><summary>'+tr('Add a handoff note · Optional','Añadir una nota · Opcional')+'</summary><div class="fields">'+inputs+'</div></details>':
+     '<div class="fields">'+inputs+'</div>'}
     <div class="warning" role="alert">${testNote()}</div>
-    <button class="main">${delivery==='entrance'?tr('Confirm handoff','Confirmar entrega'):tr('Continue','Continuar')} ${arrow}</button></form>`
+    <button type="submit" class="main">${delivery==='entrance'?tr('Confirm handoff','Confirmar entrega'):tr('Continue','Continuar')} ${arrow}</button></form>`
  }else if(step===6){
 
   floating(26,84,tr('Add · +$50','Añadir · +$50'),'yes')
@@ -373,22 +379,69 @@ async function paymentView(){
   const terms=s.plan?'':tr('I authorize Source Coco to save my card and charge '+charge+' today and every four weeks until I cancel. Next charge on '+labelDay(q.next)+'. Cancel in My deliveries before that date, Miami time.',
    'Autorizo a Source Coco a guardar mi tarjeta y cobrar '+charge+' hoy y cada cuatro semanas hasta que cancele. Próximo cobro el '+labelDay(q.next)+'. Cancela en Mis entregas antes de esa fecha, hora de Miami.')
   const fixture=config.mode==='fixture'
+  const single=s.plan===1&&!fixture
+  const invoice=single&&config.mode==='production'
+  const label=tr('Pay · ','Pagar · ')+charge
   ask.classList.add('paybox')
   ask.innerHTML='<small>'+packName()+' · '+charge+'</small><p class="warning">'+testNote()+'</p>'+
-    (fixture?'':'<div id="square-card"></div>')+
-    (terms?'<label class="agree"><input type="checkbox" id="consent"><span>'+terms+'</span></label>':'')+
-    '<p role="alert" id="pay-note"></p><div id="pay-actions"></div>'
-  if(!fixture){
-   const g=await attach(config,amount(),!s.plan,es())
+   '<div id="checkout-methods">'+
+   (single?'<div class="express"><button hidden data-action="apple" aria-label="Apple Pay" class="apple"></button><div id="google-wallet"></div><button type="button" hidden id="cash-wallet">Cash App Pay</button></div>':'')+
+   (fixture?'':'<div id="square-card"></div>')+
+   (terms?'<p class="billing">'+tr('Weekly renewal requires a saved card. Wallets and email invoices are available for single deliveries.','La renovación requiere tarjeta guardada. Las billeteras y facturas por correo están disponibles para entregas únicas.')+'</p><label class="agree"><input type="checkbox" id="consent"><span>'+terms+'</span></label>':'')+
+   '<div id="pay-actions">'+main(fixture?tr('Test order · ','Probar pedido · ')+charge:label,'pay')+'</div>'+
+   (invoice?'<details id="by-email"><summary>'+tr('Email me a Square invoice','Recibir factura de Square por correo')+'</summary><p>'+safe(s.email)+'<br>'+tr('Pay within 30 minutes to confirm delivery. No charge now.','Paga en 30 minutos para confirmar la entrega. Sin cargo ahora.')+'</p>'+main(tr('Send invoice · ','Enviar factura · ')+charge,'invoice')+'</details>':'')+
+   (single?'<details id="by-gift"><summary>'+tr('Source Coco gift card','Tarjeta de regalo Source Coco')+'</summary><div id="gift-card"></div>'+main(label,'gift')+'</details>':'')+
+   '<p role="alert" id="pay-note"></p></div>'
+  const btn=ask.querySelector('[data-action=pay]')
+  let ready=fixture
+  const enable=()=>btn.disabled=!ready||!!terms&&!$('consent').checked
+  enable()
+  if(terms)$('consent').onchange=enable
+  if(fixture)return
+  const root=$('checkout-methods')
+  const error=()=>{if(root.isConnected)$('pay-note').textContent=tr('Payment unavailable. Try another method.','Pago no disponible. Prueba otro método.')}
+  const methods={
+   root,id:hold.id,error,
+   pay:(type,token)=>{if(rev===revision)sendOrder(type,token)},
+   remember:async()=>{
+    if(rev!==revision||!hold||paying)return false
+    if(Date.now()>=hold.expires){paymentError(Error('expired'));return false}
+    try{
+     const data=JSON.stringify({hold,s,amount:quote.amount})
+     sessionStorage.setItem('sc-cash',data)
+     setTimeout(()=>{try{if(sessionStorage.getItem('sc-cash')===data)sessionStorage.removeItem('sc-cash')}catch{}},hold.expires-Date.now())
+     return true
+    }catch{error();return false}
+   },
+   ready(key){
+    if(rev!==revision)return
+    if(key==='cash')$('cash-wallet').hidden=false
+    if(key==='apple')root.querySelector('.apple').hidden=false
+    if(key==='pay'){ready=true;enable()}
+    if(key==='gift')root.querySelector('[data-action=gift]').disabled=false
+   },
+   unavailable(key){
+    if(rev!==revision)return
+    if(key==='gift'){$('by-gift').hidden=true;error()}
+    if(key==='pay'){$('square-card').hidden=btn.hidden=true;error()}
+   }
+  }
+  if(single){
+   root.querySelector('[data-action=gift]').disabled=true
+   $('by-gift').ontoggle=e=>{
+    if(e.target.open&&gateway&&!e.target.dataset.loaded){e.target.dataset.loaded='1';gateway.gift()}
+   }
+  }
+  try{
+   const g=await attach(config,amount(),!s.plan,es(),methods)
    if(rev!==revision){g.destroy();return}
    gateway=g
-  }
-  $('pay-actions').innerHTML=(gateway?.apple?'<button data-action="apple" aria-label="Apple Pay" class="apple"></button>':'')+
-    main((fixture?tr('Test order · ','Probar pedido · '):tr('Pay · ','Pagar · '))+charge,'pay')
-  if($('consent')){
-   const btn=ask.querySelector('[data-action=pay]')
-   btn.disabled=true
-   $('consent').onchange=()=>btn.disabled=!$('consent').checked
+   if($('by-gift')?.open)g.gift()
+  }catch(e){
+   if(rev!==revision)return
+   if(!invoice)throw e
+   $('by-gift').hidden=true
+   methods.unavailable('pay')
   }
  }catch(e){if(rev===revision)paymentError(e)}
 }
@@ -407,30 +460,44 @@ function finishOrder(r){
  nav(9)
  return true
 }
+function invoiceView(result){
+ clearGateway()
+ const job=result.invoice
+ const link=job.state==='sent'&&job.url?.startsWith('https://')&&Date.now()<job.expires
+ ask.inert=false
+ ask.innerHTML=head(safe(result.bills[0].id),job.state==='processing'?tr('Payment processing','Pago en proceso'):job.state==='sent'?tr('Check your <i>inbox.</i>','Revisa tu <i>correo.</i>'):tr('Preparing your invoice…','Preparando tu factura…'))+
+ '<p>'+safe(s.email)+'<br>'+(job.state==='processing'?tr('Delivery is confirmed when payment clears.','La entrega se confirma cuando se complete el pago.'):tr('Payment confirms your delivery. Pay within 30 minutes.','El pago confirma tu entrega. Paga en 30 minutos.'))+'</p>'+
+ (link?'<a class="main" target="_blank" rel="noopener noreferrer" href="'+safe(job.url)+'">'+tr('Pay on Square · ','Pagar en Square · ')+money(amount())+arrow+'</a>':'')+
+ '<button class="alt" data-action="check">'+tr('Check payment status','Consultar pago')+'</button> · <a class="alt" href="'+manageURL()+'">'+tr('My deliveries','Mis entregas')+'</a>'
+}
 async function reconcile(){
  if(!hold)return
  lock(true)
  try{
   const status=await api('status',{id:hold.id})
   if(finishOrder(status))return
-  if(status.state==='failed'){lock(false);return paymentError(Error('declined'))}
+  if(status.invoice&&status.state==='paying')return invoiceView(status)
+  if(status.state==='failed'){lock(false);return paymentError(Error(quote?'declined':'expired'))}
  }catch{}
  ask.inert=false
  ask.innerHTML='<p>'+tr('Checking payment. Please don’t pay again.','Verificando el pago. No vuelvas a pagar.')+'</p>'+main(tr('Check status','Ver estado'),'check')+'<a class="alt" href="'+manageURL()+'">'+tr('My deliveries','Mis entregas')+'</a>'
 }
-async function sendOrder(type){
+async function sendOrder(type,token){
  if(!quote||paying||(!s.plan&&!$('consent')?.checked))return
 
  lock(true)
  let submitted=false
  try{
   s.method=type==='apple'?0:1
-  const source=config.mode==='fixture'?'test-ok':await gateway.token(type,s)
+  if(type==='invoice'&&(!s.plan||config.mode!=='production'))throw Error('invalid')
+  const source=type==='invoice'?undefined:config.mode==='fixture'?'test-ok':token||await gateway.token(type,s)
+  try{sessionStorage.removeItem('sc-cash')}catch{}
   $('pay-note').textContent=tr('Confirming…','Confirmando…')
   const id=hold.id
   try{sessionStorage.setItem('source-last',id)}catch{}
   submitted=true
-  const result=await api('pay',{id,data:orderData(),amount:quote.amount,next:quote.next,consent:s.plan?null:consentVersion,source})
+  const result=await api('pay',{id,method:type,data:orderData(),amount:quote.amount,next:quote.next,consent:s.plan?null:consentVersion,source})
+  if(result.invoice&&result.state==='paying')return invoiceView(result)
   if(!finishOrder(result))await reconcile()
  }catch(e){
   if(!submitted){lock(false);$('pay-note').textContent=tr('Check your payment details.','Revisa los datos de pago.');return}
@@ -485,6 +552,7 @@ function fadeMenu(){
  layer.animate([{opacity:1},{opacity:0,transform:'translateY(-7px)'}],{duration:210,easing:'ease-in-out'}).onfinish=()=>layer.remove()
 }
 function nav(next){
+ confirmQueued=false
  if(next<=4&&hold){api('release',{id:hold.id}).catch(()=>{});hold=null}
  if(next===0)completed=null
 
@@ -505,7 +573,7 @@ function nav(next){
    b.animate([{opacity:0,scale:'.78',translate:'0 10px'},{opacity:1,scale:'1',translate:'0 0'}],timing)
   })
  }
- if(!ask.inert&&!reduced())ask.animate([{opacity:0,transform:'translateY(13px)'},{opacity:1,transform:'none'}],{duration:460,easing:'ease-out'})
+ if(!(step===5&&delivery==='entrance')&&!ask.inert&&!reduced())ask.animate([{opacity:0,transform:'translateY(13px)'},{opacity:1,transform:'none'}],{duration:460,easing:'ease-out'})
  guide()
 }
 function travel(stop,shots){
@@ -565,7 +633,7 @@ function chapter(index){
      if(model==='walk')film.warm('barrow')
      if(model==='pack')film.warm('loaded')
    }
-   if(age>=duration-(flying ? .081 : 0))return chapter(index+1)
+   if(age>=duration-(flying ? .081:model==='walk' ? .048:0))return chapter(index+1)
    if(flying){
      const rate=reduced()?1:1.72
      score.follow(model,age,rate)
@@ -576,6 +644,15 @@ function chapter(index){
      if(model==='drive'){
        score.follow(model,clock)
        film.ride(clock)
+       return
+     }
+     if(model==='walk'){
+       // Ramp in after the cushion catches the last fruit, then brake into the matched frame.
+       const edge=Math.min(age,duration-age)
+       const k=Math.max(0,Math.min(1,edge/.86))
+       const speed=1+1.20*k*k*(3-2*k)
+       score.follow(model,clock,speed)
+       film.story(cues.walk+age,false,speed)
        return
      }
      score.follow(model,clock)
@@ -609,13 +686,14 @@ game.addEventListener('submit',e=>{
   delivery='entrance';setupClock=0
   return approachCurb()
  }
- if(setupClock>=endOfTable&&!film.busy)return nav(6)
+ if(delivery==='entrance'){confirmQueued=true;handoffStatus()}
 
 })
 game.addEventListener('click',e=>{
  const b=e.target.closest('button[data-action]');if(!b)return
  const a=b.dataset.action,i=Number(b.dataset.i)
  if(a==='destination'){
+   confirmQueued=false
    s.destination=i
    if(setupClock>=endOfTable)film.choose(i)
    handoffStatus()
@@ -644,7 +722,7 @@ game.addEventListener('click',e=>{
  if(a==='time')return reserve(i)
  if(a==='dates')return nav(4)
  if(a==='reload')return draw(true)
- if(a==='pay'||a==='apple')return sendOrder(a)
+ if(['pay','apple','gift','invoice'].includes(a))return sendOrder(a)
  if(a==='check')return reconcile()
  if(a==='yes'||a==='no'){s.extra=a==='yes';return nav(7)}
  if(a==='review'){payment='confirm';return nav(7)}
@@ -684,6 +762,23 @@ async function start(){
  try{
    game.hidden=false
    const params=new URLSearchParams(location.search)
+   let resume
+   try{
+    resume=JSON.parse(sessionStorage.getItem('sc-cash'))
+    sessionStorage.removeItem('sc-cash')
+   }catch{}
+   if(params.has('cashreturn')&&resume?.hold?.expires>Date.now()&&resume.s.plan===1){
+    config=await api('config')
+    s=resume.s
+    hold=resume.hold
+    if(amount()!==resume.amount)throw Error('changed')
+    payment='confirm'
+    film.temperature(s.cold)
+    document.body.dataset.temperature=s.cold?'cold':'natural'
+    document.body.dataset.light=['morning','noon','evening'][s.time]
+    nav(7)
+    return
+   }
    draw()
    if(params.has("listen"))$("sound").click()
  }catch(error){

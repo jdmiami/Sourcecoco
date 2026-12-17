@@ -1,4 +1,4 @@
-import {price,windows,zones,destinations,dates} from './rules.mjs'
+import {price,windows,zones,destinations,dates,miami,add,dow} from './rules.mjs'
 export class Problem extends Error{
  constructor(code,status=400){super(code);this.status=status}
 }
@@ -85,6 +85,36 @@ export function square(env){
    const created=(await call('orders',{idempotency_key:'o'+id,order:data})).order
    requireOK(matchesPrice(created,d),'price_changed',409)
    return created
+  },
+  async registerApple(){
+   requireOK(type==='production'&&env.SITE==='https://www.sourcecoco.com','invalid')
+   const response=await call('apple-pay/domains',{domain_name:'www.sourcecoco.com'})
+   requireOK(['VERIFIED','PENDING'].includes(response.status),'square',502)
+   return {status:response.status}
+  },
+  async draft(b,customer_id,d){
+   const es=d.lang==='es'
+   const today=miami(b.created).slice(0,10)
+   // Don't offer delayed bank settlement on an imminent harvest.
+   let businessDays=0
+   for(let i=1;i<=12&&add(today,i)<d.day;i++){
+    if(![0,6].includes(dow(add(today,i))))businessDays++
+   }
+   const invoice={location_id,order_id:b.sq_order,primary_recipient:{customer_id},
+    delivery_method:'EMAIL',title:'Source Coco · Single Harvest',
+    description:[b.id,es?'Paga en 30 minutos para confirmar la entrega.':'Pay within 30 minutes to confirm delivery.',env.SITE+'/manage.html'].join(' · '),
+    payment_requests:[{request_type:'BALANCE',due_date:today,automatic_payment_source:'NONE'}],
+    accepted_payment_methods:{card:true,cash_app_pay:true,square_gift_card:true,buy_now_pay_later:b.amount<=400000,bank_account:businessDays>=6}}
+   const draft=(await call('invoices',{idempotency_key:'i'+b.id,invoice})).invoice
+   requireOK(draft.id&&draft.order_id===b.sq_order&&draft.status==='DRAFT'&&Number.isInteger(draft.version),'setup')
+   return draft
+  },
+  async invoice(id){return (await call('invoices/'+encodeURIComponent(id))).invoice},
+  async publish(id,version){
+   return (await call('invoices/'+encodeURIComponent(id)+'/publish',{version,idempotency_key:'publish-'+id})).invoice
+  },
+  async cancelInvoice(id,version){
+   return (await call('invoices/'+encodeURIComponent(id)+'/cancel',{version})).invoice
   },
   async pay(b,customer_id,source_id,d){
    if(type==='fixture'){

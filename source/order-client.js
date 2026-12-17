@@ -8,7 +8,8 @@ export function dayLabel(day,lang){
  return new Date(day+'T12:00:00Z').toLocaleDateString(lang==='es'?'es-US':'en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'America/New_York'})
 }
 let sdk
-export async function attach(config,amount,weekly,es){
+// Wallet SDKs are independent. A device without one wallet can still pay.
+export async function attach(config,amount,weekly,es,ui){
  const url=config.mode==='production'?'https://web.squarecdn.com/v1/square.js':'https://sandbox.web.squarecdn.com/v1/square.js'
  if(!sdk)sdk=new Promise((resolve,reject)=>{
   const script=document.createElement('script')
@@ -18,26 +19,55 @@ export async function attach(config,amount,weekly,es){
  await sdk
  const payments=window.Square.payments(config.applicationId,config.locationId)
  try{await payments.setLocale(es?'es-US':'en-US')}catch{}
- const card=await payments.card()
- const target=document.querySelector('#square-card')
- if(!target)throw Error('canceled')
- await card.attach(target)
- let apple
- if(!weekly&&window.ApplePaySession?.canMakePayments()){
+ const methods={}
+ const alive=()=>ui.root.isConnected
+ if(!alive())throw Error('canceled')
+ const request=()=>payments.paymentRequest({countryCode:'US',currencyCode:'USD',total:{amount:(amount/100).toFixed(2),label:'Source Coco',pending:false}})
+ const dispose=m=>{try{m?.destroy?.()?.catch(()=>{})}catch{}}
+ async function mount(key,create,setup){
+  let m
   try{
-   const request=payments.paymentRequest({countryCode:'US',currencyCode:'USD',total:{amount:(amount/100).toFixed(2),label:'Source Coco'}})
-   apple=await payments.applePay(request)
-  }catch{}
+   m=await create()
+   if(!alive())return dispose(m)
+   methods[key]=m
+   await setup(m)
+   if(!alive())return dispose(m)
+   ui.ready(key)
+  }catch{
+   delete methods[key]
+   dispose(m)
+   if(alive())ui.unavailable(key)
+  }
  }
+ const target=id=>ui.root.querySelector('#'+id)
+ if(!weekly){
+  // Square tests merchant and browser support, including the registered domain.
+  if(window.ApplePaySession)mount('apple',()=>payments.applePay(request()),()=>{})
+  mount('google',()=>payments.googlePay(request()),async m=>{
+   const el=target('google-wallet')
+   await m.attach(el,{buttonSizeMode:'fill',buttonType:'long',buttonColor:'black'})
+   el.onclick=()=>ui.pay('google')
+  })
+  mount('cash',()=>payments.cashAppPay(request(),{redirectURL:location.origin+'/?cashreturn=1',referenceId:ui.id}),async m=>{
+   m.addEventListener('ontokenization',e=>{
+    if(!alive())return
+    const token=e.detail?.tokenResult
+    if(token?.status==='OK'&&token.token)ui.pay('cash',token.token)
+    else ui.error()
+   })
+   await m.attach(target('cash-wallet'),false,ui.remember)
+  })
+ }
+ mount('pay',()=>payments.card(),m=>m.attach(target('square-card')))
  return {
-  apple:!!apple,
-  destroy:()=>{card.destroy().catch(()=>{});apple?.destroy?.()?.catch(()=>{})},
+  gift:()=>mount('gift',()=>payments.giftCard(),m=>m.attach(target('gift-card'))),
+  destroy:()=>Object.values(methods).forEach(dispose),
   async token(type,d){
    const [givenName,...family]=d.name.trim().split(/\s+/)
    const billingContact={givenName,familyName:family.join(' ')||givenName,email:d.email,phone:d.phone,countryCode:'US'}
    const verification={intent:weekly?'STORE':'CHARGE',billingContact,customerInitiated:true,sellerKeyedIn:false,...(weekly?{}:{currencyCode:'USD',amount:(amount/100).toFixed(2)})}
-   const result=type==='apple'?await apple.tokenize():await card.tokenize(verification)
-   if(result.status!=='OK')throw Error('card')
+   const result=type==='pay'?await methods.pay.tokenize(verification):await methods[type].tokenize()
+   if(result.status!=='OK'||!result.token)throw Error('card')
    return result.token
   }
  }

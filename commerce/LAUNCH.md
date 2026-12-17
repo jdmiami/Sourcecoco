@@ -55,3 +55,13 @@ The release branch is `release/square-film` on the Vercel project `source-coco-i
 Use the film at www.sourcecoco.com. Open /dispatch.html with the staff key to see scheduled deliveries by Miami date and review exceptions. Rotate the staff key by replacing the ADMIN_KEY secret on the production Worker. A rotation signs out existing dispatch clients. Retain the old Square storefront until the cutover has been confirmed. The DNS rollback is a DNS-only CNAME from www to sourcecoco.com. Preserve receipt and cancellation access when servicing any paid orders.
 
 The live item SKUs are SC-FILM-64, SC-FILM-4X64 and SC-FILM-MEAT-8. Square applies 7% inclusive tax at the item level. Two weekly jars with meat cost $900 every four weeks. Never add the 7% a second time.
+
+## 6 · Wallets, invoice collection and handoff
+
+For Apple Pay, check the merchant association file against the current Square file. The authorized merchant can open /dispatch.html, enter the staff key and use the Apple Pay section to review and accept the terms for www.sourcecoco.com. Confirm VERIFIED and test on an eligible device. Treat PENDING as incomplete. Domain registration uses Square's production RegisterDomain API. Never put the staff key or payment tokens in a URL.
+
+Single Harvest customers can use an eligible wallet, card, Source Coco gift card covering the order, or an emailed Square invoice. Payment methods are initialized independently. Cash App uses Square's redirect back to the same browser, with a temporary checkout snapshot in session storage. No wallet token or card number is stored in that snapshot. Elite Reserve needs explicit consent and a reusable card.
+
+Apply the invoice_jobs table in schema.sql before deploying the Worker. Square emails only on a customer's explicit invoice request. A pending invoice reserves capacity without adding a paid dispatch stop. Every ten minutes the existing scheduler reconciles outstanding invoices and requests cancellation of unpaid invoices past 30 minutes. A payment in progress retains its slot. The scheduler only releases the claim after Square confirms cancellation or failure. A lost publish response must never create a duplicate invoice. Afterpay is subject to Square eligibility. Bank payments are requested only with six full intervening weekdays. Check pending invoices in Square and exceptions in dispatch before preparing deliveries.
+
+Run node commerce/test.mjs, node commerce/wallets.test.mjs, node --test commerce/gateway.test.cjs and node source/run-tests.cjs. No test uses live charges or sends invoices. On a phone check both temperature choices, the transition from idle-barrow, and a single confirm tap while turning to a different destination. The default handoff has no open text input.

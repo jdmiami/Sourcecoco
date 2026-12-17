@@ -67,7 +67,8 @@ export function service(env,now=Date.now()){
   requireOK(r&&!['held','moved'].includes(r.state),'missing',404)
   const list=await all('SELECT id,status,amount,cycle,receipt FROM bills WHERE reservation=? ORDER BY cycle DESC',id)
   const stops=await all('SELECT s.id,s.day,s.slot,s.state,s.bill FROM stops s JOIN bills b ON b.id=s.bill WHERE b.reservation=? ORDER BY day',id)
-  return {state:r.state,next:r.next_bill,weekly:!!r.weekly,bills:list,stops}
+  const job=r.state==='paying'&&list.length?await first('SELECT state,url,expires FROM invoice_jobs WHERE bill=?',list[0].id):null
+  return {state:r.state,next:r.next_bill,weekly:!!r.weekly,bills:list,stops,invoice:job||undefined}
  }
  async function paid(b,p){
   requireOK(p.status==='COMPLETED'&&p.order_id===b.sq_order&&p.location_id===env.SQUARE_LOCATION_ID&&p.amount_money.amount===b.amount&&p.amount_money.currency==='USD','mismatch',409)
@@ -92,7 +93,39 @@ export function service(env,now=Date.now()){
    q("UPDATE reservations SET state='failed',ends=?,next_bill=NULL WHERE id=? AND state='paying' AND EXISTS(SELECT 1 FROM bills WHERE id=? AND status='failed')",end,r.id,b.id)])
   throw new Problem(reason,402)
  }
- async function charge(b,token){
+ // Keep the slot claimed until Square confirms either payment or cancellation.
+ // Persist the draft before publishing so a lost response never sends a second invoice.
+ async function invoiceState(b,invoice){
+  requireOK(invoice.order_id===b.sq_order&&invoice.location_id===env.SQUARE_LOCATION_ID,'mismatch',409)
+  if(invoice.status==='PAYMENT_PENDING'){
+   await run("UPDATE invoice_jobs SET state='processing',url=NULL WHERE bill=?",b.id)
+   return
+  }
+  if(invoice.status==='PAID'){
+   const payment=await sq.lookup(b)
+   if(payment?.status==='COMPLETED')await paid(b,payment)
+   return
+  }
+  if(['CANCELED','FAILED'].includes(invoice.status))return fail(b,'expired').catch(e=>{if(e.status!==402)throw e})
+  if(invoice.status==='UNPAID'){
+   await run("UPDATE invoice_jobs SET state='sent',url=? WHERE bill=?",invoice.public_url||null,b.id)
+  }
+ }
+ async function refreshInvoice(b){
+  if(!b.invoice){
+   // No publish is possible before its ID is stored. Fence late responses.
+   if(now>=b.expires&&changes(await run("UPDATE invoice_jobs SET state='expired' WHERE bill=? AND invoice IS NULL",b.id)))return fail(b,'expired')
+   return
+  }
+  let inv=await sq.invoice(b.invoice)
+  if(inv.status==='DRAFT'){
+   if(now>=b.expires)return fail(b,'expired')
+   inv=await sq.publish(inv.id,inv.version)
+  }
+  if(inv.status==='UNPAID'&&now>=b.expires)inv=await sq.cancelInvoice(inv.id,inv.version)
+  await invoiceState(b,inv)
+ }
+ async function charge(b,token,byEmail=false){
   const r=await group(b.reservation),d=JSON.parse(r.details)
   requireOK(r.state==='paying'&&b.mode===kind&&b.status==='pending','pending',409)
   let source=token||r.card,customer=r.customer
@@ -111,6 +144,12 @@ export function service(env,now=Date.now()){
     b.sq_order=o.id
     await run('UPDATE bills SET sq_order=? WHERE id=?',o.id,b.id)
    }
+   if(byEmail){
+    const draft=await sq.draft(b,customer,d)
+    requireOK(changes(await run("UPDATE invoice_jobs SET invoice=? WHERE bill=? AND state='creating' AND invoice IS NULL",draft.id,b.id)),'pending',409)
+    await invoiceState(b,await sq.publish(draft.id,draft.version))
+    return
+   }
    const p=await sq.pay(b,customer,source,d)
    if(['FAILED','CANCELED'].includes(p.status))return fail(b,'declined')
    if(p.status!=='COMPLETED')throw new Problem('pending',409)
@@ -119,25 +158,36 @@ export function service(env,now=Date.now()){
    if(e.message==='declined')return fail(b,'declined')
    if(e.message==='price_changed')return fail(b,'price_changed')
    // A timeout is not a decline. Never unlock a second attempt on uncertainty.
-   if(!b.sq_order)return fail(b,'setup')
+   if(!b.sq_order||byEmail&&!(await first('SELECT invoice FROM invoice_jobs WHERE bill=?',b.id))?.invoice)return fail(b,'setup')
    throw new Problem('pending',409)
   }
  }
- async function pay({id,data,source,amount,consent,next}){
+ async function pay({id,data,source,amount,consent,next,method}){
   requireOK(kind!=='offline','offline',503)
   const r=await group(id)
   if(r?.state==='active')return status(id)
   if(r?.state==='paying')throw new Problem('pending',409)
   const d=validate(r,data),number=billCode()
-  requireOK(typeof source==='string'&&source.length>2&&source.length<1000)
+  const byEmail=method==='invoice'
+  if(byEmail){
+   requireOK(d.plan===1&&!r.weekly&&kind!=='fixture'&&!source,'invalid')
+   const recipient=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(d.email.trim().toLowerCase()))
+   const key='invoice-'+Array.from(new Uint8Array(recipient).slice(0,16)).join('-')+'-'+Math.floor(now/3600000)
+   const count=await first("INSERT INTO limits VALUES(?,1,?) ON CONFLICT(k) DO UPDATE SET hits=hits+1 RETURNING hits",key,now+3700000)
+   requireOK(count.hits<=2,'slow',429)
+  }
+  else requireOK(typeof source==='string'&&source.length>2&&source.length<1000)
   if(r.weekly)requireOK(consent===consentVersion&&next===add(miami(now).slice(0,10),28),'consent')
   requireOK(amount===await sq.calculate(d),'price_changed',409)
   const at=env.CLOCK_TEST?now:Math.max(now,Date.now())
-  const result=await env.DB.batch([
+  const steps=[
    q("UPDATE reservations SET details=?,state='paying',consent=?,authorized=?,attempt=attempt+1 WHERE id=? AND state='held' AND expires>?",JSON.stringify(d),r.weekly?consent:null,now,id,at),
-   q(`INSERT INTO bills(id,reservation,cycle,amount,mode,status,created) SELECT ?,?,0,?,?,'pending',? WHERE changes()=1`,number,id,amount,kind,now)])
+   q(`INSERT INTO bills(id,reservation,cycle,amount,mode,status,created) SELECT ?,?,0,?,?,'pending',? WHERE changes()=1`,number,id,amount,kind,now)]
+  if(byEmail)steps.push(q("INSERT INTO invoice_jobs(bill,state,expires) SELECT ?,'creating',? WHERE changes()=1",number,now+1800000))
+  const result=await env.DB.batch(steps)
   requireOK(changes(result[0])&&changes(result[1]),'expired',409)
-  await charge(await bill(number),source)
+
+  await charge(await bill(number),source,byEmail)
   return status(id)
  }
  async function stop(id){
@@ -173,7 +223,7 @@ export function service(env,now=Date.now()){
    const b=await first('SELECT * FROM bills WHERE sq_order=? AND mode=?',payment.order_id||'',kind)
    if(b?.status==='pending'){
     if(payment.status==='COMPLETED')await paid(b,payment)
-    else if(['CANCELED','FAILED'].includes(payment.status))await fail(b,'declined').catch(err=>{if(err.status!==402)throw err})
+    else if(['CANCELED','FAILED'].includes(payment.status)&&!await first('SELECT 1 FROM invoice_jobs WHERE bill=?',b.id))await fail(b,'declined').catch(err=>{if(err.status!==402)throw err})
    }
   }
   if(e.type==='refund.updated'||e.type==='refund.created'){
@@ -183,7 +233,8 @@ export function service(env,now=Date.now()){
   }
   await run('INSERT OR IGNORE INTO events VALUES(?,?,?)',e.event_id,e.type,now)
  }
- async function staff({action,id,day,slot,state,returned}){
+ async function staff({action,id,day,slot,state,returned,appleTerms}){
+  if(action==='registerApple'&&appleTerms==='www.sourcecoco.com')return sq.registerApple()
   if(action==='list')return all(`SELECT s.*,b.status,b.amount,b.reservation,b.cycle,b.receipt,r.details,r.next_bill,r.state AS subscription FROM stops s JOIN bills b ON b.id=s.bill JOIN reservations r ON r.id=b.reservation WHERE s.day=? ORDER BY s.slot,s.id`,day)
   if(action==='exceptions')return all(`SELECT id,status,created,amount,notice FROM bills WHERE status NOT IN ('paid','refunded') OR (mode!='fixture' AND notice NOT IN ('sent','portal')) ORDER BY created DESC LIMIT 100`)
   if(action==='cancel')return stop(id)
@@ -236,7 +287,8 @@ export function service(env,now=Date.now()){
   const each=async(rows,fn)=>{for(const x of rows)try{await fn(x)}catch(e){console.warn('Order needs attention',x.id.slice(-6),e.status||500)}}
   await each(await all("SELECT * FROM reservations WHERE state='active' AND next_bill<=? AND canceled IS NULL ORDER BY next_bill LIMIT 10",miami(now).slice(0,10)),renew)
   if(kind!=='fixture'){
-   await each(await all("SELECT * FROM bills WHERE status='pending' AND mode=? AND created<? ORDER BY created DESC LIMIT 10",kind,now-90000),async b=>{
+   await each(await all("SELECT b.*,j.invoice,j.expires FROM bills b JOIN invoice_jobs j ON j.bill=b.id WHERE b.status='pending' AND b.mode=? AND b.created<? ORDER BY CASE WHEN j.state='processing' THEN 1 ELSE 0 END,j.expires LIMIT 20",kind,now-90000),refreshInvoice)
+   await each(await all("SELECT * FROM bills WHERE status='pending' AND mode=? AND created<? AND NOT EXISTS(SELECT 1 FROM invoice_jobs WHERE bill=bills.id) ORDER BY created DESC LIMIT 10",kind,now-90000),async b=>{
     if(!b.sq_order)return
     const p=await sq.lookup(b)
     if(p?.status==='COMPLETED')await paid(b,p)

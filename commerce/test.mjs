@@ -189,3 +189,66 @@ try{
  await assert.rejects(catalog.calculate(d),/price_changed/)
  console.log('PASS item tax and price verification for initial and recurring charges')
 }finally{globalThis.fetch=savedFetch}
+
+// Local fake provider. Never publish a real invoice during release tests.
+for(const scenario of ['paid','expired','lostResponse']){
+ const env={...sandbox,DB:storage(),SITE:'https://example.test'}
+ const session=service(env,now)
+ const data={...d,plan:1,extra:false,qty:1}
+ const slot=await session.hold({day,slot:data.time,weekly:false})
+ const invoice={id:'inv',order_id:'test-order',location_id:'stub-loc',version:0,status:'DRAFT'}
+ const order={id:'test-order',total_money:usd(10000)}
+ let published=0
+ globalThis.fetch=async(url,init)=>{
+  const body=init.body&&JSON.parse(init.body)
+  switch(url.split('/v2/')[1]){
+   case 'customers':return ok({customer:{id:'buyer'}})
+   case 'orders/calculate':
+   case 'orders':
+   case 'orders/test-order':return ok({order})
+   case 'invoices':
+    assert.equal(body.invoice.primary_recipient.customer_id,'buyer')
+    assert.equal(body.invoice.delivery_method,'EMAIL')
+    assert.equal(body.invoice.order_id,order.id)
+    assert.equal(body.invoice.payment_requests[0].automatic_payment_source,'NONE')
+    return ok({invoice})
+   case 'invoices/inv/publish':
+    assert.equal(body.version,0)
+    published++
+    Object.assign(invoice,{version:1,status:'UNPAID',public_url:'https://example.test/pay'})
+    if(scenario==='lostResponse')throw Error('network')
+    return ok({invoice})
+   case 'invoices/inv/cancel':
+    assert.equal(body.version,1)
+    invoice.status='CANCELED'
+    return ok({invoice})
+   case 'invoices/inv':return ok({invoice})
+   case 'payments/receipt':return ok({payment:{id:'receipt',order_id:order.id,location_id:invoice.location_id,status:'COMPLETED',amount_money:order.total_money}})
+   default:throw Error('Unexpected external payment operation')
+  }
+ }
+ try{
+  const request={id:slot.id,method:'invoice',amount:10000,data}
+  const weekly=await session.hold({day,slot:data.time,weekly:true})
+  await assert.rejects(session.pay({...req,id:weekly.id,method:'invoice',source:undefined}),/invalid/)
+  if(scenario==='lostResponse'){
+   await assert.rejects(session.pay(request),/pending/)
+   await service(env,now+120000).tick()
+  }else await session.pay(request)
+  const pending=await session.status(slot.id)
+  assert.equal(pending.invoice.state,'sent')
+  assert.equal(pending.stops.length,0)
+  await assert.rejects(session.pay(request),/pending/)
+  assert.equal(published,1)
+  if(scenario==='paid'){
+   invoice.status='PAID'
+   order.tenders=[{payment_id:'receipt'}]
+  }
+  await service(env,now+1900000).tick()
+  const end=await session.status(slot.id)
+  assert.equal(end.state,scenario==='paid'?'active':'failed')
+  assert.equal(end.stops.length,scenario==='paid'?1:0)
+  assert.equal(invoice.status,scenario==='paid'?'PAID':'CANCELED')
+  console.log('PASS invoice',scenario)
+ }finally{globalThis.fetch=savedFetch}
+}

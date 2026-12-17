@@ -46,10 +46,10 @@ async function handle(request,env){
  const app=service(env)
  if(['hold','pay','staff','quote','recover'].includes(path)){
   const ip=(env.GATEWAY_KEY&&request.headers.get('x-source-client'))||request.headers.get('cf-connecting-ip')||'test'
-  const h=await crypto.subtle.digest('SHA-256',encoder.encode(ip+Math.floor(Date.now()/600000)+path))
+  const h=await crypto.subtle.digest('SHA-256',encoder.encode(ip+Math.floor(Date.now()/600000)+(path==='pay'&&body.method==='invoice'?'invoice':path)))
   const k=Array.from(new Uint8Array(h).slice(0,12)).join('-')
   const v=await env.DB.prepare('INSERT INTO limits VALUES(?,1,?) ON CONFLICT(k) DO UPDATE SET hits=hits+1 RETURNING hits').bind(k,Date.now()+700000).first()
-  requireOK(v.hits<=(path==='staff'?120:path==='recover'?6:path==='hold'?12:30),'slow',429)
+  requireOK(v.hits<=(path==='staff'?120:path==='pay'&&body.method==='invoice'?2:path==='recover'?6:path==='hold'?12:30),'slow',429)
  }
  if(path==='staff'){
   requireOK(env.ADMIN_KEY?.length>=24&&request.headers.get('Authorization')==='Bearer '+env.ADMIN_KEY,'forbidden',403)

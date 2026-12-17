@@ -40,7 +40,7 @@ export function makeFilm(canvas){
  let returning=null
  function returningToMark(v){
    if(!shown||shown===v||!shown.dataset.id.startsWith('idle-')||
-      shown.dataset.id==='idle-city'||shown.paused||!shown.duration)return false
+      ['idle-city','idle-barrow'].includes(shown.dataset.id)||shown.paused||!shown.duration)return false
    const now=performance.now(),t=shown.currentTime,left=shown.duration-t
    if(t<.235||left<.235)return false
    if(!returning){
@@ -131,6 +131,13 @@ export function makeFilm(canvas){
    const v=prime(id)
    if(!v)return
    show(id,v===shown?v.currentTime:0)
+   // Pin the main decoder to the packing mark and warm the alternate take.
+   // Neither transport can keep playing behind the temperature decision.
+   if(name==='barrow'&&shown===v){
+     const master=pool[0]
+     if(master.readyState&& !master.seeking&&Math.abs(master.currentTime-cues.pack)>.012)master.currentTime=cues.pack
+     prime('natural-pack')
+   }
  }
  // Enter the waterfront once. Let the decoder's presentation time, including
  // wraps, govern the departure cue so slow devices never skip the turn.
@@ -194,6 +201,6 @@ export function makeFilm(canvas){
  return {story,service,pack,setup,reserve,delta,idle,ride,warm:name=>prime('idle-'+name),
    temperature(cold){chilled=cold},
    preloadUnpack(){if(!chilled)prime('natural-unfold')},
-   preview,reset,choose,get busy(){return !!leg||waiting},
+   preview,reset,choose,get turning(){return !!leg||goal!==current},get busy(){return !!leg||waiting},
    finish:t=>show(reserved,t,t>=4.18)}
 }
