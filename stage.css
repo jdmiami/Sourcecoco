@@ -392,3 +392,27 @@ body[data-light="evening"] .sceneClip{filter:brightness(.71) saturate(1.21) cont
 #game[data-decision="5"] #ask:focus-within{overflow:auto}
 #game[data-decision="6"] button.tag{min-width:39cqw;justify-content:center}
 #game button:disabled{opacity:.52}
+.instructions{border-radius:4cqw;background:#0e241ecd;border:1px solid #fff6;backdrop-filter:blur(14px);text-align:left}
+.instructions summary{font:500 max(14px,3.6cqw)/1.4 DM;padding:3.4cqw 4cqw;min-height:46px;cursor:pointer}
+.instructions .fields{box-shadow:none;background:none;border:0;padding-top:0}
+#game[data-decision="5"] #ask .main{animation:none;touch-action:manipulation}
+#checkout-methods .express>*:not(:empty),#checkout-methods .apple{display:block;width:100%;min-height:44px;margin:9px 0}
+#checkout-methods .apple{height:46px;-webkit-appearance:-apple-pay-button;appearance:-apple-pay-button;-apple-pay-button-type:buy;-apple-pay-button-style:white}
+#checkout-methods [hidden]{display:none!important}
+#checkout-methods details{margin-top:9px;border-top:1px solid #fff3}
+#checkout-methods summary{cursor:pointer;padding:12px 4px 6px;font-size:max(14px,3.6cqw);text-align:left}
+#checkout-methods details .main,#ask.paybox a.main{width:100%;margin:12px auto 0;text-decoration:none}
+#gift-card{background:white;padding:10px;border-radius:12px}
+#game #ask.paybox .main{animation:none}
+#ask .billing,#ask #pay-note{font-size:max(13px,3.3cqw)}
+#ask #pay-note:empty{display:none}
+#ask #pay-note{color:#ffd5af}
+#cash-wallet{color:white;background:#020403;font:600 17px/1 DM;border-radius:8px}
+#cash-wallet:before{content:'$';display:inline-grid;place-items:center;width:23px;height:23px;font:bold italic 18px/1 Arial;background:#00d64b;border-radius:6px;margin-right:8px}
+#pay-actions{margin-top:10px}
+#checkout-methods #google-wallet:not(:empty){min-height:40px}
+#checkout-methods #google-wallet:not(:empty){height:42px}
+#checkout-methods .express{display:grid;gap:9px}
+#checkout-methods .express>*:empty:not(.apple){display:none}
+#checkout-methods .express>*:not(:empty),#checkout-methods .express .apple{margin:0}
+#checkout-methods .express:has(>button:not([hidden]),#google-wallet:not(:empty)){margin-top:12px}
