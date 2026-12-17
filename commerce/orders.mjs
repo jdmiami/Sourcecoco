@@ -175,7 +175,7 @@ export function service(env,now=Date.now()){
  }
  async function staff({action,id,day,slot,state,returned}){
   if(action==='list')return all(`SELECT s.*,b.status,b.amount,b.reservation,b.cycle,b.receipt,r.details,r.next_bill,r.state AS subscription FROM stops s JOIN bills b ON b.id=s.bill JOIN reservations r ON r.id=b.reservation WHERE s.day=? ORDER BY s.slot,s.id`,day)
-  if(action==='exceptions')return all(`SELECT id,status,created,amount,notice FROM bills WHERE status NOT IN ('paid','refunded') OR notice!='sent' ORDER BY created DESC LIMIT 100`)
+  if(action==='exceptions')return all(`SELECT id,status,created,amount,notice FROM bills WHERE status NOT IN ('paid','refunded') OR (mode!='fixture' AND notice!='sent') ORDER BY created DESC LIMIT 100`)
   if(action==='cancel')return stop(id)
   if(action==='refund'){
    const b=await bill(id)
@@ -183,7 +183,7 @@ export function service(env,now=Date.now()){
    const r=await group(b.reservation)
    requireOK(r.state!=='paying'&&!(r.weekly&&r.state==='active'),'stop_first')
    requireOK(!(await first("SELECT 1 FROM stops WHERE bill=? AND state='Delivered'",id)),'delivered')
-   await run("UPDATE bills SET status='refunding' WHERE id=? AND status='paid'",id)
+   if(b.status==='paid')requireOK(changes(await run("UPDATE bills SET status='refunding' WHERE id=? AND status='paid' AND NOT EXISTS(SELECT 1 FROM stops WHERE bill=? AND state='Delivered')",id,id)),'pending',409)
    const refund=await sq.refund(b)
    await refundDone(b,refund)
    return {status:refund.status}
@@ -195,11 +195,13 @@ export function service(env,now=Date.now()){
    const claim=uid()
    const sql=[reserve(claim,day,slot,false,'moved'),q('UPDATE stops SET day=?,slot=?,moved_claim=? WHERE id=? AND day=? AND slot=? AND changes()=1',day,slot,claim,id,s.day,s.slot)]
    if(s.moved_claim)sql.push(q("UPDATE reservations SET state='released' WHERE id=? AND changes()=1",s.moved_claim))
+   // Concurrent moves may both read the old stop. Retire any losing claim.
+   sql.push(q("UPDATE reservations SET state='released' WHERE id=? AND NOT EXISTS(SELECT 1 FROM stops WHERE moved_claim=?)",claim,claim))
    const result=await env.DB.batch(sql)
    requireOK(changes(result[1]),'unavailable',409)
   }else if(action==='state'){
    requireOK(state===states[states.indexOf(s.state)+1]&&states.includes(state),'invalid')
-   await run('UPDATE stops SET state=? WHERE id=? AND state=?',state,id,s.state)
+   requireOK(changes(await run("UPDATE stops SET state=? WHERE id=? AND state=? AND EXISTS(SELECT 1 FROM bills WHERE id=? AND status='paid')",state,id,s.state,s.bill)),'pending',409)
   }else if(action==='jars'){
    requireOK(Number.isInteger(returned)&&returned>=0&&returned<=100)
    await run('UPDATE stops SET jars_returned=? WHERE id=?',returned,id)

@@ -7,7 +7,7 @@ export const uid=()=>crypto.randomUUID()
 export function mode(env){
  if(env.SQUARE_ENV==='fixture'&&env.TEST_ONLY==='true')return 'fixture'
  if(!['sandbox','production'].includes(env.SQUARE_ENV)||!['SQUARE_APPLICATION_ID','SQUARE_LOCATION_ID','SQUARE_ACCESS_TOKEN','SQUARE_WEBHOOK_SIGNATURE_KEY','SQUARE_WEBHOOK_URL'].every(k=>env[k]))return 'offline'
- if(env.SQUARE_ENV==='production'&&(env.TEST_ONLY==='true'||env.LIVE_ENABLED!=='yes'||env.TAX_CONFIRMED!=='yes'||!env.ADMIN_KEY||!env.RESEND_API_KEY||!env.MAIL_FROM||!env.SITE||!env.SQUARE_SINGLE||!env.SQUARE_FOUR||!env.SQUARE_MEAT))return 'offline'
+ if(env.SQUARE_ENV==='production'&&(env.TEST_ONLY==='true'||env.LIVE_ENABLED!=='yes'||env.TAX_CONFIRMED!=='yes'||!(env.GATEWAY_KEY?.length>=24)||!(env.ADMIN_KEY?.length>=24)||!env.RESEND_API_KEY||!env.MAIL_FROM||!env.SITE||!env.SQUARE_SINGLE||!env.SQUARE_FOUR||!env.SQUARE_MEAT))return 'offline'
  return env.SQUARE_ENV
 }
 export function square(env){
