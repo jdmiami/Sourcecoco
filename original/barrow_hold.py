@@ -10,7 +10,7 @@ target=Path(sys.argv[2])
 assert target.resolve()!=src.resolve()
 w,h=1080,1920
 frames=np.frombuffer(subprocess.check_output(['ffmpeg','-v','error','-i',str(src),'-frames:v','13','-pix_fmt','yuv420p','-f','rawvideo','-']),dtype=np.uint8).reshape(13,w*h*3//2)
-proc=subprocess.Popen(['ffmpeg','-v','error','-y','-s','1080x1920','-pix_fmt','yuv420p','-r','30','-f','rawvideo','-i','-','-an','-c:v','libx264','-threads','4','-preset','fast','-crf','15','-g','48','-movflags','+faststart',str(target)],stdin=subprocess.PIPE)
+proc=subprocess.Popen(['ffmpeg','-v','error','-y','-s','1080x1920','-pix_fmt','yuv420p','-r','30','-f','rawvideo','-i','-','-an','-c:v','libx264','-threads','4','-preset','fast','-vf','setsar=1','-color_range','tv','-colorspace','bt709','-color_trc','bt709','-color_primaries','bt709','-crf','15','-g','48','-movflags','+faststart',str(target)],stdin=subprocess.PIPE)
 for n in range(96):
  i,f=divmod(min(n,96-n),4)
  if not f: out=frames[i]
