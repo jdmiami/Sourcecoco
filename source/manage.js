@@ -55,7 +55,7 @@ function dispatch(){
    $('list').innerHTML=rows.map(r=>'<article>'+safe(r.id)+' · '+safe(r.status)+' · '+money(r.amount)+' · Email '+safe(r.notice)+'</article>').join('')||'No exceptions'
    return
   }
-  $('list').innerHTML='<p>'+rows.length+' stops · Miami time</p>'
+  $('list').innerHTML='<p>'+rows.length+(rows.length===1?' stop':' stops')+' · Miami time</p>'
   for(const r of rows){
    const d=JSON.parse(r.details)
    const el=document.createElement('article')

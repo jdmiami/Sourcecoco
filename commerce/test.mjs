@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import {price,add,miami,options,consentVersion,dates,available} from './rules.mjs'
 import {service} from './orders.mjs'
 import worker from './worker.mjs'
+import {mode} from './square.mjs'
 function storage(){
  const sql=new DatabaseSync(':memory:')
  sql.exec(fs.readFileSync(new URL('schema.sql',import.meta.url),'utf8'))
@@ -143,3 +144,9 @@ try{
  assert.equal(calls,2)
  console.log('PASS simulated Square API · lost response, signature, replay, saved card renewal')
 }finally{globalThis.fetch=savedFetch}
+
+const prod={...sandbox,SQUARE_ENV:'production',GATEWAY_KEY:'g'.repeat(40),ADMIN_KEY:'a'.repeat(40),SITE:'https://example.test',MAIL_FROM:'test@example.test',RESEND_API_KEY:'test',SQUARE_PRICING:'film',LIVE_ENABLED:'yes',TAX_CONFIRMED:'yes'}
+assert.equal(mode(prod),'production')
+for(const k of ['LIVE_ENABLED','TAX_CONFIRMED','SQUARE_PRICING','SQUARE_ACCESS_TOKEN','SQUARE_WEBHOOK_SIGNATURE_KEY','MAIL_FROM','GATEWAY_KEY','ADMIN_KEY'])assert.equal(mode({...prod,[k]:''}),'offline')
+assert.equal(mode({...prod,TEST_ONLY:'true'}),'offline')
+console.log('PASS production readiness and fixture separation')

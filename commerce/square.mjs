@@ -7,7 +7,8 @@ export const uid=()=>crypto.randomUUID()
 export function mode(env){
  if(env.SQUARE_ENV==='fixture'&&env.TEST_ONLY==='true')return 'fixture'
  if(!['sandbox','production'].includes(env.SQUARE_ENV)||!['SQUARE_APPLICATION_ID','SQUARE_LOCATION_ID','SQUARE_ACCESS_TOKEN','SQUARE_WEBHOOK_SIGNATURE_KEY','SQUARE_WEBHOOK_URL'].every(k=>env[k]))return 'offline'
- if(env.SQUARE_ENV==='production'&&(env.TEST_ONLY==='true'||env.LIVE_ENABLED!=='yes'||env.TAX_CONFIRMED!=='yes'||!(env.GATEWAY_KEY?.length>=24)||!(env.ADMIN_KEY?.length>=24)||!env.RESEND_API_KEY||!env.MAIL_FROM||!env.SITE||!env.SQUARE_SINGLE||!env.SQUARE_FOUR||!env.SQUARE_MEAT))return 'offline'
+ const prices=env.SQUARE_PRICING==='film'||(env.SQUARE_SINGLE&&env.SQUARE_FOUR&&env.SQUARE_MEAT)
+ if(env.SQUARE_ENV==='production'&&(env.TEST_ONLY==='true'||env.LIVE_ENABLED!=='yes'||env.TAX_CONFIRMED!=='yes'||!(env.GATEWAY_KEY?.length>=24)||!(env.ADMIN_KEY?.length>=24)||!env.RESEND_API_KEY||!env.MAIL_FROM||!env.SITE||!prices))return 'offline'
  return env.SQUARE_ENV
 }
 export function square(env){
@@ -26,7 +27,7 @@ export function square(env){
  }
  function order(d,number){
   const {weekly,drops}=price(d)
-  const line=(catalog_object_id,name,qty,unit)=>({...(catalog_object_id?{catalog_object_id}:{name,base_price_money:money(unit)}),quantity:String(qty)})
+  const line=(catalog_object_id,name,qty,unit)=>({...(catalog_object_id&&env.SQUARE_PRICING!=='film'?{catalog_object_id}:{name,base_price_money:money(unit)}),quantity:String(qty)})
   const line_items=[line(weekly?env.SQUARE_FOUR:env.SQUARE_SINGLE,weekly?'Elite Reserve · 4 weekly 64 oz deliveries':'Single Harvest · 64 oz',d.qty,weekly?35000:10000)]
   if(d.extra)line_items.push(line(env.SQUARE_MEAT,'Coconut meat · 8 oz',drops,5000))
   return {location_id,reference_id:number,line_items,pricing_options:{auto_apply_taxes:true,auto_apply_discounts:false}}

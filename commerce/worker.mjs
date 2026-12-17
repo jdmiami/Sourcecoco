@@ -5,7 +5,7 @@ const json=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control
 async function webhook(request,env){
  const signature=request.headers.get('x-square-hmacsha256-signature')
  const url=env.SQUARE_WEBHOOK_URL,secret=env.SQUARE_WEBHOOK_SIGNATURE_KEY
- requireOK(signature&&secret&&url&&url===request.url&&mode(env)!=='fixture','forbidden',403)
+ requireOK(signature&&secret&&url&&url===request.url&&['sandbox','production'].includes(mode(env)),'forbidden',403)
  const body=await request.text()
  const key=await crypto.subtle.importKey('raw',encoder.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['verify'])
  let valid=false
@@ -31,7 +31,7 @@ async function handle(request,env){
  requireOK(body&&typeof body==='object')
  const app=service(env)
  if(['hold','pay','staff','quote'].includes(path)){
-  const ip=request.headers.get('cf-connecting-ip')||'test'
+  const ip=(env.GATEWAY_KEY&&request.headers.get('x-source-client'))||request.headers.get('cf-connecting-ip')||'test'
   const h=await crypto.subtle.digest('SHA-256',encoder.encode(ip+Math.floor(Date.now()/600000)+path))
   const k=Array.from(new Uint8Array(h).slice(0,12)).join('-')
   const v=await env.DB.prepare('INSERT INTO limits VALUES(?,1,?) ON CONFLICT(k) DO UPDATE SET hits=hits+1 RETURNING hits').bind(k,Date.now()+700000).first()
