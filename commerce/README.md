@@ -8,6 +8,7 @@ Use Node 22.13 or newer and esbuild. Run these from the root.
 
 ```sh
 node commerce/test.mjs
+node --test commerce/gateway.test.cjs
 node source/run-tests.cjs
 esbuild source/app.js --bundle --minify --outfile=bundle.js
 esbuild source/manage.js --bundle --minify --outfile=desk.js
