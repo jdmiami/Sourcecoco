@@ -331,3 +331,47 @@ body[data-light="morning"] #sunlight:before,body[data-light="evening"] #sunlight
 body[data-light="morning"] .sceneClip{filter:sepia(.19) saturate(1.13) brightness(.94) contrast(.98)}
 body[data-light="noon"] .sceneClip{filter:brightness(1.14) saturate(1.06) contrast(1.04)}
 body[data-light="evening"] .sceneClip{filter:brightness(.71) saturate(1.21) contrast(1.09)}
+
+/* Sound direction and on-device comparison */
+#sound{width:auto;min-width:15cqw;height:max(41px,10cqw);border-radius:30px;padding:0 2.5cqw;display:flex;justify-content:center;gap:5px;font-size:12px}
+#sound.quiet svg{opacity:.45;text-decoration:line-through}
+#ask .voice-note{font-size:max(11px,2.8cqw);opacity:.82;margin-top:1.7cqw}
+#subtitle{position:absolute;left:7%;right:7%;top:28%;z-index:5;font-size:max(15px,3.7cqw);line-height:1.36;padding:9px 15px;background:#061f16e6;border-radius:14px;text-align:center;pointer-events:none}
+#game[data-decision="1"] #subtitle,#game[data-decision="6"] #subtitle,#game[data-decision="9"] #subtitle{top:13%}
+#game[data-decision="7"] #subtitle{top:46%}
+#studio{width:min(420px,94vw);max-width:none;max-height:94dvh;overscroll-behavior:contain;padding:18px clamp(16px,5vw,26px) 20px;border:1px solid #ddd4ad54;border-radius:27px;color:#fffceb;background:radial-gradient(ellipse at 10% 5%,#374d3b 0,transparent 60%),linear-gradient(135deg,#193529,#0c2119 72%);text-align:center;box-shadow:0 18px 80px #020a0788;font:400 14px/1.35 DM,sans-serif;color-scheme:dark}
+#studio::backdrop{background:#0015108f;backdrop-filter:blur(8px)}
+#studio .mast{display:flex;align-items:center;justify-content:space-between;font:26px In;letter-spacing:-1px}
+#exitStudio{width:42px;height:42px;border:1px solid #fff4;border-radius:50%;font:24px DM}
+#studio h2{font:400 clamp(37px,6.35dvh,52px)/1.05 In;margin:6px auto 18px;letter-spacing:-1px}
+#studio h2 i,#studio #number{color:#ebdcae}
+#studio .tabs,#studio .takes,#studio .switches,#studio .samples,#studio label{display:flex;gap:10px;align-items:center}
+#studio button{min-height:42px}
+#studio .tabs{border-radius:30px;padding:3px;background:#04170f77;gap:0}
+#studio .tabs button,#studio .switches button{border-radius:30px;flex:1}
+#studio .tabs button[aria-pressed=true],#studio #cc[aria-pressed=true]{color:#142b1e;background:#fbf4d8}
+#studio .takes{margin-top:16px}
+#studio .takes button{flex:1;padding:16px 8px 12px;border:1px solid #fff3;border-radius:18px;background:#e6eee209}
+#studio .takes button[aria-pressed=true]{border-color:#f6dc99;background:linear-gradient(120deg,#e2c47922,#e1c5770b);box-shadow:inset 0 0 15px #fce9aa14;color:#ffedb9}
+#studio .takes strong{display:block;font-size:16px;font-weight:500;margin-top:8px}
+#studio .wave{display:inline-flex;width:65%;height:34px;gap:1.8%;align-items:center;vertical-align:middle}
+#studio .wave i{flex:1;background:currentColor;border-radius:1px;opacity:.83}
+#studio .playmark{margin-right:8px;font-size:12px}
+#studio .samples{margin:19px -6px 8px;justify-content:space-between;gap:0}
+#studio .samples button{flex:0 0 42px;color:#f7eacf;font:34px In}
+#studio #number{font-size:10px;letter-spacing:2px}
+#studio #quote{min-height:3.55em;display:grid;place-items:center;font:22px/1.15 In;text-wrap:balance;margin:4px auto}
+#studio .switches{gap:3px;font-size:13px}
+#studio .switches button{border:1px solid #ffffff38}
+#studio #audition{flex:1.2;color:#fbe4aa}
+#studio #audition.speaking{background:#ede5ba26;border-color:#e9d8a7}
+#studio details{border:none;text-align:left;margin:12px 0;padding:0}
+#studio summary{padding:12px 0;color:#fffae3;font:14px DM;cursor:pointer;border-block:1px solid #ffffff21}
+#studio label{justify-content:space-between;padding:5px 0;min-height:43px}
+#studio input{width:48%;accent-color:#e7d59e;min-height:34px}
+#resumeFilm{width:100%;border-radius:30px;background:linear-gradient(#fffef3,#f9edc4);height:49px;font-weight:500;color:#142b1e;font-size:16px}
+#studio a{color:#fff6d9;text-underline-offset:3px;padding:6px 3px}
+#studio .downloads{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin:12px auto 6px;font-size:12px}
+#studio #credits{font-size:12px;color:#d5d7c9;text-decoration:none}
+@media(max-height:735px){#studio{padding-block:10px}#studio .samples,#studio .takes{margin-top:9px}#studio h2{margin:0 0 10px}#studio .takes button{padding-block:9px}#studio #quote{font-size:19px}#studio details{margin:6px 0}#studio .downloads{margin:6px auto 0}}
+#studio .playmark{display:inline-block;vertical-align:middle;border:6px solid transparent;border-right:none;border-left:10px solid currentColor}

@@ -1,0 +1,23 @@
+Source Coco   /   Waterfront Sunrise
+Audio study · Estudio de sonido
+
+Both guides are AI-generated voices. Ambas voces se generaron con inteligencia artificial.
+Supertonic 3 by Supertone · A / F3 · B / F1
+https://huggingface.co/Supertone/supertonic-3
+https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE
+
+Original score and synthesized sound design for Source Coco.
+Additional recordings by Gravity Sound, all under CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+
+Rustling leaves
+https://commons.wikimedia.org/wiki/File:Rustling_leaves_(Gravity_Sound).wav
+Flick a glass
+https://commons.wikimedia.org/wiki/File:Flick_a_glass_(Gravity_Sound).wav
+Water tap
+https://commons.wikimedia.org/wiki/File:Water_tap_(Gravity_Sound).wav
+Rustling cutlery
+https://commons.wikimedia.org/wiki/File:Rustling_cutlery_(Gravity_Sound).wav
+
+Excerpts edited, retimed, filtered, layered and mixed with synthesized sounds.
+Fragmentos recortados, filtrados, ajustados en velocidad y mezclados con sonidos sintetizados.
