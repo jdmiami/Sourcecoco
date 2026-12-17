@@ -34,7 +34,7 @@ def page(no,section,dark=False):
  label(686,39,section,'Medium',10,dim,True)
  rule(59,dim if dark else pale);rule(923,dim if dark else pale)
  label(34,946,'MIAMI    /    30 FPS     •     1080 × 1920     •     2,644 FRAMES','Medium',10,dim)
- label(686,946,f'{no:02d}    /    12','Medium',10,dim,True)
+ label(686,946,f'{no:02d}    /    13','Medium',10,dim,True)
 def still(p,y,x,w):
  c.drawImage(str(p),x,H-y-w*16/9,w,w*16/9)
 def ff(*args):
@@ -82,11 +82,29 @@ label(34,840,'CURRENT     /     Follow the same fronds from the aerial into the 
 label(34,873,'The camera keeps north at the top until it moves beneath the crown.','Sans',12,muted)
 label(34,894,'The north road and field edges come from the aerial. The planting plan and access lane are illustrative.','Sans',12,muted)
 c.showPage()
+page(3,'GROUND STUDY    /    HOMESTEAD',True)
+label(34,112,'The route out of the grove','Serif',44,light)
+label(34,144,'The track continues east between the palm rows and passes through the farm gate.','Sans',14,gold)
+def crop(key,i,y,h,x,top,w):
+ dst=tmp/f'ground-{key}-{i}.jpg'
+ ff('-ss',str(i/30),'-i',now/f'{key}.mp4','-filter_threads','2','-vf',f'crop=1080:{h}:0:{y},format=yuvj420p','-frames:v','1','-q:v','1',dst)
+ c.drawImage(str(dst),x,H-top-w*h/1080,w,w*h/1080)
+crop('grove',14,818,506,34,172,652)
+label(34,503,'01     /     OVERHEAD','Medium',10,gold)
+label(34,531,'Look for the two wheel tracks and the strip of grass between them.','Sans',14,light)
+crop('walk',90,986,806,34,558,320)
+crop('drive',78,1114,806,366,558,320)
+label(34,823,'02     /     UNDER THE CANOPY','Medium',10,gold)
+label(366,823,'03     /     LOADING AREA','Medium',10,gold)
+label(34,852,'Loose soil breaks through the grass.','Sans',14,light)
+label(366,852,'The tracks widen beside the truck.','Sans',14,light)
+label(34,893,'Surface scans from Poly Haven     /     Grass Ground, Grass Path 2 and Grass Path 3','Sans',11,gold)
+c.showPage()
 checks=[
  ('grove',68,'The crown','Check the fronds behind the fruit.','Look for daylight between individual blades.'),
  ('walk',45,'The barrow','Watch the cushion and the wheel rim.','The same three fruit travel together.'),
  ('drive',350,'The waterfront','Watch the water and palm shadows.','The street continues during address entry.')]
-page(3,'BEFORE AND AFTER    /    DAYLIGHT')
+page(4,'BEFORE AND AFTER    /    DAYLIGHT')
 label(34,112,'From the farm to the bay','Serif',43)
 label(34,142,'PREVIOUS','Medium',10,muted);label(184,142,'CURRENT','Medium',10,muted)
 for j,(key,k,head,a,b) in enumerate(checks):
@@ -98,7 +116,7 @@ for j,(key,k,head,a,b) in enumerate(checks):
  label(345,y+139,a,'Sans',13)
  label(345,y+160,b,'Sans',13)
 c.showPage()
-page(4,'TEMPERATURE    /    BEFORE PACKING')
+page(5,'TEMPERATURE    /    BEFORE PACKING')
 label(34,114,'Two ways to travel','Serif',44)
 for i,(title,keys,note) in enumerate([
  ('Cold Reserve',[('pack',149),('unfold',120),('cold-service',254),('cold-home',124)],'Pebble ice in the steel chest. As the water rises, moisture forms on the lower glass first.'),
@@ -108,7 +126,7 @@ for i,(title,keys,note) in enumerate([
  for j,(key,k) in enumerate(keys):still(sample(now,key,k),y+16,34+j*164,159)
  label(34,y+322,note,'Sans',12)
 c.showPage()
-page(5,'TRUCK    /    CURBSIDE SETUP')
+page(6,'TRUCK    /    CURBSIDE SETUP')
 label(34,111,'The case stays on the bed','Serif',43)
 label(34,144,'The cooler opens independently. The table clears the rim before it swings toward the pavement.','Sans',13)
 for j,(title,frames) in enumerate([('Unfolding the table',[4,31,59,85]),('Taking out the contents',[132,171,235,290])]):
@@ -120,7 +138,7 @@ for j,(title,frames) in enumerate([('Unfolding the table',[4,31,59,85]),('Taking
   label(x,y+316,'FRAME '+str(1716+i),'Medium',10,muted)
 label(34,898,'Both versions share the same rack, table and tool paths. The box stays fastened to the truck.','Sans',13)
 c.showPage()
-page(6,'DELIVERY    /    ONE DECISION')
+page(7,'DELIVERY    /    ONE DECISION')
 label(34,111,'Where shall we deliver?','Serif',43)
 label(34,149,'Choose the entrance after unpacking. Change it here as often as needed.','Sans',13)
 for i,(k,title) in enumerate(zip(['home','gym','yoga','office'],['Home','Gym','Yoga studio','Office'])):
@@ -137,13 +155,13 @@ if not (tmp/'s089.jpg').exists():
 chapters=[
  ('Arrival in the grove','The first aerial is softer than the grove. Check the cloud layer as it clears the final rows.'),
  ('From cushion to ice','The pan still has a regular rolled lip. The new fruit shapes are clearest on the cushion.'),
- ('From farm to curb','The repeated windows and flat reflections are the most visible remaining cues of a CG street.'),
+ ('From farm to curb','The road continues through the address prompt. Watch the rail pass the cooler during the turn.'),
  ('Setting the table','The wider lens shows the full inventory. Watch for the change in grain scale at the macro cut.'),
  ('One taste','The cup lands before the pitcher rises. This remains an implied taste with no hand on screen.'),
  ('One uninterrupted fill','The shot moves with the glass. Condensation is added using the camera track.')]
 for j,(title,check) in enumerate(chapters):
  start=j*15;stop=min(88,start+14)
- page(7+j,f'ONE FRAME PER SECOND     /     {stamp(start)} – {stamp(stop)}')
+ page(8+j,f'ONE FRAME PER SECOND     /     {stamp(start)} – {stamp(stop)}')
  label(34,108,title,'Serif',40)
  label(34,136,check,'Sans',12)
  for i in range(start,stop+1):

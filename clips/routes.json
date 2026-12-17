@@ -8,7 +8,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 82,
-      "sha256": "b2da8db59537e79b532b0e07bb2ff97c2258e4583b23baedaad998ce182d950d"
+      "sha256": "f022d3edc993c88c99c260634c320ee93a5172fb049d25cea6faa1e27b717d26"
     },
     {
       "id": "pick",
@@ -16,7 +16,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 161,
-      "sha256": "7e25b1ca93aeaf930a2a831c48ab5bb9fd5df537b33b734c754f308277db634a"
+      "sha256": "9ed86ff33ff97aa93476bf903ae349c26b034b4bad54483ba68ef0a39c45efb6"
     },
     {
       "id": "walk",
@@ -24,7 +24,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 197,
-      "sha256": "74045dfb4d96042e8582635035f42919dd7a968347d2b2df44263c3ba2fe38d6"
+      "sha256": "21432c87e90e092f15254217463be39cf6a8c624a3baf9220c1ff6fbb5958406"
     },
     {
       "id": "pack",
@@ -32,7 +32,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 250,
-      "sha256": "9d7e35df6853d217ee47a85ed3858b4f27ed91f444a914fc3e962d6218ebc181"
+      "sha256": "19225668090cfd70b0976311ab7e295cb754f96c21dbda8e25f3311f698988e2"
     },
     {
       "id": "drive",
@@ -40,7 +40,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 360,
-      "sha256": "01293aba0818b749b4cd8a3f00eda07216abb41fe8be744b5959a8d72474abaa"
+      "sha256": "81becc9029635eb87c5b04368db3d49a812bee3d95cc4941a248ea15df452772"
     },
     {
       "id": "arrival",
@@ -48,7 +48,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 186,
-      "sha256": "e9ed97a7d8c892c9603d0d60e10462f181383a73b8a4ae76b7b3962b8aca90c1"
+      "sha256": "156d1989d9125f34e254206e76804acb48fc7a1fa578fdc580c39731019dfccc"
     },
     {
       "id": "unfold",
@@ -56,7 +56,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 339,
-      "sha256": "6d7f90fbf82ad432d7f5d6cd7b2dac5081b6a07633b62fa61e97ac4c68ed1d21"
+      "sha256": "a77cf16a56a0c7691fcfca9ac78b2a2b87a0bc42ddcd49bc42ece27312614927"
     },
     {
       "id": "open-0",
@@ -112,7 +112,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 140,
-      "sha256": "3b03c9f8e437209eff262251d39813f50c7f6ffb66af16732898195bd3e4ccda"
+      "sha256": "a5554a7f74c84f64811b7297d8b7f828dc346f28379f02e5bbd21df2a4ab437c"
     },
     {
       "id": "office",
@@ -128,7 +128,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 90,
-      "sha256": "2d3e824689c54fdb7118df6f67ad900bc69335c3d6640695b07e0366ee6b7f03"
+      "sha256": "d7e2ebfeb00c547b8c9129ad614e87b0526c0d4a53323aada5e2a088652a4fe3"
     },
     {
       "id": "place-home-yoga",
@@ -136,7 +136,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 90,
-      "sha256": "d50611a6724b17a82769501bdd9cab2deedeae2463333713aec88b17125628a4"
+      "sha256": "5281b47bd85c0c827ee00ec3bef44b55336c99585b25a2a0f011ead7d8cd0a38"
     },
     {
       "id": "place-home-office",
@@ -144,7 +144,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 90,
-      "sha256": "5298d3b7abfbef5d9d6f30cf2f5132e60e76a1c9319a716f8238d61f0fd1ec3a"
+      "sha256": "ed3b6b6976709d79f65259f86cbce07e8ec41f2369870484e025bdd22f51b565"
     },
     {
       "id": "place-gym-home",
@@ -152,7 +152,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 90,
-      "sha256": "a373232cfce81bdb5a7cd3d9e381809008f7eeaed516ce8b2f770046e8cd74c2"
+      "sha256": "db4cb836f81a70d727695b7680e0f0f9f8f607d5a914b7aed2459f6696af9e03"
     },
     {
       "id": "place-gym-yoga",
@@ -160,7 +160,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 90,
-      "sha256": "44daa8513f8626018b860fad1107340770b77b9df0f548b6f61380c64be265ea"
+      "sha256": "97bf20ecc22a69d1386cba8340e3b7c7375cafd167f54f85afd9d7655fef463d"
     },
     {
       "id": "place-gym-office",
@@ -168,7 +168,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 90,
-      "sha256": "0949eb4b803e6983b76fcd8851bba7dbc1891283101853ef0f4b7eda3a5fb8bc"
+      "sha256": "aca21acc9f4fc37ac7876ba1d86ddb18b77374facab2a21d7b584052f5add1ae"
     },
     {
       "id": "place-yoga-home",
@@ -176,7 +176,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 90,
-      "sha256": "935cb36edbed8ee16709a70b9294293140fd628ce6b215b38bcbf8b89a2284a0"
+      "sha256": "609e9dae76b30c59cc529bfd93513e7b3f3edee7c656dc64daed6f1e41a3337c"
     },
     {
       "id": "place-yoga-gym",
@@ -184,7 +184,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 90,
-      "sha256": "de6353ef962cffc119ddaee8cb5acf78b580806026d399c8bd17c4cd2949357b"
+      "sha256": "17e222331addd145f1d5984ae6aeef7927c743778df3fd288dc302a01892265a"
     },
     {
       "id": "place-yoga-office",
@@ -192,7 +192,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 90,
-      "sha256": "204e4f10f7ba5b4004f1e1aa9a9d6d1303160f95dd23cb0727f20731e8895761"
+      "sha256": "ea30baab10fbf3e42d2af3ca4fef3933b3d714733bf64f5c502200f42c805584"
     },
     {
       "id": "place-office-home",
@@ -200,7 +200,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 90,
-      "sha256": "a8eee7c723087f981683debdd8c70c69af9b118ff39c2c73c8a23198ec41661f"
+      "sha256": "2391f6f389daefa94b0b7b9fe6ea574d7e34aa6ca51bda1f04d3f1d62fc927ec"
     },
     {
       "id": "place-office-gym",
@@ -208,7 +208,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 90,
-      "sha256": "ba301f5b9d5429d437c6e755092db7312eaef660e5aa32033bf2e383aa03b3ab"
+      "sha256": "ca8bc2cf468b0aee95f3c2b2f6d3a9d686349ab34af71db01810ece6a213bad2"
     },
     {
       "id": "place-office-yoga",
@@ -216,7 +216,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 90,
-      "sha256": "1fa5ca683be7b915bcda801e431e815e0a0c4837a63bdf2693f9a9d074b0eb29"
+      "sha256": "8a6ded78c774217d2a5b27afd8a7b7acffb733fa707701cd19d14a3619a0ff19"
     },
     {
       "id": "seal",
@@ -227,12 +227,84 @@
       "sha256": "e15c2e1f720ebcde9af2356b68d5247b565c1333fc3d21097942d2d860863eeb"
     },
     {
+      "id": "cruise",
+      "url": "cruise.mp4",
+      "width": 1080,
+      "height": 1920,
+      "frames": 100,
+      "sha256": "1e02ba7e961bb2f5f94a5e8af57e1a5da26471e0be7a3862588c5f7ec254b6d5"
+    },
+    {
+      "id": "idle-city",
+      "url": "idle-city.mp4",
+      "width": 1080,
+      "height": 1920,
+      "frames": 96,
+      "sha256": "cf7d5b44017619ec485ca4401bd159d6b08999627041e4ff126b1be1525500f4"
+    },
+    {
+      "id": "idle-palm",
+      "url": "idle-palm.mp4",
+      "width": 1080,
+      "height": 1920,
+      "frames": 96,
+      "sha256": "6ce0b15b00470402ff9cc874c1c88ee5912d4f1254398ca3e28e56fb89e0982e"
+    },
+    {
+      "id": "idle-barrow",
+      "url": "idle-barrow.mp4",
+      "width": 1080,
+      "height": 1920,
+      "frames": 96,
+      "sha256": "3cf4009671fafdd5bd35c3a86033cd0c783cabe677121e8a39a2fa4ad5745fca"
+    },
+    {
+      "id": "idle-loaded",
+      "url": "idle-loaded.mp4",
+      "width": 1080,
+      "height": 1920,
+      "frames": 96,
+      "sha256": "b47ac70934f1678f2f6ab91cfd156188d218f24ad416a59e1a3966f50a89a7cb"
+    },
+    {
+      "id": "idle-home",
+      "url": "idle-home.mp4",
+      "width": 1080,
+      "height": 1920,
+      "frames": 96,
+      "sha256": "819f5a46c168040d8e454367fe53d524bb9fe45a6a1252396582a4313169d915"
+    },
+    {
+      "id": "idle-gym",
+      "url": "idle-gym.mp4",
+      "width": 1080,
+      "height": 1920,
+      "frames": 96,
+      "sha256": "3f555f093a7f531aa10e0df212ed7fa96fddd58e19a8bc14861ab178f3cf1d70"
+    },
+    {
+      "id": "idle-yoga",
+      "url": "idle-yoga.mp4",
+      "width": 1080,
+      "height": 1920,
+      "frames": 96,
+      "sha256": "40663bd3a289238a698e2461227ff38f78d2d280eb18cd885ddde075cbb73a65"
+    },
+    {
+      "id": "idle-office",
+      "url": "idle-office.mp4",
+      "width": 1080,
+      "height": 1920,
+      "frames": 96,
+      "sha256": "47535bed64375947cd0db4d5fb24702c497cfefa9991b5c198a54578625a2180"
+    },
+    {
       "id": "natural-pack",
       "url": "natural-pack.mp4",
       "width": 1080,
       "height": 1920,
       "frames": 250,
-      "sha256": "3e7b8e862bcef0d27e9891806b01142a9733de15f9479108427f3e44b55c981d"
+      "sha256": "651ff52281094661efd605f50b98a0fdc6fd3acb089a36cbc4fd72b556db75e8"
     },
     {
       "id": "natural-unfold",
@@ -240,7 +312,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 339,
-      "sha256": "181692a66ada09b3f37f111726a434ebc76171b1df326f0c9c4566c6fc226250"
+      "sha256": "5772f3c9eaaac49c9e918c1349c2de8821c4069f8344537d55f5e7391510bb03"
     },
     {
       "id": "cold-service",
@@ -728,6 +800,24 @@
     "noon",
     "evening"
   ],
+  "interludes": {
+    "drive": {
+      "clip": "cruise",
+      "enterAfterFrames": 360,
+      "wrapFrames": 100,
+      "exitTo": "arrival"
+    },
+    "decisions": {
+      "city": "idle-city",
+      "palm": "idle-palm",
+      "barrow": "idle-barrow",
+      "loaded": "idle-loaded",
+      "home": "idle-home",
+      "gym": "idle-gym",
+      "yoga": "idle-yoga",
+      "office": "idle-office"
+    }
+  },
   "websiteFlightSpeed": 1.72,
   "examples": {
     "Cold Reserve": "journey.mp4",

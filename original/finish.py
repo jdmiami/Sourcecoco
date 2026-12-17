@@ -35,6 +35,7 @@ while waiting:
   if (out/(key+'.ok')).exists():
    waiting.remove(key);continue
   paths=[root/f'{key}_{a:04}.mp4' for a,b in parts[key]]
+  if key=='drive':paths[0]=root/'departure_0000.mp4'
   if not all(p.exists() for p in paths):continue
   n=0
   for p,(a,b) in zip(paths,parts[key]):

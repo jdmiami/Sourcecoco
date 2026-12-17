@@ -79,3 +79,9 @@ assert int(nv['nb_frames'])==dur and abs(float(na['duration'])-dur/30)<.05
 assert natural.stat().st_size<100*1024**2
 graph['examples']={'Cold Reserve':out.name,'Natural':natural.name}
 Path('clips/routes.json').write_text(json.dumps(graph,indent=2)+'\n')
+
+# Direct aerial review uses the exact same encoded frames as the player.
+flight=tmp/'flight.txt'
+flight.write_text(''.join(f"file '{Path('clips',k+'.mp4').resolve()}'\n" for k in ('miami-4','grove')))
+sp.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i',flight,'-c','copy','-movflags','+faststart','homestead.mp4'],check=True)
+assert int(probe('homestead.mp4')[0]['nb_frames'])==222

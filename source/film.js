@@ -35,7 +35,25 @@ export function makeFilm(canvas){
    v.load()
    return v
  }
+ // Finish the small camera drift before cutting back to the locked lens.
+ // The address circuit has its own full-speed exit. The map only moves clouds.
+ let returning=null
+ function returningToMark(v){
+   if(!shown||shown===v||!shown.dataset.id.startsWith('idle-')||
+      shown.dataset.id==='idle-city'||shown.paused||!shown.duration)return false
+   const now=performance.now(),t=shown.currentTime,left=shown.duration-t
+   if(t<.235||left<.235)return false
+   if(!returning){
+     returning={deadline:now+820}
+     shown.playbackRate=Math.min(4,Math.max(1,left/.52))
+   }
+   return now<returning.deadline
+ }
  function reveal(v){
+   if(returning){
+     shown.playbackRate=shown.defaultPlaybackRate
+     returning=null
+   }
    if(shown!==v){
      if(shown){
        shown.pause()
@@ -80,7 +98,7 @@ export function makeFilm(canvas){
      v.currentTime=requested
      return
    }
-   if(v.readyState<2)return
+   if(v.readyState<2||returningToMark(v))return
    reveal(v)
    v.classList.toggle('holding',hold)
    const key=id==='story'?entries.find(([k,at])=>at<=requested)[0]:id
