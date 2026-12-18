@@ -1,0 +1,39 @@
+name: Collect cooler shots
+on:
+  push:
+    branches: [render/collect-loading-clearance]
+    paths: [.github/workflows/hinged-reel.yml]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  collect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            .github
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 50283599796
+          github-token: ${{ github.token }}
+          path: plates
+          pattern: take-*
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 50283928075
+          github-token: ${{ github.token }}
+          path: plates
+          pattern: take-*
+          merge-multiple: true
+      - name: Save the 17 motion segments on the review branch
+        run: |
+          test "$(find plates -name '*.mp4'|wc -l)" -eq 17
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f --sparse plates/*.mp4
+          git commit -m 'Hinged cooler • cold, natural and curbside'
+          git push origin HEAD:render/clear-plates-50283599796
