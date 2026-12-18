@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: [{"clip": "pack", "start": 0, "end": 5}, {"clip": "pack", "start": 5, "end": 10}, {"clip": "pack", "start": 10, "end": 15}, {"clip": "pack", "start": 15, "end": 20}, {"clip": "pack", "start": 20, "end": 25}, {"clip": "pack", "start": 25, "end": 30}, {"clip": "pack", "start": 30, "end": 35}, {"clip": "pack", "start": 35, "end": 40}, {"clip": "pack", "start": 40, "end": 45}, {"clip": "pack", "start": 45, "end": 50}, {"clip": "pack", "start": 50, "end": 55}, {"clip": "pack", "start": 55, "end": 60}, {"clip": "pack", "start": 60, "end": 65}, {"clip": "pack", "start": 65, "end": 70}, {"clip": "pack", "start": 70, "end": 75}, {"clip": "pack", "start": 75, "end": 80}, {"clip": "pack", "start": 80, "end": 85}]
+        include: [{"clip":"pack","start":35,"end":40}]
     steps:
       - uses: actions/checkout@v4
         with:
