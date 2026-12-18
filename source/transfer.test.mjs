@@ -1,9 +1,9 @@
 import {gunzipSync} from 'node:zlib'
-import {bays,tracks,wave,waveOf,slotOrder,caseDepth,caseZ} from './packing.js'
+import {swingLid,binZ,bays,tracks,wave,waveOf,slotOrder,caseDepth,caseZ} from './packing.js'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import {readFileSync} from 'node:fs'
-import {traySlots,lotsFor,standTop,bottom,gravity} from './physics.js'
+import {truckAxleHeight,traySlots,lotsFor,standTop,bottom,gravity} from './physics.js'
 import {intoCooler,ontoTable,curbOrder,curbRelease,releaseAt,frameLoad} from './transfer.js'
 const bytes=readFileSync('assets/film.glb')
 const n=bytes.readUInt32LE(12)
@@ -56,7 +56,21 @@ for(const count of [3,6,9]){
  assert.ok(top<.194,'lid clearance')
  console.log('PASS ·',count,'fruit,',pose.a.chips,'pebbles, head space (mm)',(1000*(.194-top)).toFixed(2))
 }
+// Test the film's three fruit against the open panel, including handles
+// and catches, in the different truck orientations at farm and curb.
+const turn=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),-Math.PI/2)
+const parked=new T.Vector3(1.36-binZ,truckAxleHeight-.03,-.963)
+const bin=new T.Object3D(),panel=new T.Object3D()
+bin.add(panel)
+swingLid(panel,0)
+const envelope=new T.Box3(new T.Vector3(-.266,-.021,-.239),new T.Vector3(.266,.052,.239))
 function scan(count,pose){
+ bin.position.set(1.01,truckAxleHeight-.407,binZ-.72)
+ bin.quaternion.identity()
+ if(pose===table){
+   bin.position.copy(parked)
+   bin.quaternion.copy(turn)
+ }
  let closest=1,when='',low=1,carried=1
  for(let f=0;f<=(pose===table?440:Math.round((wave*count/3+releaseAt)*100));f++){
    const t=f/100
@@ -64,6 +78,10 @@ function scan(count,pose){
    for(let i=0;i<count;i++){
      const obj=group[i]
      pose(obj,i,t,count)
+     if(count===3&&(pose===loading||countNow===3)){
+       const local=panel.worldToLocal(obj.position.clone())
+       assert.ok(envelope.distanceToPoint(local)>.064,pose.name+' lid contact at '+t+' fruit '+i)
+     }
      for(const [j,p] of points.entries()){
        const sep=p.distanceTo(obj.position)
        // Once both fruit enter the bin, convex husks make deliberate
@@ -96,9 +114,8 @@ function loading(obj,i,t,count){
  intoCooler(obj,i,t,1.01,-.407,{x:0,z:.458},pack,count)
 }
 function table(obj,i,t){
- pack.fruit(obj,slotOrder.indexOf(curbOrder[i]),pack.sample(9,countNow))
- const turn=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),-Math.PI/2)
- obj.position.applyQuaternion(turn).add(new T.Vector3(.88,.87,-.963))
+ pack.fruit(obj,slotOrder.indexOf(curbOrder[i]),pack.sample(wave*countNow/3,countNow))
+ obj.position.applyQuaternion(turn).add(parked)
  obj.quaternion.premultiply(turn)
  ontoTable(obj,i,t,geo)
 }
