@@ -1,7 +1,7 @@
-name: Source Coco • matching Cycles light on both sides of the hinge
+name: Source Coco • Clear the open lid
 on:
   push:
-    branches: [render/hinge-cycles]
+    branches: [render/clear-lid]
     paths: [.github/workflows/hinge-cycles.yml]
 permissions:
   actions: read
@@ -13,18 +13,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: [{"clip": "pack", "start": 0, "end": 15}, {"clip": "pack", "start": 15, "end": 30}, {"clip": "pack", "start": 30, "end": 45}, {"clip": "pack", "start": 45, "end": 60}, {"clip": "pack", "start": 60, "end": 75}, {"clip": "pack", "start": 75, "end": 90}, {"clip": "pack", "start": 90, "end": 105}, {"clip": "pack", "start": 105, "end": 120}, {"clip": "pack", "start": 120, "end": 135}, {"clip": "pack", "start": 135, "end": 150}, {"clip": "pack", "start": 150, "end": 165}, {"clip": "pack", "start": 165, "end": 180}, {"clip": "natural-pack", "start": 85, "end": 100}, {"clip": "natural-pack", "start": 100, "end": 115}, {"clip": "natural-pack", "start": 115, "end": 130}, {"clip": "natural-pack", "start": 130, "end": 141}, {"clip": "unfold", "start": 0, "end": 15}, {"clip": "unfold", "start": 15, "end": 30}, {"clip": "unfold", "start": 30, "end": 45}, {"clip": "unfold", "start": 45, "end": 60}, {"clip": "unfold", "start": 60, "end": 75}, {"clip": "unfold", "start": 75, "end": 90}, {"clip": "unfold", "start": 90, "end": 105}, {"clip": "unfold", "start": 105, "end": 120}, {"clip": "unfold", "start": 120, "end": 135}, {"clip": "unfold", "start": 135, "end": 150}, {"clip": "unfold", "start": 150, "end": 165}, {"clip": "unfold", "start": 165, "end": 180}, {"clip": "unfold", "start": 180, "end": 195}, {"clip": "unfold", "start": 195, "end": 210}, {"clip": "unfold", "start": 210, "end": 225}, {"clip": "unfold", "start": 225, "end": 240}, {"clip": "unfold", "start": 240, "end": 255}, {"clip": "unfold", "start": 255, "end": 270}, {"clip": "unfold", "start": 270, "end": 285}, {"clip": "unfold", "start": 285, "end": 300}, {"clip": "unfold", "start": 300, "end": 315}, {"clip": "unfold", "start": 315, "end": 330}, {"clip": "unfold", "start": 330, "end": 339}, {"clip": "natural-unfold", "start": 75, "end": 90}, {"clip": "natural-unfold", "start": 90, "end": 105}, {"clip": "natural-unfold", "start": 105, "end": 120}, {"clip": "natural-unfold", "start": 120, "end": 135}, {"clip": "natural-unfold", "start": 135, "end": 150}, {"clip": "natural-unfold", "start": 150, "end": 165}, {"clip": "natural-unfold", "start": 165, "end": 180}, {"clip": "natural-unfold", "start": 180, "end": 195}, {"clip": "natural-unfold", "start": 195, "end": 210}, {"clip": "natural-unfold", "start": 210, "end": 225}, {"clip": "natural-unfold", "start": 225, "end": 240}, {"clip": "natural-unfold", "start": 240, "end": 255}, {"clip": "natural-unfold", "start": 255, "end": 270}, {"clip": "natural-unfold", "start": 270, "end": 285}, {"clip": "natural-unfold", "start": 285, "end": 300}, {"clip": "natural-unfold", "start": 300, "end": 315}, {"clip": "natural-unfold", "start": 315, "end": 330}, {"clip": "natural-unfold", "start": 330, "end": 339}]
+        include: [{"clip": "pack", "start": 0, "end": 5}, {"clip": "pack", "start": 5, "end": 10}, {"clip": "pack", "start": 10, "end": 15}, {"clip": "pack", "start": 15, "end": 20}, {"clip": "pack", "start": 20, "end": 25}, {"clip": "pack", "start": 25, "end": 30}, {"clip": "pack", "start": 30, "end": 35}, {"clip": "pack", "start": 35, "end": 40}, {"clip": "pack", "start": 40, "end": 45}, {"clip": "pack", "start": 45, "end": 50}, {"clip": "pack", "start": 50, "end": 55}, {"clip": "pack", "start": 55, "end": 60}, {"clip": "pack", "start": 60, "end": 65}, {"clip": "pack", "start": 65, "end": 70}, {"clip": "pack", "start": 70, "end": 75}, {"clip": "pack", "start": 75, "end": 80}, {"clip": "pack", "start": 80, "end": 85}]
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
           sparse-checkout: assets
-      - uses: actions/download-artifact@v4
-        continue-on-error: true
-        with:
-          github-token: ${{ github.token }}
-          run-id: 49818891568
-          name: renderer
       - name: Trace daylight and reflections
         env:
           PART: ${{ matrix.clip }}

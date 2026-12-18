@@ -28,7 +28,10 @@ export function intoCooler(fruit,i,t,truckX,floor,tail,pack,count){
  fruit.position.add(box)
  if(local<releaseAt){
    const end=fruit.position.clone(),rot=fruit.quaternion.clone()
-   lift(fruit,start,end,q,rot,local,.914+.014*(i%3),releaseAt,.057,.026*(slot%3-1))
+   // The load crosses the open panel from the hinge side. Allow for
+   // the full span, the raised handle, the husk and its cut stalk.
+   const highPoint=box.y+.196+.514+.148
+   lift(fruit,start,end,q,rot,local,highPoint+.014*(i%3),releaseAt,.057,.026*(slot%3-1))
  }
 }
 // Follow the actual three-dimensional subject. Use the horizontal extent in
