@@ -39,8 +39,10 @@
   found.add(step)
   window.scStep?.('found-' + fact[0])
   const done = found.size === total ? (s ? 'Los encontraste todos.' : 'You found them all.') : `${found.size}/${total}`
-  card.innerHTML = `<button class="shut">${s ? 'Cerrar' : 'Close'} ×</button><small>${s ? 'Descubrimiento' : 'Discovery'} · ${done}</small><h2 id="findTitle">${fact[s ? 2 : 1]}</h2><p>${fact[s ? 4 : 3]}</p>${note ? `<p class="note">${note}</p>` : ''}<a target="_blank" rel="noopener" href="/coconut.html${s ? '?lang=es' : ''}">${s ? 'Guía del coco' : 'The coconut guide'}</a>`
+  card.innerHTML = `<button class="shut">${s ? 'Cerrar' : 'Close'} ×</button><small>${s ? 'Descubrimiento' : 'Discovery'} · ${done}</small><h2 id="findTitle">${fact[s ? 2 : 1]}</h2><p>${fact[s ? 4 : 3]}</p>${note ? `<p class="note">${note}</p>` : ''}${step === '2' ? `<button class="see">${s ? 'Gira el frasco en 3D' : 'Turn the jar in 3D'}</button>` : ''}<a target="_blank" rel="noopener" href="/coconut.html${s ? '?lang=es' : ''}">${s ? 'Guía del coco' : 'The coconut guide'}</a>`
   card.querySelector('.shut').onclick = () => card.close()
+  const see = card.querySelector('.see')
+  if (see) see.onclick = () => { card.close(); window.scJar.open() }
   card.showModal(); draw()
  }
  new MutationObserver(draw).observe(game, { attributes: true, attributeFilter: ['data-decision', 'class'] })

@@ -14,3 +14,12 @@ button{font:inherit;color:inherit;background:none;min-height:44px;padding:8px 14
 table{width:100%;border-collapse:collapse;margin:0 0 14px}
 th,td{text-align:left;padding:9px 0;border-bottom:1px solid #1d443033}
 th:not(:first-child),td:not(:first-child){text-align:right;padding-left:12px;white-space:nowrap}
+
+.jar3d{position:relative}
+.jar3d canvas,.jar3d img{position:static;pointer-events:auto;display:block;width:100%;height:min(54dvh,460px);object-fit:cover;object-position:50% 72%;border-radius:18px;touch-action:pan-y;cursor:grab;outline-offset:3px}
+.jar3d canvas:active{cursor:grabbing}
+.jar3d p{text-align:center;margin:12px auto;min-height:3em;font-size:16px;line-height:1.5}
+.jar3d div{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.jar3d button{font:16px DM,sans-serif;min-height:46px;padding:8px 18px;border-radius:30px;border:1px solid currentColor;background:none;color:inherit;cursor:pointer}
+.jar3d button:first-child{background:#e3ffb4;color:#0c180e;border-color:#e3ffb4}
+.jar3d{margin:22px 0}
