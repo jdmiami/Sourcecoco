@@ -1,5 +1,5 @@
 import {validCompany} from './accounts.mjs'
-import {zones,windows,destinations,price,miami,options,dates,dow,add,available,finalDay,cap,consentVersion,contactOK} from './rules.mjs'
+import {zones,windows,destinations,price,miami,options,dates,dow,add,available,occupying,finalDay,windowCap,dayCap,consentVersion,contactOK} from './rules.mjs'
 import {square,uid,requireOK,Problem,mode} from './square.mjs'
 export const states=['Paid','Scheduled','Harvesting','En route','Arrived','Delivered']
 const db=env=>(sql,...v)=>env.DB.prepare(sql).bind(...v)
@@ -17,21 +17,36 @@ export function service(env,now=Date.now()){
  const getSlot=(day,slot)=>{
   requireOK(options(now).includes(day)&&Number.isInteger(slot)&&windows[slot],'unavailable',409)
  }
- async function availability(weekly){
-  const rows=await all('SELECT day,ends,slot,weekday FROM reservations WHERE '+claims+' AND ends>=?2',now,options(now)[0])
-  return options(now).map(day=>({day,slots:[0,1,2].filter(t=>available(rows,day,t,weekly))})).filter(x=>x.slots.length)
+ // Bookings that end on or after a date, the dates each one has given back,
+ // and the days off. `moving` leaves out the stop that is about to move.
+ async function load(from,moving=''){
+  const rows=await all('SELECT id,day,ends,slot,weekday,weekly FROM reservations WHERE '+claims+' AND ends>=?2 AND id IS NOT (SELECT moved_claim FROM stops WHERE id=?3)',now,from,moving)
+  const gaps=await all("SELECT b.reservation,s.original_day FROM stops s JOIN bills b ON b.id=s.bill WHERE s.original_day>=?1 AND (s.moved_claim IS NOT NULL OR s.state='Canceled' OR s.id=?2)",from,moving)
+  const closed=(await all("SELECT day FROM reservations WHERE state='closed' AND day>=?1",from)).map(x=>x.day)
+  return {closed,rows:rows.map(r=>({...r,free:gaps.filter(g=>g.reservation===r.id).map(g=>g.original_day)}))}
  }
- // The maximum overlap occurs at the start of the requested series or
- // another matching reservation. Check every such date in the INSERT.
- function reserve(id,day,slot,weekly,state='held'){
+ async function availability(weekly,moving){
+  const {rows,closed}=await load(options(now)[0],moving)
+  return options(now).map(day=>({day,slots:[0,1,2].filter(t=>available(rows,day,t,weekly,closed))})).filter(x=>x.slots.length)
+ }
+ // The limits are checked inside the INSERT, so two customers can never take
+ // the same place. Keep this in step with available() in rules.mjs.
+ function reserve(id,day,slot,weekly,state='held',moving=''){
   getSlot(day,slot)
   const until=weekly?finalDay:day
-  return q(`WITH live AS (SELECT day, ends FROM reservations WHERE ${claims} AND slot=?2 AND weekday=?3 AND ends>=?4 AND day<=?5),
+  return q(`WITH live AS (SELECT day,ends,slot FROM reservations WHERE ${claims} AND weekday=?3 AND ends>=?4 AND day<=?5
+    AND id IS NOT (SELECT moved_claim FROM stops WHERE id=?12)
+    AND (?7=1 AND weekly=1 OR NOT EXISTS(SELECT 1 FROM stops s JOIN bills b ON b.id=s.bill
+     WHERE b.reservation=reservations.id AND s.original_day=CASE WHEN ?7=1 THEN reservations.day ELSE ?4 END
+     AND (s.moved_claim IS NOT NULL OR s.state='Canceled' OR s.id=?12)))),
    check_dates(d) AS (SELECT ?4 UNION SELECT day FROM live WHERE day>=?4)
    INSERT INTO reservations(id,day,ends,slot,weekday,weekly,state,expires,created)
    SELECT ?6,?4,?5,?2,?3,?7,?8,?9,?1 WHERE NOT EXISTS(
-    SELECT 1 FROM check_dates WHERE (SELECT COUNT(*) FROM live WHERE day<=d AND ends>=d)>=?10)`,
-    now,slot,dow(day),day,until,id,+weekly,state,now+600000,cap)
+    SELECT 1 FROM check_dates WHERE (SELECT COUNT(*) FROM live WHERE day<=d AND ends>=d)>=?11
+     OR (SELECT COUNT(*) FROM live WHERE slot=?2 AND day<=d AND ends>=d)>=?10)
+   AND NOT EXISTS(SELECT 1 FROM reservations WHERE state='closed' AND (day=?4 OR
+    ?7=1 AND day IN (date(?4,'+7 day'),date(?4,'+14 day'),date(?4,'+21 day'))))`,
+    now,slot,dow(day),day,until,id,+weekly,state,now+600000,windowCap,dayCap,moving)
  }
  async function hold({day,slot,weekly}){
   requireOK(typeof weekly==='boolean')
@@ -213,11 +228,17 @@ export function service(env,now=Date.now()){
  async function refundDone(b,refund){
   if(refund.status!=='COMPLETED')return
   if(refund.amount_money&&refund.amount_money.amount!==b.amount){await run("UPDATE bills SET status='partial' WHERE id=?",b.id);return}
+  const r=await group(b.reservation)
+  const kept=await first("SELECT MAX(cycle) AS n FROM bills WHERE reservation=? AND cycle<? AND status IN ('paid','partial','refunding')",r.id,b.cycle)
   await env.DB.batch([
    q("UPDATE bills SET status='refunded',refund=?,notice='pending' WHERE id=?",refund.id,b.id),
    q("UPDATE reservations SET state='released' WHERE id IN (SELECT moved_claim FROM stops WHERE bill=?)",b.id),
    q("UPDATE stops SET state='Canceled' WHERE bill=? AND state!='Delivered'",b.id),
-   q("UPDATE reservations SET state='refunded',next_bill=NULL,canceled=? WHERE id=? AND (SELECT MAX(cycle) FROM bills WHERE reservation=?)=?",now,b.reservation,b.reservation,b.cycle)])
+   // Deliveries paid for in an earlier cycle keep their place.
+   q(`UPDATE reservations SET next_bill=NULL,canceled=?1,
+     state=CASE WHEN ?3 IS NULL THEN 'refunded' ELSE 'stopped' END,ends=COALESCE(?3,ends)
+    WHERE id=?2 AND NOT EXISTS(SELECT 1 FROM bills WHERE reservation=?2 AND cycle>?4 AND status IN ('pending','paid','partial','refunding'))`,
+    now,b.reservation,kept?.n==null?null:add(r.day,28*kept.n+21),b.cycle)])
  }
  async function event(e){
   if(await first("SELECT id FROM events WHERE id=?",e.event_id))return
@@ -236,10 +257,41 @@ export function service(env,now=Date.now()){
   }
   await run('INSERT OR IGNORE INTO events VALUES(?,?,?)',e.event_id,e.type,now)
  }
+ const realDay=day=>requireOK(typeof day==='string'&&/^\d{4}-\d\d-\d\d$/.test(day)&&!isNaN(Date.parse(day))&&add(day,0)===day)
+ const booked=(from,to)=>all("SELECT s.id,s.day,s.slot,s.state,r.details FROM stops s JOIN bills b ON b.id=s.bill JOIN reservations r ON r.id=b.reservation WHERE s.day BETWEEN ? AND ? AND s.state!='Canceled' ORDER BY s.day,s.slot,s.id",from,to)
+ // Two weeks at a glance. `held` lists windows taken without a paid stop yet:
+ // a checkout in progress, or a weekly customer's place after the paid weeks.
+ async function calendar(from){
+  realDay(from)
+  const {rows,closed}=await load(from),stops=await booked(from,add(from,13))
+  return Array.from({length:14},(_,i)=>{
+   const day=add(from,i),mine=stops.filter(s=>s.day===day),held=occupying(rows,day,day).map(x=>x.slot)
+   for(const s of mine)if(held.includes(s.slot))held.splice(held.indexOf(s.slot),1)
+   return {day,limit:dayCap,closed:closed.includes(day),held:held.sort(),stops:mine.map(({details,...s})=>{
+    const d=JSON.parse(details)
+    return {...s,name:d.name,zone:d.zone,qty:d.qty}
+   })}
+  })
+ }
+ // A day off is stored as one row, so a booking checks it in the same INSERT.
+ async function dayOff(day,closing){
+  realDay(day)
+  const today=miami(now).slice(0,10)
+  requireOK(day>=today&&day<=add(today,400))
+  if(closing)await run("INSERT OR IGNORE INTO reservations(id,day,ends,slot,weekday,weekly,state,expires,created) VALUES(?,?,?,0,?,0,'closed',0,?)",'closed-'+day,day,day,dow(day),now)
+  else await run("DELETE FROM reservations WHERE state='closed' AND day=?",day)
+  return {ok:true,stops:(await booked(day,day)).length}
+ }
  async function staff({action,id,day,slot,state,returned,appleTerms}){
   if(action==='registerApple'&&appleTerms==='www.sourcecoco.com')return sq.registerApple()
   if(action==='list')return all(`SELECT s.*,b.status,b.amount,b.reservation,b.cycle,b.receipt,r.details,r.next_bill,r.state AS subscription FROM stops s JOIN bills b ON b.id=s.bill JOIN reservations r ON r.id=b.reservation WHERE s.day=? ORDER BY s.slot,s.id`,day)
   if(action==='exceptions')return all(`SELECT id,status,created,amount,notice FROM bills WHERE status NOT IN ('paid','refunded') OR (mode!='fixture' AND notice NOT IN ('sent','portal')) ORDER BY created DESC LIMIT 100`)
+  if(action==='calendar')return calendar(day)
+  if(action==='close'||action==='open')return dayOff(day,action==='close')
+  if(action==='openings'){
+   requireOK(typeof id==='string')
+   return availability(false,id)
+  }
   if(action==='cancel')return stop(id)
   if(action==='refund'){
    const b=await bill(id)
@@ -257,7 +309,7 @@ export function service(env,now=Date.now()){
   if(action==='move'){
    requireOK(['Paid','Scheduled'].includes(s.state)&&!(day===s.day&&slot===s.slot),'invalid')
    const claim=uid()
-   const sql=[reserve(claim,day,slot,false,'moved'),q('UPDATE stops SET day=?,slot=?,moved_claim=? WHERE id=? AND day=? AND slot=? AND changes()=1',day,slot,claim,id,s.day,s.slot)]
+   const sql=[reserve(claim,day,slot,false,'moved',s.id),q('UPDATE stops SET day=?,slot=?,moved_claim=? WHERE id=? AND day=? AND slot=? AND changes()=1',day,slot,claim,id,s.day,s.slot)]
    if(s.moved_claim)sql.push(q("UPDATE reservations SET state='released' WHERE id=? AND changes()=1",s.moved_claim))
    // Concurrent moves may both read the old stop. Retire any losing claim.
    sql.push(q("UPDATE reservations SET state='released' WHERE id=? AND NOT EXISTS(SELECT 1 FROM stops WHERE moved_claim=?)",claim,claim))

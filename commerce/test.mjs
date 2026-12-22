@@ -1,24 +1,9 @@
-import {DatabaseSync} from 'node:sqlite'
-import fs from 'node:fs'
+import {storage} from './storage.fixture.mjs'
 import assert from 'node:assert/strict'
 import {price,add,miami,options,consentVersion,dates,available} from './rules.mjs'
 import {service} from './orders.mjs'
 import worker from './worker.mjs'
 import {mode,square} from './square.mjs'
-function storage(){
- const sql=new DatabaseSync(':memory:')
- sql.exec(fs.readFileSync(new URL('schema.sql',import.meta.url),'utf8'))
- const bind=(s,...v)=>{
-  const stmt=sql.prepare(s)
-  const args=()=>/\?\d/.test(s)?[Object.fromEntries(v.map((value,i)=>['?'+(i+1),value]))]:v
-  return {bind:(...w)=>bind(s,...w),first:async()=>stmt.get(...args()),run:async()=>({meta:stmt.run(...args())}),all:async()=>({results:stmt.all(...args())})}
- }
- return {prepare:bind,batch:async stmts=>{
-  sql.exec('BEGIN IMMEDIATE')
-  try{const ret=[];for(const x of stmts)ret.push(await x.run());sql.exec('COMMIT');return ret}
-  catch(e){sql.exec('ROLLBACK');throw e}
- }}
-}
 const env={DB:storage(),TEST_ONLY:'true',SQUARE_ENV:'fixture',CLOCK_TEST:true}
 const now=Date.parse('2027-02-18T15:00:00Z'),day=options(now)[1],app=service(env,now)
 const d={zone:4,time:1,day,plan:0,cold:true,destination:1,address:'Sample Ave',zip:'33131',name:'Alex Test',email:'alex@example.com',phone:'3055550100',entrance:'',lang:'es',qty:2,extra:true}
@@ -31,11 +16,11 @@ assert.throws(()=>price({...d,qty:13}))
 assert.equal(options(Date.parse('2027-02-19T01:00:00Z'))[0],'2027-02-20')
 assert.equal(miami(Date.parse('2027-03-14T07:00:00Z')),'2027-03-14T03:00:00')
 const hold=()=>app.hold({day,slot:1,weekly:true})
-const [a,b]=await Promise.all([hold(),hold()])
-await assert.rejects(hold(),/unavailable/)
+const race=await Promise.allSettled([hold(),hold()])
+assert.equal(race.filter(x=>x.status==='fulfilled').length,1)
+const a=race.find(x=>x.value).value
 await assert.rejects(app.hold({day:add(day,7),slot:1,weekly:false}),/unavailable/)
-await app.release(b.id)
-const single=await app.hold({day:add(day,7),slot:1,weekly:false})
+const single=await app.hold({day:add(day,7),slot:0,weekly:false})
 await assert.rejects(hold(),/unavailable/)
 const {amount,next}=await app.quote({id:a.id,data:d})
 const req={id:a.id,data:d,amount,next,source:'test-ok',consent:consentVersion}
@@ -194,7 +179,7 @@ try{
 for(const scenario of ['paid','expired','lostResponse']){
  const env={...sandbox,DB:storage(),SITE:'https://example.test'}
  const session=service(env,now)
- const data={...d,plan:1,extra:false,qty:1}
+ const data={...d,plan:1,extra:false,qty:1,time:0}
  const slot=await session.hold({day,slot:data.time,weekly:false})
  const invoice={id:'inv',order_id:'test-order',location_id:'stub-loc',version:0,status:'DRAFT'}
  const order={id:'test-order',total_money:usd(10000)}
@@ -229,7 +214,7 @@ for(const scenario of ['paid','expired','lostResponse']){
  }
  try{
   const request={id:slot.id,method:'invoice',amount:10000,data}
-  const weekly=await session.hold({day,slot:data.time,weekly:true})
+  const weekly=await session.hold({day,slot:d.time,weekly:true})
   await assert.rejects(session.pay({...req,id:weekly.id,method:'invoice',source:undefined}),/invalid/)
   if(scenario==='lostResponse'){
    await assert.rejects(session.pay(request),/pending/)

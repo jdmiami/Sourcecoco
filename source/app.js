@@ -335,6 +335,7 @@ async function calendar(){
   if(!days.length)throw Error('full')
   if(!days.some(x=>s.day===x.day))s.day=days[0].day
   $('when').innerHTML='<label>'+tr('Delivery date · Miami time','Fecha de entrega · Hora de Miami')+'<select id="date">'+days.map(x=>'<option value="'+x.day+'">'+labelDay(x.day)+'</option>').join('')+'</select></label>'+
+   '<span id="openings"></span> '+
    (s.plan?tr('Pick an available window.','Elige un horario disponible.'):tr('Same weekday and time every week.','Cada semana, el mismo día y horario.'))+
    '<span role="alert" id="schedule-note">'+calendarNotice+'</span>'
   calendarNotice=''
@@ -344,6 +345,8 @@ async function calendar(){
    s.day=select.value
    overlay.innerHTML=''
    const day=days.find(x=>x.day===s.day)
+   const n=day.slots.length
+   $('openings').textContent=n===1?tr('Last window this day.','Último horario de este día.'):tr('We make three deliveries a day. '+n+' open.','Hacemos tres entregas al día. '+n+' disponibles.')
    day.slots.forEach(i=>floating([23,77,23][i],[17,17,28][i],windows[i],'time',i))
   }
   select.onchange=showWindows
