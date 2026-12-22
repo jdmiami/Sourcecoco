@@ -4,6 +4,7 @@
 <link rel="stylesheet" href="/legal.css">
 <header><a href="/">Source <i>Coco</i></a><button id="language" lang="es">Español</button></header>
 <main>
+<div id="jar"></div>
 <article lang="en"><h1>The coconut guide</h1><p>What is inside, what it does for you, and how long it keeps.</p>
 <h2>Nutrition</h2><p>One cup (8 fl oz) of coconut water. A 64 fl oz jar holds eight.</p><table><tr><th>Per cup</th><th>Amount</th><th>Daily Value</th></tr><tr><td>Calories</td><td>46</td><td>–</td></tr><tr><td>Total fat</td><td>0.5 g</td><td>1%</td></tr><tr><td>Sodium</td><td>252 mg</td><td>11%</td></tr><tr><td>Total carbohydrate</td><td>8.9 g</td><td>3%</td></tr><tr><td>Dietary fiber</td><td>2.6 g</td><td>9%</td></tr><tr><td>Total sugars (none added)</td><td>6.3 g</td><td>–</td></tr><tr><td>Protein</td><td>1.7 g</td><td>–</td></tr><tr><td>Potassium</td><td>600 mg</td><td>13%</td></tr><tr><td>Magnesium</td><td>60 mg</td><td>14%</td></tr><tr><td>Calcium</td><td>58 mg</td><td>4%</td></tr><tr><td>Vitamin C</td><td>5.8 mg</td><td>6%</td></tr></table><p>Typical values from <a href="https://fdc.nal.usda.gov/food-details/170174/nutrients">USDA FoodData Central</a>, not a test of your jar. Each coconut varies.</p>
 <h2>Why people drink it</h2><p><strong>Hydration.</strong> In <a href="https://pubmed.ncbi.nlm.nih.gov/41359932/">a 2026 study of 8 athletes</a>, it rehydrated as well as a sports drink after hard exercise. In <a href="https://pubmed.ncbi.nlm.nih.gov/12056182/">an earlier study of 8 men</a>, coconut water, a sports drink and plain water worked about equally well, and coconut water was easier to drink in large amounts.</p><p><strong>Potassium and magnesium.</strong> A cup has about 13% of your daily potassium and 14% of your daily magnesium. Both help muscles and nerves work normally.</p><p><strong>Nothing added.</strong> No added sugar, flavors or preservatives.</p>
@@ -15,6 +16,7 @@
 <h2>Cuánto dura</h2><p>Refrigérala enseguida a 40°F (4°C) o menos y termínala en 7 días. Si elegiste Natural, sin hielo, enfríala en cuanto llegue. Deséchala si huele agria, burbujea o sabe mal.</p><p>El agua de coco fresca se estropea rápido una vez abierta, por eso <a href="https://www.fao.org/docrep/pdf/010/a1418e/a1418e.pdf">la guía de la FAO</a> insiste en filtrarla con higiene y enfriarla pronto a 4°C.</p>
 <h2>Quién debe tener cuidado</h2><p><a href="https://health.osu.edu/wellness/exercise-and-nutrition/is-coconut-water-healthy">El agua de coco tiene mucho potasio.</a> Consulta a tu médico si tienes enfermedad renal, limitas el potasio o tomas medicamentos que lo elevan.</p><p><strong>ADVERTENCIA: Este producto no ha sido pasteurizado y, por lo tanto, puede contener bacterias dañinas que pueden causar enfermedades graves en niños, personas mayores y personas con el sistema inmunitario debilitado.</strong></p><p>Esta página es información general, no consejo médico.</p><p><a href="/?lang=es">Empieza tu cosecha</a></p></article>
 </main>
+<script src="/jar-view.js"></script>
 <script>
 {
  const button = document.getElementById('language'), articles = document.querySelectorAll('article')
@@ -24,8 +26,17 @@
   button.lang = lang === 'es' ? 'en' : 'es'
   button.textContent = lang === 'es' ? 'English' : 'Español'
  }
- button.onclick = () => show(document.documentElement.lang === 'es' ? 'en' : 'es')
+ const host = document.getElementById('jar')
+ let off, turn = 0
+ const jar = async () => {
+  const mine = ++turn
+  off?.(); off = null
+  const next = await scJar.mount(document.createElement('div'), document.documentElement.lang, host)
+  if (mine === turn) off = next; else next?.()
+ }
+ button.onclick = () => { show(document.documentElement.lang === 'es' ? 'en' : 'es'); jar() }
  if (new URLSearchParams(location.search).get('lang') === 'es') show('es')
+ jar()
 }
 </script>
 </html>
