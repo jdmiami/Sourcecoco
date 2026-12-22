@@ -420,3 +420,19 @@ body[data-light="evening"] .sceneClip{filter:brightness(.71) saturate(1.21) cont
 #by-email label{display:block;font-size:14px;text-align:left}
 #by-email input{display:block;box-sizing:border-box;width:100%;background:#ffffff0b;color:#fff;border:1px solid #ffffff80;border-radius:12px;margin-top:6px;padding:12px;font:16px DM,sans-serif}
 #ask .account-link{color:inherit;pointer-events:auto;text-underline-offset:3px;font-size:14px;display:inline-block;padding:6px 0}
+
+.raw{font-size:max(11px,2.8cqw);line-height:1.35;margin-top:1.6cqw}.legal a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+#spot{position:absolute;z-index:4;top:36%;left:50%;translate:-50%;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 13px 0 8px;border:1px solid #fff8;border-radius:99px;background:#13221bd9;color:var(--milk);font:500 13px DM}
+#spot[hidden]{display:none}
+#spot span{width:26px;height:26px;border-radius:50% 50% 48% 48%;background:radial-gradient(circle at 36% 28%,#e3ffb4,#8fbf3f 48%,#41671f);animation:find 1.9s ease-out infinite}
+#spot.got span{animation:none;opacity:.6}
+@keyframes find{0%{box-shadow:0 0 0 0 #e3ffb4cc}100%{box-shadow:0 0 0 16px #e3ffb400}}
+@media(prefers-reduced-motion:reduce){#spot span{animation:none;box-shadow:0 0 0 3px #e3ffb488}}
+#find{width:min(88vw,380px);max-width:none}
+#find .shut{float:right;min-height:44px;margin:-12px -8px 0 0;color:inherit}
+#find small{font:500 11px/1.3 DM;letter-spacing:.08em}
+#find h2{font-size:42px;line-height:1.05;color:inherit;text-shadow:none;margin:22px 0 14px}
+#find p{font-size:17px;line-height:1.5;margin:0 0 14px}
+#find b{font:32px/1.25 In,serif}
+#find .note{font-size:13px}
+#find a{color:inherit;display:inline-block;padding:10px 0}

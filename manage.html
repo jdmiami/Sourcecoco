@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><link rel="icon" href="data:,">
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><link rel="icon" type="image/png" href="/assets/icon.png"><link rel="apple-touch-icon" href="/assets/icon.png">
 <title>Source Coco · Miami</title>
 <style>
 @font-face{font-family:In;src:url(assets/instrumentserifnormal400.woff)}@font-face{font-family:DM;src:url(assets/dmsansnormal400.woff)}
@@ -15,6 +15,7 @@ strong{font-weight:600}#error{color:#933518}#mode{color:#7a5528}details{margin:1
 </style>
 <header><a href="/">Source <i>Coco</i></a><button id="language">Español</button></header>
 <main><h1 id="heading"></h1><p id="mode"></p><section id="access"></section><p id="error" role="alert"></p><div id="list" aria-live="polite"></div></main>
+<p><a href="/terms.html">Terms · Términos</a> &nbsp; <a href="/privacy.html">Privacy · Privacidad</a></p>
 <p hidden id="myAccount"><a href="/account.html">My account · Mi cuenta</a></p>
 <script>fetch('/api/commerce?action=account',{method:'POST',headers:{'Content-Type':'application/json'},body:'{"op":"profile"}'}).then(r=>r.json()).then(r=>{if(r.profile||r.enabled)document.getElementById('myAccount').hidden=false}).catch(()=>{})</script>
 <script src="desk.js"></script>
