@@ -1,7 +1,7 @@
 // Three deliveries a day, one per window, through every way a booking can change.
 import assert from 'node:assert/strict'
 import {storage} from './storage.fixture.mjs'
-import {add,options,consentVersion,miami,dates,dow} from './rules.mjs'
+import {add,holiday,options,consentVersion,miami,dates,dow} from './rules.mjs'
 import {service} from './orders.mjs'
 const start=Date.parse('2027-02-18T15:00:00Z')
 const person={zone:4,cold:true,destination:1,address:'Sample Ave',zip:'33131',name:'Alex Test',email:'alex@example.com',phone:'3055550100',entrance:'',lang:'en',qty:1,extra:false}
@@ -83,6 +83,35 @@ const full=/unavailable/
  assert.deepEqual(await slotsOn(app,day),[1,2])
  for(const bad of ['2027-02-30','2020-01-01','x',undefined])await assert.rejects(app.staff({action:'close',day:bad}),/invalid/)
  console.log('PASS days off')
+}
+{
+ const days=y=>Array.from({length:366},(_,i)=>add(y+'-01-01',i)).filter(d=>d.startsWith(y)&&holiday(d)).map(d=>d.slice(5)).join(' ')
+ assert.equal(days('2026'),'01-01 01-19 02-16 05-25 06-19 07-04 09-07 10-12 11-11 11-26 12-24 12-25')
+ assert.equal(days('2027'),'01-01 01-18 02-15 05-31 06-19 07-04 09-06 10-11 11-11 11-25 12-24 12-25')
+ assert.equal(days('2028'),'01-01 01-17 02-21 05-29 06-19 07-04 09-04 10-09 11-11 11-23 12-24 12-25')
+ const env=shop(),app=service(env,Date.parse('2026-12-22T18:00:00Z'))
+ const offered=(await app.availability(false)).map(x=>x.day)
+ assert.deepEqual(offered,['12-23','12-26','12-27','12-28','12-29','12-30','12-31'].map(d=>'2026-'+d).concat(['02','03','04','05'].map(d=>'2027-01-'+d)))
+ for(const day of ['2026-12-24','2026-12-25','2027-01-01'])for(const weekly of [true,false])await assert.rejects(app.hold({day,slot:0,weekly}),full)
+ // January 18 is a holiday, so a Monday plan can not start on December 28 or January 4.
+ for(const day of ['2026-12-28','2027-01-04']){
+  assert.deepEqual(await slotsOn(app,day,true),[])
+  await assert.rejects(app.hold({day,slot:0,weekly:true}),full)
+  assert.deepEqual(await slotsOn(app,day),[0,1,2])
+ }
+ const stop=(await buy(app,Date.parse('2026-12-22T18:00:00Z'),'2026-12-23',0,false)).stops[0].id
+ await assert.rejects(app.staff({action:'move',id:stop,day:'2026-12-24',slot:0}),full)
+ const seen=async()=>(await app.staff({action:'calendar',day:'2026-12-22'})).filter(d=>d.closed).map(d=>d.day)
+ assert.deepEqual(await seen(),['2026-12-24','2026-12-25','2027-01-01'])
+ for(const day of ['2026-12-24','2026-12-24'])await app.staff({action:'open',day})
+ assert.deepEqual(await slotsOn(app,'2026-12-24'),[0,1,2])
+ await app.tick()
+ await app.hold({day:'2026-12-24',slot:0,weekly:false})
+ assert.deepEqual(await seen(),['2026-12-25','2027-01-01'])
+ await app.staff({action:'close',day:'2026-12-24'})
+ assert.deepEqual(await slotsOn(app,'2026-12-24'),[])
+ await assert.rejects(app.hold({day:'2026-12-24',slot:1,weekly:false}),full)
+ console.log('PASS holidays')
 }
 {
  // Bookings made under the old limit stay. Their day takes no more, and staff can spread them out.

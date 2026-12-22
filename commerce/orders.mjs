@@ -1,5 +1,5 @@
 import {validCompany} from './accounts.mjs'
-import {zones,windows,destinations,price,miami,options,dates,dow,add,available,occupying,finalDay,windowCap,dayCap,consentVersion,contactOK} from './rules.mjs'
+import {zones,windows,destinations,price,miami,options,dates,dow,add,holiday,available,occupying,finalDay,windowCap,dayCap,consentVersion,contactOK} from './rules.mjs'
 import {square,uid,requireOK,Problem,mode} from './square.mjs'
 export const states=['Paid','Scheduled','Harvesting','En route','Arrived','Delivered']
 const db=env=>(sql,...v)=>env.DB.prepare(sql).bind(...v)
@@ -22,7 +22,10 @@ export function service(env,now=Date.now()){
  async function load(from,moving=''){
   const rows=await all('SELECT id,day,ends,slot,weekday,weekly FROM reservations WHERE '+claims+' AND ends>=?2 AND id IS NOT (SELECT moved_claim FROM stops WHERE id=?3)',now,from,moving)
   const gaps=await all("SELECT b.reservation,s.original_day FROM stops s JOIN bills b ON b.id=s.bill WHERE s.original_day>=?1 AND (s.moved_claim IS NOT NULL OR s.state='Canceled' OR s.id=?2)",from,moving)
-  const closed=(await all("SELECT day FROM reservations WHERE state='closed' AND day>=?1",from)).map(x=>x.day)
+  const marks=await all("SELECT day,state FROM reservations WHERE state IN ('closed','open') AND day>=?1",from)
+  const marked=state=>marks.filter(x=>x.state===state).map(x=>x.day),opened=marked('open')
+  // Six weeks cover the calendar and the four dates of a new weekly plan.
+  const closed=[...marked('closed'),...Array.from({length:42},(_,i)=>add(from,i)).filter(d=>holiday(d)&&!opened.includes(d))]
   return {closed,rows:rows.map(r=>({...r,free:gaps.filter(g=>g.reservation===r.id).map(g=>g.original_day)}))}
  }
  async function availability(weekly,moving){
@@ -45,8 +48,9 @@ export function service(env,now=Date.now()){
     SELECT 1 FROM check_dates WHERE (SELECT COUNT(*) FROM live WHERE day<=d AND ends>=d)>=?11
      OR (SELECT COUNT(*) FROM live WHERE slot=?2 AND day<=d AND ends>=d)>=?10)
    AND NOT EXISTS(SELECT 1 FROM reservations WHERE state='closed' AND (day=?4 OR
-    ?7=1 AND day IN (date(?4,'+7 day'),date(?4,'+14 day'),date(?4,'+21 day'))))`,
-    now,slot,dow(day),day,until,id,+weekly,state,now+600000,windowCap,dayCap,moving)
+    ?7=1 AND day IN (date(?4,'+7 day'),date(?4,'+14 day'),date(?4,'+21 day'))))
+   AND NOT EXISTS(SELECT 1 FROM json_each(?13) h WHERE NOT EXISTS(SELECT 1 FROM reservations WHERE state='open' AND day=h.value))`,
+    now,slot,dow(day),day,until,id,+weekly,state,now+600000,windowCap,dayCap,moving,JSON.stringify(dates(day,!!weekly).filter(holiday)))
  }
  async function hold({day,slot,weekly}){
   requireOK(typeof weekly==='boolean')
@@ -273,13 +277,16 @@ export function service(env,now=Date.now()){
    })}
   })
  }
- // A day off is stored as one row, so a booking checks it in the same INSERT.
+ // A day off, or a holiday to work on, is stored as one row, so a booking checks
+ // it in the same INSERT.
  async function dayOff(day,closing){
   realDay(day)
   const today=miami(now).slice(0,10)
   requireOK(day>=today&&day<=add(today,400))
-  if(closing)await run("INSERT OR IGNORE INTO reservations(id,day,ends,slot,weekday,weekly,state,expires,created) VALUES(?,?,?,0,?,0,'closed',0,?)",'closed-'+day,day,day,dow(day),now)
-  else await run("DELETE FROM reservations WHERE state='closed' AND day=?",day)
+  // One row at most: `closed` for a day off, or `open` to work on a holiday.
+  const state=closing?'closed':'open',sql=[q("DELETE FROM reservations WHERE state IN ('closed','open') AND day=?",day)]
+  if(closing!==holiday(day))sql.push(q("INSERT INTO reservations(id,day,ends,slot,weekday,weekly,state,expires,created) VALUES(?,?,?,0,?,0,?,0,?)",state+'-'+day,day,day,dow(day),state,now))
+  await env.DB.batch(sql)
   return {ok:true,stops:(await booked(day,day)).length}
  }
  async function staff({action,id,day,slot,state,returned,appleTerms}){

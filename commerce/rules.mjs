@@ -24,6 +24,15 @@ export function options(now){
 }
 export const dow=d=>new Date(d+'T12:00:00Z').getUTCDay()
 export const finalDay='9999-12-31'
+// Days without deliveries every year: the U.S. federal holidays on their own
+// dates, and Christmas Eve. Staff can open one of them in the calendar.
+const nth=(year,month,weekday,n)=>{
+ const first=`${year}-${month}-01`
+ return add(first,(weekday-dow(first)+7)%7+7*(n-1))
+}
+const holidays=year=>[`${year}-01-01`,nth(year,'01',1,3),nth(year,'02',1,3),add(nth(year,'06',1,1),-7),`${year}-06-19`,`${year}-07-04`,
+ nth(year,'09',1,1),nth(year,'10',1,2),`${year}-11-11`,nth(year,'11',4,4),`${year}-12-24`,`${year}-12-25`]
+export const holiday=day=>holidays(+day.slice(0,4)).includes(day)
 // One driver, three runs a day. Each window takes one stop. The day limit is
 // checked on its own so an older double booking also uses up the day.
 export const windowCap=1
