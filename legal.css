@@ -1,0 +1,16 @@
+@font-face{font-family:In;src:url(assets/instrumentserifnormal400.woff);font-display:swap}
+@font-face{font-family:In;src:url(assets/instrumentserifitalic400.woff);font-style:italic;font-display:swap}
+@font-face{font-family:DM;src:url(assets/dmsansnormal400.woff);font-display:swap}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0 auto;padding:clamp(20px,5vw,48px);max-width:800px;background:#f8f6ec;color:#17372a;font:16px/1.6 DM,Arial,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1d443033;padding-bottom:18px}
+header a{font:32px In,serif;text-decoration:none}
+a{color:inherit}
+h1{font:normal clamp(42px,7vw,64px)/1.05 In,serif;margin:.72em 0 .3em}
+h2{font:normal 28px/1.2 In,serif;margin:1.3em 0 .3em}
+p{margin:0 0 12px;max-width:68ch}
+button{font:inherit;color:inherit;background:none;min-height:44px;padding:8px 14px;border:1px solid #15382966;border-radius:12px;cursor:pointer}
+table{width:100%;border-collapse:collapse;margin:0 0 14px}
+th,td{text-align:left;padding:9px 0;border-bottom:1px solid #1d443033}
+th:not(:first-child),td:not(:first-child){text-align:right;padding-left:12px;white-space:nowrap}
