@@ -44,7 +44,7 @@ https://source-coco-film-production.jdmiami.workers.dev/api/square/webhook
 
 Use a fresh `ADMIN_KEY` secret for dispatch. With `RECEIPT_MODE=portal`, customers can save receipts and cancellation links in My deliveries. They can recover access at /manage.html with the 27-character batch code and their checkout email. To switch to automatic email, configure `RESEND_API_KEY` and a verified sender address in `MAIL_FROM` and remove the portal setting after testing. Past portal receipts are not queued for email. Confirm the customer hostname in `SITE` before sending receipts. The configured public origin is `https://www.sourcecoco.com`. Verify Apple Pay domain registration on that host.
 
-Verify the 7% inclusive tax on all three film catalog items, the service ZIP codes, the default two stops per window across all five zones and the 8 PM Miami cutoff. Keep `LIVE_ENABLED=no` until portal recovery or email delivery and production settings are verified. Set `TAX_CONFIRMED=yes` only after checking tax treatment.
+Verify the 7% inclusive tax on all three film catalog items, the service ZIP codes, the limit of three deliveries a day, one per window, across all five zones and the 8 PM Miami cutoff. Keep `LIVE_ENABLED=no` until portal recovery or email delivery and production settings are verified. Set `TAX_CONFIRMED=yes` only after checking tax treatment.
 
 ## 4 · Release
 
@@ -64,4 +64,4 @@ Single Harvest customers can use an eligible wallet, card, Source Coco gift card
 
 Apply the invoice_jobs table in schema.sql before deploying the Worker. Square emails only on a customer's explicit invoice request. A pending invoice reserves capacity without adding a paid dispatch stop. Every ten minutes the existing scheduler reconciles outstanding invoices and requests cancellation of unpaid invoices past 30 minutes. A payment in progress retains its slot. The scheduler only releases the claim after Square confirms cancellation or failure. A lost publish response must never create a duplicate invoice. Afterpay is subject to Square eligibility. Bank payments are requested only with six full intervening weekdays. Check pending invoices in Square and exceptions in dispatch before preparing deliveries.
 
-Run node commerce/test.mjs, node commerce/wallets.test.mjs, node --test commerce/gateway.test.cjs and node source/run-tests.cjs. No test uses live charges or sends invoices. On a phone check both temperature choices, the transition from idle-barrow, and a single confirm tap while turning to a different destination. The default handoff has no open text input.
+Run node commerce/test.mjs, node commerce/schedule.test.mjs, node commerce/wallets.test.mjs, node --test commerce/gateway.test.cjs and node source/run-tests.cjs. No test uses live charges or sends invoices. On a phone check both temperature choices, the transition from idle-barrow, and a single confirm tap while turning to a different destination. The default handoff has no open text input.

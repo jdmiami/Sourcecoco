@@ -20,19 +20,38 @@ const clock=new Intl.DateTimeFormat('sv-SE',{timeZone:zone,year:'numeric',month:
 export function miami(now){return clock.format(new Date(now)).replace(' ','T')}
 export function options(now){
  const local=miami(now),start=local.slice(11,13)>='20'?2:1
- return Array.from({length:10},(_,i)=>add(local.slice(0,10),start+i))
+ return Array.from({length:14},(_,i)=>add(local.slice(0,10),start+i))
 }
 export const dow=d=>new Date(d+'T12:00:00Z').getUTCDay()
 export const finalDay='9999-12-31'
-export const cap=2
-// Every matching weekly series occupies one stop per week indefinitely.
-// Finite series only conflict where their paid date ranges overlap.
-export function available(rows,date,slot,weekly){
- const matches=rows.filter(x=>x.slot===slot&&x.weekday===dow(date)&&x.ends>=date&&(weekly||x.day<=date))
- for(const d of [date,...matches.map(x=>x.day).filter(d=>d>date)]){
-  if(matches.filter(x=>x.day<=d&&x.ends>=d).length>=cap)return false
- }
- return true
+// Days without deliveries every year: the U.S. federal holidays on their own
+// dates, and Christmas Eve. Staff can open one of them in the calendar.
+const nth=(year,month,weekday,n)=>{
+ const first=`${year}-${month}-01`
+ return add(first,(weekday-dow(first)+7)%7+7*(n-1))
+}
+const holidays=year=>[`${year}-01-01`,nth(year,'01',1,3),nth(year,'02',1,3),add(nth(year,'06',1,1),-7),`${year}-06-19`,`${year}-07-04`,
+ nth(year,'09',1,1),nth(year,'10',1,2),`${year}-11-11`,nth(year,'11',4,4),`${year}-12-24`,`${year}-12-25`]
+export const holiday=day=>holidays(+day.slice(0,4)).includes(day)
+// One driver, three runs a day. Each window takes one stop. The day limit is
+// checked on its own so an older double booking also uses up the day.
+export const windowCap=1
+export const dayCap=3
+// `free` lists the dates on which a booking has given its place back, because
+// that stop was moved or canceled. A new weekly series ignores the gaps in
+// another weekly series, which still needs the same place the week after.
+export function occupying(rows,date,at,weekly=false){
+ return rows.filter(x=>x.weekday===dow(date)&&x.day<=at&&x.ends>=at&&
+  (weekly&&x.weekly||!x.free?.includes(weekly?x.day:date)))
+}
+// The busiest date is the first one or the day another series begins.
+export function available(rows,date,slot,weekly,closed=[]){
+ if(dates(date,weekly).some(d=>closed.includes(d)))return false
+ const starts=weekly?rows.filter(x=>x.weekday===dow(date)&&x.day>date).map(x=>x.day):[]
+ return [date,...starts].every(at=>{
+  const taken=occupying(rows,date,at,weekly)
+  return taken.length<dayCap&&taken.filter(x=>x.slot===slot).length<windowCap
+ })
 }
 export const contactOK=s=>Number.isInteger(s.zone)&&!!zones[s.zone]&&Number.isInteger(s.destination)&&!!destinations[s.destination]&&
  typeof s.cold==='boolean'&&['name','phone','address','entrance','email','zip'].every(k=>typeof s[k]==='string'&&s[k].length<=150&&!/[\u0000-\u001f]/.test(s[k]))&&

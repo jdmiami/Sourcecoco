@@ -1,5 +1,5 @@
 import {api,dayLabel} from './order-client.js'
-import {zones,windows,destinations,miami} from '../commerce/rules.mjs'
+import {zones,windows,destinations,miami,dayCap} from '../commerce/rules.mjs'
 const $=id=>document.getElementById(id)
 const staff=location.pathname.includes('dispatch')
 let es=(new URLSearchParams(location.search).get('lang')||navigator.language).startsWith('es')
@@ -11,7 +11,7 @@ let id=location.hash.slice(1)
 let config
 const status=x=>es?({Paid:'Pagado',Scheduled:'Programada',Harvesting:'En cosecha','En route':'En camino',Arrived:'En destino',Delivered:'Entregada',Canceled:'Cancelada',paid:'Pagado',pending:'Pendiente',refunded:'Reembolsado',failed:'Fallido',partial:'Reembolso parcial',refunding:'Reembolso pendiente'})[x]||x:x
 function fail(e){
- $('error').textContent=({forbidden:'Staff access required.',stop_first:'Cancel renewal before refunding.',unavailable:'Time unavailable.',delivered:'Already delivered.'})[e.message]||t('Unable to complete this request. Check your link or try again shortly.','No se pudo completar la solicitud. Revisa tu enlace o intenta de nuevo.')
+ $('error').textContent=({forbidden:'Staff access required.',stop_first:'Cancel renewal before refunding.',unavailable:'That window is taken, or the day is full or closed.',delivered:'Already delivered.'})[e.message]||t('Unable to complete this request. Check your link or try again shortly.','No se pudo completar la solicitud. Revisa tu enlace o intenta de nuevo.')
 }
 async function show(cancel=false){
  $('error').textContent=''
@@ -74,7 +74,7 @@ function dispatch(){
  const test=config.mode==='fixture'
  $('mode').textContent=test?'Preview · Sample orders only':config.mode==='sandbox'?'Square Sandbox':''
  $('access').innerHTML=(test?'':'<input type="password" id="key" placeholder="Staff key" aria-label="Staff key" autocomplete="off">')+
-  '<input id="date" type="date" aria-label="Delivery date" value="'+miami(Date.now()).slice(0,10)+'"><button id="go" class="primary">Deliveries</button><button id="issues">Exceptions</button>'
+  '<input id="date" type="date" aria-label="Delivery date" value="'+miami(Date.now()).slice(0,10)+'"><button id="go" class="primary">Deliveries</button><button id="week">Calendar</button><button id="issues">Exceptions</button>'
  const call=(action,params)=>api('staff',{action,...params},$('key')?.value)
  async function load(issues=false){
   $('error').textContent=''
@@ -84,7 +84,8 @@ function dispatch(){
    $('list').innerHTML=rows.map(r=>'<article>'+safe(r.id)+' · '+safe(r.status)+' · '+money(r.amount)+' · '+safe(r.notice)+'</article>').join('')||'No exceptions'
    return
   }
-  $('list').innerHTML='<p>'+rows.length+(rows.length===1?' stop':' stops')+' · Miami time</p>'
+  const live=rows.filter(r=>r.state!=='Canceled').length
+  $('list').innerHTML='<p>'+live+' of '+dayCap+' deliveries · Miami time'+(live>dayCap?' · <strong>Over the limit. Move '+(live-dayCap)+'.</strong>':'')+'</p>'
   for(const r of rows){
    const d=JSON.parse(r.details)
    const el=document.createElement('article')
@@ -106,11 +107,29 @@ function dispatch(){
    }
    if(next)action('Mark '+next,()=>call('state',{id:r.id,state:next}))
    if(['Paid','Scheduled'].includes(r.state)){
-    const dt=document.createElement('input'),slot=document.createElement('select')
-    dt.type='date';dt.value=r.day;dt.ariaLabel='New delivery date'
-    slot.innerHTML=windows.map((s,i)=>'<option value="'+i+'">'+s+'</option>').join('');slot.value=r.slot;slot.ariaLabel='New time'
-    el.append(document.createElement('hr'),dt,slot)
-    action('Move stop',()=>call('move',{id:r.id,day:dt.value,slot:+slot.value}),'Reschedule this delivery only?')
+    const pick=document.createElement('button')
+    pick.textContent='Move stop'
+    el.append(document.createElement('hr'),pick)
+    // Offer only windows that are still open, so a move can't overfill a day.
+    pick.onclick=async()=>{
+     pick.disabled=true
+     try{
+      const open=await call('openings',{id:r.id})
+      const to=document.createElement('select')
+      to.ariaLabel='New date and time'
+      to.innerHTML=open.flatMap(x=>x.slots.filter(i=>x.day!==r.day||i!==r.slot).map(i=>'<option value="'+x.day+' '+i+'">'+dayLabel(x.day,'en')+' · '+windows[i]+'</option>')).join('')
+      if(!to.options.length){pick.textContent='No open windows';return}
+      pick.replaceWith(to)
+      const go=document.createElement('button')
+      go.textContent='Confirm move'
+      to.after(' ',go)
+      go.onclick=async()=>{
+       go.disabled=true
+       const [day,slot]=to.value.split(' ')
+       try{await call('move',{id:r.id,day,slot:+slot});await load()}catch(e){fail(e);go.disabled=false;$('error').scrollIntoView()}
+      }
+     }catch(e){fail(e);pick.disabled=false;$('error').scrollIntoView()}
+    }
    }
    const jars=document.createElement('input')
    jars.type='number';jars.min=0;jars.max=100;jars.value=r.jars_returned;jars.ariaLabel='Jars returned'
@@ -119,6 +138,36 @@ function dispatch(){
    el.append(document.createElement('hr'))
    if(!d.plan&&r.subscription==='active')action('Cancel renewal',()=>call('cancel',{id:r.reservation}),'Stop all future charges?')
    else if(r.state!=='Delivered')action('Refund batch',()=>call('refund',{id:r.bill}),'Refund the entire '+money(r.amount)+' payment and cancel all deliveries on this bill?')
+  }
+ }
+ async function week(){
+  $('error').textContent=''
+  const today=miami(Date.now()).slice(0,10)
+  const days=await call('calendar',{day:$('date').value})
+  $('list').innerHTML=''
+  for(const d of days){
+   const used=d.stops.length+d.held.length
+   const el=document.createElement('article')
+   $('list').appendChild(el)
+   el.innerHTML='<small>'+(d.closed?'Closed':used>d.limit?'Over the limit':d.day<=today?(d.day===today?'Today':'Past'):used===d.limit?'Full':(d.limit-used)+' open')+'</small><h2>'+dayLabel(d.day,'en')+' · '+used+' of '+d.limit+'</h2>'+
+    (d.closed&&used?'<p><strong>Move '+(used===1?'this booking':'these bookings')+'. The day is closed.</strong></p>':'')+
+    '<ul>'+windows.map((w,i)=>{
+     const names=d.stops.filter(s=>s.slot===i).map(s=>safe(s.name)+' · '+zones[s.zone]+' · '+s.qty+' × 64 oz · '+safe(s.state))
+     const lines=[...names,...d.held.filter(x=>x===i).map(()=>'Reserved, not paid yet')]
+     return '<li><span>'+w+'</span><span>'+(lines.join('<br>')||(d.closed?'Closed':'Open'))+'</span></li>'
+    }).join('')+'</ul>'
+   const add=(label,fn)=>{
+    const b=document.createElement('button')
+    b.textContent=label
+    b.onclick=async()=>{b.disabled=true;try{await fn()}catch(e){fail(e);b.disabled=false;$('error').scrollIntoView()}}
+    el.append(b,' ')
+   }
+   if(d.stops.length)add('See deliveries',()=>{$('date').value=d.day;return load()})
+   if(d.day>=today)add(d.closed?'Reopen day':'Close day',async()=>{
+    if(!d.closed&&!confirm('Take no new deliveries on '+dayLabel(d.day,'en')+'?'+(used?' '+used+' already booked will stay until you move them.':'')))return week()
+    await call(d.closed?'open':'close',{day:d.day})
+    await week()
+   })
   }
  }
  if(config.mode==='production'){
@@ -134,6 +183,7 @@ function dispatch(){
   }
  }
  $('go').onclick=$('date').onchange=()=>load().catch(fail)
+ $('week').onclick=()=>week().catch(fail)
  $('issues').onclick=()=>load(true).catch(fail)
  if(test)load().catch(fail)
 }
