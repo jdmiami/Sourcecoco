@@ -87,7 +87,7 @@ export function service(env,now=Date.now()){
  async function status(id){
   const r=await group(id)
   requireOK(r&&!['held','moved'].includes(r.state),'missing',404)
-  const list=await all('SELECT id,status,amount,cycle,receipt FROM bills WHERE reservation=? ORDER BY cycle DESC',id)
+  const list=await all('SELECT id,status,amount,cycle,receipt,CAST(refund AS INTEGER) AS refunded FROM bills WHERE reservation=? ORDER BY cycle DESC',id)
   const stops=await all('SELECT s.id,s.day,s.slot,s.state,s.bill FROM stops s JOIN bills b ON b.id=s.bill WHERE b.reservation=? ORDER BY day',id)
   const job=r.state==='paying'&&list.length?await first('SELECT state,url,expires FROM invoice_jobs WHERE bill=?',list[0].id):null
   return {state:r.state,next:r.next_bill,weekly:!!r.weekly,bills:list,stops,invoice:job||undefined}
@@ -229,19 +229,51 @@ export function service(env,now=Date.now()){
    q(`INSERT INTO bills(id,reservation,cycle,amount,mode,status,created) SELECT ?,?,?,?,?,'pending',? WHERE changes()=1`,id,r.id,last.cycle+1,last.amount,kind,now)])
   if(changes(result[1]))await charge(await bill(id))
  }
- async function refundDone(b,refund){
-  if(refund.status!=='COMPLETED')return
-  if(refund.amount_money&&refund.amount_money.amount!==b.amount){await run("UPDATE bills SET status='partial' WHERE id=?",b.id);return}
+ // What a refund covers. A single order is always refunded in full. A weekly
+ // customer gets back the unused deliveries, plus the latest one if unhappy with it.
+ async function refundable(id){
+  const b=await bill(id)
+  requireOK(b&&b.mode===kind&&['paid','refunding'].includes(b.status),'invalid')
   const r=await group(b.reservation)
-  const kept=await first("SELECT MAX(cycle) AS n FROM bills WHERE reservation=? AND cycle<? AND status IN ('paid','partial','refunding')",r.id,b.cycle)
+  requireOK(r.state!=='paying'&&!(r.weekly&&r.state==='active'),'stop_first')
+  const stops=await all('SELECT day,state FROM stops WHERE bill=? ORDER BY day',id)
+  const done=stops.filter(s=>s.state==='Delivered'),unused=stops.length-done.length
+  const share=n=>({count:n,amount:Math.round(b.amount*n/stops.length)})
+  return {b,done,quote:{total:b.amount,weekly:!!r.weekly,unused:share(r.weekly?unused:stops.length),
+   unhappy:r.weekly&&done.length?{...share(unused+1),day:done.at(-1).day}:null}}
+ }
+ // `refund` holds the agreed amount in cents while Square works, then "amount:id".
+ async function startRefund(id,unhappy,amount){
+  const {b,done,quote}=await refundable(id)
+  if(b.status==='paid'){
+   const share=unhappy===true?quote.unhappy:quote.unused
+   requireOK(share&&share.amount>0,'delivered')
+   requireOK(amount===share.amount,'changed',409)
+   requireOK(changes(await run(`UPDATE bills SET status='refunding',refund=? WHERE id=? AND status='paid'
+     AND (SELECT COUNT(*) FROM stops WHERE bill=? AND state='Delivered')=?`,String(amount),id,id,done.length)),'changed',409)
+  }
+  // Asking again reuses the first amount and key, so Square never refunds twice.
+  const saved=await bill(id),refund=await sq.refund(saved,parseInt(saved.refund)||saved.amount)
+  await refundDone(saved,refund)
+  return {status:refund.status}
+ }
+ async function refundDone(b,refund){
+  if(refund.status!=='COMPLETED'||b.refund?.includes(':'))return
+  const amount=refund.amount_money?.amount??b.amount
+  // A different amount was refunded by hand in Square. Staff settle the deliveries.
+  if(amount!==b.amount&&String(amount)!==b.refund){await run("UPDATE bills SET status='partial' WHERE id=?",b.id);return}
+  const r=await group(b.reservation)
+  // A bill settled here has no deliveries left to protect.
+  const kept=await first("SELECT MAX(cycle) AS n FROM bills WHERE reservation=? AND cycle<? AND (status IN ('paid','refunding') OR status='partial' AND COALESCE(refund,'') NOT LIKE '%:%')",r.id,b.cycle)
   await env.DB.batch([
-   q("UPDATE bills SET status='refunded',refund=?,notice='pending' WHERE id=?",refund.id,b.id),
+   q("UPDATE bills SET status=?,refund=?,notice='pending' WHERE id=?",amount===b.amount?'refunded':'partial',amount+':'+refund.id,b.id),
    q("UPDATE reservations SET state='released' WHERE id IN (SELECT moved_claim FROM stops WHERE bill=?)",b.id),
    q("UPDATE stops SET state='Canceled' WHERE bill=? AND state!='Delivered'",b.id),
    // Deliveries paid for in an earlier cycle keep their place.
    q(`UPDATE reservations SET next_bill=NULL,canceled=?1,
      state=CASE WHEN ?3 IS NULL THEN 'refunded' ELSE 'stopped' END,ends=COALESCE(?3,ends)
-    WHERE id=?2 AND NOT EXISTS(SELECT 1 FROM bills WHERE reservation=?2 AND cycle>?4 AND status IN ('pending','paid','partial','refunding'))`,
+    WHERE id=?2 AND NOT EXISTS(SELECT 1 FROM bills WHERE reservation=?2 AND cycle>?4
+     AND (status IN ('pending','paid','refunding') OR status='partial' AND COALESCE(refund,'') NOT LIKE '%:%'))`,
     now,b.reservation,kept?.n==null?null:add(r.day,28*kept.n+21),b.cycle)])
  }
  async function event(e){
@@ -289,10 +321,10 @@ export function service(env,now=Date.now()){
   await env.DB.batch(sql)
   return {ok:true,stops:(await booked(day,day)).length}
  }
- async function staff({action,id,day,slot,state,returned,appleTerms}){
+ async function staff({action,id,day,slot,state,returned,unhappy,amount,appleTerms}){
   if(action==='registerApple'&&appleTerms==='www.sourcecoco.com')return sq.registerApple()
   if(action==='list')return all(`SELECT s.*,b.status,b.amount,b.reservation,b.cycle,b.receipt,r.details,r.next_bill,r.state AS subscription FROM stops s JOIN bills b ON b.id=s.bill JOIN reservations r ON r.id=b.reservation WHERE s.day=? ORDER BY s.slot,s.id`,day)
-  if(action==='exceptions')return all(`SELECT id,status,created,amount,notice FROM bills WHERE status NOT IN ('paid','refunded') OR (mode!='fixture' AND notice NOT IN ('sent','portal')) ORDER BY created DESC LIMIT 100`)
+  if(action==='exceptions')return all(`SELECT id,status,created,amount,notice FROM bills WHERE status NOT IN ('paid','refunded') AND NOT (status='partial' AND COALESCE(refund,'') LIKE '%:%') OR (mode!='fixture' AND notice NOT IN ('sent','portal')) ORDER BY created DESC LIMIT 100`)
   if(action==='calendar')return calendar(day)
   if(action==='close'||action==='open')return dayOff(day,action==='close')
   if(action==='openings'){
@@ -300,17 +332,8 @@ export function service(env,now=Date.now()){
    return availability(false,id)
   }
   if(action==='cancel')return stop(id)
-  if(action==='refund'){
-   const b=await bill(id)
-   requireOK(b&&b.mode===kind&&['paid','refunding'].includes(b.status),'invalid')
-   const r=await group(b.reservation)
-   requireOK(r.state!=='paying'&&!(r.weekly&&r.state==='active'),'stop_first')
-   requireOK(!(await first("SELECT 1 FROM stops WHERE bill=? AND state='Delivered'",id)),'delivered')
-   if(b.status==='paid')requireOK(changes(await run("UPDATE bills SET status='refunding' WHERE id=? AND status='paid' AND NOT EXISTS(SELECT 1 FROM stops WHERE bill=? AND state='Delivered')",id,id)),'pending',409)
-   const refund=await sq.refund(b)
-   await refundDone(b,refund)
-   return {status:refund.status}
-  }
+  if(action==='refundQuote')return (await refundable(id)).quote
+  if(action==='refund')return startRefund(id,unhappy,amount)
   const s=await first('SELECT s.*,b.status FROM stops s JOIN bills b ON b.id=s.bill WHERE s.id=?',id)
   requireOK(s?.status==='paid','invalid')
   if(action==='move'){
@@ -333,10 +356,10 @@ export function service(env,now=Date.now()){
  }
  async function notify(b){
   const r=await group(b.reservation),d=JSON.parse(r.details),es=d.lang==='es'
-  const subject=b.status==='paid'?(es?'Entrega confirmada':'Delivery confirmed'):b.status==='refunded'?(es?'Reembolso':'Refund'):(es?'Pago pendiente':'Payment issue')
-  const stops=await all('SELECT day,slot FROM stops WHERE bill=? ORDER BY day',b.id)
+  const subject=b.status==='paid'?(es?'Entrega confirmada':'Delivery confirmed'):['refunded','partial'].includes(b.status)?(es?'Reembolso':'Refund'):(es?'Pago pendiente':'Payment issue')
+  const stops=await all("SELECT day,slot FROM stops WHERE bill=? AND (state!='Canceled' OR ?!='partial') ORDER BY day",b.id,b.status)
   const link=env.SITE+'/manage.html#'+r.id
-  const text=['Source Coco · '+b.id,subject+' · '+money(b.amount),...stops.map(x=>x.day+' · '+windows[x.slot]+' Miami'),b.receipt,
+  const text=['Source Coco · '+b.id,subject+' · '+money(['refunded','partial'].includes(b.status)&&parseInt(b.refund)||b.amount),...stops.map(x=>x.day+' · '+windows[x.slot]+' Miami'),b.receipt,
    r.next_bill?(es?'Próximo cobro ':'Next charge ')+money(b.amount)+' · '+r.next_bill+' · '+(es?'cada cuatro semanas hasta cancelar':'every four weeks until canceled'):'',
    es?'Ver entregas o cancelar la renovación':'View deliveries or cancel renewal',link].filter(Boolean).join('\n')
   const res=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json','Idempotency-Key':b.id+'-'+b.status},body:JSON.stringify({from:env.MAIL_FROM,to:[d.email],subject:'Source Coco · '+subject,text})})

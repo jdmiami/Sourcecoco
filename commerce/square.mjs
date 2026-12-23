@@ -144,9 +144,9 @@ export function square(env){
    const pid=o.tenders?.[0]?.payment_id
    return pid?this.check(pid):null
   },
-  async refund(b){
-   if(type==='fixture')return {status:'COMPLETED',id:'refund-'+b.id}
-   return (await call('refunds',{idempotency_key:'r'+b.id,payment_id:b.payment,amount_money:money(b.amount),reason:'Source Coco cancellation'})).refund
+  async refund(b,amount){
+   if(type==='fixture')return {status:'COMPLETED',id:'refund-'+b.id,amount_money:money(amount)}
+   return (await call('refunds',{idempotency_key:'r'+b.id,payment_id:b.payment,amount_money:money(amount),reason:'Source Coco refund'})).refund
   },
   async refundStatus(id){return (await call('refunds/'+encodeURIComponent(id))).refund}
  }
