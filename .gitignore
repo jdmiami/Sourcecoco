@@ -11,3 +11,4 @@ __pycache__/
 .dev.vars*
 .vercel
 .wrangler
+/dist/

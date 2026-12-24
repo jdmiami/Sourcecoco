@@ -1,6 +1,6 @@
 # Source Coco checkout
 
-The film, order controls and dispatch board are deployed from the static preview branch. The customer follows the same film regardless of quantity. This repository holds their source and the Cloudflare Worker. The Vercel function in `api/commerce.js` proxies the customer and staff API. Square sends signed webhooks directly to the Worker. D1 is the delivery and billing ledger. Square is the payment system of record.
+The film, order controls and dispatch board are deployed from the static preview branch. The customer follows the same film regardless of quantity. This repository holds their source and the Cloudflare Worker. The same Worker serves the public site (`site.mjs`), the browser-facing API at `/api/commerce` (`gateway.mjs`), sign-in emails through Gmail (`mail.mjs`) and the order API. Films and sounds are in the R2 bucket `source-coco-media`. `api/` and `lib/` are the previous Vercel gateway, kept until that host is retired. Square sends signed webhooks directly to the Worker. D1 is the delivery and billing ledger. Square is the payment system of record.
 
 ## Local verification
 
@@ -9,7 +9,7 @@ Use Node 22.13 or newer and esbuild. Run these from the root.
 ```sh
 node commerce/test.mjs
 node commerce/schedule.test.mjs
-node --test commerce/gateway.test.cjs
+node --test commerce/gateway.test.cjs commerce/site.test.mjs
 node source/run-tests.cjs
 esbuild source/app.js --bundle --minify --outfile=bundle.js
 esbuild source/manage.js --bundle --minify --outfile=desk.js
@@ -35,3 +35,9 @@ Use separate D1 databases, gateway keys, staff keys, webhook signatures and Squa
 3. For Vercel set `COMMERCE_MODE` to `sandbox` in the dedicated sandbox preview and `production` in production. Set `COMMERCE_API` to the matching HTTPS Worker URL ending in `/api/` and `SOURCE_GATEWAY` to its gateway key. Supply the separate staff key in the dispatch UI. For a fixture preview only, omit COMMERCE_API and set preview-only SOURCE_TEST_GATEWAY and SOURCE_TEST_OPS. That preview can manipulate sample orders. Use fictitious data. The fixture overwrites names, phones, addresses and emails on payment. It does not charge, deliver or email.
 4. Production uses `SQUARE_PRICING=catalog`. Bind `SQUARE_SINGLE`, `SQUARE_FOUR` and `SQUARE_MEAT` to the new Miami variation IDs, and `SQUARE_INCLUSIVE_TAX` to the dedicated 7% inclusive Square tax ID. Attach the tax to each of these three items. The checkout checks each line, its included tax and the total on both calculation and order creation. If the loaded prices or tax change, checkout stops before the payment call. The charge is $100 for a single jar or $350 per jar for four weekly deliveries, plus $50 for meat per delivery. The customer pays the displayed total.
 5. Configure verified transactional mail via `RESEND_API_KEY`, `MAIL_FROM` and `SITE` (public HTTPS origin without a trailing slash). Confirm that authorizations, delivery details, renewal dates and cancellation links reach the recipient. Production mode also requires `TAX_CONFIRMED=yes` and `LIVE_ENABLED=yes`, no TEST_ONLY flag and a dedicated production deployment. Keep the film preview separate from the public store until these checks pass.
+
+## Publishing on Cloudflare
+
+`wrangler.jsonc` records the Worker, its bindings and routes. `node commerce/pack.mjs <site checkout> dist` makes `dist/public` (static assets) and `dist/media.json` (files for R2, with checksums). Upload new or changed media first, then the Worker with its assets. Keep existing variables and secrets. Apply `counts.sql` once: it holds a daily number per order step and no visitor details.
+
+Set `GMAIL_USER` and `GMAIL_APP_PASSWORD` as Worker secrets to turn on sign-in codes. Sign-in stays hidden without them. `/api/square/webhook` and the order API answer only on the workers.dev address.

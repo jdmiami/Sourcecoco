@@ -1,6 +1,7 @@
 import {account} from './accounts.mjs'
 import {service} from './orders.mjs'
 import {Problem,requireOK,mode} from './square.mjs'
+import {site} from './site.mjs'
 const encoder=new TextEncoder()
 const json=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}})
 async function webhook(request,env){
@@ -72,14 +73,16 @@ async function handle(request,env){
  if(path==='pay')return json(await app.pay(body))
  throw new Problem('missing',404)
 }
+const api=env=>async req=>{
+ try{return await handle(req,env)}catch(e){
+  if(e instanceof Problem)return json({error:e.message},e.status)
+  if(e instanceof SyntaxError)return json({error:'invalid'},400)
+  console.error('Order operation failed',e.name)
+  return json({error:'unavailable_api'},503)
+ }
+}
 export default {
- async fetch(req,env){
-  try{return await handle(req,env)}catch(e){
-   if(e instanceof Problem)return json({error:e.message},e.status)
-   if(e instanceof SyntaxError)return json({error:'invalid'},400)
-   console.error('Order operation failed',e.name)
-   return json({error:'unavailable_api'},503)
-  }
- },
+ // Without site files this Worker is only the order API, as in the sandbox.
+ async fetch(req,env){return env.ASSETS?site(req,env,api(env)):api(env)(req)},
  async scheduled(_event,env,ctx){ctx.waitUntil(service(env).tick())}
 }
