@@ -1,0 +1,362 @@
+{
+ "assets/harvest.m4a": {
+  "size": 2155882,
+  "sha256": "d0a4d3e0ea3a8cf9313f3937f41334fe10bb5f63bf033e483851f8d1bef1ec8e"
+ },
+ "assets/opening.mp4": {
+  "size": 3469759,
+  "sha256": "59e79affe03a74bf4707543925c06b10b2f1d045e827ac4f0a2fb3046cd2683a"
+ },
+ "audio/action.m4a": {
+  "size": 1527501,
+  "sha256": "f39308b59add8d588dc9248cfd06471458d402b48cb6c3c89e446da5832b994e"
+ },
+ "audio/bay.m4a": {
+  "size": 227936,
+  "sha256": "8c6945ab75366cb171d934dfaeffa88af6a4d2ccd68d61c7e40d08f6a2204201"
+ },
+ "audio/curb.m4a": {
+  "size": 227960,
+  "sha256": "b862b5105e86e15a699fee9cfc5900653e21ca77aa345f432ec425016875a6fb"
+ },
+ "audio/en-b-address.m4a": {
+  "size": 38461,
+  "sha256": "c694ae8e2a4780ae9001518a48540f439997acacb39ac95965ceca1513444fe4"
+ },
+ "audio/en-b-confirm.m4a": {
+  "size": 59566,
+  "sha256": "4fcdd49d52069f1435984a020d626f54ce6af678b57bbbad9bf1f336b2c05d87"
+ },
+ "audio/en-b-contact.m4a": {
+  "size": 81364,
+  "sha256": "d5e1a8e8f8a07fdaef18fe2c63eb62aef9f70f551659491d0511a816ab721288"
+ },
+ "audio/en-b-done.m4a": {
+  "size": 93351,
+  "sha256": "87e794710df35d0490731bd4d9b823179a819cb77c53354810d8c4b904f69165"
+ },
+ "audio/en-b-entrance.m4a": {
+  "size": 93608,
+  "sha256": "793c44efc4452cade12b4ef14b831343fd3d934b55c47ce1dc18b329322392f6"
+ },
+ "audio/en-b-meat.m4a": {
+  "size": 94621,
+  "sha256": "ec0966113c9641febd0e4837e295e5f2ee6c75aece18f7b3fdfb7315fcff7a31"
+ },
+ "audio/en-b-method.m4a": {
+  "size": 27748,
+  "sha256": "ae37f3129142780bb3abfcaf79d3afb45c18d8a299942410d1f47e7274277018"
+ },
+ "audio/en-b-plan.m4a": {
+  "size": 98424,
+  "sha256": "34988fc8a8e57ec10267bce49df057aa4147f31f1c737bed0cbeb7cdf393cd88"
+ },
+ "audio/en-b-qty.m4a": {
+  "size": 59550,
+  "sha256": "664b0e34634cdef8f24f9b32d641e3f0ced36b4e2f2e259aeaba16c0ecc207ee"
+ },
+ "audio/en-b-review.m4a": {
+  "size": 47975,
+  "sha256": "66c39aad7537dc29c0c355f35a41ec9b78d1fa17dfe530360b6fe137cb8068f6"
+ },
+ "audio/en-b-temp.m4a": {
+  "size": 73204,
+  "sha256": "27b0df0485c22107c7080c9f2ac545d995f5d656d0ff0dc7f3df621ee31d7f01"
+ },
+ "audio/en-b-time.m4a": {
+  "size": 59630,
+  "sha256": "3ac82f4c80eb0bd6f4fef325026759a2ee3ee0820dc3aed99adf9324a4c13900"
+ },
+ "audio/en-b-zone.m4a": {
+  "size": 43493,
+  "sha256": "ade6677336f4256ee91d8bbdd8c41ab88da3a7b40f29fc9e77b1665f89174bde"
+ },
+ "audio/es-b-address.m4a": {
+  "size": 34682,
+  "sha256": "f32ee44c9aadaf4f21c5fdbf386fa7c8427fa0d68606e9ac36d728ad085952bc"
+ },
+ "audio/es-b-confirm.m4a": {
+  "size": 47262,
+  "sha256": "79b2055eb8cb0a88738845657ccb2465c959864032c5512e35e6ddceb65780e7"
+ },
+ "audio/es-b-contact.m4a": {
+  "size": 87833,
+  "sha256": "949cc49ad2ba20c826ee7e95edf64190669d5054bea4169de978eaded5ee1e6c"
+ },
+ "audio/es-b-done.m4a": {
+  "size": 110162,
+  "sha256": "706f3fc15b2c64b98abef287fc432c988829020481932c56a935b41c151d68d6"
+ },
+ "audio/es-b-entrance.m4a": {
+  "size": 108678,
+  "sha256": "949c48c9c191afbfc3020ac71c75bbd69042c2fcea815c58ab79a143152e771c"
+ },
+ "audio/es-b-meat.m4a": {
+  "size": 110647,
+  "sha256": "7ec84d92a5985e6c7a8bccd417b78d813618527007c019ae8c9f508d761e0a70"
+ },
+ "audio/es-b-method.m4a": {
+  "size": 27752,
+  "sha256": "d621f2cd72a30b9c0f46d52785aabc6af4ed439ae52f0e181374869495c90b61"
+ },
+ "audio/es-b-plan.m4a": {
+  "size": 105292,
+  "sha256": "014159016387bafb671d01c7f10b08b17b7fc4ffbae06a657bbeb7038097224a"
+ },
+ "audio/es-b-qty.m4a": {
+  "size": 67369,
+  "sha256": "453f7a1bde5f38015b6951a78460bd0e357b1a7fdde9f77a63cddd7a30a01648"
+ },
+ "audio/es-b-review.m4a": {
+  "size": 56622,
+  "sha256": "e6d1ee76e73eeac52ccea3ec132886d5c9646cfd9d1e8285a0d79924924f2c1d"
+ },
+ "audio/es-b-temp.m4a": {
+  "size": 67357,
+  "sha256": "b66602bbef076128c9e02a0687bd314df68dc22f6ad9bb0d1ff5e478cf2eb655"
+ },
+ "audio/es-b-time.m4a": {
+  "size": 59848,
+  "sha256": "45bf2c69b605519f0b69f39b14f2adc6ce06b02912cbfd7df3d2c8f63b6feeb3"
+ },
+ "audio/es-b-zone.m4a": {
+  "size": 50605,
+  "sha256": "0f3fe45fa7e00234ba23f9b8b27e1cb66d0844f20abd0fa9ebcfd07b1cd4b952"
+ },
+ "audio/farm.m4a": {
+  "size": 228364,
+  "sha256": "1af9d235d3328c707271417e5bae60b32170c2a472034b3e091647f46d00b5a0"
+ },
+ "audio/flight.m4a": {
+  "size": 70918,
+  "sha256": "8ee802e7b69397eb4ddb5959ced6dd7be2009556dba5a410a0bf97a328dbf06e"
+ },
+ "audio/gym.m4a": {
+  "size": 228720,
+  "sha256": "8a929e45821844e431c3364f7a78700a867a51488a04d3bf6e35b48c9498df44"
+ },
+ "audio/home.m4a": {
+  "size": 227971,
+  "sha256": "6351cb4be26fc336e106f7ad68ac9a0b1e7d8fb8307b297d591113c265a13e36"
+ },
+ "audio/ice.m4a": {
+  "size": 51564,
+  "sha256": "1d177d121d0468a82082bc6e56e4bd6eba7a332b21c6db119873408d41db2589"
+ },
+ "audio/office.m4a": {
+  "size": 228163,
+  "sha256": "91de7cd18894c47d1f5c1ca9013ad58c8dfc044a995792df73fe34ed7bf0840e"
+ },
+ "audio/road.m4a": {
+  "size": 228106,
+  "sha256": "027cb5771bbdd69471bbfceb3d53b126bca24d69591f5ad585cb851e9230fad0"
+ },
+ "audio/sunrise.m4a": {
+  "size": 2363118,
+  "sha256": "c7bf88b76480930c36b6d39e7611534db530578f41e24eff39683614eddfd3e1"
+ },
+ "audio/yoga.m4a": {
+  "size": 227961,
+  "sha256": "83851bd7c7dc9d5d1937b2349be96ea68e5ed75821f869db140ef5fa72d2045e"
+ },
+ "clips/arrival.mp4": {
+  "size": 5616716,
+  "sha256": "156d1989d9125f34e254206e76804acb48fc7a1fa578fdc580c39731019dfccc"
+ },
+ "clips/cold-gym.mp4": {
+  "size": 5219342,
+  "sha256": "5b3114321da21cf7d7ffda94a94516cbb9d85ced6262d1526f8f97cbb5162204"
+ },
+ "clips/cold-home.mp4": {
+  "size": 4831094,
+  "sha256": "09ce219980fded0c7c5f04c570ff1c62007e0639f78c7a2274b4888433c8520d"
+ },
+ "clips/cold-office.mp4": {
+  "size": 4970211,
+  "sha256": "624f5ac98c0339bb9165c3e3b4888cb79dc98f957a4059aedf2b0abe81d80a58"
+ },
+ "clips/cold-service.mp4": {
+  "size": 8396557,
+  "sha256": "ca06662dd9d0bd765c9574ef71657757eea49de14da4ace3a4c224b5c6253d2a"
+ },
+ "clips/cold-yoga.mp4": {
+  "size": 4955004,
+  "sha256": "0874ecea024fc9e46ac5cdd9ea636b02ea5bdc4ceafd5204c793caf7f7528d6a"
+ },
+ "clips/cruise.mp4": {
+  "size": 3219431,
+  "sha256": "1e02ba7e961bb2f5f94a5e8af57e1a5da26471e0be7a3862588c5f7ec254b6d5"
+ },
+ "clips/drive.mp4": {
+  "size": 10536937,
+  "sha256": "81becc9029635eb87c5b04368db3d49a812bee3d95cc4941a248ea15df452772"
+ },
+ "clips/grove.mp4": {
+  "size": 2654121,
+  "sha256": "f022d3edc993c88c99c260634c320ee93a5172fb049d25cea6faa1e27b717d26"
+ },
+ "clips/gym.mp4": {
+  "size": 3891662,
+  "sha256": "516153d5426777933948318e5911b6c902eb4a432d0a66ba30a6b595284bbdda"
+ },
+ "clips/home.mp4": {
+  "size": 3887032,
+  "sha256": "8bf62ed53f8958497f71138c59d10573a1ba3bd270192a0b28449a94fe5ccfa4"
+ },
+ "clips/idle-barrow.mp4": {
+  "size": 1569024,
+  "sha256": "72fc2e679012beb25de60af4c4816390777eedf61a790ae67ee0c8341b7d8570"
+ },
+ "clips/idle-city.mp4": {
+  "size": 3166870,
+  "sha256": "cf7d5b44017619ec485ca4401bd159d6b08999627041e4ff126b1be1525500f4"
+ },
+ "clips/idle-gym.mp4": {
+  "size": 3052266,
+  "sha256": "3f555f093a7f531aa10e0df212ed7fa96fddd58e19a8bc14861ab178f3cf1d70"
+ },
+ "clips/idle-home.mp4": {
+  "size": 2816005,
+  "sha256": "819f5a46c168040d8e454367fe53d524bb9fe45a6a1252396582a4313169d915"
+ },
+ "clips/idle-loaded.mp4": {
+  "size": 3066060,
+  "sha256": "b47ac70934f1678f2f6ab91cfd156188d218f24ad416a59e1a3966f50a89a7cb"
+ },
+ "clips/idle-office.mp4": {
+  "size": 3087365,
+  "sha256": "47535bed64375947cd0db4d5fb24702c497cfefa9991b5c198a54578625a2180"
+ },
+ "clips/idle-palm.mp4": {
+  "size": 3075113,
+  "sha256": "6ce0b15b00470402ff9cc874c1c88ee5912d4f1254398ca3e28e56fb89e0982e"
+ },
+ "clips/idle-yoga.mp4": {
+  "size": 3071232,
+  "sha256": "40663bd3a289238a698e2461227ff38f78d2d280eb18cd885ddde075cbb73a65"
+ },
+ "clips/miami-0.mp4": {
+  "size": 8128584,
+  "sha256": "ca607099c8fbd93c1a5588820082b67256dc3d13ee02738e561abb2c7d794ef6"
+ },
+ "clips/miami-1.mp4": {
+  "size": 8099008,
+  "sha256": "4f50271f3cab1004369a34accfe3d6f25997e4df2ede3cc08d95ff5f04ebfbe8"
+ },
+ "clips/miami-2.mp4": {
+  "size": 8091049,
+  "sha256": "1bbf8cf15050d1141b5bff8603d8231fe0823c5824b34bfb392be4d8dd6c28d9"
+ },
+ "clips/miami-3.mp4": {
+  "size": 8127033,
+  "sha256": "e95ecad4604b4738267d03fb5a6a5645fa764b6db2a19c6f2901fa1e52f1475d"
+ },
+ "clips/miami-4.mp4": {
+  "size": 4308505,
+  "sha256": "a5554a7f74c84f64811b7297d8b7f828dc346f28379f02e5bbd21df2a4ab437c"
+ },
+ "clips/natural-pack.mp4": {
+  "size": 4675772,
+  "sha256": "565eac7aabf94d5260770259c05a2c072f9f4402aafa30263ab0e6e49585d3d0"
+ },
+ "clips/natural-unfold.mp4": {
+  "size": 10113541,
+  "sha256": "843da56218bf8b90a3d4790ecc43b0ec62f0c39a36a7d177ae1921e764cd3582"
+ },
+ "clips/office.mp4": {
+  "size": 4663347,
+  "sha256": "03d32c7a37d295c71d1e598133ec317c29c6c2a2c9024a85eb4dd3ee50d45340"
+ },
+ "clips/open-0.mp4": {
+  "size": 9085305,
+  "sha256": "6d913334a5aa9c2d1a7baf72e273b5eb6c24e8f5f15cafee0fca3a460a3c2783"
+ },
+ "clips/pack.mp4": {
+  "size": 5860251,
+  "sha256": "ef023c834029c02b4e581b2a8ea0546fa288e56d4081e8d17fc597be56a556ff"
+ },
+ "clips/pick.mp4": {
+  "size": 4847211,
+  "sha256": "9ed86ff33ff97aa93476bf903ae349c26b034b4bad54483ba68ef0a39c45efb6"
+ },
+ "clips/place-gym-home.mp4": {
+  "size": 2906278,
+  "sha256": "db4cb836f81a70d727695b7680e0f0f9f8f607d5a914b7aed2459f6696af9e03"
+ },
+ "clips/place-gym-office.mp4": {
+  "size": 2897048,
+  "sha256": "aca21acc9f4fc37ac7876ba1d86ddb18b77374facab2a21d7b584052f5add1ae"
+ },
+ "clips/place-gym-yoga.mp4": {
+  "size": 2864128,
+  "sha256": "97bf20ecc22a69d1386cba8340e3b7c7375cafd167f54f85afd9d7655fef463d"
+ },
+ "clips/place-home-gym.mp4": {
+  "size": 2909049,
+  "sha256": "d7e2ebfeb00c547b8c9129ad614e87b0526c0d4a53323aada5e2a088652a4fe3"
+ },
+ "clips/place-home-office.mp4": {
+  "size": 2864886,
+  "sha256": "ed3b6b6976709d79f65259f86cbce07e8ec41f2369870484e025bdd22f51b565"
+ },
+ "clips/place-home-yoga.mp4": {
+  "size": 2877788,
+  "sha256": "5281b47bd85c0c827ee00ec3bef44b55336c99585b25a2a0f011ead7d8cd0a38"
+ },
+ "clips/place-office-gym.mp4": {
+  "size": 2903234,
+  "sha256": "ca8bc2cf468b0aee95f3c2b2f6d3a9d686349ab34af71db01810ece6a213bad2"
+ },
+ "clips/place-office-home.mp4": {
+  "size": 2905817,
+  "sha256": "2391f6f389daefa94b0b7b9fe6ea574d7e34aa6ca51bda1f04d3f1d62fc927ec"
+ },
+ "clips/place-office-yoga.mp4": {
+  "size": 2905318,
+  "sha256": "8a6ded78c774217d2a5b27afd8a7b7acffb733fa707701cd19d14a3619a0ff19"
+ },
+ "clips/place-yoga-gym.mp4": {
+  "size": 2928644,
+  "sha256": "17e222331addd145f1d5984ae6aeef7927c743778df3fd288dc302a01892265a"
+ },
+ "clips/place-yoga-home.mp4": {
+  "size": 2907463,
+  "sha256": "609e9dae76b30c59cc529bfd93513e7b3f3edee7c656dc64daed6f1e41a3337c"
+ },
+ "clips/place-yoga-office.mp4": {
+  "size": 2909899,
+  "sha256": "ea30baab10fbf3e42d2af3ca4fef3933b3d714733bf64f5c502200f42c805584"
+ },
+ "clips/seal.mp4": {
+  "size": 2630157,
+  "sha256": "e15c2e1f720ebcde9af2356b68d5247b565c1333fc3d21097942d2d860863eeb"
+ },
+ "clips/strain-0.mp4": {
+  "size": 4960729,
+  "sha256": "b367ae9f35677bece694ed91864db0d6dce8ccb0eaf0beb9f3d9538bd096c92b"
+ },
+ "clips/taste-0.mp4": {
+  "size": 5014548,
+  "sha256": "656dd7fa24dfc3a705ef0fd45dd28ccf52e67752b55db20673a0ed40f92b147e"
+ },
+ "clips/unfold.mp4": {
+  "size": 10115141,
+  "sha256": "bc5ecd9a6fd57eddd566871da929123eb3b6bbe95de887a2307c60b1c5a28de1"
+ },
+ "clips/walk.mp4": {
+  "size": 5920012,
+  "sha256": "21432c87e90e092f15254217463be39cf6a8c624a3baf9220c1ff6fbb5958406"
+ },
+ "clips/yoga.mp4": {
+  "size": 3876984,
+  "sha256": "1430f72ea584a5cad633362719703aa837588c6b1d7d92eb449d970d7adeb00a"
+ },
+ "journey.mp4": {
+  "size": 80055812,
+  "sha256": "82110a10b5f3b55da00c8439eee5c77fc89aef99441fb2c4498cc33a8361fb2b"
+ },
+ "story.mp4": {
+  "size": 71532625,
+  "sha256": "9ea930870f4e8d1b302b6047fafaeffb76670e557098f19d401e0dbcf7f5e65e"
+ }
+}
