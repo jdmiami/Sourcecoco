@@ -1,0 +1,24 @@
+// The whole of Source Coco on Cloudflare: site, order API and ten-minute job.
+// Before a deploy: node commerce/pack.mjs <site checkout> dist
+// Secrets stay in Cloudflare: GATEWAY_KEY, ADMIN_KEY, SQUARE_ACCESS_TOKEN,
+// SQUARE_WEBHOOK_SIGNATURE_KEY, GMAIL_USER, GMAIL_APP_PASSWORD.
+{
+ "name":"source-coco-film-production",
+ "main":"commerce/worker.mjs",
+ "compatibility_date":"2026-02-01",
+ "compatibility_flags":["nodejs_compat"],
+ "workers_dev":true,
+ // Keeps the store's other settings, which are edited in the dashboard.
+ "keep_vars":true,
+ "assets":{
+  "directory":"./dist/public","binding":"ASSETS","html_handling":"none","not_found_handling":"none",
+  "run_worker_first":["/","/*.html","/api/*"]
+ },
+ "d1_databases":[{"binding":"DB","database_name":"source-coco-film-production","database_id":"4cf14370-a9ba-43ec-9a67-195635b0fbdc"}],
+ "r2_buckets":[{"binding":"MEDIA","bucket_name":"source-coco-media"}],
+ "triggers":{"crons":["*/10 * * * *"]},
+ "routes":[
+  {"pattern":"www.sourcecoco.com/*","zone_name":"sourcecoco.com"},
+  {"pattern":"admin.sourcecoco.com/*","zone_name":"sourcecoco.com"}
+ ]
+}
