@@ -97,6 +97,10 @@ test('Safari transfer opens links made by the previous host and expires with the
  global.fetch=f;process.env=env0
  assert.deepEqual(await (await ask('resume',{ticket:res.body.ticket})).json(),want)
 })
+test('seal names its text encoding, which Workers require and Node does not',()=>{
+ const code=seal.toString()
+ assert.match(code,/enc\.update\(JSON\.stringify\(snapshot\),'utf8'\)/)
+})
 test('customer session and one-time codes',async()=>{
  const token='a'.repeat(72),e={...env,...mail},from={origin:SITE}
  let sent,last

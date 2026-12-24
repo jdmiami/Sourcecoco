@@ -17,7 +17,8 @@ export function seal(key,{id,data},quote){
  const fields=['plan','cold','qty','zone','time','name','phone','address','email','zip','day','entrance','company','extra','destination','lang']
  const s=Object.fromEntries(fields.map(k=>[k,data[k]]))
  const snapshot={s,hold:{id,expires:quote.expires,days:quote.dates},amount:quote.amount}
- const body=enc.update(JSON.stringify(snapshot))
+ // Workers, unlike Node, refuse a string here without its encoding.
+ const body=enc.update(JSON.stringify(snapshot),'utf8')
  return Buffer.concat([iv,body,enc.final(),enc.getAuthTag()]).toString('base64url')
 }
 export function unseal(key,value){
